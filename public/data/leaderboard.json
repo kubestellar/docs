@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-28T22:06:58.312Z",
-  "git_hash": "055c042",
+  "generated_at": "2026-11-29T02:11:37.798Z",
+  "git_hash": "5c0d34f",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-07",
@@ -492,11 +492,11 @@
         9,
         56,
         206,
-        85,
-        24,
+        87,
+        26,
         5
       ],
-      "recent_activity_score": 258.15,
+      "recent_activity_score": 261,
       "rank": 16
     },
     {
