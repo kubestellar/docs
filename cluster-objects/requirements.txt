@@ -760,13 +760,13 @@ multidict==6.9.1 \
     # via
     #   aiohttp
     #   yarl
-oci==2.192.0 \
-    --hash=sha256:0a2598eb1dce3ee4cf3474a240cdfe5e061a5e2fbc834cd035f30f2cad65c9ef \
-    --hash=sha256:f7bd3df4022ce4485c6b8d5a8e1cc3c9e06b1a12d679b4d1523d1784308abb73
+oci==2.193.0 \
+    --hash=sha256:1cc6f08bee5a7a501e526d184b85d31c596e4ee49a1fbe6e22d07f98b88b626f \
+    --hash=sha256:fbd327206c8b1c5c85ae2892135b0af37678b7bc1c58de353da844fb668025c6
     # via oci-cli
-oci-cli==3.96.3 \
-    --hash=sha256:9a592a91b9ac7f84efa4dc4a039085baa0fbf5af6aa02f9f6b2b7b25d02fdd2c \
-    --hash=sha256:a23991f482c4425c232775c53252db4776ebe5787aeb2ab6d5925a1ae6b96f4f
+oci-cli==3.97.1 \
+    --hash=sha256:2b9a954181b41df7d7191c5e2cfeb653660a4388ac8f1c74c59671551323d609 \
+    --hash=sha256:e2db5ba26d5372f1e18bc73cc9eb9869d2a34dc0953015fcfc17043a40052bb4
     # via -r requirements.in
 prompt-toolkit==3.0.43 \
     --hash=sha256:3527b7af26106cbc65a040bcc84839a3566ec1b051bb0bfe953631e704b0ff7d \
