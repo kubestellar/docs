@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T10:10:30.649Z",
-  "git_hash": "8984d88",
+  "generated_at": "2026-12-01T14:10:13.253Z",
+  "git_hash": "7a7e9ec",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-14",
@@ -20,15 +20,15 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6369600,
+      "total_points": 6370300,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
         "bug_issues": 748,
         "feature_issues": 1560,
         "other_issues": 2189,
-        "prs_opened": 8996,
-        "prs_merged": 8161
+        "prs_opened": 8997,
+        "prs_merged": 8162
       },
       "bonus_points": 50,
       "weekly_activity": [
@@ -40,12 +40,12 @@
         65,
         122,
         61,
-        56,
-        39,
+        57,
+        43,
         6,
-        2
+        3
       ],
-      "recent_activity_score": 190.71,
+      "recent_activity_score": 194.73,
       "rank": 1
     },
     {
@@ -412,15 +412,15 @@
     {
       "login": "Karibhou",
       "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
-      "total_points": 44400,
+      "total_points": 45100,
       "level": "Commander",
       "level_rank": 5,
       "breakdown": {
         "bug_issues": 0,
         "feature_issues": 0,
         "other_issues": 0,
-        "prs_opened": 97,
-        "prs_merged": 50
+        "prs_opened": 98,
+        "prs_merged": 51
       },
       "weekly_activity": [
         0,
@@ -431,12 +431,12 @@
         9,
         56,
         206,
-        103,
-        43,
+        112,
+        46,
         6,
-        3
+        4
       ],
-      "recent_activity_score": 229.66,
+      "recent_activity_score": 237.05,
       "rank": 14
     },
     {
@@ -1961,12 +1961,12 @@
         0,
         0,
         0,
-        5,
+        6,
         0,
         0,
         0
       ],
-      "recent_activity_score": 2.5,
+      "recent_activity_score": 3,
       "rank": 65
     },
     {

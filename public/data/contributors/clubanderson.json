@@ -1,10 +1,10 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-01T10:15:02.367Z",
+  "generated_at": "2026-12-01T14:14:42.223Z",
   "total_issues_opened": 645,
-  "total_prs_opened": 2862,
+  "total_prs_opened": 2863,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6369600,
+  "total_points": 6370300,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
@@ -13,7 +13,7 @@
     "avg_per_day": 7.4,
     "by_day_of_week": [
       326,
-      600,
+      601,
       772,
       564,
       546,
@@ -34,7 +34,7 @@
       21,
       18,
       53,
-      35,
+      36,
       46,
       186,
       93,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 48,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-01T06:26:09.000Z"
+    "last_issue_at": "2026-12-01T13:48:07.000Z"
   },
   "topics": [
     {
@@ -69,7 +69,7 @@
     },
     {
       "name": "release, version, sync",
-      "issue_count": 50,
+      "issue_count": 49,
       "recent_issue": {
         "title": "📖 Update kubestellar-mcp docs to v0.9.25",
         "url": "https://github.com/kubestellar/docs/pull/7656",
@@ -79,7 +79,7 @@
         "docs"
       ],
       "open_count": 2,
-      "closed_count": 48
+      "closed_count": 47
     },
     {
       "name": "dragonflydb, exact, argo",
@@ -337,6 +337,20 @@
       ],
       "open_count": 0,
       "closed_count": 2
+    },
+    {
+      "name": "nov, ebadengine, npm",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 fix: build kubestellar.io on Node 22.x (Netlify broken since Nov 9)",
+        "url": "https://github.com/kubestellar/docs/pull/7679",
+        "created_at": "2026-12-01T13:48:07Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
     },
     {
       "name": "openjdk, intrinsic, mitigate",
@@ -876,7 +890,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 1
+      "issue_count": 2
     }
   ],
   "repo_breakdown": [
@@ -893,8 +907,8 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 188,
-      "prs_opened": 639,
-      "prs_merged": 592
+      "prs_opened": 640,
+      "prs_merged": 593
     },
     {
       "repo": "console-marketplace",
