@@ -1,6 +1,6 @@
 {
   "login": "Janhvibabani",
-  "generated_at": "2026-12-01T14:14:42.644Z",
+  "generated_at": "2026-12-01T18:17:35.183Z",
   "total_issues_opened": 8,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/114232474?v=4",
@@ -127,10 +127,22 @@
   "suggestions": {
     "deepen": [
       {
+        "title": "fix: update LF Projects footer disclaimer",
+        "url": "https://github.com/kubestellar/docs/pull/7682",
+        "repo": "docs",
+        "topic_match": "year, footer, hardcoded"
+      },
+      {
         "title": "🌱 argo-workflows: UI: Dark mode",
         "url": "https://github.com/kubestellar/console-kb/pull/3942",
         "repo": "console-kb",
         "topic_match": "hover, projects, dark"
+      },
+      {
+        "title": "Update website footer to new LF Projects Series LLC trademark disclaimer",
+        "url": "https://github.com/kubestellar/docs/issues/7681",
+        "repo": "docs",
+        "topic_match": "year, footer, hardcoded"
       }
     ],
     "stretch": [

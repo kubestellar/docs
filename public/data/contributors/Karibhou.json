@@ -1,19 +1,19 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-01T14:14:42.521Z",
+  "generated_at": "2026-12-01T18:17:35.099Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 12,
+  "total_prs_opened": 13,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
-  "total_points": 45100,
+  "total_points": 45300,
   "level": "Commander",
   "level_rank": 5,
-  "rank": 14,
+  "rank": 13,
   "cadence": {
-    "avg_per_week": 1,
-    "avg_per_day": 0.26,
+    "avg_per_week": 1.1,
+    "avg_per_day": 0.28,
     "by_day_of_week": [
       5,
-      1,
+      2,
       2,
       0,
       2,
@@ -38,7 +38,7 @@
       0,
       2,
       1,
-      1,
+      2,
       1,
       0,
       0,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 2,
     "trend": "ramping_up",
     "first_issue_at": "2026-10-16T18:32:00.000Z",
-    "last_issue_at": "2026-12-01T06:28:11.000Z"
+    "last_issue_at": "2026-12-01T17:01:43.000Z"
   },
   "topics": [
     {
@@ -68,6 +68,20 @@
       ],
       "open_count": 1,
       "closed_count": 6
+    },
+    {
+      "name": "footer, npm, lf",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: update LF Projects footer disclaimer",
+        "url": "https://github.com/kubestellar/docs/pull/7682",
+        "created_at": "2026-12-01T17:01:43Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 1,
+      "closed_count": 0
     },
     {
       "name": "shellcheck, actionlint, script",
@@ -141,25 +155,26 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
-    "stretch": [
+    "deepen": [
       {
-        "name": "Security & RBAC",
-        "path": "web/src/components/security/, web/src/components/rbac/",
-        "description": "Security scanning, RBAC management, role bindings, compliance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+        "title": "Update website footer to new LF Projects Series LLC trademark disclaimer",
+        "url": "https://github.com/kubestellar/docs/issues/7681",
+        "repo": "docs",
+        "topic_match": "footer, npm, lf"
       },
+      {
+        "title": "Chore: Add new LF trademark disclaimer to footer",
+        "url": "https://github.com/kubestellar/docs/pull/7683",
+        "repo": "docs",
+        "topic_match": "footer, npm, lf"
+      }
+    ],
+    "stretch": [
       {
         "name": "Observability & Logs",
         "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
         "description": "Log streaming, event timeline, alerting, notifications",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
-      },
-      {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
       },
       {
         "name": "Storage & Compute",
@@ -172,6 +187,18 @@
         "path": "web/src/components/cost/",
         "description": "Cloud cost analysis, resource cost allocation, budgeting",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
       }
     ]
   },
@@ -222,7 +249,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 1
+      "issue_count": 2
     }
   ],
   "repo_breakdown": [
@@ -235,20 +262,20 @@
       "prs_merged": 5
     },
     {
+      "repo": "docs",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 4,
+      "prs_merged": 1
+    },
+    {
       "repo": "console-marketplace",
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 3,
       "prs_merged": 3
-    },
-    {
-      "repo": "docs",
-      "bug_issues": 0,
-      "feature_issues": 0,
-      "other_issues": 0,
-      "prs_opened": 3,
-      "prs_merged": 1
     }
   ]
 }
