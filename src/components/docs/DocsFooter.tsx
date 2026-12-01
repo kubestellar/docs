@@ -8,6 +8,7 @@ import { useNewsletterSubscribe } from "@/hooks/useNewsletterSubscribe";
 import { useHydratedTheme } from "@/hooks/useHydratedTheme";
 import NewsletterForm from "../NewsletterForm";
 import BackToTopButton from "../BackToTopButton";
+import FooterLegalNotice from "../FooterLegalNotice";
 
 export default function Footer() {
   const { mounted, isDark } = useHydratedTheme();
@@ -47,6 +48,9 @@ export default function Footer() {
               </p>
             </div>
           </div>
+          <p className="text-gray-400 text-xs sm:text-sm text-center">
+            <FooterLegalNotice />
+          </p>
         </div>
       </footer>
     );
@@ -379,7 +383,7 @@ export default function Footer() {
             <p className={`text-xs sm:text-sm text-center md:text-left order-2 md:order-1 ${
               isDark ? 'text-gray-400' : 'text-gray-600'
             }`}>
-              © {new Date().getFullYear()} KubeStellar. All rights reserved. Apache 2.0 Licence
+              <FooterLegalNotice />
             </p>
 
             {/* Right side - policy links */}

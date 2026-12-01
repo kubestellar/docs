@@ -10,6 +10,7 @@ import { useBackToTop } from "@/hooks/useBackToTop";
 import { useNewsletterSubscribe } from "@/hooks/useNewsletterSubscribe";
 import NewsletterForm from "./NewsletterForm";
 import BackToTopButton from "./BackToTopButton";
+import FooterLegalNotice from "./FooterLegalNotice";
 
 export default function Footer() {
   const t = useTranslations("footer");
@@ -261,7 +262,7 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row justify-center items-center gap-3 sm:gap-4">
             {/* Copyright */}
             <p className="text-gray-400 text-xs sm:text-sm text-center">
-              {t("copyright", { year: new Date().getFullYear() })}
+              <FooterLegalNotice />
             </p>
           </div>
         </div>
