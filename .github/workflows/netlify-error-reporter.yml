@@ -368,6 +368,54 @@ jobs:
           echo "admin_url=${ADMIN_URL}" >> "$GITHUB_OUTPUT"
           echo "created_at=${CREATED_AT}" >> "$GITHUB_OUTPUT"
 
+      - name: Close resolved production deploy failure issue
+        # Second close trigger: Netlify posts no commit status for production
+        # deploys on main, so the status-event path may never fire. Close only
+        # when the site's published deploy is a ready production deploy of the
+        # exact HEAD of main. Missing token, API error or any mismatch leaves
+        # the issue open (fail closed).
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NETLIFY_API_TOKEN: ${{ secrets.NETLIFY_API_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          SITE_ID="f24d63c2-83cc-4384-a3db-b0db089c7091"
+          TAG="[netlify-deploy-failure]"
+          HEAD_SHA=$(git rev-parse HEAD)
+
+          if [ -z "$NETLIFY_API_TOKEN" ]; then
+            echo "Missing NETLIFY_API_TOKEN, cannot verify production deploy, not closing"
+            exit 0
+          fi
+
+          SITE=$(curl -sf -H "Authorization: Bearer ${NETLIFY_API_TOKEN}" \
+            "https://api.netlify.com/api/v1/sites/${SITE_ID}") || {
+            echo "Failed to reach Netlify API, not closing"
+            exit 0
+          }
+
+          DEPLOY_ID=$(echo "$SITE" | jq -r --arg sha "$HEAD_SHA" \
+            '.published_deploy | select(.context == "production" and .state == "ready" and .commit_ref == $sha) | .id // empty')
+          if [ -z "$DEPLOY_ID" ]; then
+            echo "Published deploy is not a ready production deploy of ${HEAD_SHA}, not closing"
+            exit 0
+          fi
+
+          ISSUE_NUMBER=$(gh api -X GET search/issues \
+            -f q="repo:${REPO} is:issue is:open in:title \"${TAG}\"" \
+            --jq '.items[0].number' 2>/dev/null || true)
+          if [ -z "$ISSUE_NUMBER" ] || [ "$ISSUE_NUMBER" = "null" ]; then
+            echo "No open ${TAG} issue to close"
+            exit 0
+          fi
+
+          gh api "repos/${REPO}/issues/${ISSUE_NUMBER}/comments" \
+            -f body="Resolved: the published Netlify production deploy \`${DEPLOY_ID}\` is ready and built main HEAD \`${HEAD_SHA}\` (verified by the scheduled freshness check). Closing this issue.
+
+          > Auto-closed by netlify-error-reporter."
+          gh api "repos/${REPO}/issues/${ISSUE_NUMBER}" -X PATCH -f state="closed"
+          echo "Closed resolved issue #${ISSUE_NUMBER}"
+
       - name: Open or update issue for stale deploy
         if: steps.freshness.outputs.stale == 'true'
         env:

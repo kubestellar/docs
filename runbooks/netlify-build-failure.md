@@ -93,7 +93,12 @@ run, see
    currently published deploy. Deploy-preview and branch-deploy successes
    (for example the preview of a fix PR) never close it, and if the check
    cannot be completed (missing `NETLIFY_API_TOKEN`, API error) the issue
-   stays open. If it is still open after a healthy production deploy, close
+   stays open. Because Netlify posts no commit status for production
+   deploys on `main`, the 6-hourly `check-deploy-freshness` job is a second
+   close trigger: it closes the issue when the site's published deploy is a
+   `ready` `production` deploy of the exact HEAD of `main`. Both paths need
+   the `NETLIFY_API_TOKEN` secret; without it the issue is never auto-closed.
+   If it is still open after a healthy production deploy, close
    it by hand with a comment noting the fixing commit.
 
 ## Escalation
