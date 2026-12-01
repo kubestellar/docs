@@ -76,5 +76,8 @@
     "homeButton": "返回首页",
     "docsButton": "查看文档",
     "requestedPath": "请求路径："
+  },
+  "footer": {
+    "trademark": "Copyright Kubestellar，LF Projects, LLC 的一个系列。有关网站使用条款、商标政策及其他项目政策，请参阅 <policies>lfprojects.org/policies/</policies>"
   }
 }

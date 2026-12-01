@@ -263,6 +263,20 @@ export default function Footer() {
             <p className="text-gray-400 text-xs sm:text-sm text-center">
               {t("copyright", { year: new Date().getFullYear() })}
             </p>
+            <p className="text-gray-400 text-xs sm:text-sm text-center">
+              {t.rich("trademark", {
+                policies: (chunks) => (
+                  <a
+                    href="https://lfprojects.org/policies/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white underline transition-colors"
+                  >
+                    {chunks}
+                  </a>
+                ),
+              })}
+            </p>
           </div>
         </div>
       </div>
