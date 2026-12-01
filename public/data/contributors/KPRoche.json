@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-11-30T22:13:47.662Z",
+  "generated_at": "2026-12-01T02:18:54.360Z",
   "total_issues_opened": 10,
   "total_prs_opened": 48,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -196,10 +196,6 @@
   },
   "activity_timeline": [
     {
-      "month": "2025-12",
-      "issue_count": 11
-    },
-    {
       "month": "2026-01",
       "issue_count": 7
     },
@@ -241,6 +237,10 @@
     },
     {
       "month": "2026-11",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-12",
       "issue_count": 0
     }
   ],
