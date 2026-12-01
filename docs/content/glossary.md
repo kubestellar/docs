@@ -13,32 +13,32 @@ This page breaks down core concepts across KubeStellar Core, KubeStellar Console
 
 ### Jump to Letter
 
-[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [K](#k) · [M](#m) · [O](#o) · [P](#p) · [S](#s) · [U](#u) · [V](#v) · [W](#w)
+[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [K](#k) · [M](#m) · [O](#o) · [P](#p) · [S](#s) · [V](#v) · [W](#w)
 
 ---
 
 ## A <a id="a"></a>
 
-### [A2A — Agent-to-Agent Orchestration](a2a/intro.md) <a id="a2a"></a>
+### [A2A — Agent-to-Agent Multi-Cluster Management](a2a/intro.md) <a id="a2a"></a>
 
-An autonomous multi-cluster agent orchestration protocol enabling AI coding and operations agents to discover Kubernetes resources across multiple clusters and coordinate complex workflows without human handoffs.
+An Agent-to-Agent (A2A) platform in the KubeStellar ecosystem providing both an MCP server and a CLI tool with an interactive agent mode for multi-cluster Kubernetes discovery, Helm deployments, and operations.
 
-* **Real-Life Analogy:** Air-traffic controllers at regional airports communicating over an automated radio channel to coordinate flight handoffs smoothly.
-* **Why It Matters:** Allows users to manage multi-cluster fleets through natural language commands rather than writing manual shell scripts.
+* **Real-Life Analogy:** Air-traffic controllers at regional airports communicating over a shared dispatch channel to coordinate flight handoffs smoothly.
+* **Why It Matters:** Allows users and AI assistants to manage multi-cluster fleets through natural language commands or scriptable CLI functions.
 
-### [ACMM — Advanced Cluster Management Module](console/acmm-dashboard.md) <a id="acmm"></a>
+### [ACMM — AI Codebase Maturity Model](console/acmm-dashboard.md) <a id="acmm"></a>
 
-A specialized Console monitoring card and dashboard that aggregates real-time fleet telemetry, quota compliance, and capacity utilization charts across all connected clusters.
+A five-level framework (L1 Assisted through L5 Self-Evolving) with 33 feedback loops—augmented in KubeStellar Console with criteria from `fullsend`, `agentic-engineering-framework`, and `claude-reflect`—that assesses how well any GitHub repository leverages AI-assisted development via the `/acmm` dashboard.
 
-* **Real-Life Analogy:** A hospital's central electrical board displaying power consumption and backup battery reserves across all wings on one screen.
-* **Why It Matters:** Gives operators instant visibility into cluster resource exhaustion without requiring manual cluster-by-cluster logins.
+* **Real-Life Analogy:** A structured training scorecard that rates a workshop across five capability stages, showing which quality checks are already in place and which to adopt next.
+* **Why It Matters:** Shows a repository's current AI maturity level, tracks the weekly balance of AI-generated versus human-authored contributions, inventories detected versus missing feedback loops, and prioritizes recommendations to reach the next level.
 
-### [AI Missions — Autonomous Remediation](console/ai-missions-setup.md) <a id="ai-missions"></a>
+### [AI Missions — AI-Guided Cluster Workflows](console/ai-missions-setup.md) <a id="ai-missions"></a>
 
-An automated troubleshooting and remediation workflow in KubeStellar Console that continuously detects cluster anomalies, pinpoints root causes, and generates executable multi-step repair playbooks.
+Interactive AI-assisted workflows in KubeStellar Console covering five mission types (`Troubleshoot`, `Analyze`, `Repair`, `Upgrade`, and `Deploy`) that inspect cluster state, identify root causes, and propose cluster actions for your explicit approval.
 
-* **Real-Life Analogy:** An automated roadside assistance unit that diagnoses an engine belt fault, retrieves the replacement part, and asks for your one-tap approval.
-* **Why It Matters:** Drastically reduces mean time to recovery (MTTR) during cluster outages by automating routine debugging steps.
+* **Real-Life Analogy:** An automated roadside assistance unit that diagnoses an engine belt fault, retrieves the replacement part, and asks for your one-tap approval before installing it.
+* **Why It Matters:** Reduces manual debugging and operational effort across clusters while ensuring the AI never applies changes without explicit user confirmation.
 
 ### [AppliedManifestWork — OCM Applied Resource](kubestellar/architecture.md) <a id="appliedmanifestwork"></a>
 
@@ -65,19 +65,19 @@ An internal compiled object created by the KubeStellar Controller Manager listin
 * **Real-Life Analogy:** A finalized shipping manifest listing carton IDs paired with specific truck license plates ready for departure.
 * **Why It Matters:** Serves as the concrete order used by transport controllers to deliver manifests to execution clusters.
 
-### [BindingPolicy — Multi-Cluster Placement Rule](kubestellar/control.md) <a id="bindingpolicy"></a>
+### [BindingPolicy — Multi-Cluster Placement Rule](kubestellar/binding.md) <a id="bindingpolicy"></a>
 
-A Kubernetes Custom Resource (CRD) (`bindingpolicies.kubestellar.io`) specifying which application workloads should be deployed to which target clusters based on cluster label selectors.
+A Kubernetes Custom Resource (CRD) (`bindingpolicies.control.kubestellar.io`) specifying which application workloads should be deployed to which target clusters based on cluster label selectors.
 
 * **Real-Life Analogy:** Fulfillment center routing rules — "All packages labeled 'Refrigerated' must automatically be placed in temperature-controlled trucks."
 * **Why It Matters:** Enables dynamic deployment — when a new cluster with matching labels is registered, workloads deploy to it automatically without manual commands.
 
-### [BindingPolicyResolution — Policy Evaluation Process](kubestellar/architecture.md) <a id="bindingpolicyresolution"></a>
+### [BindingPolicyResolver — Policy Evaluation Component](kubestellar/architecture.md) <a id="bindingpolicyresolver"></a>
 
-The controller reconciliation process that matches cluster inventory labels against policy rules to produce active bindings.
+An internal data structure in the Binding Controller used during reconciliation to track which `Binding` objects should exist by matching inventory objects and workload objects against active `BindingPolicy` rules.
 
 * **Real-Life Analogy:** An automated conveyor belt scanner reading barcodes on incoming boxes and flipping mechanical switches to slide each box into the correct loading bay.
-* **Why It Matters:** Dynamically adapts application routing whenever clusters join, leave, or change labels.
+* **Why It Matters:** Dynamically updates `Binding` objects whenever clusters or workloads are created, modified, or deleted.
 
 ---
 
@@ -85,14 +85,14 @@ The controller reconciliation process that matches cluster inventory labels agai
 
 ### [Claude Code Plugin — Anthropic CLI Agent Integration](kubestellar/claude-code.md) <a id="claude-code"></a>
 
-An MCP-based CLI plugin connecting Anthropic's Claude Code agent to KubeStellar for natural language multi-cluster deployments and troubleshooting.
+An MCP-based plugin and kubectl extension (`kubectl-claude`) connecting Anthropic's Claude Code agent to Kubernetes for natural-language multi-cluster queries, pod diagnostics, RBAC analysis, and security audits.
 
-* **Real-Life Analogy:** A licensed bilingual interpreter sitting next to a chief engineer, translating spoken English instructions into precise machine blueprints.
-* **Why It Matters:** Gives developers an AI pair-programmer that can directly inspect and fix multi-cluster issues from the terminal.
+* **Real-Life Analogy:** A licensed bilingual interpreter sitting next to a chief engineer, translating spoken English instructions into precise machine diagnostics.
+* **Why It Matters:** Gives developers an AI pair-programmer that can directly inspect, analyze, and diagnose multi-cluster issues from the terminal.
 
-### [clusteradm — OCM Administration CLI](kubestellar/pre-reqs.md) <a id="clusteradm"></a>
+### [clusteradm — OCM Administration CLI](kubestellar/wec-registration.md) <a id="clusteradm"></a>
 
-The CLI utility for Open Cluster Management (OCM) used to initialize hubs, generate join tokens, and register spoke clusters (WECs) with an ITS space.
+The CLI utility for Open Cluster Management (OCM) used to initialize hubs, generate join tokens, and register or accept spoke clusters (WECs) with an ITS space.
 
 * **Real-Life Analogy:** A corporate security officer's badge-issuing desk that verifies and registers new branch offices into the central directory.
 * **Why It Matters:** Required to establish the cluster inventory and communication channels in an ITS space.
@@ -111,12 +111,12 @@ A custom resource managed by KubeFlex representing a dedicated, virtual Kubernet
 * **Real-Life Analogy:** An independent virtual private office inside a co-working space that has its own reception desk and filing cabinet while sharing utilities.
 * **Why It Matters:** The underlying building block that powers KubeStellar's isolated WDS and ITS spaces.
 
-### [CustomTransform — Per-Cluster Manifest Mutation](kubestellar/transforming.md) <a id="customtransform"></a>
+### [CustomTransform — Workload Field Transformation](kubestellar/transforming.md) <a id="customtransform"></a>
 
-Rules enabling manifest modifications before delivery, allowing cluster-specific adjustments (such as storage classes or replica counts) without altering the source manifest.
+A KubeStellar custom resource (`control.kubestellar.io/v1alpha1`) defining WEC-independent manifest transformations—currently removing specified fields via JSONPath rules (such as `$.spec.suspend`)—before workload delivery.
 
-* **Real-Life Analogy:** A universal electrical travel adapter — the appliance stays the same, but the plug adapts to local socket standards automatically.
-* **Why It Matters:** Removes the burden of maintaining separate, near-identical YAML files for every cluster environment.
+* **Real-Life Analogy:** A pre-shipping inspection station that strips factory-only tags from every product box before dispatching it to regional warehouses.
+* **Why It Matters:** Lets operators remove environment-specific or conflicting fields cleanly without maintaining duplicate source YAML manifests.
 
 ---
 
@@ -136,30 +136,30 @@ The automated process of pushing desired application manifests from the central 
 * **Real-Life Analogy:** A restaurant franchise headquarters transmitting new seasonal recipes downstream to all local restaurant kitchens.
 * **Why It Matters:** The primary delivery mechanism that keeps all your remote clusters synchronized with the desired state.
 
-### [Drasi Integration — Continuous Change Detection](console/drasi-dashboard.md) <a id="drasi"></a>
+### [Drasi Integration — Reactive Data Pipelines](console/drasi-dashboard.md) <a id="drasi"></a>
 
-A continuous change-detection system integrated into KubeStellar Console for tracking event streams and real-time state changes across multi-cluster environments.
+Integration in KubeStellar Console (`/drasi`) with Drasi—a CNCF Sandbox project for continuous, event-driven queries over changing data—providing visualization, CRUD management, and live SSE streaming across Sources, Continuous Queries, and Reactions.
 
-* **Real-Life Analogy:** An intelligent motion-sensor security alarm that stays completely silent during normal operations, but instantly chimes the second an unexpected door is opened.
-* **Why It Matters:** Delivers instant reactive updates to the Console without constant, resource-heavy polling loops.
+* **Real-Life Analogy:** An intelligent motion-sensor security panel that watches incoming sensor feeds, evaluates continuous rules, and triggers instant alerts the moment a condition changes.
+* **Why It Matters:** Delivers real-time reactive pipeline visibility and event streaming in the Console without polling loops.
 
-### [Drift Detection — State Discrepancy Monitoring](console/security-model.md) <a id="drift-detection"></a>
+### [Drift Detection — GitOps Configuration Drift](kubestellar-mcp/commands/gitops-drift.md) <a id="drift-detection"></a>
 
-Continuous background monitoring that detects any divergence between the defined manifest in WDS and the live state running on remote clusters.
+Comparison of Git repository manifests against live cluster state via the `detect_drift` MCP tool to identify missing or modified resources and field-level differences.
 
-* **Real-Life Analogy:** A quality auditor checking retail store shelves against the corporate planogram to catch unauthorized local changes.
-* **Why It Matters:** Prevents unauthorized modifications and configuration drift across distributed environments.
+* **Real-Life Analogy:** A quality auditor checking retail store shelves against the corporate planogram to catch missing items or unauthorized local changes.
+* **Why It Matters:** Surfaces configuration discrepancies between your Git source of truth and running clusters before they cause outages.
 
 ---
 
 ## E <a id="e"></a>
 
-### [Edge Cluster — Remote Offline-Capable Cluster](kubestellar/architecture.md) <a id="edge-cluster"></a>
+### [Edge Cluster — Remote Resource-Constrained Cluster](kubestellar/wec.md) <a id="edge-cluster"></a>
 
-A small-footprint Kubernetes cluster located physically close to data sources (e.g., factories, cell towers, retail stores) with intermittent network connectivity.
+A Kubernetes cluster (such as a lightweight MicroShift deployment) located at remote or resource-constrained edge sites, registered as a WEC and targeted via labels such as `location-group=edge`.
 
-* **Real-Life Analogy:** A self-checkout register in a rural grocery store that keeps scanning items and printing receipts even when the main internet line is temporarily cut.
-* **Why It Matters:** KubeStellar's asynchronous transport natively supports edge clusters without requiring uninterrupted connectivity.
+* **Real-Life Analogy:** A compact branch kiosk at a remote retail site — sized to run on limited local hardware while still managed as part of a centrally coordinated store fleet.
+* **Why It Matters:** Allows KubeStellar to target and manage lightweight clusters at edge locations alongside cloud and data-center WECs using standard cluster labels.
 
 ---
 
@@ -176,12 +176,12 @@ The operational practice of deploying, configuring, and monitoring dozens or hun
 
 ## G <a id="g"></a>
 
-### [GVRC Discovery — Group-Version-Resource-Cluster](a2a/intro.md) <a id="gvrc"></a>
+### [GVRC Discovery — Groups, Versions, Resources, and Categories](a2a/intro.md) <a id="gvrc"></a>
 
-The discovery mechanism used by KubeStellar A2A agents to resolve Kubernetes API types across multiple clusters simultaneously.
+The API resource discovery mechanism used by KubeStellar A2A (`gvrc_discovery`) to resolve Kubernetes API Groups, Versions, Resources, and Categories across an entire multi-cluster topology.
 
-* **Real-Life Analogy:** A universal electronic directory at the United Nations that automatically looks up official titles and departments across 190 member nations.
-* **Why It Matters:** Enables AI agents to find custom resources dynamically without hardcoding schema names.
+* **Real-Life Analogy:** A universal directory at an international organization that looks up every department's division, edition, resource type, and category across all member offices.
+* **Why It Matters:** Enables AI agents and CLI workflows to discover standard and custom Kubernetes API resources dynamically across clusters without hardcoding schemas.
 
 ---
 
@@ -209,12 +209,12 @@ A dedicated control space that tracks registered clusters, evaluates inventory, 
 
 ## K <a id="k"></a>
 
-### [KAgenti — Multi-LLM Provider Layer](console/kagenti-llm-provider-setup.md) <a id="kagenti"></a>
+### [Kagenti — In-Cluster AI Agent Platform](console/kagenti-llm-provider-setup.md) <a id="kagenti"></a>
 
-An LLM provider abstraction layer in KubeStellar Console allowing connection to private and public AI inference endpoints.
+An in-cluster AI agent backend (`kagenti-backend`) that KubeStellar Console discovers and connects to via its AI Agents dashboard, supporting hosted LLM providers (Google Gemini, Anthropic Claude, and OpenAI) configured through `LLM_PROVIDER` and the `kagenti-llm-secrets` Kubernetes Secret.
 
-* **Real-Life Analogy:** A universal payment terminal that accepts Visa, Mastercard, or local bank cards without changing card readers.
-* **Why It Matters:** Enables users to swap between OpenAI, Claude, Gemini, or local models without rewriting code.
+* **Real-Life Analogy:** An on-site specialist team stationed inside each regional office that connects to whichever approved external advisor you configure in the office directory.
+* **Why It Matters:** Brings cluster-native AI agent orchestration into KubeStellar Console while keeping LLM provider credentials managed inside Kubernetes Secrets.
 
 ### [kc-agent — Kubeconfig Bridge Daemon](console/architecture.md) <a id="kc-agent"></a>
 
@@ -251,12 +251,12 @@ The Model Context Protocol plugin suite (`kubestellar-ops` and `kubestellar-depl
 * **Real-Life Analogy:** A universal diagnostic cable that allows any computer to plug directly into an engine's internal sensor computer.
 * **Why It Matters:** Connects AI agents like Claude Code directly to KubeStellar operations safely.
 
-### [KubeVirt Support — Virtual Machine Management](kubestellar/architecture.md) <a id="kubevirt"></a>
+### [KubeVirt Integration — VM-Based Data Plane Isolation](kubeflex/multi-tenancy.md) <a id="kubevirt"></a>
 
-KubeStellar capability to distribute and manage virtual machines running via KubeVirt alongside containerized workloads across multi-cluster environments.
+KubeFlex's integration with KubeVirt (for example via the `kubevirt-nodes` `PostCreateHook`) to provision dedicated virtual-machine worker nodes as an isolated data plane for tenant control planes.
 
-* **Real-Life Analogy:** A freight carrier engineered to transport standard shipping containers and antique crated automobiles on the exact same ship deck.
-* **Why It Matters:** Enables hybrid modernization without needing separate tools for legacy VMs and modern containers.
+* **Real-Life Analogy:** A shared office building that gives high-security tenants their own dedicated, locked annex floor with separate compute walls rather than shared cubicles.
+* **Why It Matters:** Provides strong tenant isolation and dedicated compute resources at the data-plane layer while KubeFlex manages the control plane.
 
 ---
 
@@ -283,19 +283,19 @@ An Open Cluster Management resource created in the mailbox namespace packaging K
 * **Real-Life Analogy:** A sealed, tamper-evident courier envelope containing the blueprints and assembly instructions for a local machine.
 * **Why It Matters:** Bundles individual Kubernetes YAML manifests into an atomic unit for reliable transmission.
 
-### [Model Context Protocol (MCP)](kubestellar-mcp/index.md) <a id="mcp"></a>
+### [Model Context Protocol (MCP)](console/architecture.md) <a id="mcp"></a>
 
-An open standard communication protocol that allows AI assistants (Claude, Cursor, Gemini) to call tools and retrieve cluster telemetry safely.
+A standard protocol for calling external tools that allows MCP-compatible AI coding agents (such as Claude Code, GitHub Copilot, Cursor, and Gemini CLI) and the Console Backend to invoke Kubernetes operations consistently.
 
-* **Real-Life Analogy:** Standard electrical wall sockets — ensuring any appliance can plug in and draw power without custom rewiring.
-* **Why It Matters:** Powers the AI capabilities of both the KubeStellar Console and external AI agents.
+* **Real-Life Analogy:** Standard electrical wall sockets — ensuring any compatible device can plug in and interact using the same interface without custom wiring.
+* **Why It Matters:** Powers the tool execution layer shared by KubeStellar Console's MCP Bridge and external AI coding agents.
 
 ### [MCP Bridge — Console In-Process Tool Host](console/architecture.md) <a id="mcp-bridge"></a>
 
-The in-process server inside the KubeStellar Console binary that runs `kubestellar-ops` and `kubestellar-deploy` tools over HTTP/MCP.
+A child process spawned by the KubeStellar Console binary at startup that hosts the `kubestellar-ops` and `kubestellar-deploy` MCP servers in-process and exposes them over HTTP/MCP so the Backend can query cluster state.
 
-* **Real-Life Analogy:** An internal voltage transformer built into an appliance converting wall current into delicate chip power.
-* **Why It Matters:** Allows the Console backend to query cluster state using the exact same tools that AI agents use.
+* **Real-Life Analogy:** An internal voltage transformer built into an appliance converting wall current into the exact power needed by internal components.
+* **Why It Matters:** Allows the Console Backend to query cluster state through the exact same tool implementations that AI coding agents use.
 
 ### [Multi-WEC Aggregated Status — Cross-Cluster Rollup](kubestellar/multi-wec-aggregated-status.md) <a id="multi-wec-aggregated-status"></a>
 
@@ -329,12 +329,12 @@ An add-on controller and agent that extracts pod execution statuses from WECs an
 * **Real-Life Analogy:** A field reporter stationed at a regional news desk filing nightly dispatches back to the capital headquarters.
 * **Why It Matters:** Provides feedback so the management cluster knows whether containers are healthy.
 
-### [OpenZiti Network Mesh — Zero-Trust Cluster Overlay](kubestellar/architecture.md) <a id="openziti"></a>
+### [OpenZiti — Zero-Trust Overlay Networking](community/partners/openziti.md) <a id="openziti"></a>
 
-A programmable Zero Trust network overlay supported by KubeStellar to connect clusters securely across diverse clouds without public IP exposure or VPNs.
+An open-source zero-trust overlay networking platform (`ziti-host` and `ziti-edge-tunnel` tunnelers) covered in an actively developing KubeStellar partner integration guide for connecting the control plane to firewalled or privately networked edge clusters without public IPs or VPNs, and distributing OpenZiti identity `Secret`s via `BindingPolicy`.
 
-* **Real-Life Analogy:** A private, cloaked subterranean tunnel connecting bank branches across town, completely hidden from street traffic.
-* **Why It Matters:** Connects edge clusters behind strict firewalls without open ports.
+* **Real-Life Analogy:** A private, identity-authenticated subterranean tunnel connecting branch offices across town, invisible to public street traffic.
+* **Why It Matters:** Aims to let KubeStellar reach and orchestrate edge clusters behind strict firewalls without exposing public endpoints or opening inbound ports.
 
 ---
 
@@ -354,12 +354,12 @@ The asynchronous delivery pattern where management clusters and execution cluste
 * **Real-Life Analogy:** Dropping outgoing envelopes into a roadside mailbox for couriers to collect rather than driving to each recipient's house.
 * **Why It Matters:** Prevents cluster network hiccups from freezing the central management plane.
 
-### [PostCreateHook — Automated Space Initialization Hook](kubeflex/architecture.md) <a id="postcreatehook"></a>
+### [PostCreateHook — Automated Space Initialization Hook](kubestellar/packaging.md) <a id="postcreatehook"></a>
 
-A KubeFlex hook executed automatically after a new virtual control plane is created to install initial CRDs, charts, and controllers.
+A cluster-scoped KubeFlex hook executed automatically after a `ControlPlane` is created to run initialization Jobs, start controllers, or install Helm charts (such as initializing OCM and installing the OCM Status Addon on an ITS, or deploying KubeStellar controllers for a WDS).
 
-* **Real-Life Analogy:** A smart-home welcome sequence that automatically turns on the refrigerator, sets AC, and unlocks doors when a new tenant arrives.
-* **Why It Matters:** Fully automates the bootstrapping of WDS and ITS spaces.
+* **Real-Life Analogy:** A smart-home welcome sequence that automatically turns on utilities and configures appliances when a new suite is provisioned.
+* **Why It Matters:** Automates the bootstrapping of WDS and ITS control planes without manual post-creation setup.
 
 ---
 
@@ -381,43 +381,32 @@ A KubeStellar custom resource defining which specific fields from workloads runn
 
 ---
 
-## U <a id="u"></a>
-
-### [Upsync — Status Upward Reporting](kubestellar/combined-status.md) <a id="upsync"></a>
-
-The upward transmission of live pod health, container execution statuses, and errors from remote clusters back to the central WDS.
-
-* **Real-Life Analogy:** Regional retail store managers uploading their daily sales reports and equipment health logs back to headquarters every evening.
-* **Why It Matters:** Gives operators centralized visibility to know if an application is running smoothly or failing across remote clusters without logging in manually.
-
----
-
 ## V <a id="v"></a>
 
-### [vcluster — Virtual Kubernetes Cluster](console/vcluster-setup.md) <a id="vcluster"></a>
+### [vcluster — Virtual Kubernetes Cluster](kubeflex/architecture.md) <a id="vcluster"></a>
 
-A fully functional virtual Kubernetes cluster running inside a regular Kubernetes namespace, used within KubeFlex hosting environments for lightweight control planes.
+A virtual Kubernetes cluster (based on the vCluster project) running on a KubeFlex hosting cluster with an embedded etcd backend, used for lightweight control planes such as an ITS.
 
-* **Real-Life Analogy:** A flight simulator cockpit inside an airplane hangar — you get the authentic cockpit controls without needing another runway.
-* **Why It Matters:** Powers cost-effective local and production hosting of KubeStellar spaces.
+* **Real-Life Analogy:** A flight simulator cockpit inside an airplane hangar — you get authentic controls without needing another runway.
+* **Why It Matters:** Allows KubeFlex to run isolated control planes on shared hosting cluster infrastructure.
 
 ---
 
 ## W <a id="w"></a>
 
-### [wantSingletonReportedState — Single Cluster Pass-Through Rule](kubestellar/binding.md) <a id="wantsingletonreportedstate"></a>
+### [wantSingletonReportedState — Single Cluster Pass-Through Rule](kubestellar/combined-status.md) <a id="wantsingletonreportedstate"></a>
 
-A configuration field in a `BindingPolicy` specifying that if a workload is deployed to exactly one cluster, that cluster's full status should be copied directly into the WDS object's status.
+A boolean field in a `BindingPolicy` downsync clause specifying that when a workload object is distributed to a qualified WEC set of size 1, that WEC's `.status` section should be propagated directly into the `.status` of the object in the WDS.
 
 * **Real-Life Analogy:** A live video feed from a solitary satellite — because there is only one camera, you stream it directly to the monitor without merging.
-* **Why It Matters:** Makes single-cluster test deployments behave identically to native vanilla Kubernetes.
+* **Why It Matters:** Makes single-cluster deployments behave like standard Kubernetes when inspecting workload `.status` in the WDS.
 
 ### [WDS — Workload Description Space](kubestellar/wds.md) <a id="wds"></a>
 
-A central staging notepad where developers author and store application definitions (deployments, services) in standard Kubernetes YAML without worrying about target servers.
+A Kubernetes API server and storage space where users author and store native workload definitions, control objects (`BindingPolicy`, `Binding`, `StatusCollector`, `CombinedStatus`, and `CustomTransform`), and returned workload status.
 
 * **Real-Life Analogy:** An architect's master drafting table — this is where the blueprint is designed once, before being copied to individual construction sites.
-* **Why It Matters:** Eliminates the tedious task of manually logging into 50 different clusters to paste the same configuration 50 times.
+* **Why It Matters:** Eliminates the tedious task of manually logging into dozens of clusters to apply and manage the same configuration repeatedly.
 
 ### [WEC — Workload Execution Cluster](kubestellar/wec.md) <a id="wec"></a>
 
