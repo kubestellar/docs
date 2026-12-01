@@ -9,10 +9,12 @@ hours) and manually-dispatched run of that workflow.
 
 ## Failure signal
 
-The step has a 20-minute timeout and `continue-on-error: true`, so the
-leaderboard can still update when profile generation fails. The workflow
-opens or comments on a `[contributor-profiles-failure]` issue using the
-step outcome. Failed runs do not stage contributor profile changes.
+The generator is killed after 18 minutes (the step's 20-minute timeout is a
+backstop) and the step has `continue-on-error: true`, so the leaderboard can
+still update when profile generation fails. The workflow opens or comments on
+a `[contributor-profiles-failure]` issue using the step outcome. When the step
+fails, the commit step discards any profile files it wrote instead of staging
+them.
 
 ## Investigating a contributor-profiles failure
 
