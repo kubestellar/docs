@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T06:18:37.225Z",
-  "git_hash": "db093d6",
+  "generated_at": "2026-12-01T10:10:30.649Z",
+  "git_hash": "8984d88",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-14",
@@ -20,12 +20,12 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6369500,
+      "total_points": 6369600,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
         "bug_issues": 748,
-        "feature_issues": 1559,
+        "feature_issues": 1560,
         "other_issues": 2189,
         "prs_opened": 8996,
         "prs_merged": 8161
@@ -40,12 +40,12 @@
         65,
         122,
         61,
-        55,
-        37,
+        56,
+        39,
         6,
-        1
+        2
       ],
-      "recent_activity_score": 187.95,
+      "recent_activity_score": 190.71,
       "rank": 1
     },
     {
@@ -410,6 +410,36 @@
       "rank": 13
     },
     {
+      "login": "Karibhou",
+      "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
+      "total_points": 44400,
+      "level": "Commander",
+      "level_rank": 5,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 97,
+        "prs_merged": 50
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        210,
+        9,
+        56,
+        206,
+        103,
+        43,
+        6,
+        3
+      ],
+      "recent_activity_score": 229.66,
+      "rank": 14
+    },
+    {
       "login": "KPRoche",
       "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
       "total_points": 44300,
@@ -437,7 +467,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 14
+      "rank": 15
     },
     {
       "login": "ghanshyam2005singh",
@@ -467,36 +497,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 15
-    },
-    {
-      "login": "Karibhou",
-      "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
-      "total_points": 43200,
-      "level": "Commander",
-      "level_rank": 5,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 96,
-        "prs_merged": 48
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        210,
-        9,
-        56,
-        206,
-        103,
-        38,
-        6,
-        2
-      ],
-      "recent_activity_score": 225.51,
       "rank": 16
     },
     {
@@ -4152,11 +4152,11 @@
         0,
         0,
         0,
-        2,
+        3,
         0,
         0
       ],
-      "recent_activity_score": 1.26,
+      "recent_activity_score": 1.89,
       "rank": 138
     },
     {

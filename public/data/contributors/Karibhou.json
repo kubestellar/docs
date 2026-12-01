@@ -1,19 +1,19 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-01T06:22:47.905Z",
+  "generated_at": "2026-12-01T10:15:02.566Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 11,
+  "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
-  "total_points": 43200,
+  "total_points": 44400,
   "level": "Commander",
   "level_rank": 5,
-  "rank": 16,
+  "rank": 14,
   "cadence": {
-    "avg_per_week": 0.9,
-    "avg_per_day": 0.27,
+    "avg_per_week": 1,
+    "avg_per_day": 0.26,
     "by_day_of_week": [
       5,
-      0,
+      1,
       2,
       0,
       2,
@@ -27,7 +27,7 @@
       0,
       1,
       0,
-      1,
+      2,
       0,
       0,
       0,
@@ -46,28 +46,28 @@
       2,
       1
     ],
-    "current_streak_weeks": 1,
-    "longest_streak_weeks": 1,
+    "current_streak_weeks": 2,
+    "longest_streak_weeks": 2,
     "trend": "ramping_up",
     "first_issue_at": "2026-10-16T18:32:00.000Z",
-    "last_issue_at": "2026-11-25T22:31:55.000Z"
+    "last_issue_at": "2026-12-01T06:28:11.000Z"
   },
   "topics": [
     {
       "name": "omp, hive, 🐝",
-      "issue_count": 6,
+      "issue_count": 7,
       "recent_issue": {
-        "title": "fix: generate contributor profiles with cursor pagination",
-        "url": "https://github.com/kubestellar/docs/pull/7655",
-        "created_at": "2026-11-25T22:31:55Z"
+        "title": "fix: refresh registry timestamp",
+        "url": "https://github.com/kubestellar/console-marketplace/pull/1069",
+        "created_at": "2026-12-01T06:28:11Z"
       },
       "repos": [
-        "docs",
+        "console-marketplace",
         "console-kb",
-        "console-marketplace"
+        "docs"
       ],
       "open_count": 1,
-      "closed_count": 5
+      "closed_count": 6
     },
     {
       "name": "shellcheck, actionlint, script",
@@ -222,7 +222,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 0
+      "issue_count": 1
     }
   ],
   "repo_breakdown": [
@@ -235,20 +235,20 @@
       "prs_merged": 5
     },
     {
+      "repo": "console-marketplace",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 3,
+      "prs_merged": 3
+    },
+    {
       "repo": "docs",
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 3,
       "prs_merged": 1
-    },
-    {
-      "repo": "console-marketplace",
-      "bug_issues": 0,
-      "feature_issues": 0,
-      "other_issues": 0,
-      "prs_opened": 2,
-      "prs_merged": 2
     }
   ]
 }

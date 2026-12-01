@@ -1,19 +1,19 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-01T06:22:47.509Z",
-  "total_issues_opened": 644,
+  "generated_at": "2026-12-01T10:15:02.367Z",
+  "total_issues_opened": 645,
   "total_prs_opened": 2862,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6369500,
+  "total_points": 6369600,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 19.3,
-    "avg_per_day": 7.43,
+    "avg_per_week": 19.4,
+    "avg_per_day": 7.4,
     "by_day_of_week": [
       326,
-      599,
+      600,
       772,
       564,
       546,
@@ -27,7 +27,7 @@
       55,
       38,
       128,
-      1560,
+      1561,
       284,
       54,
       8,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 48,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-11-29T05:15:34.000Z"
+    "last_issue_at": "2026-12-01T06:26:09.000Z"
   },
   "topics": [
     {
@@ -96,6 +96,20 @@
       "closed_count": 14
     },
     {
+      "name": "registry, warning, updatedat",
+      "issue_count": 5,
+      "recent_issue": {
+        "title": "[Auto-QA] Registry Staleness: 0 error(s), 1 warning(s)",
+        "url": "https://github.com/kubestellar/console-marketplace/issues/1068",
+        "created_at": "2026-12-01T06:26:09Z"
+      },
+      "repos": [
+        "console-marketplace"
+      ],
+      "open_count": 0,
+      "closed_count": 5
+    },
+    {
       "name": "filter, checkout, ci",
       "issue_count": 5,
       "recent_issue": {
@@ -110,20 +124,6 @@
       ],
       "open_count": 0,
       "closed_count": 5
-    },
-    {
-      "name": "registry, warning, qa",
-      "issue_count": 4,
-      "recent_issue": {
-        "title": "[Auto-QA] Registry Staleness: 0 error(s), 1 warning(s)",
-        "url": "https://github.com/kubestellar/console-marketplace/issues/1032",
-        "created_at": "2026-10-31T06:15:43Z"
-      },
-      "repos": [
-        "console-marketplace"
-      ],
-      "open_count": 0,
-      "closed_count": 4
     },
     {
       "name": "hive, redirect, doc",
@@ -785,20 +785,6 @@
       ],
       "open_count": 0,
       "closed_count": 1
-    },
-    {
-      "name": "nodejs, 24.17, premature",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "🌱 backstage: NodeJS 24.17 CVE-2026-48931 fix affecting node-fetch - Premature close error",
-        "url": "https://github.com/kubestellar/console-kb/pull/3019",
-        "created_at": "2026-08-26T06:12:06Z"
-      },
-      "repos": [
-        "console-kb"
-      ],
-      "open_count": 0,
-      "closed_count": 1
     }
   ],
   "suggestions": {
@@ -890,7 +876,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 0
+      "issue_count": 1
     }
   ],
   "repo_breakdown": [
@@ -913,7 +899,7 @@
     {
       "repo": "console-marketplace",
       "bug_issues": 11,
-      "feature_issues": 15,
+      "feature_issues": 16,
       "other_issues": 145,
       "prs_opened": 96,
       "prs_merged": 88
