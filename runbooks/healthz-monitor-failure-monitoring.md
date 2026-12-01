@@ -12,11 +12,9 @@ opening/closing a `[production-outage]` issue based on the result.
 Unlike `stale.yml`, `run-all-maintainer-audits.yml`,
 `generate-leaderboard.yml`, and every other scheduled workflow in this
 repo, `healthz-monitor.yml` previously had no `if: failure()` step of its
-own. If the job itself failed outright — a `checkout` failure, a
-malformed `.github/state/healthz-monitor-status.json` breaking the
-`jq -r` parse, a `gh api` call erroring instead of returning an empty
-result, or the "Commit and push status if changed" step exhausting all 5
-retries and hitting its trailing `exit 1` — the run would end with a red
+own. If the job itself failed outright (for example a malformed state
+file breaking the `jq -r` parse, or a `gh api` call erroring instead of
+returning an empty result), the run would end with a red
 X and nothing would alert a maintainer. Because this workflow **is** the
 alerting mechanism for the production readiness SLO, a silent failure
 here is more severe than the equivalent gap in a cosmetic scheduled job:
@@ -31,14 +29,55 @@ the pattern used by the repo's other scheduled workflows. Applied in
 [#7288](https://github.com/kubestellar/docs/pull/7288), closing
 [#7284](https://github.com/kubestellar/docs/issues/7284).
 
-A second, narrower failure mode remains worth noting: if the "Commit and
-push status if changed" step fails after persisting `STATE_FILE` locally
-but before the push succeeds, the next run's `git pull --rebase` may
-still reconcile the state, but a maintainer has no visibility into how
-many consecutive 15-minute cycles were affected without checking the
-Actions tab directly (the new self-failure alert does cover this case
-too, since that step's trailing `exit 1` now triggers it — but the
-state-file history itself is still not surfaced beyond the alert issue).
+A second, narrower failure mode remains worth noting: if the "Save check
+result for the next run" step cannot reach the Actions cache service,
+`actions/cache/save` logs a warning and the run still ends green. The next
+run then restores an older state (or none at all) and its
+consecutive-failure comparison may be off by one cycle. No alert fires for
+this case, so check the step's log if a `[production-outage]` alert seems
+to have arrived one check late or early.
+
+## Where the consecutive-failure state lives
+
+The workflow needs the previous check's result to tell a first failure
+from a second consecutive one. That state is a small JSON document
+(`{"status": "healthy"|"unhealthy", "checked_at": "<UTC timestamp>"}`)
+stored in the **GitHub Actions cache**, not in the repository. Nothing is
+committed to `main`. (It used to be committed to `main` every 15 minutes
+as `.github/state/healthz-monitor-status.json`, which started a Netlify
+production build each time.)
+
+- Each run saves its result under a unique key,
+  `healthz-monitor-state-<run_id>-<run_attempt>`.
+- The next run restores the most recently created cache whose key starts
+  with `healthz-monitor-state-`. The "Determine consecutive-failure count"
+  step logs which key it restored and its contents.
+- Caches are immutable per key and GitHub evicts any cache not used for
+  7 days, so old entries clean themselves up.
+- A cache miss (first run, eviction, or a reset) is treated exactly like
+  the old missing state file: the previous status is `unknown`, so a
+  single failed check records `unhealthy` without alerting, and an
+  unreachable site still alerts immediately.
+
+To inspect the stored state:
+
+```bash
+gh cache list --repo kubestellar/docs --key healthz-monitor-state- --sort created_at --order desc --limit 5
+```
+
+To reset it (for example after a false `unhealthy` that should not count
+toward the next alert), delete the matching caches. The next run then
+starts from `unknown`. Delete all of them, not just the newest, or the
+next run restores the next-newest one:
+
+```bash
+gh cache list --repo kubestellar/docs --key healthz-monitor-state- --limit 1000 --json id --jq '.[].id' \
+  | xargs -n1 gh cache delete --repo kubestellar/docs
+```
+
+Deleting caches needs a token with `actions: write` on the repository
+(a maintainer's own `gh` login is enough). You can also delete them from
+the repository's Actions tab under "Caches".
 
 ## Detecting a silent failure manually
 
@@ -57,10 +96,10 @@ coverage independently:
    missed for that cycle (if the probe step itself never ran) or whether
    only the state-persistence step failed (probe result still valid, but
    not recorded for the next run's consecutive-failure comparison).
-3. Check `.github/state/healthz-monitor-status.json` on `main` for its
-   `checked_at` timestamp — if it is more than ~30 minutes old, the
-   commit-back step has not succeeded recently even if probes are still
-   running.
+3. Check the newest `healthz-monitor-state-` cache (see "Where the
+   consecutive-failure state lives" above) for its creation time. If it
+   is more than ~30 minutes old, the "Save check result for the next run"
+   step has not succeeded recently even if probes are still running.
 4. If a stalled/failed run is confirmed, re-run it manually via
    `workflow_dispatch` (Actions tab → "Docs Site Health Monitor" → "Run
    workflow"), and separately verify production health directly:
