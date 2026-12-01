@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T02:14:44.142Z",
-  "git_hash": "5d3ca81",
+  "generated_at": "2026-12-01T06:18:37.225Z",
+  "git_hash": "db093d6",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-14",
@@ -40,12 +40,12 @@
         65,
         122,
         61,
-        53,
-        34,
+        55,
+        37,
         6,
         1
       ],
-      "recent_activity_score": 185.06,
+      "recent_activity_score": 187.95,
       "rank": 1
     },
     {
@@ -472,7 +472,7 @@
     {
       "login": "Karibhou",
       "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
-      "total_points": 42200,
+      "total_points": 43200,
       "level": "Commander",
       "level_rank": 5,
       "breakdown": {
@@ -480,7 +480,7 @@
         "feature_issues": 0,
         "other_issues": 0,
         "prs_opened": 96,
-        "prs_merged": 46
+        "prs_merged": 48
       },
       "weekly_activity": [
         0,
@@ -491,12 +491,12 @@
         9,
         56,
         206,
-        99,
-        34,
-        5,
+        103,
+        38,
+        6,
         2
       ],
-      "recent_activity_score": 220.2,
+      "recent_activity_score": 225.51,
       "rank": 16
     },
     {
