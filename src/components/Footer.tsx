@@ -258,7 +258,7 @@ export default function Footer() {
 
         {/* Divider and bottom section */}
         <div className="border-t border-gray-800 pt-4 sm:pt-6 md:pt-8">
-          <div className="flex flex-col md:flex-row justify-center items-center gap-3 sm:gap-4">
+          <div className="flex flex-col justify-center items-center gap-3 sm:gap-4">
             {/* Copyright */}
             <p className="text-gray-400 text-xs sm:text-sm text-center">
               {t("copyright", { year: new Date().getFullYear() })}
