@@ -12,11 +12,16 @@ name: Docs Site Health Monitor
 # (state was lost and did not recover within the next 15-minute check), or
 # any single check that cannot reach the site at all (network/DNS/TLS
 # failure). Since a schedule-triggered workflow has no memory of the
-# previous run, the last check's outcome is persisted to
-# .github/state/healthz-monitor-status.json and committed back to main
-# (same commit-the-result pattern used by generate-leaderboard.yml /
-# generate-acmm-history.yml), so this job can tell a first failure from a
-# second consecutive one.
+# previous run, the last check's outcome is persisted in the GitHub Actions
+# cache (never committed to the repo), so this job can tell a first failure
+# from a second consecutive one. Each run saves its result under a unique
+# key (healthz-monitor-state-<run_id>-<run_attempt>) and the next run
+# restores the most recently created cache matching the
+# healthz-monitor-state- prefix. Caches are immutable per key and are
+# evicted after 7 days unused, which is fine at a 15-minute cadence. A
+# cache miss (first run, eviction, or a manual reset) behaves exactly like
+# a missing state file: the previous status is treated as "unknown". See
+# runbooks/healthz-monitor-failure-monitoring.md for how to reset it.
 
 on:
   schedule:
@@ -28,7 +33,10 @@ permissions: read-all
 env:
   HEALTHZ_URL: https://kubestellar-docs.netlify.app/api/healthz
   ALERT_TAG: "[production-outage]"
-  STATE_FILE: .github/state/healthz-monitor-status.json
+  # Lives in the workspace only for the duration of a run; carried between
+  # runs by actions/cache, never committed.
+  STATE_FILE: .healthz-monitor-state/status.json
+  STATE_CACHE_PREFIX: healthz-monitor-state-
 
 jobs:
   check-healthz:
@@ -36,12 +44,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
       issues: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Restore previous check result
+        id: restore-state
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          fetch-depth: 1
+          path: ${{ env.STATE_FILE }}
+          # Never an exact hit (keys are unique per run); restore-keys picks
+          # the most recently created cache with this prefix.
+          key: ${{ env.STATE_CACHE_PREFIX }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ env.STATE_CACHE_PREFIX }}
 
       - name: Query /api/healthz
         id: probe
@@ -76,8 +91,13 @@ jobs:
         run: |
           PREV_STATUS="unknown"
           if [ -f "${STATE_FILE}" ]; then
+            echo "Restored state from cache key '${{ steps.restore-state.outputs.cache-matched-key }}':"
+            cat "${STATE_FILE}"
             PREV_STATUS=$(jq -r '.status // "unknown"' "${STATE_FILE}")
+          else
+            echo "No previous state in cache; treating previous status as unknown"
           fi
+          echo "Previous status: ${PREV_STATUS}"
           echo "prev_status=${PREV_STATUS}" >> "$GITHUB_OUTPUT"
 
           if [ "${{ steps.probe.outputs.healthy }}" = "true" ]; then
@@ -183,26 +203,12 @@ jobs:
           jq -n --arg status "$STATUS" --arg checked_at "$TIMESTAMP" \
             '{status: $status, checked_at: $checked_at}' > "${STATE_FILE}"
 
-      - name: Commit and push status if changed
+      - name: Save check result for the next run
         if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "${STATE_FILE}"
-          git diff --cached --quiet && echo "No status change" && exit 0
-          git commit -m "chore: update healthz-monitor status"
-          MAX_RETRIES=5
-          RETRY_DELAY_SECONDS=3
-          for i in $(seq 1 $MAX_RETRIES); do
-            if git pull --rebase origin main && git push; then
-              echo "Push succeeded on attempt $i"
-              exit 0
-            fi
-            echo "Push attempt $i/$MAX_RETRIES failed, retrying in ${RETRY_DELAY_SECONDS}s..."
-            sleep "$RETRY_DELAY_SECONDS"
-          done
-          echo "All $MAX_RETRIES push attempts failed"
-          exit 1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STATE_FILE }}
+          key: ${{ env.STATE_CACHE_PREFIX }}${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Create issue on monitor failure
         if: failure()
