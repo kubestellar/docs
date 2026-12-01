@@ -8,7 +8,13 @@
   ignore = "/bin/bash scripts/netlify-ignore.sh"
 
 [build.environment]
-  NODE_VERSION = "22.11.0"
+  # Track the latest Node 22 LTS release, matching the node-version: "22"
+  # used by the GitHub workflows. Do not pin an old patch release: Node
+  # 22.11 cannot require() ES modules unflagged (that landed in 22.12), and
+  # current dependencies need at least ^22.13 (eslint 10) and ^22.22.2
+  # (lockfile engine ranges). A 22.11.0 pin broke every Netlify build from
+  # 2026-11-09 onwards (kubestellar/docs#7614).
+  NODE_VERSION = "22"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
