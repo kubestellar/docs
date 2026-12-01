@@ -17,9 +17,11 @@ run, see
 - For a PR/deploy-preview build, `netlify-error-reporter.yml` posts a
   **comment on the PR** with the deploy ID, a link to the Netlify admin UI,
   and an excerpt of the build log.
-- For a **direct-to-main** (or version-branch) commit with no associated
-  PR, it instead opens or updates a `[netlify-deploy-failure]`-tagged issue
-  (labels `ci-failure,kind/bug`). Its body currently does **not** link to
+- For a failed **production** deploy (Netlify deploy context `production`,
+  i.e. a commit on `main`), it instead opens or updates a
+  `[netlify-deploy-failure]`-tagged issue
+  (labels `ci-failure,kind/bug`). Failed deploy-preview and branch-deploy
+  builds never touch this issue. Its body currently does **not** link to
   this runbook or to `runbooks/deploy-rollback.md` — that cross-link needs
   a maintainer with `workflows` permission to add to the workflow file,
   since agent tokens cannot write under `.github/workflows/*`. Until then,
@@ -84,12 +86,15 @@ run, see
    fixing or reverting the source.
 2. **PR/deploy-preview failure:** fix the PR branch and push; Netlify
    rebuilds the preview automatically. No production impact.
-3. Once a subsequent commit builds successfully, close any open
-   `[netlify-deploy-failure]` issue with a comment noting the fixing
-   commit — the workflow does not currently auto-close these on recovery
-   (unlike the live `healthz-monitor` alert in `runbooks/slo.md`, which
-   already auto-closes). That auto-close behavior would also need a
-   maintainer to add to `netlify-error-reporter.yml`.
+3. The workflow auto-closes the `[netlify-deploy-failure]` issue only when
+   production is verifiably healthy: a successful Netlify `status` event
+   for a commit contained in `main`, where the Netlify API confirms a
+   `production` deploy for that commit that is `ready` and is the site's
+   currently published deploy. Deploy-preview and branch-deploy successes
+   (for example the preview of a fix PR) never close it, and if the check
+   cannot be completed (missing `NETLIFY_API_TOKEN`, API error) the issue
+   stays open. If it is still open after a healthy production deploy, close
+   it by hand with a comment noting the fixing commit.
 
 ## Escalation
 
