@@ -26,7 +26,7 @@ vi.mock('next-intl', () => ({
         if (key === 'trademark') {
           return (
             <>
-              Copyright Kubestellar a Series of LF Projects, LLC. For website terms of use, trademark policy and other project policies please see{' '}
+              Copyright KubeStellar a Series of LF Projects, LLC. For website terms of use, trademark policy and other project policies please see{' '}
               {values.policies('lfprojects.org/policies/')}
             </>
           )
