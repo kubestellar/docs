@@ -1,6 +1,6 @@
 {
   "login": "rishi-jat",
-  "generated_at": "2026-12-02T14:15:25.212Z",
+  "generated_at": "2026-12-02T18:16:41.337Z",
   "total_issues_opened": 89,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/192839807?v=4",
@@ -110,7 +110,7 @@
       "closed_count": 2
     },
     {
-      "name": "temporary, intend, testing",
+      "name": "temporary, intend, preview",
       "issue_count": 1,
       "recent_issue": {
         "title": "This PR adds a temporary test file to verify that the preview build and deploy workflows run as expected.",
@@ -124,7 +124,7 @@
       "closed_count": 1
     },
     {
-      "name": "accessible, mobile, menu",
+      "name": "mobile, accessible, menu",
       "issue_count": 1,
       "recent_issue": {
         "title": "Add Accessible Text to Mobile Menu and Back-to-Top Buttons",

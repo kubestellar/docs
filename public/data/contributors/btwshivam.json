@@ -1,6 +1,6 @@
 {
   "login": "btwshivam",
-  "generated_at": "2026-12-02T14:15:25.495Z",
+  "generated_at": "2026-12-02T18:16:41.678Z",
   "total_issues_opened": 5,
   "total_prs_opened": 7,
   "avatar_url": "https://avatars.githubusercontent.com/u/127589548?v=4",
@@ -110,7 +110,7 @@
       "closed_count": 2
     },
     {
-      "name": "downside, increse, length",
+      "name": "downside, increse, box",
       "issue_count": 1,
       "recent_issue": {
         "title": "feature: Remove Stay Updated and place it below downside the sections and Increse the length of input box",
@@ -144,6 +144,12 @@
         "title": "🌱 argo-workflows: UI: Dark mode",
         "url": "https://github.com/kubestellar/console-kb/pull/3942",
         "repo": "console-kb",
+        "topic_match": "dark, light, mode"
+      },
+      {
+        "title": "[Auto-QA] Components missing dark mode support",
+        "url": "https://github.com/kubestellar/console/issues/25145",
+        "repo": "console",
         "topic_match": "dark, light, mode"
       }
     ],

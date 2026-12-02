@@ -1,6 +1,6 @@
 {
   "login": "khushiiagrawal",
-  "generated_at": "2026-12-02T14:15:25.233Z",
+  "generated_at": "2026-12-02T18:16:41.355Z",
   "total_issues_opened": 8,
   "total_prs_opened": 13,
   "avatar_url": "https://avatars.githubusercontent.com/u/149886195?v=4",
@@ -54,22 +54,8 @@
   },
   "topics": [
     {
-      "name": "dropdown, navbar, deprecate",
-      "issue_count": 9,
-      "recent_issue": {
-        "title": "🐛 Fix GitHub stats dropdown layout issue in navbar",
-        "url": "https://github.com/kubestellar/docs/pull/1471",
-        "created_at": "2026-04-15T08:39:31Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 9
-    },
-    {
-      "name": "highlight, active, heading",
-      "issue_count": 2,
+      "name": "dropdown, bug, scroll",
+      "issue_count": 13,
       "recent_issue": {
         "title": "🐛 Fix TOC active heading highlighting on scroll (#1494)",
         "url": "https://github.com/kubestellar/docs/pull/1495",
@@ -79,10 +65,10 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 13
     },
     {
-      "name": "form, subscribe, handler",
+      "name": "form, subscribe, newsletter",
       "issue_count": 2,
       "recent_issue": {
         "title": "🐛 Add onSubmit handlers to newsletter subscribe forms",
@@ -110,21 +96,7 @@
       "closed_count": 2
     },
     {
-      "name": "banner, light, mode",
-      "issue_count": 2,
-      "recent_issue": {
-        "title": "fix: fix theme button overlap and keep \"What is Kubestellar?\" dropdown open",
-        "url": "https://github.com/kubestellar/docs/pull/319",
-        "created_at": "2025-11-24T12:40:16Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 2
-    },
-    {
-      "name": "comment, lingering, marker",
+      "name": "comment, lingering, regexes",
       "issue_count": 1,
       "recent_issue": {
         "title": "fix: Remove unwanted comment patterns from documentation pages",
@@ -183,6 +155,12 @@
   "suggestions": {
     "deepen": [
       {
+        "title": "fix(web): keep sidebar highlight on the open page only",
+        "url": "https://github.com/kubestellar/console/pull/25195",
+        "repo": "console",
+        "topic_match": "dropdown, bug, scroll"
+      },
+      {
         "title": "fix: update LF Projects footer disclaimer",
         "url": "https://github.com/kubestellar/docs/pull/7682",
         "repo": "docs",
@@ -209,16 +187,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       },
       {
-        "name": "Onboarding & Rewards",
-        "path": "web/src/components/onboarding/, web/src/components/rewards/",
-        "description": "New user onboarding, gamification, contributor rewards system",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
-      },
-      {
         "name": "Cost Management",
         "path": "web/src/components/cost/",
         "description": "Cloud cost analysis, resource cost allocation, budgeting",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
       }
     ]
   },

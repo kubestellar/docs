@@ -1,6 +1,6 @@
 {
   "login": "aashu2006",
-  "generated_at": "2026-12-02T14:15:24.991Z",
+  "generated_at": "2026-12-02T18:16:41.171Z",
   "total_issues_opened": 0,
   "total_prs_opened": 7,
   "avatar_url": "https://avatars.githubusercontent.com/u/170659176?v=4",
@@ -69,7 +69,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(acmm): add missing code style config names to prereq-code-style",
+        "url": "https://github.com/kubestellar/console/pull/25140",
+        "repo": "console",
+        "topic_match": "card, activate, marketplace"
+      }
+    ],
     "stretch": [
       {
         "name": "Deployments & GitOps",

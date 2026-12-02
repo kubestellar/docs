@@ -1,6 +1,6 @@
 {
   "login": "xonas1101",
-  "generated_at": "2026-12-02T14:15:24.990Z",
+  "generated_at": "2026-12-02T18:16:41.170Z",
   "total_issues_opened": 14,
   "total_prs_opened": 10,
   "avatar_url": "https://avatars.githubusercontent.com/u/81941842?v=4",
@@ -83,7 +83,7 @@
       "closed_count": 9
     },
     {
-      "name": "mode, light, bug",
+      "name": "mode, bug, light",
       "issue_count": 2,
       "recent_issue": {
         "title": "bug: Broken link https://claude.ai/claude-code",
@@ -138,12 +138,6 @@
         "url": "https://github.com/kubestellar/docs/pull/7637",
         "repo": "docs",
         "topic_match": "easily, manage, site"
-      },
-      {
-        "title": "🌱 argo-workflows: UI: Dark mode",
-        "url": "https://github.com/kubestellar/console-kb/pull/3942",
-        "repo": "console-kb",
-        "topic_match": "mode, light, bug"
       }
     ],
     "stretch": [

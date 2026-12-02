@@ -1,6 +1,6 @@
 {
   "login": "MikeSpreitzer",
-  "generated_at": "2026-12-02T14:15:25.301Z",
+  "generated_at": "2026-12-02T18:16:41.522Z",
   "total_issues_opened": 43,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/14296719?v=4",
@@ -68,7 +68,7 @@
       "closed_count": 32
     },
     {
-      "name": "login, need, agent",
+      "name": "login, need, terminal",
       "issue_count": 1,
       "recent_issue": {
         "title": "doc: Need documentation for what to do when a hive agent \"needs login\"",
@@ -194,7 +194,7 @@
       "closed_count": 1
     },
     {
-      "name": "issues, chore, picture",
+      "name": "issues, chore, title",
       "issue_count": 1,
       "recent_issue": {
         "title": "bug: scan-merged-prs omits source repo name from chore title",
@@ -290,7 +290,25 @@
         "title": "🌱 argo: Auto-login with SSO",
         "url": "https://github.com/kubestellar/console-kb/pull/3947",
         "repo": "console-kb",
-        "topic_match": "login, need, agent"
+        "topic_match": "login, need, terminal"
+      },
+      {
+        "title": "refactor(argo): migrate resource buttons to shared UI Button component",
+        "url": "https://github.com/kubestellar/console/pull/24998",
+        "repo": "console",
+        "topic_match": "button, shared, create"
+      },
+      {
+        "title": "🐛 fix: stop Auto-QA loading-state check flagging test mocks",
+        "url": "https://github.com/kubestellar/console/pull/25111",
+        "repo": "console",
+        "topic_match": "button, shared, create"
+      },
+      {
+        "title": "fix(acmm): add missing code style config names to prereq-code-style",
+        "url": "https://github.com/kubestellar/console/pull/25140",
+        "repo": "console",
+        "topic_match": "coding, standard, documented"
       }
     ],
     "stretch": [
@@ -307,6 +325,12 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cards"
       },
       {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
         "name": "Cost Management",
         "path": "web/src/components/cost/",
         "description": "Cloud cost analysis, resource cost allocation, budgeting",
@@ -317,12 +341,6 @@
         "path": "web/src/components/charts/, web/src/components/drilldown/",
         "description": "Data visualization components, chart library, drill-down views",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
-      },
-      {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       }
     ]
   },

@@ -1,6 +1,6 @@
 {
   "login": "Bryandero98",
-  "generated_at": "2026-12-02T14:15:25.497Z",
+  "generated_at": "2026-12-02T18:16:41.680Z",
   "total_issues_opened": 0,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/124054031?v=4",
@@ -103,6 +103,12 @@
         "url": "https://github.com/kubestellar/docs/pull/7609",
         "repo": "docs",
         "topic_match": "compile, aw, gh"
+      },
+      {
+        "title": "🐛 fix: stop Auto-QA loading-state check flagging test mocks",
+        "url": "https://github.com/kubestellar/console/pull/25111",
+        "repo": "console",
+        "topic_match": "isolation, module, 's"
       }
     ],
     "stretch": [
