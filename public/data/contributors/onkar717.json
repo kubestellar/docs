@@ -1,6 +1,6 @@
 {
   "login": "onkar717",
-  "generated_at": "2026-12-02T18:16:41.688Z",
+  "generated_at": "2026-12-02T22:14:30.136Z",
   "total_issues_opened": 5,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/144542684?v=4",
@@ -110,7 +110,7 @@
       "closed_count": 1
     },
     {
-      "name": "display, ui, stats",
+      "name": "ui, display, stats",
       "issue_count": 1,
       "recent_issue": {
         "title": "bug: Mismatch between GitHub repo stats and UI display",

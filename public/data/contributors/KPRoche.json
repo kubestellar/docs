@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-02T18:16:41.506Z",
+  "generated_at": "2026-12-02T22:14:29.942Z",
   "total_issues_opened": 10,
   "total_prs_opened": 48,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -159,12 +159,6 @@
         "url": "https://github.com/kubestellar/console-kb/pull/3942",
         "repo": "console-kb",
         "topic_match": "dark, gray, item"
-      },
-      {
-        "title": "fix(web): keep sidebar highlight on the open page only",
-        "url": "https://github.com/kubestellar/console/pull/25195",
-        "repo": "console",
-        "topic_match": "dark, gray, item"
       }
     ],
     "stretch": [
@@ -187,16 +181,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
-        "name": "GPU & AI/ML",
-        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
-        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
-      },
-      {
         "name": "Storage & Compute",
         "path": "web/src/components/storage/, web/src/components/compute/",
         "description": "Persistent volumes, storage classes, compute resource management",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       }
     ]
   },

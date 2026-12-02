@@ -1,18 +1,18 @@
 {
   "login": "vjymisal0",
-  "generated_at": "2026-12-02T18:16:41.555Z",
-  "total_issues_opened": 1,
-  "total_prs_opened": 5,
+  "generated_at": "2026-12-02T22:14:29.997Z",
+  "total_issues_opened": 0,
+  "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/97379957?v=4",
   "total_points": 6750,
   "level": "Pilot",
   "level_rank": 4,
   "rank": 36,
   "cadence": {
-    "avg_per_week": 0.3,
-    "avg_per_day": 0.1,
+    "avg_per_week": 0.2,
+    "avg_per_day": 0.27,
     "by_day_of_week": [
-      2,
+      0,
       0,
       0,
       0,
@@ -37,7 +37,7 @@
       0,
       0,
       0,
-      2,
+      0,
       0,
       0,
       0,
@@ -48,25 +48,11 @@
     ],
     "current_streak_weeks": 0,
     "longest_streak_weeks": 1,
-    "trend": "slowing_down",
+    "trend": "inactive",
     "first_issue_at": "2026-08-29T08:48:49.000Z",
-    "last_issue_at": "2026-10-26T16:30:56.000Z"
+    "last_issue_at": "2026-09-13T05:19:51.000Z"
   },
   "topics": [
-    {
-      "name": "logoutcleanup, token, unit",
-      "issue_count": 2,
-      "recent_issue": {
-        "title": "🌱 test(auth): add unit coverage for logoutCleanup branches",
-        "url": "https://github.com/kubestellar/console/pull/24640",
-        "created_at": "2026-10-26T16:30:56Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 2
-    },
     {
       "name": "typecheck, eslint, yml",
       "issue_count": 1,
@@ -82,7 +68,7 @@
       "closed_count": 1
     },
     {
-      "name": "concurrency, vitest, cancel",
+      "name": "vitest, concurrency, cancel",
       "issue_count": 1,
       "recent_issue": {
         "title": "ci(vitest): add timeout-minutes, concurrency group, and self-trigger path",
@@ -146,16 +132,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
       },
       {
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+      },
+      {
         "name": "Networking & Services",
         "path": "web/src/components/network/, web/src/components/services/",
         "description": "Service mesh, ingress, network policies, service discovery",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
-      },
-      {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       }
     ]
   },
@@ -198,7 +184,7 @@
     },
     {
       "month": "2026-10",
-      "issue_count": 2
+      "issue_count": 0
     },
     {
       "month": "2026-11",
@@ -217,14 +203,6 @@
       "other_issues": 0,
       "prs_opened": 4,
       "prs_merged": 3
-    },
-    {
-      "repo": "console",
-      "bug_issues": 0,
-      "feature_issues": 0,
-      "other_issues": 1,
-      "prs_opened": 1,
-      "prs_merged": 1
     }
   ]
 }

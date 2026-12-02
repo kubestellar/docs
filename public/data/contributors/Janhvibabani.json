@@ -1,6 +1,6 @@
 {
   "login": "Janhvibabani",
-  "generated_at": "2026-12-02T18:16:41.556Z",
+  "generated_at": "2026-12-02T22:14:29.998Z",
   "total_issues_opened": 8,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/114232474?v=4",
@@ -55,20 +55,20 @@
   "topics": [
     {
       "name": "linkedin, link, calendar",
-      "issue_count": 8,
+      "issue_count": 7,
       "recent_issue": {
-        "title": "✨ Remove edit buttons from non-docs pages",
-        "url": "https://github.com/kubestellar/docs/pull/1143",
-        "created_at": "2026-02-07T06:34:17Z"
+        "title": "📖docs: updated community meetings link in README",
+        "url": "https://github.com/kubestellar/docs/pull/929",
+        "created_at": "2026-01-30T07:21:02Z"
       },
       "repos": [
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 7
     },
     {
-      "name": "year, footer, dynamic",
+      "name": "year, footer, hardcoded",
       "issue_count": 4,
       "recent_issue": {
         "title": "🐛 Make homepage footer year dynamic across all locales",
@@ -108,6 +108,20 @@
       ],
       "open_count": 0,
       "closed_count": 2
+    },
+    {
+      "name": "edit, button, component",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "✨ Remove edit buttons from non-docs pages",
+        "url": "https://github.com/kubestellar/docs/pull/1143",
+        "created_at": "2026-02-07T06:34:17Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
     }
   ],
   "suggestions": {
@@ -116,7 +130,7 @@
         "title": "fix: update LF Projects footer disclaimer",
         "url": "https://github.com/kubestellar/docs/pull/7682",
         "repo": "docs",
-        "topic_match": "year, footer, dynamic"
+        "topic_match": "year, footer, hardcoded"
       },
       {
         "title": "🌱 argo-workflows: UI: Dark mode",
@@ -128,7 +142,7 @@
         "title": "Update website footer to new LF Projects Series LLC trademark disclaimer",
         "url": "https://github.com/kubestellar/docs/issues/7681",
         "repo": "docs",
-        "topic_match": "year, footer, dynamic"
+        "topic_match": "year, footer, hardcoded"
       }
     ],
     "stretch": [
