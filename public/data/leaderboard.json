@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T18:13:05.518Z",
-  "git_hash": "f0cfa2c",
+  "generated_at": "2026-12-02T02:14:52.609Z",
+  "git_hash": "5772707",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-14",
@@ -20,15 +20,15 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6371000,
+      "total_points": 6371850,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
         "bug_issues": 748,
-        "feature_issues": 1560,
-        "other_issues": 2189,
-        "prs_opened": 8998,
-        "prs_merged": 8163
+        "feature_issues": 1561,
+        "other_issues": 2190,
+        "prs_opened": 8999,
+        "prs_merged": 8164
       },
       "bonus_points": 50,
       "weekly_activity": [
@@ -40,12 +40,12 @@
         65,
         122,
         61,
-        57,
-        43,
+        65,
+        55,
         6,
-        4
+        7
       ],
-      "recent_activity_score": 195.73,
+      "recent_activity_score": 210.29,
       "rank": 1
     },
     {
@@ -382,14 +382,14 @@
     {
       "login": "Karibhou",
       "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
-      "total_points": 45300,
+      "total_points": 45500,
       "level": "Commander",
       "level_rank": 5,
       "breakdown": {
         "bug_issues": 0,
         "feature_issues": 0,
         "other_issues": 0,
-        "prs_opened": 99,
+        "prs_opened": 100,
         "prs_merged": 51
       },
       "weekly_activity": [
@@ -401,12 +401,12 @@
         9,
         56,
         206,
-        112,
-        46,
-        6,
-        5
+        131,
+        62,
+        7,
+        6
       ],
-      "recent_activity_score": 238.05,
+      "recent_activity_score": 259.42,
       "rank": 13
     },
     {
@@ -1961,12 +1961,12 @@
         0,
         0,
         0,
-        6,
+        8,
         0,
         0,
         0
       ],
-      "recent_activity_score": 3,
+      "recent_activity_score": 4,
       "rank": 65
     },
     {
@@ -4152,11 +4152,11 @@
         0,
         0,
         0,
-        3,
+        4,
         0,
         0
       ],
-      "recent_activity_score": 1.89,
+      "recent_activity_score": 2.52,
       "rank": 138
     },
     {
@@ -4842,11 +4842,11 @@
         0,
         0,
         0,
-        3,
+        4,
         0,
         0
       ],
-      "recent_activity_score": 1.89,
+      "recent_activity_score": 2.52,
       "rank": 161
     },
     {
@@ -4932,11 +4932,11 @@
         0,
         0,
         0,
-        6,
+        7,
         0,
         0
       ],
-      "recent_activity_score": 3.78,
+      "recent_activity_score": 4.41,
       "rank": 164
     },
     {

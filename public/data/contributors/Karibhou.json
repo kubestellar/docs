@@ -1,10 +1,10 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-01T18:17:35.099Z",
+  "generated_at": "2026-12-02T02:19:39.740Z",
   "total_issues_opened": 0,
   "total_prs_opened": 13,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
-  "total_points": 45300,
+  "total_points": 45500,
   "level": "Commander",
   "level_rank": 5,
   "rank": 13,
@@ -55,7 +55,7 @@
   "topics": [
     {
       "name": "omp, hive, 🐝",
-      "issue_count": 7,
+      "issue_count": 6,
       "recent_issue": {
         "title": "fix: refresh registry timestamp",
         "url": "https://github.com/kubestellar/console-marketplace/pull/1069",
@@ -66,7 +66,7 @@
         "console-kb",
         "docs"
       ],
-      "open_count": 1,
+      "open_count": 0,
       "closed_count": 6
     },
     {
@@ -76,6 +76,20 @@
         "title": "fix: update LF Projects footer disclaimer",
         "url": "https://github.com/kubestellar/docs/pull/7682",
         "created_at": "2026-12-01T17:01:43Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 1,
+      "closed_count": 0
+    },
+    {
+      "name": "profile, discard, time",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: generate contributor profiles with cursor pagination",
+        "url": "https://github.com/kubestellar/docs/pull/7655",
+        "created_at": "2026-11-25T22:31:55Z"
       },
       "repos": [
         "docs"
@@ -161,6 +175,12 @@
         "url": "https://github.com/kubestellar/docs/issues/7681",
         "repo": "docs",
         "topic_match": "footer, npm, lf"
+      },
+      {
+        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
+        "url": "https://github.com/kubestellar/docs/issues/7654",
+        "repo": "docs",
+        "topic_match": "profile, discard, time"
       },
       {
         "title": "Chore: Add new LF trademark disclaimer to footer",

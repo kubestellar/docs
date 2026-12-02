@@ -1,6 +1,6 @@
 {
   "login": "burakeyler",
-  "generated_at": "2026-12-01T18:17:35.187Z",
+  "generated_at": "2026-12-02T02:19:39.881Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/121062562?v=4",
@@ -69,7 +69,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "[leaderboard-gen-failure] Leaderboard generation workflow failing",
+        "url": "https://github.com/kubestellar/docs/issues/7685",
+        "repo": "docs",
+        "topic_match": "failure, alert, date"
+      }
+    ],
     "stretch": [
       {
         "name": "Dashboard & Cards",

@@ -1,6 +1,6 @@
 {
   "login": "Pranjal6955",
-  "generated_at": "2026-12-01T18:17:35.084Z",
+  "generated_at": "2026-12-02T02:19:39.712Z",
   "total_issues_opened": 6,
   "total_prs_opened": 15,
   "avatar_url": "https://avatars.githubusercontent.com/u/181936109?v=4",
@@ -101,6 +101,12 @@
       {
         "title": "[contributor-profiles-failure] Contributor profile generation step failing",
         "url": "https://github.com/kubestellar/docs/issues/7654",
+        "repo": "docs",
+        "topic_match": "profile, leaderboard, contribution"
+      },
+      {
+        "title": "[leaderboard-gen-failure] Leaderboard generation workflow failing",
+        "url": "https://github.com/kubestellar/docs/issues/7685",
         "repo": "docs",
         "topic_match": "profile, leaderboard, contribution"
       },

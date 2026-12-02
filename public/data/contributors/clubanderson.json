@@ -1,19 +1,19 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-01T18:17:34.901Z",
-  "total_issues_opened": 645,
-  "total_prs_opened": 2864,
+  "generated_at": "2026-12-02T02:19:39.411Z",
+  "total_issues_opened": 646,
+  "total_prs_opened": 2865,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6371000,
+  "total_points": 6371850,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 19.4,
+    "avg_per_week": 19.6,
     "avg_per_day": 7.4,
     "by_day_of_week": [
       326,
-      602,
+      604,
       772,
       564,
       546,
@@ -39,33 +39,34 @@
       186,
       93,
       80,
-      151,
+      152,
       107,
       120,
       54,
-      59,
+      60,
       36
     ],
     "current_streak_weeks": 48,
     "longest_streak_weeks": 48,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-01T14:42:10.000Z"
+    "last_issue_at": "2026-12-01T22:15:50.000Z"
   },
   "topics": [
     {
       "name": "platform, generation, report",
-      "issue_count": 151,
+      "issue_count": 154,
       "recent_issue": {
-        "title": "✨ CNCF install mission generation 2026-10-21",
-        "url": "https://github.com/kubestellar/console-kb/pull/3864",
-        "created_at": "2026-10-21T06:27:46Z"
+        "title": "[leaderboard-gen-failure] Leaderboard generation workflow failing",
+        "url": "https://github.com/kubestellar/docs/issues/7685",
+        "created_at": "2026-12-01T22:15:50Z"
       },
       "repos": [
+        "docs",
         "console-kb"
       ],
-      "open_count": 0,
-      "closed_count": 151
+      "open_count": 2,
+      "closed_count": 152
     },
     {
       "name": "release, version, sync",
@@ -83,7 +84,7 @@
     },
     {
       "name": "dragonflydb, exact, argo",
-      "issue_count": 18,
+      "issue_count": 17,
       "recent_issue": {
         "title": "🌱 argo: Auto-login with SSO",
         "url": "https://github.com/kubestellar/console-kb/pull/3947",
@@ -93,7 +94,7 @@
         "console-kb"
       ],
       "open_count": 4,
-      "closed_count": 14
+      "closed_count": 13
     },
     {
       "name": "registry, warning, updatedat",
@@ -138,6 +139,20 @@
       ],
       "open_count": 0,
       "closed_count": 4
+    },
+    {
+      "name": "deploy, production, netlify",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "🐛 fix: only close the Netlify failure issue on a production deploy of main",
+        "url": "https://github.com/kubestellar/docs/pull/7684",
+        "created_at": "2026-12-01T18:30:03Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 3
     },
     {
       "name": "litellm, opencode, chat",
@@ -240,20 +255,6 @@
       "closed_count": 3
     },
     {
-      "name": "profile, contributor, leaderboard",
-      "issue_count": 2,
-      "recent_issue": {
-        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
-        "url": "https://github.com/kubestellar/docs/issues/7654",
-        "created_at": "2026-11-25T22:12:37Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 1,
-      "closed_count": 1
-    },
-    {
       "name": "gh, compiler, aw",
       "issue_count": 2,
       "recent_issue": {
@@ -337,34 +338,6 @@
       ],
       "open_count": 0,
       "closed_count": 2
-    },
-    {
-      "name": "commit, rolling, resul",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "🌱 chore: keep healthz-monitor state off main",
-        "url": "https://github.com/kubestellar/docs/pull/7680",
-        "created_at": "2026-12-01T14:42:10Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1
-    },
-    {
-      "name": "nov, ebadengine, npm",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "🐛 fix: build kubestellar.io on Node 22.x (Netlify broken since Nov 9)",
-        "url": "https://github.com/kubestellar/docs/pull/7679",
-        "created_at": "2026-12-01T13:48:07Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1
     },
     {
       "name": "openjdk, intrinsic, mitigate",
@@ -785,31 +758,10 @@
       ],
       "open_count": 0,
       "closed_count": 1
-    },
-    {
-      "name": "fluentbit, remote, send",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "🌱 fluent-bit: fluentbit_ metrics stop being sent to prometheus_remote_write output about 1",
-        "url": "https://github.com/kubestellar/console-kb/pull/3029",
-        "created_at": "2026-08-27T09:11:47Z"
-      },
-      "repos": [
-        "console-kb"
-      ],
-      "open_count": 0,
-      "closed_count": 1
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "fix: generate contributor profiles with cursor pagination",
-        "url": "https://github.com/kubestellar/docs/pull/7655",
-        "repo": "docs",
-        "topic_match": "profile, contributor, leaderboard"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Charts & Visualizations",
@@ -890,7 +842,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 3
+      "issue_count": 5
     }
   ],
   "repo_breakdown": [
@@ -906,9 +858,9 @@
       "repo": "docs",
       "bug_issues": 133,
       "feature_issues": 0,
-      "other_issues": 188,
-      "prs_opened": 641,
-      "prs_merged": 594
+      "other_issues": 189,
+      "prs_opened": 642,
+      "prs_merged": 595
     },
     {
       "repo": "console-marketplace",
