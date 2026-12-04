@@ -92,11 +92,13 @@ jobs:
           fi
 
           if [ -n "$ERROR_MSG" ]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-            echo "deploy_id=${DEPLOY_ID}" >> "$GITHUB_OUTPUT"
-            echo "deploy_context=${DEPLOY_CONTEXT}" >> "$GITHUB_OUTPUT"
+            {
+              echo "found=true"
+              echo "deploy_id=${DEPLOY_ID}"
+              echo "deploy_context=${DEPLOY_CONTEXT}"
+              echo "admin_url=${ADMIN_URL}"
+            } >> "$GITHUB_OUTPUT"
             echo "$ERROR_MSG" > /tmp/netlify_error.txt
-            echo "admin_url=${ADMIN_URL}" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
           fi
