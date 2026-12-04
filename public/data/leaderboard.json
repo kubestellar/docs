@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T22:08:52.601Z",
-  "git_hash": "1be20fe",
+  "generated_at": "2026-12-04T02:12:40.528Z",
+  "git_hash": "7ad1372",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-14",
@@ -40,12 +40,12 @@
         65,
         122,
         61,
-        77,
-        69,
-        8,
+        87,
+        82,
+        10,
         9
       ],
-      "recent_activity_score": 228.7,
+      "recent_activity_score": 243.47,
       "rank": 1
     },
     {
@@ -401,12 +401,12 @@
         9,
         56,
         206,
-        150,
-        78,
-        11,
+        169,
+        94,
+        16,
         7
       ],
-      "recent_activity_score": 283.18,
+      "recent_activity_score": 306.72,
       "rank": 13
     },
     {
@@ -1961,12 +1961,12 @@
         0,
         0,
         0,
-        10,
+        12,
         0,
         0,
         0
       ],
-      "recent_activity_score": 5,
+      "recent_activity_score": 6,
       "rank": 65
     },
     {
@@ -4152,11 +4152,11 @@
         0,
         0,
         0,
-        5,
+        6,
         0,
         0
       ],
-      "recent_activity_score": 3.15,
+      "recent_activity_score": 3.78,
       "rank": 138
     },
     {
@@ -4842,11 +4842,11 @@
         0,
         0,
         0,
-        5,
+        6,
         0,
         0
       ],
-      "recent_activity_score": 3.15,
+      "recent_activity_score": 3.78,
       "rank": 161
     },
     {
@@ -4873,10 +4873,10 @@
         0,
         0,
         0,
-        2,
+        3,
         0
       ],
-      "recent_activity_score": 1.59,
+      "recent_activity_score": 2.38,
       "rank": 162
     },
     {
@@ -4932,11 +4932,11 @@
         0,
         0,
         0,
-        8,
+        9,
         0,
         0
       ],
-      "recent_activity_score": 5.04,
+      "recent_activity_score": 5.67,
       "rank": 164
     },
     {
@@ -5053,10 +5053,10 @@
         0,
         0,
         0,
-        3,
+        4,
         0
       ],
-      "recent_activity_score": 2.38,
+      "recent_activity_score": 3.17,
       "rank": 168
     },
     {
