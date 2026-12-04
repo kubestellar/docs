@@ -1,6 +1,6 @@
 # Insufficient CPU for your clusters
 
-When following [Getting Started](get-started.md), you may find that it hangs at some point --- simply stops making progress. For example: after instantiating [the core Helm chart](core-chart.md), a `kflex ctx` command may grind to a halt with the following output and no more.
+When following [Getting Started](/docs/getting-started/quick-start), you may find that it hangs at some point --- simply stops making progress. For example: after instantiating [the core Helm chart](/docs/user-guide/general-setup/core-helm-chart), a `kflex ctx` command may grind to a halt with the following output and no more.
 
 ```console
 $ kflex ctx --overwrite-existing-context its1

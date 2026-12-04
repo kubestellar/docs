@@ -141,7 +141,7 @@ This aggregated status supports tools such as Argo CD in evaluating the workload
 This feature updates only the `.status` field of the workload object in the WDS. The `CombinedStatus` mechanism continues to provide detailed per-WEC information and remains available for inspection and debugging.
 
 See:  
-[Combining reported state](combined-status.md)
+[Combining reported state](/docs/user-guide/usage/kubestellar-api/combining-reported-state)
 
 ## Limitations
 
@@ -152,9 +152,9 @@ See:
 
 ## See Also
 
-- [Binding](binding.md)
-- [Transforming desired state](transforming.md)
-- [Combining reported state](combined-status.md)
-- [Example scenarios](example-scenarios.md)
+- [Binding](/docs/user-guide/usage/kubestellar-api/binding)
+- [Transforming desired state](/docs/user-guide/usage/kubestellar-api/transforming-desired-state)
+- [Combining reported state](/docs/user-guide/usage/kubestellar-api/combining-reported-state)
+- [Example scenarios](/docs/user-guide/usage/example-scenarios)
 - DownsyncModulation API reference: https://github.com/kubestellar/kubestellar/blob/v0.29.0/api/control/v1alpha1/types.go#L138-L167
 - Argo CD health checks: https://argo-cd.readthedocs.io/en/stable/operator-manual/health/

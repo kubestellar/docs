@@ -70,7 +70,15 @@ user-visible check — this alert is that check, automated.
    `src/app/sitemap.ts` builds the advertised set. A URL that is in the
    sitemap but 404s means sitemap/router divergence (the #7692 shape); a
    URL that 404s from both means the content moved or the redirect broke.
-4. For `compile_fallback` (visible on the same dashboard panel): check
+4. Run `scripts/verify-sitemap-routes.sh [site-url] [sample-size]` to
+   spot-check a bounded sample of the live sitemap's /docs URLs against
+   the deployed site. It exits non-zero and names each broken URL, so a
+   divergence that starts after a deploy is confirmed on the site in
+   seconds instead of surfacing through search-console crawl errors. It
+   is the step-3 probe recommended in
+   [#7692](https://github.com/kubestellar/docs/issues/7692), and its
+   behavior is pinned by `scripts/test_verify-sitemap-routes.sh`.
+5. For `compile_fallback` (visible on the same dashboard panel): check
    application logs for the `mdx compilation failed, falling back to
 plain text` entry, which records the offending `filePath` and error.
    That is a content or compile regression on a specific page, not a
@@ -80,9 +88,13 @@ plain text` entry, which records the offending `filePath` and error.
 
 - For sitemap/router divergence, follow the canonical-route decision in
   [#7692](https://github.com/kubestellar/docs/issues/7692): fix whichever
-  side drifted (usually `src/app/sitemap.ts`'s `filePathToRoute`, which
-  derives routes from file paths rather than the nav structure the router
-  serves).
+  side drifted. The sitemap now derives its docs routes from the same
+  data the router serves (nav.yaml routes plus the flat direct-lookup
+  routes, `buildDocsRoutes()` in `src/app/sitemap.ts`), and
+  `src/__tests__/sitemap-routes-resolve.test.ts` re-implements the
+  router's resolution to assert every advertised URL is one the router
+  serves — so a fresh divergence of this class fails the test suite at
+  PR time.
 - For moved or removed content, either restore the file, add it back to
   the relevant `nav.yaml`, or add a redirect in `netlify.toml` /
   `next.config.ts` for inbound links that must keep resolving.

@@ -320,43 +320,48 @@ describe("navAliasEntries", () => {
     expect(navAliasEntries(hive, [])).toEqual([]);
   });
 
-  it("emits one entry per section slug PLUS one bare entry", () => {
-    // Mirrors the main-script rule: register the route under every
-    // section slug AND once with no section prefix.
+  it("emits one entry under its own section slug", () => {
+    // Mirrors buildPageMap: the route is /<base>/<sectionSlug>/<slug> for
+    // the section the entry lexically belongs to (no cross-section
+    // duplication — the old over-approximation registered routes the
+    // router does not serve, see kubestellar/docs#7692).
     const entries = navAliasEntries(hive, [
       { title: "Overview", items: [{ Introduction: "readme.md" }] },
     ]);
     expect(entries).toEqual([
       { navName: "hive", base: "docs/hive", sectionSlug: "overview", slug: "introduction", title: "Introduction", file: "readme.md" },
-      { navName: "hive", base: "docs/hive", sectionSlug: "", slug: "introduction", title: "Introduction", file: "readme.md" },
     ]);
-    expect(new Set(entries.map(navEntryRoute))).toEqual(
-      new Set(["/docs/hive/overview/introduction", "/docs/hive/introduction"]),
-    );
+    expect(entries.map(navEntryRoute)).toEqual(["/docs/hive/overview/introduction"]);
   });
 
-  it("emits an entry for every (section × entry) combination when a nav has multiple sections", () => {
-    // The main script over-approximates by registering an entry under
-    // EVERY section slug in the nav, not just the one it lexically
-    // belongs to. That is deliberate (safe: only adds valid routes).
-    // Locking that behavior in with a test protects against a "fix"
-    // that changes it and mass-reports real links as broken.
+  it("keeps each entry under its own section only when a nav has multiple sections", () => {
+    // An entry in 'Overview' is NOT also registered under 'Guides': the
+    // site serves exactly one route per nav entry (buildPageMap's
+    // buildNavNodes), and registering cross-section routes made the
+    // checker accept links to URLs that 404 (#7692).
     const routes = new Set(
       navAliasEntries(hive, [
         { title: "Overview", items: [{ Intro: "intro.md" }] },
-        { title: "Guides", items: [] },
+        { title: "Guides", items: [{ Deep: "deep.md" }] },
       ]).map(navEntryRoute),
     );
     expect(routes).toEqual(
-      new Set(["/docs/hive/overview/intro", "/docs/hive/guides/intro", "/docs/hive/intro"]),
+      new Set(["/docs/hive/overview/intro", "/docs/hive/guides/deep"]),
     );
   });
 
-  it("descends into nested folders and emits their leaf pages", () => {
-    const files = navAliasEntries(hive, [
+  it("joins nested folder titles into the parent slug chain", () => {
+    // The #7692 fix: a nested entry's route includes every folder slug
+    // above it, exactly as buildPageMap's buildNavNodes does. The old
+    // flattening produced /docs/s/deep for the entry below, a route the
+    // router does not serve.
+    const routes = navAliasEntries(hive, [
       { title: "S", items: [{ Folder: [{ Leaf: "a/leaf.md" }, { Deeper: [{ Deep: "a/b/deep.md" }] }] }] },
-    ]).map((e) => e.file);
-    expect(new Set(files)).toEqual(new Set(["a/leaf.md", "a/b/deep.md"]));
+    ]).map(navEntryRoute);
+    expect(routes).toEqual([
+      "/docs/hive/s/folder/leaf",
+      "/docs/hive/s/folder/deeper/deep",
+    ]);
   });
 
   it("skips entries whose file value is an http(s) URL", () => {
@@ -385,12 +390,11 @@ describe("navAliasEntries", () => {
   });
 
   it("slugifies titles the same way slugify() does — punctuation collapses", () => {
-    const [sectioned, bare] = navAliasEntries(hive, [
+    const [sectioned] = navAliasEntries(hive, [
       { title: "Whats New", items: [{ "v1.2.3 release notes": "v1.md" }] },
     ]);
     expect(sectioned.sectionSlug).toBe("whats-new");
     expect(sectioned.slug).toBe("v1-2-3-release-notes");
-    expect(bare.sectionSlug).toBe("");
     expect(navEntryRoute(sectioned)).toBe("/docs/hive/whats-new/v1-2-3-release-notes");
   });
 
@@ -408,7 +412,6 @@ describe("parseNavStructure", () => {
     const yaml = "- title: Overview\n  items:\n    - Introduction: readme.md\n";
     expect(parseNavStructure(hive, yaml).map(navEntryRoute)).toEqual([
       "/docs/hive/overview/introduction",
-      "/docs/hive/introduction",
     ]);
   });
 

@@ -6,7 +6,7 @@ KubeStellar video content is published on the [KubeStellar YouTube channel](http
 
 - [KubeStellar YouTube channel](https://www.youtube.com/@kubestellar): community meeting recordings, demos, and project videos.
 - [KubeStellar Console demos](../news/community-meeting-demos-march-2026.md): recorded walkthroughs from recent community meetings.
-- [KubeFlex introductory video](../kubestellar/kubeflex-intro.md): an introduction to KubeFlex in the KubeStellar ecosystem.
+- [KubeFlex introductory video](https://youtu.be/vI2O0L5ijVU?si=p32OUaQU96JOs5iH): an introduction to KubeFlex in the KubeStellar ecosystem.
 
 ## Partner and integration demos
 

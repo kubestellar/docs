@@ -44,7 +44,7 @@ cd kubectl-multi
 ./scripts/create-kubestellar-demo-env.sh
 ```
 
-Follow [Get Started](../kubestellar/get-started.md) for a detailed guide.
+Follow [Get Started](/docs/getting-started/quick-start) for a detailed guide.
 
 ### Development Workflow
 

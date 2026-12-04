@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import fs from 'fs'
 import path from 'path'
 import { PROJECTS, type ProjectId } from '@/config/versions'
+import { GENERAL_SECTIONS, type NavItem, loadNavFile } from '@/lib/nav'
 import { logger } from '@/lib/logger'
 
 const SITE_URL = 'https://kubestellar.io'
@@ -61,25 +62,6 @@ function findMarkdownFiles(dir: string, baseDir: string = dir): string[] {
 }
 
 /**
- * Convert a markdown file path to its URL route for a given project.
- * Uses the same slug logic as page-map.ts navigation structures.
- */
-function filePathToRoute(filePath: string, projectId: ProjectId): string {
-  // Remove file extension
-  let route = filePath.replace(/\.(md|mdx)$/i, '')
-
-  // Remove trailing /index (index files map to the parent folder route)
-  route = route.replace(/\/index$/, '')
-
-  // For project sub-paths (a2a, kubeflex, etc.), strip the project prefix
-  // since content is already scoped to the project directory
-  const project = PROJECTS[projectId]
-  const projectBase = project.basePath ? `/docs/${project.basePath}` : '/docs'
-
-  return `${projectBase}/${route}`
-}
-
-/**
  * Get the last modified date for a file, falling back to current date.
  */
 function getLastModified(filePath: string): Date {
@@ -91,9 +73,181 @@ function getLastModified(filePath: string): Date {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Docs routes: derived from the router's own resolution, not raw file paths.
+//
+// The /docs/[...slug] page resolves a URL in two steps
+// (src/app/docs/[...slug]/page.tsx):
+//   1. getProjectFromSlug strips the first slug segment when it is a
+//      registered PROJECTS id, then getPageContent looks the remaining slug
+//      up directly against that project's contentPath (and the root content
+//      path), and
+//   2. consults buildPageMap()'s routeMap, whose nav walk maps nav.yaml
+//      titles to section slugs (see src/app/docs/page-map.ts).
+//
+// Deriving sitemap URLs from raw file paths (the old filePathToRoute)
+// advertised routes neither step serves: a file at
+// docs/content/kubestellar/architecture.md was advertised as
+// /docs/kubestellar/architecture, but the router strips the leading
+// `kubestellar` segment as the project id and looks for
+// docs/content/architecture.md, which does not exist, so the URL 404s.
+// All 48 /docs/kubestellar/* URLs plus the collapsed folder indexes
+// 404ed this way on the live site (#7692).
+//
+// The two route families below replicate the router's resolution exactly:
+//
+//   A. Nav routes: every `Title: file.md` entry in a nav.yaml is served at
+//      /<base>/<sectionSlug>/<titleSlug> (buildNavNodes's title->slug rule),
+//      where <base> is `docs/<project basePath>` for project sections and
+//      plain `docs` for the GENERAL_SECTIONS cross-project sections.
+//   B. Flat routes: every remaining file under docs/content/** is served at
+//      /docs/<rel-without-extension> by the direct lookup (and, for files
+//      the nav walk already routed, by the routeMap fallback loop at the
+//      bottom of buildPageMap). The only exceptions are routes the router
+//      provably cannot serve: a route whose first segment is a PROJECTS id
+//      while the file lives OUTSIDE that project's contentPath (the #7692
+//      shadowing class), and folder-index collapses (/x/index.md ->
+//      /x), which the direct lookup never resolves (it would need
+//      /x/index, and Next.js already redirects /x/ to /x).
+// ---------------------------------------------------------------------------
+
+/** Same title->slug rule as buildPageMap() in src/app/docs/page-map.ts. */
+function slugify(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
+
+type DocsRoute = { route: string; file: string }
+
+/**
+ * Extract every nav-route/file pair from one parsed nav.yaml, replicating
+ * buildPageMap's buildNavNodes: section title -> section slug, entry title
+ * -> entry slug, nested folder titles join into the parent slug chain.
+ * Files under a GENERAL_SECTIONS directory route under plain `docs`
+ * regardless of which project's nav references them (isGeneralSectionFile).
+ */
+function navRoutesFromFile(
+  sections: { title: string; items: NavItem[] }[],
+  projectBasePath: string,
+): DocsRoute[] {
+  const routes: DocsRoute[] = []
+
+  // parentSlug is always non-empty: the top-level walk starts from a
+  // section's slug, so nested joins can always use the `${a}/${b}` form.
+  const walk = (items: NavItem[], parentSlug: string) => {
+    for (const item of items) {
+      if (typeof item === 'string') continue
+      for (const [title, value] of Object.entries(item)) {
+        if (Array.isArray(value)) {
+          walk(value, `${parentSlug}/${slugify(title)}`)
+        } else if (
+          typeof value === 'string' &&
+          !value.startsWith('http') &&
+          !value.startsWith('/')
+        ) {
+          const route = `/${projectBasePath}/${parentSlug}/${slugify(title)}`
+          routes.push({ route, file: value })
+        }
+      }
+    }
+  }
+
+  for (const section of sections) {
+    walk(section.items, slugify(section.title))
+  }
+
+  return routes
+}
+
+/**
+ * Build the full set of docs routes the router serves, each mapped to the
+ * content file it resolves to (relative to the project content path whose
+ * nav references it, or docs/content for general sections).
+ */
+export function buildDocsRoutes(): DocsRoute[] {
+  const contentRoot = path.join(process.cwd(), 'docs', 'content')
+  const routes: DocsRoute[] = []
+
+  // (A) Nav routes from every project nav + the general-section navs.
+  const projectIds = Object.keys(PROJECTS) as ProjectId[]
+  for (const projectId of projectIds) {
+    const project = PROJECTS[projectId]
+    const basePathForRoute = project.basePath ? `docs/${project.basePath}` : 'docs'
+    let sections: { title: string; items: NavItem[] }[]
+    try {
+      sections = loadNavFile(path.join(process.cwd(), project.navPath))
+    } catch {
+      // A missing/malformed nav fails the build and /api/healthz already;
+      // the sitemap must not also throw at build time.
+      continue
+    }
+    for (const { route, file } of navRoutesFromFile(sections, basePathForRoute)) {
+      // General-section files referenced from any project's nav route under
+      // plain /docs (isGeneralSectionFile in page-map.ts).
+      const isGeneral = GENERAL_SECTIONS.some(section => file.startsWith(`${section}/`))
+      const routeFixed = isGeneral && project.basePath
+        ? route.replace(`/${basePathForRoute}/`, '/docs/')
+        : route
+      routes.push({ route: routeFixed, file })
+    }
+    // General sections navs route under plain /docs for every project, but
+    // they are the same pages: emit them once (from the kubestellar pass,
+    // whose base is already plain `docs`).
+    if (!project.basePath) {
+      for (const section of GENERAL_SECTIONS) {
+        try {
+          const generalSections = loadNavFile(path.join(contentRoot, section, 'nav.yaml'))
+          routes.push(...navRoutesFromFile(generalSections, 'docs'))
+        } catch {
+          continue
+        }
+      }
+    }
+  }
+
+  // (B) Flat routes for files not already covered by a nav route.
+  const projectIdsSet = new Set<string>(projectIds)
+  const projectSubDirs = new Set<string>(
+    Object.values(PROJECTS)
+      .map((p) => p.basePath)
+      .filter((b) => b.length > 0),
+  )
+  const navFiles = new Set(routes.map(r => r.file))
+  const rootFiles = findMarkdownFiles(contentRoot)
+  for (const file of rootFiles) {
+    if (navFiles.has(file)) continue
+    const noExt = file.replace(/\.(md|mdx)$/i, '')
+    // Skip the #7692 shadowing class: a file whose route starts with a
+    // registered project id while the file lives OUTSIDE that project's
+    // content directory. The router strips the leading segment as the
+    // project id and then looks for the file at that project's contentPath
+    // (for the kubestellar project, the content root), so the natural
+    // single-prefixed URL 404s. Such files are unreachable through the
+    // sidebar (no nav entry) and their only served URL is an awkward
+    // doubled path (/docs/kubestellar/kubestellar/x), so they are not
+    // advertised; add them to a nav.yaml to make one canonical.
+    const firstSeg = noExt.split('/')[0]
+    if (projectIdsSet.has(firstSeg) && !projectSubDirs.has(firstSeg)) continue
+    routes.push({ route: `/docs/${noExt}`, file })
+  }
+
+  // Also emit project-subdir files not in any nav (e.g. a project page the
+  // nav does not list) under the project base, where the direct lookup
+  // serves them.
+  for (const projectId of projectIds.filter(id => id !== 'kubestellar')) {
+    const basePath = PROJECTS[projectId].basePath
+    const dir = path.join(contentRoot, basePath)
+    for (const file of findMarkdownFiles(dir)) {
+      if (navFiles.has(file)) continue
+      const noExt = file.replace(/\.(md|mdx)$/i, '')
+      routes.push({ route: `/docs/${basePath}/${noExt}`, file })
+    }
+  }
+
+  return routes
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = []
-  const contentRoot = path.join(process.cwd(), 'docs', 'content')
 
   // --- Homepage ---
   entries.push({
@@ -162,26 +316,33 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: DOCS_ROOT_PRIORITY,
   })
 
-  // --- KubeStellar docs (root content) ---
-  // Project sub-dirs are derived from PROJECTS (every project with a non-empty
-  // basePath is a sub-directory under docs/content/). Hand-maintained lists at
-  // this call site have drifted from the registry in the past — see #7171.
-  const projectSubDirs = new Set(
-    Object.values(PROJECTS)
-      .map((p) => p.basePath)
-      .filter((b): b is string => b.length > 0),
-  )
-  const ksFiles = findMarkdownFiles(contentRoot)
-    .filter((f) => {
-      // Only include files directly in the root or under kubestellar/, ui-docs/,
-      // contributing/, community/, news/ — NOT project sub-dirs
-      const topDir = f.split('/')[0]
-      return !projectSubDirs.has(topDir)
-    })
+  // --- Docs pages ---
+  // Routes come from buildDocsRoutes(), which replicates the router's own
+  // resolution (nav.yaml routes + flat direct-lookup routes), so every
+  // advertised URL is one the site actually serves. See #7692 for the
+  // 52-URL 404 storm the old file-path derivation shipped.
+  const contentRoot = path.join(process.cwd(), 'docs', 'content')
+  const docsRoutes = buildDocsRoutes()
+  const seenRoutes = new Set<string>()
 
-  for (const file of ksFiles) {
-    const fullPath = path.join(contentRoot, file)
-    const route = filePathToRoute(file, 'kubestellar')
+  for (const { route, file } of docsRoutes) {
+    if (seenRoutes.has(route)) continue
+    seenRoutes.add(route)
+
+    // The file recorded by a nav entry is relative to the content path of
+    // the project whose nav referenced it; general-section files (and any
+    // root-walk file) are relative to docs/content. Resolve against the
+    // root, then fall back to each project content path.
+    let fullPath = path.join(contentRoot, file)
+    if (!fs.existsSync(fullPath)) {
+      for (const projectId of Object.keys(PROJECTS) as ProjectId[]) {
+        const candidate = path.join(contentRoot, PROJECTS[projectId].basePath, file)
+        if (fs.existsSync(candidate)) {
+          fullPath = candidate
+          break
+        }
+      }
+    }
 
     entries.push({
       url: `${SITE_URL}${route}`,
@@ -191,38 +352,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   }
 
-  // --- Project-specific docs ---
-  // Derived from PROJECTS so every registered project (except kubestellar,
-  // whose content lives at docs/content root above) is picked up automatically.
-  // See #7171.
+  // --- Project root pages ---
+  // /docs/<project> itself is a Netlify 302 to the project's first content
+  // page (netlify.toml), so it stays advertised; crawlers follow the
+  // redirect to a served route.
   const projectIds = (Object.keys(PROJECTS) as ProjectId[]).filter(
     (id) => id !== 'kubestellar',
   )
 
   for (const projectId of projectIds) {
-    const projectContentPath = path.join(contentRoot, PROJECTS[projectId].basePath)
-
-    // Add project root entry
     entries.push({
       url: `${SITE_URL}/docs/${PROJECTS[projectId].basePath}`,
       lastModified: new Date(),
       changeFrequency: DOCS_CHANGE_FREQ,
       priority: DOCS_ROOT_PRIORITY,
     })
-
-    const projectFiles = findMarkdownFiles(projectContentPath)
-
-    for (const file of projectFiles) {
-      const fullPath = path.join(projectContentPath, file)
-      const route = filePathToRoute(file, projectId)
-
-      entries.push({
-        url: `${SITE_URL}${route}`,
-        lastModified: getLastModified(fullPath),
-        changeFrequency: DOCS_CHANGE_FREQ,
-        priority: DOCS_PAGE_PRIORITY,
-      })
-    }
   }
 
   return entries

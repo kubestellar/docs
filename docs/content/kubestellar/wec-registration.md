@@ -27,7 +27,7 @@ Before registering a WEC, ensure you have:
 5. **`clusteradm` CLI tool** installed on the machine where you will run the registration commands ([installation guide](https://open-cluster-management.io/docs/getting-started/installation/start-the-control-plane/))
 6. **Sufficient permissions** to create resources in both clusters (typically cluster-admin or equivalent)
 
-For a complete understanding of how WEC registration fits into the overall KubeStellar architecture, see [The Full Story](user-guide-intro.md#the-full-story).
+For a complete understanding of how WEC registration fits into the overall KubeStellar architecture, see [The Full Story](/docs/user-guide/guide-overview#the-full-story).
 
 To verify your ITS is ready for WEC registration:
 
@@ -185,7 +185,7 @@ These properties can be used for rule-based transformations when workloads are d
 ### Local Development Clusters (Kind/K3d)
 
 For instructions on creating and registering local development clusters (Kind or K3d), refer to the  
-[Create and Register Two Workload Execution Clusters guide](get-started.md#create-and-register-two-workload-execution-clusters).
+[Create and Register Two Workload Execution Clusters guide](/docs/getting-started/quick-start#create-and-register-two-workload-execution-clusters).
 
 ### OpenShift Clusters
 
@@ -203,7 +203,7 @@ clusteradm --context its1 accept --clusters openshift-cluster
 
 If `clusteradm join` prints a warning about a missing `cluster-info`
 ConfigMap, check whether the CSR was still created before retrying. See
-[OpenShift WEC registration warning about `cluster-info`](troubleshooting.md#openshift-wec-registration-warning-about-cluster-info).
+[OpenShift WEC registration warning about `cluster-info`](/docs/user-guide/usage/troubleshooting#openshift-wec-registration-warning-about-cluster-info).
 
 ### Cloud Provider Clusters
 
@@ -265,7 +265,7 @@ kubectl --context <wec-context> delete namespace open-cluster-management-agent-a
 
 ## Troubleshooting
 
-For troubleshooting WEC registration issues, see the [general troubleshooting guide](troubleshooting.md). Common issues include:
+For troubleshooting WEC registration issues, see the [general troubleshooting guide](/docs/user-guide/usage/troubleshooting). Common issues include:
 
 - Certificate Signing Requests not appearing
 - Network connectivity problems
@@ -281,6 +281,6 @@ After successfully registering your WEC, you can:
 3. **Set up monitoring** for your WEC
 4. **Register additional WECs** to scale your deployment
 
-For more information on using WECs with KubeStellar, see the [example scenarios](example-scenarios.md) and [BindingPolicy documentation](binding.md#bindingpolicy).
+For more information on using WECs with KubeStellar, see the [example scenarios](/docs/user-guide/usage/example-scenarios) and [BindingPolicy documentation](/docs/user-guide/usage/kubestellar-api/binding#bindingpolicy).
 
-For the complete picture of how WEC registration fits into the overall KubeStellar architecture, see [The Full Story](user-guide-intro.md#the-full-story).
+For the complete picture of how WEC registration fits into the overall KubeStellar architecture, see [The Full Story](/docs/user-guide/guide-overview#the-full-story).

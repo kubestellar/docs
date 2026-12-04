@@ -42,7 +42,22 @@ const contentRoot = path.join(process.cwd(), "docs", "content");
 
 const validRoutes = new Set<string>();
 
-// (1) Flat/direct routes: one per markdown file under docs/content/**.
+// (1) Flat/direct routes: one per markdown file under docs/content/**,
+// EXCEPT the "shadowed" family: a route whose first segment is a registered
+// project id while the file lives outside that project's content directory
+// (kubestellar/docs#7692). The router (src/app/docs/[...slug]/page.tsx)
+// strips the leading segment as the project id and then looks for the file
+// at that project's contentPath — for the kubestellar project that is the
+// content ROOT — so e.g. docs/content/kubestellar/architecture.md is NOT
+// served at /docs/kubestellar/architecture. Registering such routes here
+// made the checker validate links against URLs the site 404s, which is how
+// 48 dead /docs/kubestellar/* links and one videos.md link shipped green.
+const projectIds = new Set(Object.keys(PROJECTS));
+const projectSubDirs = new Set(
+  Object.values(PROJECTS)
+    .map((p) => p.basePath)
+    .filter((b) => b.length > 0),
+);
 function collectFlatRoutes(dir: string) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -54,6 +69,8 @@ function collectFlatRoutes(dir: string) {
         .relative(contentRoot, full)
         .replace(/\\/g, "/")
         .replace(/\.mdx?$/i, "");
+      const firstSeg = rel.split("/")[0];
+      if (projectIds.has(firstSeg) && !projectSubDirs.has(firstSeg)) continue;
       validRoutes.add(`/docs/${rel}`);
     }
   }

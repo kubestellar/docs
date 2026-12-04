@@ -32,7 +32,7 @@ we will not differentiate between these roles. Instead we will use the term
 'user' broadly, without attempting to make distinctions among roles.
 
 Examples of user interactions with KubeStellar are illustrated in the
-[KubeStellar Usage Example Scenarios](./example-scenarios.md) document.
+[KubeStellar Usage Example Scenarios](/docs/user-guide/usage/example-scenarios) document.
 
 The KubeStellar architecture has the following main modules.
 
@@ -73,7 +73,7 @@ of clusters that were selected by the `BindingPolicy` selectors.
 * The status controller watches for *WorkStatus* objects on the ITS
   and, based on the instructions in the `BindingPolicy` and
   `StatusCollector` objects, returns reported state into the WDS in
-  [the two defined ways](combined-status.md).
+  [the two defined ways](/docs/user-guide/usage/kubestellar-api/combining-reported-state).
 
 There is one instance of a KubeStellar Controller Manager for each WDS. 
 Currently this controller-manager runs in the KubeFlex hosting cluster and is responsible for installing the required 
@@ -272,7 +272,7 @@ There are two controllers in the KubeStellar controller manager:
   Binding Controller, regarding workload objects and
   BindingPolicies. The Status Controller gets reported state from the
   ITS back to the WDS, in [the two supported
-  ways](combined-status.md): combining reported state from multiple
+  ways](/docs/user-guide/usage/kubestellar-api/combining-reported-state): combining reported state from multiple
   WECs to a query result object, and copying status from a single WEC
   to the original workload object.
 
