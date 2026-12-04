@@ -75,5 +75,8 @@
     "homeButton": "返回首頁",
     "docsButton": "查看文件",
     "requestedPath": "請求路徑："
+  },
+  "footer": {
+    "trademark": "Copyright KubeStellar，LF Projects, LLC 的一個系列。有關網站使用條款、商標政策及其他專案政策，請參閱 <policies>lfprojects.org/policies/</policies>"
   }
 }

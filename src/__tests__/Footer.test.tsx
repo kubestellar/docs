@@ -16,9 +16,24 @@ import React from 'react'
  */
 
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string, values?: Record<string, unknown>) => {
-    if (key === 'copyright' && values) return `© ${values.year} KubeStellar`
-    return key
+  useTranslations: () => {
+    const translate = (key: string, values?: Record<string, unknown>) => {
+      if (key === 'copyright' && values) return `© ${values.year} KubeStellar`
+      return key
+    }
+    return Object.assign(translate, {
+      rich: (key: string, values: Record<string, (chunks: React.ReactNode) => React.ReactNode>) => {
+        if (key === 'trademark') {
+          return (
+            <>
+              Copyright KubeStellar a Series of LF Projects, LLC. For website terms of use, trademark policy and other project policies please see{' '}
+              {values.policies('lfprojects.org/policies/')}
+            </>
+          )
+        }
+        return key
+      },
+    })
   },
 }))
 
@@ -63,6 +78,12 @@ describe('Footer', () => {
     const { container, getByText } = render(<Footer />)
     expect(container.querySelector('footer')).toBeTruthy()
     expect(getByText('subscribe')).toBeTruthy()
+
+    const policiesLink = container.querySelector(
+      'a[href="https://lfprojects.org/policies/"]'
+    )
+    expect(policiesLink?.textContent).toBe('lfprojects.org/policies/')
+    expect(policiesLink?.getAttribute('target')).toBe('_blank')
   })
 
   it('handleSubscribe: empty email → early return (no alert, no clear)', () => {
