@@ -26,6 +26,16 @@ any specific monitoring backend is provisioned. See
 `cluster-objects/dashboard.json`'s "Locale message-bundle fallbacks by
 locale" panel for a visual breakdown by locale.
 
+Deployment note: this counter is incremented from `src/i18n/request.ts`,
+which loads in Next.js's SSR module graph, while `/api/metrics` is served
+from the API-route module graph. `src/lib/metrics.ts` anchors the shared
+registry on `globalThis` so both graphs expose one registry
+(kubestellar/docs#7714 — before that anchor, this counter recorded into a
+registry the endpoint never served). On Netlify the two graphs may
+additionally run in isolated function instances where the shared registry
+cannot carry state; the scrape-based alert path is the k8s deployment
+(see `runbooks/page-render-404s.md`'s "Deployment notes").
+
 ## Detecting and diagnosing
 
 1. Identify the affected locale(s) from the alert's `{{ $labels.locale }}`
