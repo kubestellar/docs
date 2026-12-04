@@ -1,0 +1,2 @@
+- Fix the sitemap route probe's sampler to hash the full URL (`cksum` per line, seeded) instead of a last-character-plus-rank key, so a 25-URL sample spreads across route families and reaches the `/docs/kubestellar/*` URLs the probe exists to catch (#7706).
+- Normalize nav file keys to content-root-relative form before the flat-walk membership test in `src/app/sitemap.ts`, removing the duplicate flat twin URL emitted alongside each project nav route (#7706).
