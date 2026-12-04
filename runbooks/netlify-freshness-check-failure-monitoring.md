@@ -39,6 +39,78 @@ change touches `.github/workflows/netlify-error-reporter.yml` and must be
 applied by a maintainer or an `ISSUES_PRS_MERGE`-mode agent — it cannot be
 delivered as a PR from a `contributor`-tier token.
 
+> **Status (2026-12-04): the gap is still unfixed, and #7377 is no longer
+> a usable tracker.** Issue #7377 was closed on 2026-10-13T04:37:47Z by
+> `github-actions[bot]`, not by a fix landing: the Netlify *deploy preview*
+> of PR #7378 (the runbook you are reading) posted a success `status`
+> event, and `netlify-error-reporter.yml`'s then-current close step matched
+> #7377's title through a tokenized GitHub issue-search query and closed
+> it as if a production deploy of `main` had succeeded ("Resolved: a
+> direct-to-main deploy succeeded … commit `5efc12cc`" — that commit is
+> PR #7378's head, not on `main`). PR #7684 (2026-12-01) since gated the
+> close steps on a `production` deploy of a `main`-contained commit, which
+> stops that specific trigger, but the fix was never applied to
+> `netlify-error-reporter.yml` itself: `grep -c "if: failure()"` over the
+> workflow on `main` still returns `0`. The replacement step text from
+> #7377 is preserved verbatim below, and the successor tracker (which also
+> covers the search-query over-match that closed #7377, and the unauthenticated
+> API call in this job's probe) is
+> [kubestellar/docs#7699](https://github.com/kubestellar/docs/issues/7699).
+> A regression test (`src/__tests__/netlify-freshness-doc-drift.test.ts`)
+> pins the workflow facts this runbook asserts, so the runbook and the
+> workflow cannot drift silently again.
+
+## The missing self-failure alert step (preserved from #7377)
+
+For the workflows lane or a maintainer applying #7699, this is the step
+that closes the gap this runbook exists for, unchanged from #7377 except
+for one correction: its dedup search below is written as a title search,
+which has the same tokenized over-match that closed #7377 itself; use a
+dedicated label (e.g. `label:netlify-freshness-check-failure`, created
+alongside the step) instead of `in:title "[netlify-freshness-check-failure]"`
+when applying it.
+
+```yaml
+      - name: Create issue on freshness-check failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="[netlify-freshness-check-failure]"
+
+          EXISTING=$(gh api -X GET search/issues \
+            -f q="repo:${{ github.repository }} is:issue is:open in:title \"${TAG}\"" \
+            --jq '.items[0].number' 2>/dev/null || true)
+
+          BODY="The \`check-deploy-freshness\` job in \`netlify-error-reporter.yml\` itself failed on run [${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) at $(date -u +%Y-%m-%dT%H:%M:%SZ).
+
+          This job is the scheduled fallback that detects a silent Netlify↔GitHub integration outage (see the job's header comment). While this job is failing, neither the event-reactive \`report-netlify-failure\` job nor this watchdog can be trusted to catch a stale/failed production deploy.
+
+          See \`runbooks/netlify-freshness-check-failure-monitoring.md\` for manual verification steps."
+
+          if [ -n "$EXISTING" ] && [ "$EXISTING" != "null" ]; then
+            gh api "repos/${{ github.repository }}/issues/${EXISTING}/comments" -f body="$BODY"
+            echo "Commented on existing issue #${EXISTING}"
+            exit 0
+          fi
+
+          gh label create "ci-failure" --color "b60205" --description "CI/CD pipeline failure" \
+            --repo "${{ github.repository }}" 2>/dev/null || true
+
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "${TAG} netlify-error-reporter.yml's check-deploy-freshness job failed" \
+            --label "ci-failure,kind/bug" \
+            --body "$BODY"
+```
+
+The step is a sibling of the `check-deploy-freshness` job's existing
+steps (same indentation as `Checkout repository` / `Compare latest
+Netlify deploy against HEAD of main` / `Open or update issue for stale
+deploy`), with no `if:` condition narrowing which prior step must have
+run — `if: failure()` alone fires whenever any earlier step in the job
+failed.
+
 ## Detecting a silent failure manually
 
 Until the workflow-level alert above lands, use these steps to confirm
@@ -55,12 +127,16 @@ whether `check-deploy-freshness` is running and succeeding on schedule:
    means this cycle could not tell you whether the production deploy is
    stale or fresh.
 3. Independent of the workflow's own status, verify deploy freshness
-   directly: compare the latest Netlify deploy's commit
-   (`https://app.netlify.com/sites/<site>/deploys`, or
-   `gh api sites/<site-id>/deploys?per_page=1` via the Netlify API) against
-   `git rev-parse origin/main`. A mismatch with no in-progress deploy for
+   directly: compare the latest Netlify deploy's commit (the Netlify
+   dashboard's deploys list for the site, or the Netlify API's
+   `sites/SITE_ID/deploys` endpoint) against `git rev-parse origin/main`.
+   A mismatch with no in-progress deploy for
    `main`'s HEAD means the production site may be serving stale content
    regardless of whether this workflow is alerting on it.
+   Note the probe's API call is currently unauthenticated (see the status
+   note above and #7699), so an unauthenticated manual check behaves the
+   same way the scheduled one does — including inheriting its blind spot
+   if Netlify ever restricts anonymous reads of a site's deploy list.
 4. If a stalled/failed run is confirmed, re-run it manually via
    `workflow_dispatch` (Actions tab → "Netlify Deploy Failure Reporter" →
    "Run workflow"), and treat any confirmed staleness found in step 3 per
