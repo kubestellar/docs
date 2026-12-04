@@ -10,6 +10,8 @@ import {
   classifyIssueLabels,
   buildDefaultHeaders,
   fetchAllPages,
+  fetchLinkedPages,
+  ghFetch,
   API_BASE,
   REST_PER_PAGE,
   REST_MAX_PAGES,
@@ -132,5 +134,126 @@ describe("fetchAllPages", () => {
     await fetchAllPages((page) => `${API_BASE}/x?page=${page}`, {}, { delayMs: 0 });
 
     expect(fetch).toHaveBeenCalledWith(`${API_BASE}/x?page=1`, { headers: {} });
+  });
+});
+
+describe("fetchLinkedPages", () => {
+  // Mock response carrying both a JSON body and a `link` header, mirroring
+  // GitHub REST list responses. `next` is the raw Link-header value (or
+  // null when the page has no next link).
+  function mockFetchLinkedPages(pages) {
+    let call = 0;
+    return vi.fn(async () => {
+      const { body, next } = pages[call] ?? { body: [], next: null };
+      call += 1;
+      return {
+        ok: true,
+        json: async () => body,
+        headers: { get: (name) => (name === "link" && next ? next : null) },
+      };
+    });
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("follows rel=next links even when a page is short", async () => {
+    // The cursor case PR #7655 fixed: GitHub can return a short page that
+    // still carries a next link (cursor pagination past 1000+ items). A
+    // page-number walker stops here and silently truncates the result.
+    vi.stubGlobal(
+      "fetch",
+      mockFetchLinkedPages([
+        { body: [{ id: 1 }], next: '<https://api.github.com/next?after=abc&page=2>; rel="next"' },
+        { body: [{ id: 2 }], next: null },
+      ])
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 });
+
+    expect(items).toEqual([{ id: 1 }, { id: 2 }]);
+    expect(fetch).toHaveBeenNthCalledWith(1, `${API_BASE}/first`, { headers: {} });
+    expect(fetch).toHaveBeenNthCalledWith(2, "https://api.github.com/next?after=abc&page=2", { headers: {} });
+  });
+
+  it("stops after the page with no link header", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockFetchLinkedPages([{ body: [{ id: 1 }], next: null }])
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/only`, {}, { delayMs: 0 });
+
+    expect(items).toEqual([{ id: 1 }]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects with GitHub API <status> when a later page fails, returning no partial data", async () => {
+    const failing = vi.fn(async (url) =>
+      url.endsWith("first")
+        ? {
+            ok: true,
+            json: async () => [{ id: 1 }],
+            headers: {
+              get: () => '<https://api.github.com/second>; rel="next"',
+            },
+          }
+        : { ok: false, status: 403, text: async () => "rate limit" }
+    );
+    vi.stubGlobal("fetch", failing);
+
+    await expect(
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 })
+    ).rejects.toThrow(/GitHub API 403/);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("ghFetch", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("rejects with GitHub API <status> on a non-2xx response", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 404,
+        text: async () => "Not Found",
+      }))
+    );
+
+    await expect(ghFetch(`${API_BASE}/x`, {})).rejects.toThrow(
+      /GitHub API 404[\s\S]*Not Found/
+    );
+  });
+
+  it("still rejects (with empty body) when reading the error body throws", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 500,
+        text: async () => {
+          throw new Error("body unavailable");
+        },
+      }))
+    );
+
+    await expect(ghFetch(`${API_BASE}/x`, {})).rejects.toThrow(
+      "GitHub API 500"
+    );
+  });
+
+  it("returns the parsed JSON body on success", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, json: async () => [{ id: 7 }] }))
+    );
+
+    await expect(ghFetch(`${API_BASE}/x`, {})).resolves.toEqual([{ id: 7 }]);
+    expect(fetch).toHaveBeenCalledWith(`${API_BASE}/x`, { headers: {} });
   });
 });
