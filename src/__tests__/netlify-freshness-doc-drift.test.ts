@@ -7,22 +7,23 @@
  * claims about files in this repository. Without a guard, any of them can
  * rot silently and the runbook goes back to misleading an on-call reader:
  *
- *   1. `netlify-error-reporter.yml` still has NO step with `if: failure()`
- *      — the gap #7377/#7699/#7716 track. If the step lands, the runbook's
- *      "still unfixed" framing (and both issue trackers) must be updated
- *      in the same change; this test forces that pairing.
- *   2. The `check-deploy-freshness` probe's deploys fetch carries the
- *      literal masked-secret header `Authorization: ******` instead of
- *      `Bearer ${NETLIFY_API_TOKEN}` (the unauthenticated-probe finding in
- *      #7699, now #7716). If the one-line fix lands, the runbook's "currently
- *      unauthenticated" note and the manual-check caveat in its step 3
- *      must be updated too.
- *   3. The workflow's issue searches still use `in:title` for the
- *      `[netlify-deploy-failure]` / `[netlify-deploy-stale]` tags — the
- *      tokenized over-match that closed #7377 while its fix was pending.
- *      If the searches move to a label filter, the runbook's account of
- *      the over-match is historical, not current, and the successor
- *      tracker's remaining scope shrinks: update the runbook alongside.
+ *   1. `netlify-error-reporter.yml` HAS a step with `if: failure()` (the
+ *      `Create issue on freshness-check failure` step closing the gap
+ *      #7377/#7699/#7716 tracked; landed 2026-12-04). If the step is
+ *      removed, the runbook's "workflow half has landed" framing must be
+ *      reverted in the same change; this test forces that pairing.
+ *   2. The `check-deploy-freshness` probe's deploys fetch sends
+ *      `Bearer ${NETLIFY_API_TOKEN}` (the masked-secret fix for the
+ *      unauthenticated-probe finding in #7699, landed via #7716). If the
+ *      literal masked header comes back, the runbook's status note and
+ *      the manual-check wording in its step 3 must be reverted too.
+ *   3. The workflow's issue searches filter by dedicated labels
+ *      (`label:netlify-deploy-failure`, `label:netlify-deploy-stale`,
+ *      `label:netlify-freshness-check-failure`) — no `in:title` tag
+ *      search remains, so the tokenized over-match that closed #7377
+ *      while its fix was pending cannot recur. If a title search
+ *      returns, the runbook's account of the fix is stale: update it
+ *      alongside.
  *   4. The runbook and the README index row both reference the current
  *      tracker #7716, and neither describes a collateral-closed tracker
  *      (#7377, #7699) as the live one: #7377 was closed by the workflow's
@@ -70,45 +71,55 @@ describe("netlify-freshness-check-failure-monitoring runbook drift", () => {
     expect(workflow).toContain("netlify-error-reporter");
   });
 
-  it("runbook's 'no self-failure alert' claim matches the workflow (no if: failure() step)", () => {
-    // Claim 1: the gap is real on disk. `if: failure()` appears nowhere in
-    // the workflow. If this assertion fails, the self-alert step landed:
-    // update the runbook's status note, its "Known gap" section framing,
-    // and close out the tracker (#7716) in the same change.
-    expect(workflow).not.toMatch(/if:\s*failure\(\)/);
+  it("runbook's 'self-failure alert landed' claim matches the workflow (if: failure() step present)", () => {
+    // Claim 1: the gap is closed on disk. The self-alert step fires when
+    // any earlier step in check-deploy-freshness failed. If this
+    // assertion fails, the step was removed: revert the runbook's status
+    // note and its "Historical gap (closed 2026-12-04)" section framing
+    // in the same change.
+    expect(workflow).toMatch(/if:\s*failure\(\)/);
+    expect(workflow).toContain("Create issue on freshness-check failure");
     // And the runbook must still be the one saying so.
-    expect(runbook).toContain('grep -c "if: failure()"');
+    expect(runbook).toContain("workflow half has landed");
   });
 
-  it("runbook's unauthenticated-probe claim matches the workflow's masked header", () => {
-    // Claim 2: the deploys fetch in the freshness job still sends the
-    // literal six-star masked header. If this fails, the one-line fix from
-    // #7716 (carried over from #7699) landed: update the runbook's status
-    // note and the caveat in its manual-verification step 3 in the same
-    // change.
-    expect(workflow).toContain('-H "Authorization: ******"');
-    // The same file must also contain the correct form elsewhere (the
-    // close step's /sites fetch), proving the masked literal is the
-    // outlier, not the convention.
+  it("runbook's authenticated-probe claim matches the workflow's Bearer header", () => {
+    // Claim 2: the deploys fetch in the freshness job sends the token.
+    // If this fails, the masked-secret literal came back: revert the
+    // runbook's status note and the wording in its manual-verification
+    // step 3 in the same change.
+    expect(workflow).not.toContain('-H "Authorization: ******"');
     expect(
       workflow.match(/Authorization: Bearer \$\{NETLIFY_API_TOKEN\}/g)
         ?.length ?? 0
-    ).toBeGreaterThanOrEqual(3);
-    // And the runbook must still carry the finding.
-    expect(runbook).toContain("unauthenticated");
+    ).toBeGreaterThanOrEqual(4);
+    // And the runbook must still say the fix landed.
+    expect(runbook).toContain("authenticated with `NETLIFY_API_TOKEN`");
   });
 
-  it("runbook's search-over-match claim matches the workflow's in:title searches", () => {
-    // Claim 3: every tag search in the workflow is still a title search.
-    // If this fails, the searches moved to a label filter per #7716:
-    // update the runbook's status note (and the tracker) in the same
-    // change.
+  it("runbook's label-search claim matches the workflow's dedicated-label searches", () => {
+    // Claim 3: no tag search in the workflow is a title search anymore.
+    // If this fails, a title search returned: update the runbook's status
+    // note (and file a tracker) in the same change.
     const titleSearches = workflow.match(/in:title \\"/g)?.length ?? 0;
-    expect(titleSearches).toBeGreaterThan(0);
-    // The close/dedup searches for the two tags specifically.
-    expect(workflow).toContain('TAG="[netlify-deploy-failure]"');
-    expect(workflow).toContain('TAG="[netlify-deploy-stale]"');
-    // And the runbook documents the over-match that closed #7377.
+    expect(titleSearches).toBe(0);
+    // The three dedicated labels are created and searched on.
+    expect(workflow.match(/label:netlify-deploy-failure/g)?.length ?? 0).toBe(
+      4
+    );
+    expect(workflow).toContain('gh label create "netlify-deploy-failure"');
+    expect(workflow).toContain('"ci-failure,kind/bug,netlify-deploy-failure"');
+    expect(workflow.match(/label:netlify-deploy-stale/g)?.length ?? 0).toBe(1);
+    expect(workflow).toContain('gh label create "netlify-deploy-stale"');
+    expect(workflow).toContain('"ci-failure,kind/bug,netlify-deploy-stale"');
+    expect(workflow).toContain(
+      'gh label create "netlify-freshness-check-failure"'
+    );
+    expect(workflow).toContain(
+      '"ci-failure,kind/bug,netlify-freshness-check-failure"'
+    );
+    expect(workflow).toContain("label:netlify-freshness-check-failure");
+    // And the runbook still documents the over-match that closed #7377.
     expect(runbook).toContain("tokenized");
     expect(runbook).toContain("#7377");
   });
@@ -139,15 +150,17 @@ describe("netlify-freshness-check-failure-monitoring runbook drift", () => {
     expect(runbook).toContain("Does not close it");
   });
 
-  it("runbook preserves the exact self-alert step text for the workflows lane", () => {
-    // The runbook is the spec the workflows lane applies (#7716). The
-    // step's load-bearing lines must survive any future edit verbatim.
+  it("runbook preserves the #7377 spec block and the workflow carries the applied step", () => {
+    // The runbook keeps the historical spec block verbatim, and the
+    // workflow now carries the applied step (with the label-search
+    // correction) as a sibling of the job's other steps.
     expect(runbook).toContain(
       "- name: Create issue on freshness-check failure"
     );
     expect(runbook).toContain("if: failure()");
-    // ...but as the quoted spec block, not as an applied step in the
-    // workflow itself (covered by the first test).
-    expect(workflow).not.toContain("Create issue on freshness-check failure");
+    expect(workflow).toContain("Create issue on freshness-check failure");
+    // The applied step's dedup search is the label filter, not the
+    // spec block's original title search.
+    expect(workflow).toContain("label:netlify-freshness-check-failure");
   });
 });

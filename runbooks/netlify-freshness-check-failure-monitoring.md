@@ -13,18 +13,20 @@ never runs at all. See the job's own header comment and
 `runbooks/netlify-build-failure.md` for the normal (event-driven) alert
 path.
 
-## Known gap
+## Historical gap (closed 2026-12-04)
 
-Unlike `fuzz-mdx.yml`, `generate-acmm-history.yml`,
+Until 2026-12-04, `netlify-error-reporter.yml` was the only scheduled,
+alerting workflow in this repo without a step with `if: failure()`
+(compare `fuzz-mdx.yml`, `generate-acmm-history.yml`,
 `generate-leaderboard.yml`, `healthz-monitor.yml`,
 `run-all-maintainer-audits.yml`, `scorecard.yml`, `stale.yml`, and
-`sync-console-release-versions.yml` — every other scheduled, alerting
-workflow in this repo — `netlify-error-reporter.yml` has no step with
-`if: failure()` anywhere in it. If the `check-deploy-freshness` job fails
-outright (a `checkout` failure, or an unexpected non-zero exit from
-`jq`/`curl` in a code path not already guarded by the script's own
-`|| { ...; exit 0; }` fallbacks), the run ends with a red X and nothing
-alerts a maintainer.
+`sync-console-release-versions.yml`). The `Create issue on
+freshness-check failure` step now at the end of the
+`check-deploy-freshness` job closes that gap: if the job fails outright
+(a `checkout` failure, or an unexpected non-zero exit from `jq`/`curl` in
+a code path not already guarded by the script's own
+`|| { ...; exit 0; }` fallbacks), it opens or comments on a
+`label:netlify-freshness-check-failure` issue.
 
 Because this job is itself the *backup* detection path for a dead
 Netlify↔GitHub integration, a silent failure here is compounding, not
@@ -39,8 +41,9 @@ change touches `.github/workflows/netlify-error-reporter.yml` and must be
 applied by a maintainer or an `ISSUES_PRS_MERGE`-mode agent — it cannot be
 delivered as a PR from a `contributor`-tier token.
 
-> **Status (2026-12-04): the gap is still unfixed, and both #7377 and its
-> successor #7699 were closed by collateral auto-close, not by fixes.**
+> **Status (2026-12-04, later): the workflow half has landed; the gap is
+> fixed.** The close history below still stands — both #7377 and its
+> successor #7699 were closed by collateral auto-close, not by fixes.
 > Issue #7377 was closed on 2026-10-13T04:37:47Z by
 > `github-actions[bot]`, not by a fix landing: the Netlify *deploy preview*
 > of PR #7378 (the runbook you are reading) posted a success `status`
@@ -64,29 +67,31 @@ delivered as a PR from a `contributor`-tier token.
 > was removed from the closed issue a minute later, severing the path that
 > was supposed to apply the workflow half.
 >
-> The fix was never applied to `netlify-error-reporter.yml` itself:
-> `grep -c "if: failure()"` over the workflow on `main` still returns `0`,
-> the freshness probe still sends the masked `Authorization: ******`
-> header, and the `in:title` tag searches are unchanged (verified on
-> `main` at `c8439dd35`, 2026-12-04). The replacement step text from
-> #7377 is preserved verbatim below, and the current tracker (which also
-> covers the search-query over-match that closed #7377, the unauthenticated
-> API call in this job's probe, and the closing-reference close of #7699)
-> is [kubestellar/docs#7716](https://github.com/kubestellar/docs/issues/7716).
+> The fix has now been applied to `netlify-error-reporter.yml` itself
+> (this change): `grep -c "if: failure()"` over the workflow returns `1`
+> (the `Create issue on freshness-check failure` step), the freshness
+> probe sends `Authorization: Bearer ${NETLIFY_API_TOKEN}` (the masked
+> `Authorization: ******` literal is gone), and every `in:title` tag
+> search is replaced by a dedicated-label filter
+> (`label:netlify-deploy-failure`, `label:netlify-deploy-stale`,
+> `label:netlify-freshness-check-failure`), so the tokenized over-match
+> that closed #7377 cannot recur. The replacement step text from
+> #7377 is preserved verbatim below, and the tracker of record for the
+> fix is [kubestellar/docs#7716](https://github.com/kubestellar/docs/issues/7716).
 > A regression test (`src/__tests__/netlify-freshness-doc-drift.test.ts`)
 > pins the workflow facts this runbook asserts, so the runbook and the
-> workflow cannot drift silently again. Treat any `completed` close of
-> these trackers as unverified until the grep above returns `1`.
+> workflow cannot drift silently again.
 
-## The missing self-failure alert step (preserved from #7377)
+## The self-failure alert step (applied 2026-12-04; #7377 spec preserved)
 
-For the workflows lane or a maintainer applying #7716, this is the step
-that closes the gap this runbook exists for, unchanged from #7377 except
-for one correction: its dedup search below is written as a title search,
-which has the same tokenized over-match that closed #7377 itself; use a
-dedicated label (e.g. `label:netlify-freshness-check-failure`, created
-alongside the step) instead of `in:title "[netlify-freshness-check-failure]"`
-when applying it.
+The applied step carries the #7377 text with the one correction #7699
+specified: its dedup search filters by the dedicated
+`label:netlify-freshness-check-failure` (created alongside the step)
+instead of the title search written below, which had the same tokenized
+over-match that closed #7377 itself. The original #7377 spec block is
+preserved verbatim for the record; the applied step differs from it only
+in the label-based search and the added `gh label create` for the new
+label.
 
 ```yaml
       - name: Create issue on freshness-check failure
@@ -151,10 +156,12 @@ whether `check-deploy-freshness` is running and succeeding on schedule:
    A mismatch with no in-progress deploy for
    `main`'s HEAD means the production site may be serving stale content
    regardless of whether this workflow is alerting on it.
-   Note the probe's API call is currently unauthenticated (see the status
-   note above and #7716), so an unauthenticated manual check behaves the
-   same way the scheduled one does — including inheriting its blind spot
-   if Netlify ever restricts anonymous reads of a site's deploy list.
+   The probe's API call is authenticated with `NETLIFY_API_TOKEN` (fixed
+   2026-12-04; see the status note above), so a manual check should send
+   the token too — `curl -H "Authorization: Bearer $NETLIFY_API_TOKEN" ...`
+   — to exercise the same path the scheduled one does. Anonymous reads of
+   the deploys endpoint still work today, which is why the defect stayed
+   invisible for so long.
 4. If a stalled/failed run is confirmed, re-run it manually via
    `workflow_dispatch` (Actions tab → "Netlify Deploy Failure Reporter" →
    "Run workflow"), and treat any confirmed staleness found in step 3 per
