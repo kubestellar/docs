@@ -48,15 +48,28 @@ jobs:
         id: contrib-profiles
         env:
           GITHUB_TOKEN: ${{ secrets.LEADERBOARD_GITHUB_TOKEN }}
-        run: node scripts/generate-contributor-profiles.mjs
-        timeout-minutes: 5
+        # timeout(1) kills the generator and waits for it before the step
+        # ends, so no profile write can land after the commit step's
+        # `git add` and dirty the tree (#7685). timeout-minutes is a backstop.
+        run: timeout --kill-after=30s 18m node scripts/generate-contributor-profiles.mjs
+        timeout-minutes: 20
         continue-on-error: true
 
       - name: Commit and push if changed
+        env:
+          PROFILES_OUTCOME: ${{ steps.contrib-profiles.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data/leaderboard.json public/data/leaderboard-snapshot.json public/data/contributors/
+          git add public/data/leaderboard.json public/data/leaderboard-snapshot.json
+          if [ "$PROFILES_OUTCOME" = "success" ]; then
+            git add public/data/contributors/
+          else
+            # Drop partial profile writes: left unstaged, they make
+            # `git pull --rebase` refuse to run and fail the push (#7685).
+            git checkout -- public/data/contributors/
+            git clean -fdq -- public/data/contributors/
+          fi
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "chore: update leaderboard and contributor profile data"
           MAX_RETRIES=5
