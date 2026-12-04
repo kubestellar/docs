@@ -106,3 +106,22 @@ This alert only fires if a Prometheus Operator is already scraping this
 namespace via `cluster-objects/servicemonitor.yaml` — it does not assume
 any specific monitoring backend is provisioned (see
 `runbooks/slo.md`'s "Notes on monitoring backend").
+
+## Deployment notes: where the series is actually visible
+
+`docs_page_renders_total` is incremented in Next.js's SSR module graph
+while `/api/metrics` is served from the API-route module graph;
+`src/lib/metrics.ts` anchors the shared registry on `globalThis` so the
+two graphs expose one registry (kubestellar/docs#7714 — before that
+anchor, the counter recorded into a registry the endpoint never served,
+and this alert could not fire anywhere).
+
+- **Self-hosted / k8s deployment** (`cluster-objects/deployment.yaml`):
+  one Node process per pod serves both graphs, so the shared registry
+  holds and the ServiceMonitor-scraped `/api/metrics` carries the series.
+- **Netlify**: the Next runtime may execute API routes and page renders
+  in isolated function instances, where even a shared `globalThis`
+  cannot carry state between them. Treat the Netlify `/api/metrics`
+  output as API-graph-only; the scrape-based alert path is the k8s
+  deployment. `e2e/metrics.pw.ts` guards the join for any deployment
+  where both run in one process.
