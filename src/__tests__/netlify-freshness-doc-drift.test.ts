@@ -8,13 +8,13 @@
  * rot silently and the runbook goes back to misleading an on-call reader:
  *
  *   1. `netlify-error-reporter.yml` still has NO step with `if: failure()`
- *      — the gap #7377/#7699 track. If the step lands, the runbook's
+ *      — the gap #7377/#7699/#7716 track. If the step lands, the runbook's
  *      "still unfixed" framing (and both issue trackers) must be updated
  *      in the same change; this test forces that pairing.
  *   2. The `check-deploy-freshness` probe's deploys fetch carries the
  *      literal masked-secret header `Authorization: ******` instead of
  *      `Bearer ${NETLIFY_API_TOKEN}` (the unauthenticated-probe finding in
- *      #7699). If the one-line fix lands, the runbook's "currently
+ *      #7699, now #7716). If the one-line fix lands, the runbook's "currently
  *      unauthenticated" note and the manual-check caveat in its step 3
  *      must be updated too.
  *   3. The workflow's issue searches still use `in:title` for the
@@ -23,10 +23,13 @@
  *      If the searches move to a label filter, the runbook's account of
  *      the over-match is historical, not current, and the successor
  *      tracker's remaining scope shrinks: update the runbook alongside.
- *   4. The runbook and the README index row both reference the successor
- *      tracker #7699, and the README no longer describes #7377 as an open
- *      tracker (it was closed by the collateral auto-close documented in
- *      the runbook).
+ *   4. The runbook and the README index row both reference the current
+ *      tracker #7716, and neither describes a collateral-closed tracker
+ *      (#7377, #7699) as the live one: #7377 was closed by the workflow's
+ *      own over-matching auto-close, and #7699 was closed by a
+ *      closing-reference minted for the docs-half PR #7700. If either
+ *      close ever gets reverted or a tracker is re-pointed, the runbook,
+ *      the README row, and this file move together.
  *
  * All claims are about files on disk; pure filesystem reads, no network
  * and no GitHub API calls. Mirrors the doc-drift test pattern already used
@@ -71,7 +74,7 @@ describe("netlify-freshness-check-failure-monitoring runbook drift", () => {
     // Claim 1: the gap is real on disk. `if: failure()` appears nowhere in
     // the workflow. If this assertion fails, the self-alert step landed:
     // update the runbook's status note, its "Known gap" section framing,
-    // and close out the tracker (#7699) in the same change.
+    // and close out the tracker (#7716) in the same change.
     expect(workflow).not.toMatch(/if:\s*failure\(\)/);
     // And the runbook must still be the one saying so.
     expect(runbook).toContain('grep -c "if: failure()"');
@@ -80,8 +83,9 @@ describe("netlify-freshness-check-failure-monitoring runbook drift", () => {
   it("runbook's unauthenticated-probe claim matches the workflow's masked header", () => {
     // Claim 2: the deploys fetch in the freshness job still sends the
     // literal six-star masked header. If this fails, the one-line fix from
-    // #7699 landed: update the runbook's status note and the caveat in its
-    // manual-verification step 3 in the same change.
+    // #7716 (carried over from #7699) landed: update the runbook's status
+    // note and the caveat in its manual-verification step 3 in the same
+    // change.
     expect(workflow).toContain('-H "Authorization: ******"');
     // The same file must also contain the correct form elsewhere (the
     // close step's /sites fetch), proving the masked literal is the
@@ -96,8 +100,9 @@ describe("netlify-freshness-check-failure-monitoring runbook drift", () => {
 
   it("runbook's search-over-match claim matches the workflow's in:title searches", () => {
     // Claim 3: every tag search in the workflow is still a title search.
-    // If this fails, the searches moved to a label filter per #7699:
-    // update the runbook's status note (and #7699) in the same change.
+    // If this fails, the searches moved to a label filter per #7716:
+    // update the runbook's status note (and the tracker) in the same
+    // change.
     const titleSearches = workflow.match(/in:title \\"/g)?.length ?? 0;
     expect(titleSearches).toBeGreaterThan(0);
     // The close/dedup searches for the two tags specifically.
@@ -108,23 +113,34 @@ describe("netlify-freshness-check-failure-monitoring runbook drift", () => {
     expect(runbook).toContain("#7377");
   });
 
-  it("runbook's status note and the README index both point at the successor tracker #7699", () => {
-    // Claim 4: the successor tracker is referenced from both places, and
-    // neither still presents #7377 as the live tracker.
+  it("runbook's status note and the README index both point at the current tracker #7716", () => {
+    // Claim 4: the current tracker is referenced from both places, and
+    // neither still presents a collateral-closed tracker (#7377 closed by
+    // the workflow's own search over-match; #7699 closed by a
+    // closing-reference minted for the docs-half PR #7700) as the live
+    // one.
     expect(runbook).toContain(
-      "https://github.com/kubestellar/docs/issues/7699"
+      "https://github.com/kubestellar/docs/issues/7716"
     );
-    expect(index).toContain("https://github.com/kubestellar/docs/issues/7699");
-    // The README row must acknowledge #7377 was closed by the collateral
-    // auto-close rather than by a fix (the exact drift this test guards).
-    expect(index).toMatch(/#7377[^|]*closed by the workflow/);
+    expect(index).toContain("https://github.com/kubestellar/docs/issues/7716");
+    // The README row must acknowledge both collateral closes rather than
+    // presenting either as resolved (the exact drift this test guards).
+    expect(index).toMatch(/#7377[^|]*collateral-closed/);
+    expect(index).toMatch(/#7699[^|]*collateral-closed/);
     expect(index).not.toMatch(
       /tracked in \[#7377\]\(https:\/\/github\.com\/kubestellar\/docs\/issues\/7377\),\s*so use/
     );
+    // And the runbook must not present #7699 as the successor anymore:
+    // its status note records the closing-reference close explicitly.
+    expect(runbook).not.toMatch(
+      /successor tracker[^.]*#7699 is open|is \[kubestellar\/docs#7699\]/
+    );
+    expect(runbook).toContain("closing-reference");
+    expect(runbook).toContain("Does not close it");
   });
 
   it("runbook preserves the exact self-alert step text for the workflows lane", () => {
-    // The runbook is the spec the workflows lane applies (#7699). The
+    // The runbook is the spec the workflows lane applies (#7716). The
     // step's load-bearing lines must survive any future edit verbatim.
     expect(runbook).toContain(
       "- name: Create issue on freshness-check failure"

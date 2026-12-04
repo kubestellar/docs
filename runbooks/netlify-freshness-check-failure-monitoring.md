@@ -39,8 +39,9 @@ change touches `.github/workflows/netlify-error-reporter.yml` and must be
 applied by a maintainer or an `ISSUES_PRS_MERGE`-mode agent — it cannot be
 delivered as a PR from a `contributor`-tier token.
 
-> **Status (2026-12-04): the gap is still unfixed, and #7377 is no longer
-> a usable tracker.** Issue #7377 was closed on 2026-10-13T04:37:47Z by
+> **Status (2026-12-04): the gap is still unfixed, and both #7377 and its
+> successor #7699 were closed by collateral auto-close, not by fixes.**
+> Issue #7377 was closed on 2026-10-13T04:37:47Z by
 > `github-actions[bot]`, not by a fix landing: the Netlify *deploy preview*
 > of PR #7378 (the runbook you are reading) posted a success `status`
 > event, and `netlify-error-reporter.yml`'s then-current close step matched
@@ -49,20 +50,37 @@ delivered as a PR from a `contributor`-tier token.
 > direct-to-main deploy succeeded … commit `5efc12cc`" — that commit is
 > PR #7378's head, not on `main`). PR #7684 (2026-12-01) since gated the
 > close steps on a `production` deploy of a `main`-contained commit, which
-> stops that specific trigger, but the fix was never applied to
-> `netlify-error-reporter.yml` itself: `grep -c "if: failure()"` over the
-> workflow on `main` still returns `0`. The replacement step text from
-> #7377 is preserved verbatim below, and the successor tracker (which also
-> covers the search-query over-match that closed #7377, and the unauthenticated
-> API call in this job's probe) is
-> [kubestellar/docs#7699](https://github.com/kubestellar/docs/issues/7699).
+> stops that specific trigger.
+>
+> The successor tracker, #7699, was itself closed on
+> 2026-12-04T08:16:16Z by a different collateral mechanism: a
+> closing-reference `ConnectedEvent` was created linking PR #7700 — the
+> docs-half runbook fix, whose body's last line read "Does not close it:
+> the workflow edits cannot ride in this PR" — to the tracker, so when
+> Prow merged #7700 at 08:16:12Z, GitHub auto-closed #7699 as `completed`
+> two seconds later. No closing keyword appeared in the PR body or commit
+> message; the reference was minted by the hive relay when it labeled the
+> PR `stage/040-covered-by-pr`. The `hive/workflows-lane` hand-off label
+> was removed from the closed issue a minute later, severing the path that
+> was supposed to apply the workflow half.
+>
+> The fix was never applied to `netlify-error-reporter.yml` itself:
+> `grep -c "if: failure()"` over the workflow on `main` still returns `0`,
+> the freshness probe still sends the masked `Authorization: ******`
+> header, and the `in:title` tag searches are unchanged (verified on
+> `main` at `c8439dd35`, 2026-12-04). The replacement step text from
+> #7377 is preserved verbatim below, and the current tracker (which also
+> covers the search-query over-match that closed #7377, the unauthenticated
+> API call in this job's probe, and the closing-reference close of #7699)
+> is [kubestellar/docs#7716](https://github.com/kubestellar/docs/issues/7716).
 > A regression test (`src/__tests__/netlify-freshness-doc-drift.test.ts`)
 > pins the workflow facts this runbook asserts, so the runbook and the
-> workflow cannot drift silently again.
+> workflow cannot drift silently again. Treat any `completed` close of
+> these trackers as unverified until the grep above returns `1`.
 
 ## The missing self-failure alert step (preserved from #7377)
 
-For the workflows lane or a maintainer applying #7699, this is the step
+For the workflows lane or a maintainer applying #7716, this is the step
 that closes the gap this runbook exists for, unchanged from #7377 except
 for one correction: its dedup search below is written as a title search,
 which has the same tokenized over-match that closed #7377 itself; use a
@@ -134,7 +152,7 @@ whether `check-deploy-freshness` is running and succeeding on schedule:
    `main`'s HEAD means the production site may be serving stale content
    regardless of whether this workflow is alerting on it.
    Note the probe's API call is currently unauthenticated (see the status
-   note above and #7699), so an unauthenticated manual check behaves the
+   note above and #7716), so an unauthenticated manual check behaves the
    same way the scheduled one does — including inheriting its blind spot
    if Netlify ever restricts anonymous reads of a site's deploy list.
 4. If a stalled/failed run is confirmed, re-run it manually via
