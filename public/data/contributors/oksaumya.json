@@ -1,6 +1,6 @@
 {
   "login": "oksaumya",
-  "generated_at": "2026-12-04T18:17:47.266Z",
+  "generated_at": "2026-12-04T22:14:30.358Z",
   "total_issues_opened": 94,
   "total_prs_opened": 28,
   "avatar_url": "https://avatars.githubusercontent.com/u/173081204?v=4",
@@ -406,7 +406,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "[governance] GOVERNANCE-CONSOLE.md ladder link 404s - the Contributor Ladder doc lives in kubestellar/docs, repoint the reference",
+        "url": "https://github.com/kubestellar/console/issues/25261",
+        "repo": "console",
+        "topic_match": "ladder, contribution, activity"
+      },
+      {
+        "title": "ci: recover Playwright installs from dpkg locks",
+        "url": "https://github.com/kubestellar/console/pull/25255",
+        "repo": "console",
+        "topic_match": "e2e, spec, unconditionally"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

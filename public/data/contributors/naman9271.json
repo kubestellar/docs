@@ -1,6 +1,6 @@
 {
   "login": "naman9271",
-  "generated_at": "2026-12-04T18:17:47.687Z",
+  "generated_at": "2026-12-04T22:14:30.737Z",
   "total_issues_opened": 41,
   "total_prs_opened": 71,
   "avatar_url": "https://avatars.githubusercontent.com/u/179296103?v=4",
@@ -419,7 +419,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "[governance] GOVERNANCE-CONSOLE.md ladder link 404s - the Contributor Ladder doc lives in kubestellar/docs, repoint the reference",
+        "url": "https://github.com/kubestellar/console/issues/25261",
+        "repo": "console",
+        "topic_match": "page, ladder, installation"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

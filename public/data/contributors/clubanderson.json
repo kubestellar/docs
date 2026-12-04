@@ -1,22 +1,22 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-04T18:16:51.804Z",
-  "total_issues_opened": 4513,
+  "generated_at": "2026-12-04T22:13:40.564Z",
+  "total_issues_opened": 4514,
   "total_prs_opened": 9036,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6372900,
+  "total_points": 6372950,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 43.4,
-    "avg_per_day": 28.42,
+    "avg_per_week": 43.5,
+    "avg_per_day": 28.4,
     "by_day_of_week": [
       1438,
       1954,
       2553,
       2595,
-      2227,
+      2228,
       1560,
       1222
     ],
@@ -40,7 +40,7 @@
       467,
       530,
       668,
-      961,
+      962,
       801,
       442,
       415,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 49,
     "trend": "slowing_down",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-04T09:24:24.000Z"
+    "last_issue_at": "2026-12-04T19:13:27.000Z"
   },
   "topics": [
     {
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 1,
-      "closed_count": 202
+      "open_count": 0,
+      "closed_count": 203
     },
     {
       "name": "🌱, source, mission",
@@ -112,8 +112,8 @@
       "closed_count": 17
     },
     {
-      "name": "hivecommons, hive, bot",
-      "issue_count": 10,
+      "name": "hivecommons, hive, v6",
+      "issue_count": 9,
       "recent_issue": {
         "title": "🐛 1 test failure(s) in Coverage Suite run #5288",
         "url": "https://github.com/kubestellar/console/issues/24812",
@@ -123,7 +123,7 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 10
+      "closed_count": 9
     },
     {
       "name": "checkout, ci, filter",
@@ -183,6 +183,20 @@
       ],
       "open_count": 0,
       "closed_count": 2
+    },
+    {
+      "name": "ladder, governance, contributor",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "[governance] GOVERNANCE-CONSOLE.md ladder link 404s - the Contributor Ladder doc lives in kubestellar/docs, repoint the reference",
+        "url": "https://github.com/kubestellar/console/issues/25261",
+        "created_at": "2026-12-04T19:13:27Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 0
     },
     {
       "name": "sc2129, tide, grouped",
@@ -271,12 +285,6 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       },
       {
-        "name": "Onboarding & Rewards",
-        "path": "web/src/components/onboarding/, web/src/components/rewards/",
-        "description": "New user onboarding, gamification, contributor rewards system",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
-      },
-      {
         "name": "Networking & Services",
         "path": "web/src/components/network/, web/src/components/services/",
         "description": "Service mesh, ingress, network policies, service discovery",
@@ -287,6 +295,12 @@
         "path": "web/src/components/marketplace/, web/src/components/operators/",
         "description": "Plugin marketplace, operator management, extensions",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
       }
     ]
   },
@@ -337,7 +351,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 10
+      "issue_count": 11
     }
   ],
   "repo_breakdown": [
@@ -345,7 +359,7 @@
       "repo": "console",
       "bug_issues": 604,
       "feature_issues": 1545,
-      "other_issues": 1717,
+      "other_issues": 1718,
       "prs_opened": 6169,
       "prs_merged": 5728
     },
