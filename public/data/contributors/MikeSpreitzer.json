@@ -1,6 +1,6 @@
 {
   "login": "MikeSpreitzer",
-  "generated_at": "2026-12-04T02:16:39.920Z",
+  "generated_at": "2026-12-04T06:17:47.935Z",
   "total_issues_opened": 43,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/14296719?v=4",
@@ -285,12 +285,6 @@
         "url": "https://github.com/kubestellar/docs/pull/7609",
         "repo": "docs",
         "topic_match": "gh, aw, @mymac"
-      },
-      {
-        "title": "🌱 argo: Auto-login with SSO",
-        "url": "https://github.com/kubestellar/console-kb/pull/3947",
-        "repo": "console-kb",
-        "topic_match": "login, need, agent"
       }
     ],
     "stretch": [

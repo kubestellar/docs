@@ -1,6 +1,6 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-04T02:16:39.870Z",
+  "generated_at": "2026-12-04T06:17:47.861Z",
   "total_issues_opened": 0,
   "total_prs_opened": 13,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
@@ -80,8 +80,8 @@
       "repos": [
         "docs"
       ],
-      "open_count": 1,
-      "closed_count": 0
+      "open_count": 0,
+      "closed_count": 1
     },
     {
       "name": "profile, discard, time",
@@ -171,22 +171,10 @@
   "suggestions": {
     "deepen": [
       {
-        "title": "Update website footer to new LF Projects Series LLC trademark disclaimer",
-        "url": "https://github.com/kubestellar/docs/issues/7681",
-        "repo": "docs",
-        "topic_match": "footer, npm, lf"
-      },
-      {
         "title": "[contributor-profiles-failure] Contributor profile generation step failing",
         "url": "https://github.com/kubestellar/docs/issues/7654",
         "repo": "docs",
         "topic_match": "profile, discard, time"
-      },
-      {
-        "title": "Chore: Add new LF trademark disclaimer to footer",
-        "url": "https://github.com/kubestellar/docs/pull/7683",
-        "repo": "docs",
-        "topic_match": "footer, npm, lf"
       }
     ],
     "stretch": [
