@@ -1,8 +1,8 @@
 {
   "login": "khushal-winner",
-  "generated_at": "2026-12-04T06:17:47.914Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:04.852Z",
+  "total_issues_opened": 29,
+  "total_prs_opened": 43,
   "avatar_url": "https://avatars.githubusercontent.com/u/175409209?v=4",
   "total_points": 25200,
   "level": "Commander",
@@ -10,15 +10,15 @@
   "rank": 17,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 1.97,
     "by_day_of_week": [
       0,
       0,
+      1,
       0,
-      0,
-      0,
-      0,
-      0
+      6,
+      7,
+      58
     ],
     "by_hour_of_day": [
       0,
@@ -29,33 +29,289 @@
       0,
       0,
       0,
+      2,
+      8,
+      8,
+      0,
+      7,
+      5,
+      5,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
+      3,
+      2,
+      3,
+      10,
+      4,
+      10,
+      5
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 2,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-03-14T08:41:29.000Z",
+    "last_issue_at": "2026-04-19T22:21:08.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": ":/, limit, github",
+      "issue_count": 41,
+      "recent_issue": {
+        "title": "✨ : Add health check endpoint for GitHub token validation",
+        "url": "https://github.com/kubestellar/console/pull/9064",
+        "created_at": "2026-04-19T21:37:54Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 41
+    },
+    {
+      "name": "error, visible, handle",
+      "issue_count": 8,
+      "recent_issue": {
+        "title": "✨ : Add runtime type guard for IntotoSupplyChain error translation",
+        "url": "https://github.com/kubestellar/console/pull/9035",
+        "created_at": "2026-04-19T19:34:39Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 8
+    },
+    {
+      "name": "utilization, gpu, threshold",
+      "issue_count": 5,
+      "recent_issue": {
+        "title": "✨: feat: add GPU utilization threshold alerting",
+        "url": "https://github.com/kubestellar/console/pull/9006",
+        "created_at": "2026-04-19T12:05:36Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 5
+    },
+    {
+      "name": "embed, frame, iframe",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "🐛 : fix(security): allow iframe embedding for /embed/ routes",
+        "url": "https://github.com/kubestellar/console/pull/9049",
+        "created_at": "2026-04-19T20:16:25Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "init, container, resource",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "✨ : Add resource limits to db-restore init container",
+        "url": "https://github.com/kubestellar/console/pull/9068",
+        "created_at": "2026-04-19T22:21:08Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "sanitize, instance, reactmarkdown",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🐛 : Fix XSS vulnerability in ReactMarkdown by adding rehype-sanitize",
+        "url": "https://github.com/kubestellar/console/pull/9028",
+        "created_at": "2026-04-19T14:45:21Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "audit, logging, attempt",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "✨ : Add Audit Logging for Auth Events",
+        "url": "https://github.com/kubestellar/console/pull/9024",
+        "created_at": "2026-04-19T14:05:49Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "automount, serviceaccount, yaml",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "✨ : Fix ServiceAccount token automount configuration override",
+        "url": "https://github.com/kubestellar/console/pull/9066",
+        "created_at": "2026-04-19T22:14:18Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "enum, integer, tls",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "✨ : Add values.schema.json for Helm chart validation",
+        "url": "https://github.com/kubestellar/console/pull/9065",
+        "created_at": "2026-04-19T22:02:34Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "kubectl, validate, context",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 : Fix inconsistent K8s name validation in GitOps handlers",
+        "url": "https://github.com/kubestellar/console/pull/9021",
+        "created_at": "2026-04-19T13:22:59Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "timeout, rbacrequesttimeout, rbac",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature: Centralize RBAC timeout constant to fix API/agent inconsistency",
+        "url": "https://github.com/kubestellar/console/issues/8997",
+        "created_at": "2026-04-19T10:40:22Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "tsx, optional, errorboundary",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 fix: add ErrorBoundary wrapping and optional chaining for error handling",
+        "url": "https://github.com/kubestellar/console/pull/8818",
+        "created_at": "2026-04-18T08:50:31Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "image, default, pull",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature: Change default Helm image pull policy to IfNotPresent",
+        "url": "https://github.com/kubestellar/console/issues/8716",
+        "created_at": "2026-04-17T19:33:51Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "email, accept, validation",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Email validation accepts invalid emails",
+        "url": "https://github.com/kubestellar/console/issues/8688",
+        "created_at": "2026-04-17T18:03:25Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "csrf, protection, duplication",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature: Extract CSRF Middleware for Reuse",
+        "url": "https://github.com/kubestellar/console/issues/8680",
+        "created_at": "2026-04-17T17:54:03Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "exponential, backoff, reconnect",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 fix: thundering herd websocket reconnect exponential backoff",
+        "url": "https://github.com/kubestellar/console/pull/8142",
+        "created_at": "2026-04-15T13:11:44Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Dashboard & Cards",
+        "path": "web/src/components/cards/, web/src/components/dashboard/",
+        "description": "Dashboard layout, card framework, card registry, and individual monitoring cards",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cards"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -68,11 +324,11 @@
     },
     {
       "month": "2026-03",
-      "issue_count": 0
+      "issue_count": 17
     },
     {
       "month": "2026-04",
-      "issue_count": 0
+      "issue_count": 55
     },
     {
       "month": "2026-05",
@@ -107,5 +363,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 11,
+      "feature_issues": 18,
+      "other_issues": 0,
+      "prs_opened": 43,
+      "prs_merged": 23
+    }
+  ]
 }

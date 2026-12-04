@@ -1,6 +1,6 @@
 {
   "login": "AnvayKharb",
-  "generated_at": "2026-12-04T06:17:48.181Z",
+  "generated_at": "2026-12-04T10:16:06.567Z",
   "total_issues_opened": 1,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/185811796?v=4",
@@ -54,7 +54,7 @@
   },
   "topics": [
     {
-      "name": "interface, subprogram, ui",
+      "name": "interface, subprogram, impressive",
       "issue_count": 2,
       "recent_issue": {
         "title": "✨ the ui interface is changed",
@@ -82,7 +82,7 @@
       "closed_count": 1
     },
     {
-      "name": "height, ladder, layout",
+      "name": "ladder, height, contribution",
       "issue_count": 1,
       "recent_issue": {
         "title": "improve contribution ladder card layout and responsiveness",
@@ -96,7 +96,7 @@
       "closed_count": 1
     },
     {
-      "name": "config, nextra, theme",
+      "name": "nextra, config, theme",
       "issue_count": 1,
       "recent_issue": {
         "title": "Updated contributing.md #369",

@@ -1,8 +1,8 @@
 {
   "login": "XxSURYANSHxX",
-  "generated_at": "2026-12-04T06:17:47.855Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 5,
+  "generated_at": "2026-12-04T10:15:58.264Z",
+  "total_issues_opened": 199,
+  "total_prs_opened": 9,
   "avatar_url": "https://avatars.githubusercontent.com/u/200365949?v=4",
   "total_points": 52500,
   "level": "Captain",
@@ -10,15 +10,15 @@
   "rank": 10,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.31,
+    "avg_per_day": 5.95,
     "by_day_of_week": [
-      1,
-      1,
-      0,
-      1,
-      2,
-      0,
-      0
+      73,
+      34,
+      20,
+      10,
+      24,
+      17,
+      30
     ],
     "by_hour_of_day": [
       0,
@@ -26,80 +26,109 @@
       0,
       0,
       0,
+      36,
+      19,
       0,
       0,
+      15,
+      2,
       0,
-      0,
-      0,
+      4,
+      16,
       1,
+      18,
       0,
-      0,
-      1,
-      0,
-      0,
-      0,
+      13,
+      44,
+      37,
       3,
-      0,
-      0,
-      0,
       0,
       0,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 2,
+    "longest_streak_weeks": 4,
     "trend": "inactive",
-    "first_issue_at": "2026-04-07T13:59:59.000Z",
-    "last_issue_at": "2026-04-23T17:22:27.000Z"
+    "first_issue_at": "2026-03-19T18:23:23.000Z",
+    "last_issue_at": "2026-04-23T17:22:29.000Z"
   },
   "topics": [
     {
-      "name": "preset, card, placeholder",
-      "issue_count": 5,
+      "name": "@xxsuryanshxx, request, console",
+      "issue_count": 198,
       "recent_issue": {
-        "title": "feat(marketplace): activate KServe preset as available",
-        "url": "https://github.com/kubestellar/console-marketplace/pull/124",
-        "created_at": "2026-04-23T17:22:27Z"
+        "title": "### 30. `CheckCanI` delegates to the cluster's apiserver using the console's identity, not the caller's",
+        "url": "https://github.com/kubestellar/console/issues/7979",
+        "created_at": "2026-04-14T18:40:18Z"
       },
       "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 198
+    },
+    {
+      "name": "openyurt, preset, kserve",
+      "issue_count": 9,
+      "recent_issue": {
+        "title": "feat(cards): implement KServe monitoring card (kserve_status)",
+        "url": "https://github.com/kubestellar/console/pull/9711",
+        "created_at": "2026-04-23T17:22:29Z"
+      },
+      "repos": [
+        "console",
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 9
+    },
+    {
+      "name": "window, endtime, starttime",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: MaintenanceWindows.tsx: No validation that endTime is after startTime — allows impossible windows",
+        "url": "https://github.com/kubestellar/console/issues/4417",
+        "created_at": "2026-04-03T12:21:52Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
     }
   ],
   "suggestions": {
     "deepen": [],
     "stretch": [
       {
-        "name": "Security & RBAC",
-        "path": "web/src/components/security/, web/src/components/rbac/",
-        "description": "Security scanning, RBAC management, role bindings, compliance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
-      },
-      {
-        "name": "Missions & AI Agent",
-        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
-        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
-      },
-      {
-        "name": "Authentication & Settings",
-        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
-        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
-      },
-      {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
       },
       {
         "name": "Networking & Services",
         "path": "web/src/components/network/, web/src/components/services/",
         "description": "Service mesh, ingress, network policies, service discovery",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
       }
     ]
   },
@@ -114,11 +143,11 @@
     },
     {
       "month": "2026-03",
-      "issue_count": 0
+      "issue_count": 4
     },
     {
       "month": "2026-04",
-      "issue_count": 5
+      "issue_count": 204
     },
     {
       "month": "2026-05",
@@ -154,6 +183,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 149,
+      "feature_issues": 0,
+      "other_issues": 50,
+      "prs_opened": 4,
+      "prs_merged": 3
+    },
     {
       "repo": "console-marketplace",
       "bug_issues": 0,

@@ -1,6 +1,6 @@
 {
   "login": "waltforme",
-  "generated_at": "2026-12-04T06:17:48.200Z",
+  "generated_at": "2026-12-04T10:16:06.615Z",
   "total_issues_opened": 6,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/8633434?v=4",
@@ -54,7 +54,7 @@
   },
   "topics": [
     {
-      "name": "simplify, chinese, homepage",
+      "name": "chinese, simplify, homepage",
       "issue_count": 3,
       "recent_issue": {
         "title": "bug: 'Meeting Agendas' on homepage is never translated",
@@ -68,7 +68,7 @@
       "closed_count": 3
     },
     {
-      "name": "orchestrate, entry, panel",
+      "name": "orchestrate, entry, deserve",
       "issue_count": 2,
       "recent_issue": {
         "title": "doc: Unnecessary entry in the navigation sidebar",
@@ -82,7 +82,7 @@
       "closed_count": 2
     },
     {
-      "name": "workload, statement, group",
+      "name": "statement, workload, unclear",
       "issue_count": 1,
       "recent_issue": {
         "title": "doc: Unclear statements on https://kubestellar.io/docs/console/deploy",
@@ -96,7 +96,7 @@
       "closed_count": 1
     },
     {
-      "name": "mouse, cursor, button",
+      "name": "mouse, cursor, home",
       "issue_count": 1,
       "recent_issue": {
         "title": "bug: Unexpected behavior of buttons on the website home page",

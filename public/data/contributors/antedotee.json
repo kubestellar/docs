@@ -1,7 +1,7 @@
 {
   "login": "antedotee",
-  "generated_at": "2026-12-04T06:17:48.178Z",
-  "total_issues_opened": 1,
+  "generated_at": "2026-12-04T10:16:06.558Z",
+  "total_issues_opened": 4,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/151192805?v=4",
   "total_points": 900,
@@ -16,8 +16,8 @@
       0,
       0,
       0,
-      0,
-      1,
+      2,
+      2,
       0
     ],
     "by_hour_of_day": [
@@ -31,11 +31,11 @@
       0,
       0,
       0,
+      1,
       0,
       0,
       0,
-      0,
-      0,
+      2,
       0,
       0,
       0,
@@ -50,12 +50,73 @@
     "longest_streak_weeks": 1,
     "trend": "inactive",
     "first_issue_at": "2025-11-15T06:15:35.000Z",
-    "last_issue_at": "2025-12-22T18:01:38.000Z"
+    "last_issue_at": "2026-02-14T10:17:07.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "ideally, opacity, url",
+      "issue_count": 4,
+      "recent_issue": {
+        "title": "bug: Upon clicking the diagnosis button of a pod crash, the CSS of AI mission is not contrasting with the background",
+        "url": "https://github.com/kubestellar/console/issues/1009",
+        "created_at": "2026-02-14T10:17:07Z"
+      },
+      "repos": [
+        "console",
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 4
+    },
+    {
+      "name": "readme, image, sure",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Fixed the images link in the readme",
+        "url": "https://github.com/kubestellar/docs/pull/285",
+        "created_at": "2025-11-15T06:15:35Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Dashboard & Cards",
+        "path": "web/src/components/cards/, web/src/components/dashboard/",
+        "description": "Dashboard layout, card framework, card registry, and individual monitoring cards",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cards"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -64,7 +125,7 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 0
+      "issue_count": 3
     },
     {
       "month": "2026-03",
@@ -108,6 +169,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 3,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 0,
+      "prs_merged": 0
+    },
     {
       "repo": "docs",
       "bug_issues": 0,

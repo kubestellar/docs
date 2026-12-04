@@ -1,7 +1,7 @@
 {
   "login": "nancysangani",
-  "generated_at": "2026-12-04T06:17:47.979Z",
-  "total_issues_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.261Z",
+  "total_issues_opened": 27,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/205338758?v=4",
   "total_points": 8100,
@@ -10,15 +10,15 @@
   "rank": 32,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 2.67,
     "by_day_of_week": [
+      2,
       0,
       0,
+      21,
       0,
       0,
-      0,
-      0,
-      0
+      4
     ],
     "by_hour_of_day": [
       0,
@@ -29,17 +29,17 @@
       0,
       0,
       0,
+      7,
       0,
       0,
       0,
+      1,
+      5,
+      8,
+      3,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      3,
       0,
       0,
       0,
@@ -47,15 +47,103 @@
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 2,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-04-30T12:56:38.000Z",
+    "last_issue_at": "2026-05-10T15:39:35.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "windows, kc, agent",
+      "issue_count": 24,
+      "recent_issue": {
+        "title": "KC_AGENT_TOKEN is undocumented — security warning logged on every startup with no guidance",
+        "url": "https://github.com/kubestellar/console/issues/12973",
+        "created_at": "2026-05-10T15:39:35Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 24
+    },
+    {
+      "name": "critical, insights, badge",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "\"X critical issues\" badge contradicts \"0 critical\"",
+        "url": "https://github.com/kubestellar/console/issues/12971",
+        "created_at": "2026-05-10T15:26:10Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "pod, healthy, diagnosis",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Pod detail shows \"Pod is healthy\" and \"CRASH DIAGNOSIS - Pod is failing\" simultaneously for a healthy running pod",
+        "url": "https://github.com/kubestellar/console/issues/12418",
+        "created_at": "2026-05-07T08:33:41Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "ctrl, unicode, u21b5",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Run mission button shows raw unicode escape Ctrl\\u21b5 instead of Ctrl+↵",
+        "url": "https://github.com/kubestellar/console/issues/11118",
+        "created_at": "2026-04-30T18:34:52Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -72,11 +160,11 @@
     },
     {
       "month": "2026-04",
-      "issue_count": 0
+      "issue_count": 14
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 13
     },
     {
       "month": "2026-06",
@@ -107,5 +195,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 27,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 0,
+      "prs_merged": 0
+    }
+  ]
 }

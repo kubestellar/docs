@@ -1,6 +1,6 @@
 {
   "login": "AkashKumar7902",
-  "generated_at": "2026-12-04T06:17:47.989Z",
+  "generated_at": "2026-12-04T10:16:06.305Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/91385321?v=4",
@@ -54,7 +54,7 @@
   },
   "topics": [
     {
-      "name": "community, npm, doc",
+      "name": "doc, community, pretty",
       "issue_count": 5,
       "recent_issue": {
         "title": "📖 Document OpenShift cluster-info warning",

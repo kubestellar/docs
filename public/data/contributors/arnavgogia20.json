@@ -1,8 +1,8 @@
 {
   "login": "arnavgogia20",
-  "generated_at": "2026-12-04T06:17:47.854Z",
-  "total_issues_opened": 32,
-  "total_prs_opened": 2,
+  "generated_at": "2026-12-04T10:15:55.173Z",
+  "total_issues_opened": 162,
+  "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/242623817?v=4",
   "total_points": 53400,
   "level": "Captain",
@@ -10,65 +10,220 @@
   "rank": 9,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.32,
+    "avg_per_day": 1.35,
     "by_day_of_week": [
-      0,
-      2,
-      1,
-      0,
-      1,
-      0,
-      30
+      28,
+      26,
+      8,
+      11,
+      16,
+      46,
+      38
     ],
     "by_hour_of_day": [
       0,
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
       1,
-      12,
-      17,
-      0,
+      3,
       2,
-      0,
-      1,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      0
+      8,
+      7,
+      24,
+      24,
+      10,
+      12,
+      16,
+      10,
+      10,
+      3,
+      6,
+      10,
+      12,
+      2,
+      5,
+      6,
+      2
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 1,
+    "longest_streak_weeks": 9,
     "trend": "inactive",
     "first_issue_at": "2026-01-13T14:51:26.000Z",
-    "last_issue_at": "2026-04-28T12:08:19.000Z"
+    "last_issue_at": "2026-05-21T10:53:55.000Z"
   },
   "topics": [
     {
-      "name": "request, @arnavgogia20, console",
-      "issue_count": 33,
+      "name": "@arnavgogia20, request, console",
+      "issue_count": 156,
       "recent_issue": {
-        "title": "Bug: Leaderboard Hover Card Shows Inconsistent Stats Compared to Main Leaderboard",
-        "url": "https://github.com/kubestellar/docs/issues/1545",
-        "created_at": "2026-04-28T12:08:19Z"
+        "title": "Newly Created Custom Dashboards Continuously Flicker After Creation",
+        "url": "https://github.com/kubestellar/console/issues/15213",
+        "created_at": "2026-05-21T10:53:55Z"
+      },
+      "repos": [
+        "console",
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 156
+    },
+    {
+      "name": "replace, theme, class",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "🐛 fix(ui): complete theme token migration for ReplaceCardModal and CodeBlock ",
+        "url": "https://github.com/kubestellar/console/pull/1527",
+        "created_at": "2026-03-01T19:31:44Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "typescript, ignoredeprecations, tsconfig",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "fix(tsconfig): downgrade ignoreDeprecations from \"6.0\" to \"5.0\" for compatibility",
+        "url": "https://github.com/kubestellar/console/pull/10665",
+        "created_at": "2026-04-28T11:05:35Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "router, gin, setupdebug",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "CORS Headers Set After Middleware That Returns Early",
+        "url": "https://github.com/kubestellar/console/issues/3901",
+        "created_at": "2026-03-30T07:35:48Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "cover, userevent, interaction",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🌱 test(ui): add unit tests for RefreshIndicator component",
+        "url": "https://github.com/kubestellar/console/pull/1417",
+        "created_at": "2026-02-25T06:34:20Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "permission, pat, creation",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "PAT permission test - please close",
+        "url": "https://github.com/kubestellar/console/issues/12361",
+        "created_at": "2026-05-06T23:21:46Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "compilation, proceed, backend",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Running `./startup-oauth.sh` gets stuck during backend compilation and does not proceed further",
+        "url": "https://github.com/kubestellar/console/issues/10657",
+        "created_at": "2026-04-28T10:06:14Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "🚀, survey, banner",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Survey Banner Is Overly Prominent and Persistent",
+        "url": "https://github.com/kubestellar/docs/issues/1443",
+        "created_at": "2026-04-12T10:35:11Z"
       },
       "repos": [
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 33
+      "closed_count": 1
     },
     {
-      "name": "spanish, complete, localization",
+      "name": "clientset, time, tick",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "time.Tick Goroutine Leaks in Cluster Onboarding",
+        "url": "https://github.com/kubestellar/console/issues/3947",
+        "created_at": "2026-03-30T19:33:13Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "touch, minimum, conservatively",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 fix(ui): ensure minimum 44px touch targets across interactive elements ",
+        "url": "https://github.com/kubestellar/console/pull/1530",
+        "created_at": "2026-03-02T12:37:10Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "handler, remove, ensured",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 fix(navigation): remove empty onClick handler in CardWrapper ",
+        "url": "https://github.com/kubestellar/console/pull/1363",
+        "created_at": "2026-02-23T05:36:57Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "marketplace, documentation, repository",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "📖docs: add galaxy marketplace documentation",
+        "url": "https://github.com/kubestellar/docs/pull/656",
+        "created_at": "2026-01-14T12:15:48Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "spanish, complete, documentation",
       "issue_count": 1,
       "recent_issue": {
         "title": "fix(docs): complete Spanish localization across documentation site",
@@ -98,22 +253,22 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
       },
       {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
-      },
-      {
         "name": "GPU & AI/ML",
         "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
         "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       },
       {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
       }
     ]
   },
@@ -124,19 +279,19 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 0
+      "issue_count": 6
     },
     {
       "month": "2026-03",
-      "issue_count": 0
+      "issue_count": 33
     },
     {
       "month": "2026-04",
-      "issue_count": 32
+      "issue_count": 90
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 42
     },
     {
       "month": "2026-06",
@@ -168,6 +323,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 119,
+      "feature_issues": 7,
+      "other_issues": 4,
+      "prs_opened": 9,
+      "prs_merged": 9
+    },
     {
       "repo": "docs",
       "bug_issues": 32,

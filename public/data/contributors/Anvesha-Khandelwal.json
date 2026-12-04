@@ -1,7 +1,7 @@
 {
   "login": "Anvesha-Khandelwal",
-  "generated_at": "2026-12-04T06:17:47.986Z",
-  "total_issues_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.298Z",
+  "total_issues_opened": 16,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/189449740?v=4",
   "total_points": 4300,
@@ -10,36 +10,36 @@
   "rank": 43,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 2.82,
     "by_day_of_week": [
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      1,
+      2,
+      5,
+      6,
+      2,
       0
     ],
     "by_hour_of_day": [
       0,
       0,
+      1,
       0,
       0,
       0,
       0,
       0,
       0,
+      1,
+      2,
+      4,
       0,
+      1,
+      1,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      2,
+      3,
+      1,
       0,
       0,
       0,
@@ -47,15 +47,131 @@
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 2,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-05-06T17:21:55.000Z",
+    "last_issue_at": "2026-05-12T09:41:48.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "preflight, panel, cluster",
+      "issue_count": 10,
+      "recent_issue": {
+        "title": "Network page exposes raw API 401 error to the user instead of a",
+        "url": "https://github.com/kubestellar/console/issues/13278",
+        "created_at": "2026-05-12T09:41:48Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 10
+    },
+    {
+      "name": "px, banner, height",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "Multiple active banners stack vertically and consume up to 144px+ of viewport on mobile — main content area severely reduced",
+        "url": "https://github.com/kubestellar/console/issues/12771",
+        "created_at": "2026-05-09T13:35:15Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "toast, corner, right",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Floating \"AI Missions\" action button overlaps bottom-right dashboard cards combined with error toast makes entire bottom edge unclickable",
+        "url": "https://github.com/kubestellar/console/issues/12594",
+        "created_at": "2026-05-08T10:22:31Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "setup, manifest, sign",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: broken flow \"Set up GitHub Sign-In\" button redirects to /auth/manifest/setup which returns a 404 Page Not Found",
+        "url": "https://github.com/kubestellar/console/issues/12447",
+        "created_at": "2026-05-07T11:28:16Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "item, icon, nav",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug:  dismiss (✕) and drag-handle (⠿) icons overlap and obscure nav item label text",
+        "url": "https://github.com/kubestellar/console/issues/12374",
+        "created_at": "2026-05-07T02:31:28Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "zoom, option, browser",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Bug report option not visible at 100% browser zoom",
+        "url": "https://github.com/kubestellar/console/issues/12306",
+        "created_at": "2026-05-06T17:21:55Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "Observability & Logs",
+        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
+        "description": "Log streaming, event timeline, alerting, notifications",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -76,7 +192,7 @@
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 16
     },
     {
       "month": "2026-06",
@@ -107,5 +223,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 14,
+      "feature_issues": 0,
+      "other_issues": 2,
+      "prs_opened": 0,
+      "prs_merged": 0
+    }
+  ]
 }

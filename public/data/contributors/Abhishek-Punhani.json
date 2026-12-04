@@ -1,24 +1,24 @@
 {
   "login": "Abhishek-Punhani",
-  "generated_at": "2026-12-04T06:17:47.860Z",
-  "total_issues_opened": 4,
-  "total_prs_opened": 2,
+  "generated_at": "2026-12-04T10:16:01.651Z",
+  "total_issues_opened": 150,
+  "total_prs_opened": 10,
   "avatar_url": "https://avatars.githubusercontent.com/u/137152932?v=4",
   "total_points": 46450,
   "level": "Commander",
   "level_rank": 5,
-  "rank": 12,
+  "rank": 13,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.04,
+    "avg_per_day": 1.09,
     "by_day_of_week": [
-      0,
-      3,
-      0,
-      0,
-      1,
-      0,
-      2
+      36,
+      27,
+      13,
+      23,
+      13,
+      11,
+      37
     ],
     "by_hour_of_day": [
       0,
@@ -27,45 +27,74 @@
       0,
       0,
       0,
-      1,
-      0,
       2,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      1,
-      0,
-      0,
-      1,
-      0,
-      0
+      4,
+      3,
+      13,
+      6,
+      2,
+      3,
+      6,
+      10,
+      5,
+      9,
+      11,
+      14,
+      19,
+      20,
+      20,
+      3,
+      10
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 1,
+    "longest_streak_weeks": 12,
     "trend": "inactive",
     "first_issue_at": "2025-12-23T06:05:58.000Z",
-    "last_issue_at": "2026-05-12T18:43:35.000Z"
+    "last_issue_at": "2026-05-19T12:47:17.000Z"
   },
   "topics": [
     {
-      "name": "punhani, vcluster, console",
-      "issue_count": 4,
+      "name": "punhani, @abhishek, request",
+      "issue_count": 157,
       "recent_issue": {
-        "title": "Add vCluster Setup Documentation for KubeStellar Console",
-        "url": "https://github.com/kubestellar/docs/issues/2425",
-        "created_at": "2026-05-12T18:43:35Z"
+        "title": "Local dev GitHub login fails with invalid OAuth client credentials",
+        "url": "https://github.com/kubestellar/console/issues/14850",
+        "created_at": "2026-05-19T12:47:17Z"
       },
       "repos": [
+        "console",
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 157
+    },
+    {
+      "name": "kubeconfig, helm, template",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Helm upgrade fails when kubeconfig values are unset",
+        "url": "https://github.com/kubestellar/console/issues/14849",
+        "created_at": "2026-05-19T12:45:08Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "drilldownvie, stack, exports",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🌱 test: Add unit tests for `useDrillDown`",
+        "url": "https://github.com/kubestellar/console/issues/2405",
+        "created_at": "2026-03-13T14:51:03Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
     },
     {
       "name": "french, translation, githubcreateissue",
@@ -80,54 +109,40 @@
       ],
       "open_count": 0,
       "closed_count": 1
-    },
-    {
-      "name": "globe, rotate, animation",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "Add rotating content reference and enhance globe animation",
-        "url": "https://github.com/kubestellar/docs/pull/442",
-        "created_at": "2025-12-23T06:05:58Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1
     }
   ],
   "suggestions": {
     "deepen": [],
     "stretch": [
       {
-        "name": "Security & RBAC",
-        "path": "web/src/components/security/, web/src/components/rbac/",
-        "description": "Security scanning, RBAC management, role bindings, compliance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
       },
       {
-        "name": "Missions & AI Agent",
-        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
-        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
-      },
-      {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
-      },
-      {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
         "name": "Storage & Compute",
         "path": "web/src/components/storage/, web/src/components/compute/",
         "description": "Persistent volumes, storage classes, compute resource management",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Observability & Logs",
+        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
+        "description": "Log streaming, event timeline, alerting, notifications",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
       }
     ]
   },
@@ -142,15 +157,15 @@
     },
     {
       "month": "2026-03",
-      "issue_count": 0
+      "issue_count": 60
     },
     {
       "month": "2026-04",
-      "issue_count": 1
+      "issue_count": 46
     },
     {
       "month": "2026-05",
-      "issue_count": 3
+      "issue_count": 52
     },
     {
       "month": "2026-06",
@@ -182,6 +197,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 136,
+      "feature_issues": 3,
+      "other_issues": 7,
+      "prs_opened": 8,
+      "prs_merged": 3
+    },
     {
       "repo": "docs",
       "bug_issues": 4,

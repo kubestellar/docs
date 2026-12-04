@@ -1,8 +1,8 @@
 {
   "login": "sakshar2303",
-  "generated_at": "2026-12-04T06:17:48.169Z",
+  "generated_at": "2026-12-04T10:16:06.540Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/228567327?v=4",
   "total_points": 1500,
   "level": "Explorer",
@@ -10,10 +10,10 @@
   "rank": 74,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 0.25,
     "by_day_of_week": [
-      0,
-      0,
+      3,
+      2,
       0,
       0,
       0,
@@ -21,6 +21,11 @@
       0
     ],
     "by_hour_of_day": [
+      1,
+      0,
+      1,
+      0,
+      2,
       0,
       0,
       0,
@@ -38,24 +43,93 @@
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      1,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 1,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-04-07T00:22:08.000Z",
+    "last_issue_at": "2026-04-27T04:44:14.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "domain, route, pkg",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "refactor: split pkg/agent/server_http.go monolith into domain-specific files (#10406)",
+        "url": "https://github.com/kubestellar/console/pull/10410",
+        "created_at": "2026-04-27T04:44:14Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "unit, rebased, comprehensive",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "test: add comprehensive unit tests for dashboard cards and setup E2E …",
+        "url": "https://github.com/kubestellar/console/pull/5361",
+        "created_at": "2026-04-07T22:04:56Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "css, variable, design",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "style: replace hardcoded colors with CSS variables and design tokens",
+        "url": "https://github.com/kubestellar/console/pull/10378",
+        "created_at": "2026-04-27T02:17:24Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -72,7 +146,7 @@
     },
     {
       "month": "2026-04",
-      "issue_count": 0
+      "issue_count": 5
     },
     {
       "month": "2026-05",
@@ -107,5 +181,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 5,
+      "prs_merged": 1
+    }
+  ]
 }

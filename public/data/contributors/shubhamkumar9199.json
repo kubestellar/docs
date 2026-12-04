@@ -1,8 +1,8 @@
 {
   "login": "shubhamkumar9199",
-  "generated_at": "2026-12-04T06:17:48.168Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.535Z",
+  "total_issues_opened": 1,
+  "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/177775088?v=4",
   "total_points": 1700,
   "level": "Explorer",
@@ -10,17 +10,18 @@
   "rank": 71,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 3,
     "by_day_of_week": [
+      1,
       0,
       0,
       0,
       0,
       0,
-      0,
-      0
+      2
     ],
     "by_hour_of_day": [
+      1,
       0,
       0,
       0,
@@ -42,20 +43,79 @@
       0,
       0,
       0,
-      0,
-      0,
-      0
+      1,
+      1
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 1,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-03-29T22:36:16.000Z",
+    "last_issue_at": "2026-03-30T00:00:43.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "sidebar, collapse, collaps",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🐛 Fix sidebar collapse and pin icons overlapping with sidebar content ",
+        "url": "https://github.com/kubestellar/console/pull/3887",
+        "created_at": "2026-03-30T00:00:43Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "stream, unit, usecardrecommendations",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🌱 Add unit tests for useCardRecommendations and useBenchmarkData hooks",
+        "url": "https://github.com/kubestellar/console/pull/3885",
+        "created_at": "2026-03-29T22:36:16Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -68,7 +128,7 @@
     },
     {
       "month": "2026-03",
-      "issue_count": 0
+      "issue_count": 3
     },
     {
       "month": "2026-04",
@@ -107,5 +167,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 1,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 2,
+      "prs_merged": 2
+    }
+  ]
 }

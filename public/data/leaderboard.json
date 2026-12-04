@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T06:13:42.188Z",
-  "git_hash": "90187a2",
+  "generated_at": "2026-12-04T10:08:03.432Z",
+  "git_hash": "9fdae4e",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-14",
@@ -20,15 +20,15 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6372150,
+      "total_points": 6372900,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
         "bug_issues": 748,
         "feature_issues": 1562,
-        "other_issues": 2190,
-        "prs_opened": 9000,
-        "prs_merged": 8164
+        "other_issues": 2191,
+        "prs_opened": 9001,
+        "prs_merged": 8165
       },
       "bonus_points": 50,
       "weekly_activity": [
@@ -40,12 +40,12 @@
         65,
         122,
         61,
+        91,
         90,
-        88,
         11,
-        9
+        11
       ],
-      "recent_activity_score": 249.55,
+      "recent_activity_score": 253.31,
       "rank": 1
     },
     {
@@ -350,6 +350,36 @@
       "rank": 11
     },
     {
+      "login": "Karibhou",
+      "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
+      "total_points": 46700,
+      "level": "Commander",
+      "level_rank": 5,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 101,
+        "prs_merged": 53
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        210,
+        9,
+        56,
+        206,
+        169,
+        95,
+        16,
+        7
+      ],
+      "recent_activity_score": 307.35,
+      "rank": 12
+    },
+    {
       "login": "Abhishek-Punhani",
       "avatar_url": "https://avatars.githubusercontent.com/u/137152932?v=4",
       "total_points": 46450,
@@ -377,36 +407,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 12
-    },
-    {
-      "login": "Karibhou",
-      "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
-      "total_points": 45700,
-      "level": "Commander",
-      "level_rank": 5,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 101,
-        "prs_merged": 51
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        210,
-        9,
-        56,
-        206,
-        169,
-        94,
-        16,
-        7
-      ],
-      "recent_activity_score": 306.72,
       "rank": 13
     },
     {

@@ -1,8 +1,8 @@
 {
   "login": "mrhapile",
-  "generated_at": "2026-12-04T06:17:47.574Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 10,
+  "generated_at": "2026-12-04T10:15:32.288Z",
+  "total_issues_opened": 556,
+  "total_prs_opened": 24,
   "avatar_url": "https://avatars.githubusercontent.com/u/196413886?v=4",
   "total_points": 170400,
   "level": "Admiral",
@@ -10,101 +10,115 @@
   "rank": 4,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 3.79,
+    "avg_per_day": 4.2,
     "by_day_of_week": [
-      0,
-      0,
-      0,
-      2,
-      4,
-      3,
-      1
+      126,
+      62,
+      79,
+      91,
+      8,
+      146,
+      68
     ],
     "by_hour_of_day": [
       0,
-      0,
-      0,
-      0,
-      1,
-      1,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      1,
-      3,
-      1,
-      1,
-      0,
-      0,
+      15,
+      22,
+      29,
+      74,
+      25,
+      47,
+      24,
+      8,
+      29,
+      70,
+      11,
+      16,
+      25,
+      20,
+      18,
+      43,
+      14,
+      11,
+      9,
+      10,
+      18,
+      42,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 1,
+    "longest_streak_weeks": 6,
     "trend": "inactive",
     "first_issue_at": "2026-01-08T13:59:03.000Z",
-    "last_issue_at": "2026-01-11T05:15:08.000Z"
+    "last_issue_at": "2026-05-26T13:12:31.000Z"
   },
   "topics": [
     {
-      "name": "trivy, scanning, document",
-      "issue_count": 4,
+      "name": "@mrhapile, request, console",
+      "issue_count": 296,
       "recent_issue": {
-        "title": "📖document OpenSSF Scorecard and Trivy image scanning workflows ",
-        "url": "https://github.com/kubestellar/docs/pull/572",
-        "created_at": "2026-01-11T05:15:08Z"
+        "title": "HolmesGPT landing page headline pushes the primary CTA below the first viewport on narrow phones",
+        "url": "https://github.com/kubestellar/console/issues/15796",
+        "created_at": "2026-05-26T13:12:31Z"
       },
       "repos": [
-        "docs"
+        "console"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 296
     },
     {
-      "name": "translation, german, section",
-      "issue_count": 4,
-      "recent_issue": {
-        "title": "i18n(de): add German translations ",
-        "url": "https://github.com/kubestellar/docs/pull/534",
-        "created_at": "2026-01-09T17:55:20Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 4
-    },
-    {
-      "name": "bindingpolicy, killercoda, tutorial",
+      "name": "planningmissionid, currentstate, askaiforsuggestions",
       "issue_count": 1,
       "recent_issue": {
-        "title": "📖 : add BindingPolicy in Action Killercoda tutorial",
-        "url": "https://github.com/kubestellar/docs/pull/536",
-        "created_at": "2026-01-09T18:38:19Z"
+        "title": "useMissionControl askAIForSuggestions Reads missionId From Stale currentState",
+        "url": "https://github.com/kubestellar/console/issues/6834",
+        "created_at": "2026-04-12T04:51:58Z"
       },
       "repos": [
-        "docs"
+        "console"
       ],
       "open_count": 0,
       "closed_count": 1
     },
     {
-      "name": "workaround, e2e, kubeflex",
+      "name": "forkfullname, string, split",
       "issue_count": 1,
       "recent_issue": {
-        "title": "📖 docs: document E2E workaround for kubeflex context issue",
-        "url": "https://github.com/kubestellar/docs/pull/525",
-        "created_at": "2026-01-09T04:43:12Z"
+        "title": "Go: strings.Split(forkFullName, \"/\")[0] Panics on Empty String",
+        "url": "https://github.com/kubestellar/console/issues/6805",
+        "created_at": "2026-04-12T04:33:18Z"
       },
       "repos": [
-        "docs"
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "replica, number, readyreplicas",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Unsafe Number() Cast on Replica Fields",
+        "url": "https://github.com/kubestellar/console/issues/6729",
+        "created_at": "2026-04-11T22:39:16Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "pacity, :o, hover",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Hover Actions on Touch",
+        "url": "https://github.com/kubestellar/console/issues/6542",
+        "created_at": "2026-04-11T16:38:57Z"
+      },
+      "repos": [
+        "console"
       ],
       "open_count": 0,
       "closed_count": 1
@@ -114,34 +128,34 @@
     "deepen": [],
     "stretch": [
       {
-        "name": "Dashboard & Cards",
-        "path": "web/src/components/cards/, web/src/components/dashboard/",
-        "description": "Dashboard layout, card framework, card registry, and individual monitoring cards",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cards"
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
       },
       {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
       },
       {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
       },
       {
-        "name": "Backend API & Handlers",
-        "path": "pkg/api/, pkg/models/, pkg/store/",
-        "description": "Go backend REST API, request handlers, data models, persistence layer",
-        "url": "https://github.com/kubestellar/console/tree/main/pkg/api"
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
       }
     ]
   },
@@ -152,19 +166,19 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 0
+      "issue_count": 6
     },
     {
       "month": "2026-03",
-      "issue_count": 0
+      "issue_count": 23
     },
     {
       "month": "2026-04",
-      "issue_count": 0
+      "issue_count": 472
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 69
     },
     {
       "month": "2026-06",
@@ -196,6 +210,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 517,
+      "feature_issues": 11,
+      "other_issues": 28,
+      "prs_opened": 14,
+      "prs_merged": 9
+    },
     {
       "repo": "docs",
       "bug_issues": 0,

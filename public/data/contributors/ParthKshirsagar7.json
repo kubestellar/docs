@@ -1,6 +1,6 @@
 {
   "login": "ParthKshirsagar7",
-  "generated_at": "2026-12-04T06:17:48.167Z",
+  "generated_at": "2026-12-04T10:16:06.534Z",
   "total_issues_opened": 1,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/149901357?v=4",
@@ -68,7 +68,7 @@
       "closed_count": 2
     },
     {
-      "name": "cluster, end, management",
+      "name": "end, documentation, management",
       "issue_count": 2,
       "recent_issue": {
         "title": "📖 Add ITS cluster management docs",

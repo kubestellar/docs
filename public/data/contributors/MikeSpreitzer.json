@@ -1,7 +1,7 @@
 {
   "login": "MikeSpreitzer",
-  "generated_at": "2026-12-04T06:17:47.935Z",
-  "total_issues_opened": 43,
+  "generated_at": "2026-12-04T10:16:05.260Z",
+  "total_issues_opened": 115,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/14296719?v=4",
   "total_points": 23350,
@@ -10,76 +10,119 @@
   "rank": 18,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.2,
+    "avg_per_day": 0.5,
     "by_day_of_week": [
-      9,
-      5,
-      4,
+      19,
       11,
-      14,
-      3,
-      1
+      18,
+      22,
+      31,
+      10,
+      8
     ],
     "by_hour_of_day": [
       2,
-      0,
       3,
-      0,
       3,
-      10,
+      2,
+      11,
+      25,
+      14,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      4,
+      4,
+      5,
+      3,
+      9,
+      5,
+      13,
       6,
       1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      2,
-      3,
-      3,
-      3,
-      4,
-      2,
-      2,
-      2,
-      0,
       1
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 3,
+    "longest_streak_weeks": 9,
     "trend": "inactive",
     "first_issue_at": "2025-12-11T19:58:02.000Z",
     "last_issue_at": "2026-08-06T18:07:50.000Z"
   },
   "topics": [
     {
-      "name": "describe, doc, contribute",
-      "issue_count": 32,
-      "recent_issue": {
-        "title": "doc: ks/ks release process doc needs updates wrt doc separation",
-        "url": "https://github.com/kubestellar/docs/issues/1945",
-        "created_at": "2026-05-08T04:26:46Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 32
-    },
-    {
-      "name": "login, need, agent",
-      "issue_count": 1,
+      "name": "describe, doc, snapshot",
+      "issue_count": 88,
       "recent_issue": {
         "title": "doc: Need documentation for what to do when a hive agent \"needs login\"",
         "url": "https://github.com/kubestellar/docs/issues/6491",
         "created_at": "2026-08-06T18:07:50Z"
       },
       "repos": [
-        "docs"
+        "docs",
+        "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 88
+    },
+    {
+      "name": "gpu, gpus, taint",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "feature: taint sensititivity in GPU Utilization and Inventory",
+        "url": "https://github.com/kubestellar/console/issues/8172",
+        "created_at": "2026-04-15T16:02:43Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "privilege, person, github",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "Does the console need more than my GitHub email address?",
+        "url": "https://github.com/kubestellar/console/issues/2369",
+        "created_at": "2026-03-13T05:56:51Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "tenant, architecture, connection",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "Questions about Tenant Architecture and similar cards",
+        "url": "https://github.com/kubestellar/console/issues/2870",
+        "created_at": "2026-03-18T05:29:52Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "tour, kubestellarconsole, bit",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "Two hosted consoles",
+        "url": "https://github.com/kubestellar/console/issues/2456",
+        "created_at": "2026-03-13T18:06:33Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
     },
     {
       "name": "word, bindingpolicy, instance",
@@ -96,7 +139,7 @@
       "closed_count": 1
     },
     {
-      "name": "installation, curiously, confusingly",
+      "name": "installation, curiously, link",
       "issue_count": 1,
       "recent_issue": {
         "title": "Docs: User's Guide has broken link to installation",
@@ -110,7 +153,49 @@
       "closed_count": 1
     },
     {
-      "name": "merge, enforce, currently",
+      "name": "maintainer, alternatively, forensic",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature: include forensics as part of bug fixing",
+        "url": "https://github.com/kubestellar/console/issues/15964",
+        "created_at": "2026-05-29T01:23:23Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "reporter, problem, frustrated",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature: help problem reporters understand availability of fix",
+        "url": "https://github.com/kubestellar/console/issues/15963",
+        "created_at": "2026-05-29T01:19:03Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "interact, hive, offering",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: confusing welcome from hive",
+        "url": "https://github.com/kubestellar/console/issues/15962",
+        "created_at": "2026-05-29T01:09:23Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "merge, enforce, usual",
       "issue_count": 1,
       "recent_issue": {
         "title": "doc: agentic-quality-controls page describes merge requirements that are not currently enforced",
@@ -133,6 +218,104 @@
       },
       "repos": [
         "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "paper, arxiv, brief",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: ACMM description problems",
+        "url": "https://github.com/kubestellar/console/issues/10313",
+        "created_at": "2026-04-26T21:44:12Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "update, suspect, vaguely",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature: Clarity on updating",
+        "url": "https://github.com/kubestellar/console/issues/5345",
+        "created_at": "2026-04-07T21:10:46Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "test6, mspreitz, version",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature: Console exposes its version",
+        "url": "https://github.com/kubestellar/console/issues/3223",
+        "created_at": "2026-03-23T04:37:04Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "uis, thing, implication",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "What IS the console?",
+        "url": "https://github.com/kubestellar/console/issues/2948",
+        "created_at": "2026-03-19T14:49:19Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "layer, stat, question",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "More questions about the multi-tenancy dashboard",
+        "url": "https://github.com/kubestellar/console/issues/2871",
+        "created_at": "2026-03-18T05:44:16Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "demo, fallback, architecture",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "✨ doc: Add console demo mode architecture",
+        "url": "https://github.com/kubestellar/docs/pull/1303",
+        "created_at": "2026-03-17T21:07:35Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "write, runnable, particular",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: start.sh writes to a file that may be in use",
+        "url": "https://github.com/kubestellar/console/issues/2526",
+        "created_at": "2026-03-13T20:20:38Z"
+      },
+      "repos": [
+        "console"
       ],
       "open_count": 0,
       "closed_count": 1
@@ -166,7 +349,7 @@
       "closed_count": 1
     },
     {
-      "name": "periphery, home, hub",
+      "name": "periphery, hub, home",
       "issue_count": 1,
       "recent_issue": {
         "title": "bug: metaphorical strangeness in the home page",
@@ -194,20 +377,6 @@
       "closed_count": 1
     },
     {
-      "name": "issues, chore, picture",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "bug: scan-merged-prs omits source repo name from chore title",
-        "url": "https://github.com/kubestellar/docs/issues/715",
-        "created_at": "2026-01-15T02:11:44Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1
-    },
-    {
       "name": "gh, aw, @mymac",
       "issue_count": 1,
       "recent_issue": {
@@ -222,7 +391,7 @@
       "closed_count": 1
     },
     {
-      "name": "discipline, make, actions",
+      "name": "discipline, actions, make",
       "issue_count": 1,
       "recent_issue": {
         "title": "📖 Update doc on GitHub Actions reference discipline",
@@ -248,34 +417,6 @@
       ],
       "open_count": 0,
       "closed_count": 1
-    },
-    {
-      "name": "uncommon, 146.0, 15.7.3",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "bug: Application error: a client-side exception has occurred while loading kubestellar.io",
-        "url": "https://github.com/kubestellar/docs/issues/431",
-        "created_at": "2025-12-19T00:28:50Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1
-    },
-    {
-      "name": "complaint, hamburger, menu",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "bug: browser console errors when clicking on hamburger menu",
-        "url": "https://github.com/kubestellar/docs/issues/397",
-        "created_at": "2025-12-11T19:58:02Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1
     }
   ],
   "suggestions": {
@@ -289,22 +430,16 @@
     ],
     "stretch": [
       {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
         "name": "Networking & Services",
         "path": "web/src/components/network/, web/src/components/services/",
         "description": "Service mesh, ingress, network policies, service discovery",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
-      },
-      {
-        "name": "Dashboard & Cards",
-        "path": "web/src/components/cards/, web/src/components/dashboard/",
-        "description": "Dashboard layout, card framework, card registry, and individual monitoring cards",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cards"
-      },
-      {
-        "name": "Cost Management",
-        "path": "web/src/components/cost/",
-        "description": "Cloud cost analysis, resource cost allocation, budgeting",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
         "name": "Charts & Visualizations",
@@ -313,10 +448,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
       },
       {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       }
     ]
   },
@@ -327,23 +468,23 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 2
-    },
-    {
-      "month": "2026-03",
       "issue_count": 12
     },
     {
+      "month": "2026-03",
+      "issue_count": 37
+    },
+    {
       "month": "2026-04",
-      "issue_count": 3
+      "issue_count": 30
     },
     {
       "month": "2026-05",
-      "issue_count": 14
+      "issue_count": 23
     },
     {
       "month": "2026-06",
-      "issue_count": 0
+      "issue_count": 1
     },
     {
       "month": "2026-07",
@@ -371,6 +512,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 54,
+      "feature_issues": 8,
+      "other_issues": 10,
+      "prs_opened": 0,
+      "prs_merged": 0
+    },
     {
       "repo": "docs",
       "bug_issues": 6,

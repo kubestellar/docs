@@ -1,8 +1,8 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-04T06:17:47.912Z",
-  "total_issues_opened": 10,
-  "total_prs_opened": 48,
+  "generated_at": "2026-12-04T10:16:03.699Z",
+  "total_issues_opened": 45,
+  "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
   "total_points": 44300,
   "level": "Commander",
@@ -10,23 +10,23 @@
   "rank": 15,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.35,
+    "avg_per_day": 0.56,
     "by_day_of_week": [
-      5,
-      13,
-      8,
-      15,
-      15,
-      2,
+      10,
+      26,
+      23,
+      41,
+      28,
+      3,
       0
     ],
     "by_hour_of_day": [
-      1,
+      5,
       3,
       0,
       0,
       0,
-      0,
+      1,
       1,
       0,
       0,
@@ -34,28 +34,28 @@
       0,
       0,
       0,
-      0,
-      0,
-      7,
-      5,
-      5,
-      9,
-      4,
-      5,
       6,
+      4,
+      9,
+      6,
+      14,
+      17,
       7,
-      5
+      13,
+      17,
+      11,
+      17
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 7,
+    "longest_streak_weeks": 9,
     "trend": "inactive",
     "first_issue_at": "2025-10-28T16:55:31.000Z",
-    "last_issue_at": "2026-04-10T20:40:36.000Z"
+    "last_issue_at": "2026-06-18T13:52:29.000Z"
   },
   "topics": [
     {
-      "name": "link, changes, 📝",
-      "issue_count": 51,
+      "name": "link, doc, changes",
+      "issue_count": 50,
       "recent_issue": {
         "title": "📖 fixed news link in docsnavbar",
         "url": "https://github.com/kubestellar/docs/pull/1383",
@@ -65,7 +65,106 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 51
+      "closed_count": 50
+    },
+    {
+      "name": "quantum, circuit, allowlist",
+      "issue_count": 36,
+      "recent_issue": {
+        "title": "🌱 Harden quantum cosmetic batch: lock auto-release, banner polish, build heap",
+        "url": "https://github.com/kubestellar/console/pull/17749",
+        "created_at": "2026-06-11T21:44:28Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 36
+    },
+    {
+      "name": "@kproche, console, request",
+      "issue_count": 17,
+      "recent_issue": {
+        "title": "Build appears to be failing in the automated PR tests again",
+        "url": "https://github.com/kubestellar/console/issues/13984",
+        "created_at": "2026-05-16T00:26:09Z"
+      },
+      "repos": [
+        "console",
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 17
+    },
+    {
+      "name": "variable, document, claude",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "Document ANTHROPIC_BASE_URL and CLAUDE_MODEL environment variables",
+        "url": "https://github.com/kubestellar/console/issues/13511",
+        "created_at": "2026-05-13T23:08:35Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "kc, local, cluster",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "fix: restore kc-agent connection — auth token endpoint and health probe",
+        "url": "https://github.com/kubestellar/console/issues/12687",
+        "created_at": "2026-05-08T18:22:57Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "loader2, quantumcontrolpanel, frontend",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🐛 Frontend build broken: missing Loader2 import in QuantumControlPanel.tsx (regression from PR #18200)",
+        "url": "https://github.com/kubestellar/console/issues/18221",
+        "created_at": "2026-06-12T23:37:05Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "stellar, stream, sse",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🐛 Fix Stellar SSE stream nil-pointer panic on /api/stellar/stream",
+        "url": "https://github.com/kubestellar/console/pull/17227",
+        "created_at": "2026-06-08T17:10:53Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "reset, deduplication, inflightpromise",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🔧 Fix CacheStore deduplication and histogram retry comment",
+        "url": "https://github.com/kubestellar/console/pull/14909",
+        "created_at": "2026-05-19T21:15:11Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
     },
     {
       "name": "dark, gray, item",
@@ -82,21 +181,119 @@
       "closed_count": 2
     },
     {
-      "name": "fact, console, late",
-      "issue_count": 1,
+      "name": "themes, theme, marketplace",
+      "issue_count": 2,
       "recent_issue": {
-        "title": "Bug Report: Console docs default to v.0.3.6 (latest) when in fact main (dev) is where all the changes are happening.",
-        "url": "https://github.com/kubestellar/docs/issues/1350",
-        "created_at": "2026-04-07T17:42:22Z"
+        "title": ":bug Themes installed from KubeSTellar Marketplace are missing",
+        "url": "https://github.com/kubestellar/console/issues/1501",
+        "created_at": "2026-02-27T22:07:04Z"
       },
       "repos": [
-        "docs"
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "human, assign, assignee",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "kubestellar-hive scanner opens competing PRs on issues already assigned to a human",
+        "url": "https://github.com/kubestellar/console/issues/19074",
+        "created_at": "2026-06-18T13:52:29Z"
+      },
+      "repos": [
+        "console"
       ],
       "open_count": 0,
       "closed_count": 1
     },
     {
-      "name": "word, elision, phrase",
+      "name": "invariant, mechanism, greps",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Update Mechanism Tests workflow references non-existent `pkg/agent/update_*.go` files — fails on every PR",
+        "url": "https://github.com/kubestellar/console/issues/17762",
+        "created_at": "2026-06-11T22:00:13Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "visual, buildable, stem",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Build broken on main: 34 TS errors from sync use of async `getStoredAuthToken()` — blocks visual tests project-wide",
+        "url": "https://github.com/kubestellar/console/issues/17750",
+        "created_at": "2026-06-11T21:50:19Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "baseline, nil, safety",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Nil Safety `pr-check` failing on every PR — stale baseline + over-broad path trigger",
+        "url": "https://github.com/kubestellar/console/issues/17570",
+        "created_at": "2026-06-11T14:35:59Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "e2e, unrelated, spec",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Playwright E2E suite broken on main — 7+ unrelated specs failing across all 4 chromium shards",
+        "url": "https://github.com/kubestellar/console/issues/17406",
+        "created_at": "2026-06-10T17:33:06Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "height, alert, banner",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Alert/error/warning banners in card push content out of view",
+        "url": "https://github.com/kubestellar/console/issues/16046",
+        "created_at": "2026-05-29T17:47:28Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "credentials, ibm, save",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: auto-close IBM Credentials modal after successful save",
+        "url": "https://github.com/kubestellar/console/pull/13210",
+        "created_at": "2026-05-11T22:47:46Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "elision, word, phrase",
       "issue_count": 1,
       "recent_issue": {
         "title": "🐛 Update kubestellar-console-announcement.md",
@@ -110,7 +307,21 @@
       "closed_count": 1
     },
     {
-      "name": "hamburger, narrow, hide",
+      "name": "consolidated, kevin, experimental",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🧪 Experimental -- hacking about to work on the consolidated site.",
+        "url": "https://github.com/kubestellar/docs/pull/411",
+        "created_at": "2025-12-12T23:11:26Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "hamburger, narrow, menu",
       "issue_count": 1,
       "recent_issue": {
         "title": "🐛 Hamburger menu disappears in narrow responsive screens",
@@ -124,7 +335,7 @@
       "closed_count": 1
     },
     {
-      "name": "reader, webserver, combined",
+      "name": "reader, website, webserver",
       "issue_count": 1,
       "recent_issue": {
         "title": "doc: Need our readers/contributors to note rendering issues on the new website",
@@ -138,7 +349,7 @@
       "closed_count": 1
     },
     {
-      "name": "preview, notes, try",
+      "name": "preview, notes, fork",
       "issue_count": 1,
       "recent_issue": {
         "title": "Trying a new fork to test preview function",
@@ -156,22 +367,10 @@
     "deepen": [],
     "stretch": [
       {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
-      },
-      {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
-      },
-      {
-        "name": "Cost Management",
-        "path": "web/src/components/cost/",
-        "description": "Cloud cost analysis, resource cost allocation, budgeting",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
       },
       {
         "name": "Storage & Compute",
@@ -180,10 +379,22 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       },
       {
-        "name": "GPU & AI/ML",
-        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
-        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
       }
     ]
   },
@@ -194,23 +405,23 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 15
+      "issue_count": 17
     },
     {
       "month": "2026-03",
-      "issue_count": 7
+      "issue_count": 16
     },
     {
       "month": "2026-04",
-      "issue_count": 3
+      "issue_count": 8
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 38
     },
     {
       "month": "2026-06",
-      "issue_count": 0
+      "issue_count": 19
     },
     {
       "month": "2026-07",
@@ -238,6 +449,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 13,
+      "feature_issues": 9,
+      "other_issues": 13,
+      "prs_opened": 38,
+      "prs_merged": 30
+    },
     {
       "repo": "docs",
       "bug_issues": 3,

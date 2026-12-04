@@ -1,8 +1,8 @@
 {
   "login": "aaradhychinche-alt",
-  "generated_at": "2026-12-04T06:17:47.576Z",
-  "total_issues_opened": 5,
-  "total_prs_opened": 12,
+  "generated_at": "2026-12-04T10:15:41.258Z",
+  "total_issues_opened": 525,
+  "total_prs_opened": 18,
   "avatar_url": "https://avatars.githubusercontent.com/u/235337173?v=4",
   "total_points": 154600,
   "level": "Admiral",
@@ -10,87 +10,143 @@
   "rank": 5,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.2,
+    "avg_per_day": 4.17,
     "by_day_of_week": [
-      5,
-      4,
-      1,
-      1,
-      3,
-      0,
-      3
+      212,
+      67,
+      18,
+      19,
+      138,
+      16,
+      73
     ],
     "by_hour_of_day": [
+      4,
       0,
       0,
       0,
+      38,
+      102,
+      49,
+      56,
+      44,
+      26,
+      19,
+      39,
+      70,
+      71,
+      4,
+      9,
+      2,
       0,
-      0,
+      1,
+      1,
       3,
-      4,
-      0,
-      0,
-      0,
-      1,
-      0,
-      2,
-      4,
-      2,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
+      5,
       0,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 2,
+    "longest_streak_weeks": 10,
     "trend": "inactive",
     "first_issue_at": "2026-01-09T10:03:30.000Z",
-    "last_issue_at": "2026-04-06T06:08:54.000Z"
+    "last_issue_at": "2026-05-19T16:10:36.000Z"
   },
   "topics": [
     {
-      "name": "document, documentation, ci",
-      "issue_count": 13,
+      "name": "@aaradhychinche, alt, console",
+      "issue_count": 291,
       "recent_issue": {
-        "title": "bug: console persistence and state management behavior is not documented",
-        "url": "https://github.com/kubestellar/docs/issues/1344",
-        "created_at": "2026-04-06T06:08:54Z"
+        "title": "Playwright: Generic route readiness assumptions make workload tests browser-performance dependent",
+        "url": "https://github.com/kubestellar/console/issues/14857",
+        "created_at": "2026-05-19T13:14:52Z"
       },
       "repos": [
-        "docs"
+        "console"
       ],
       "open_count": 0,
-      "closed_count": 13
+      "closed_count": 291
     },
     {
-      "name": "preset, marketplace, card",
-      "issue_count": 3,
+      "name": "coin, account, balance",
+      "issue_count": 2,
       "recent_issue": {
-        "title": "✨: add Metal3 card preset to marketplace",
-        "url": "https://github.com/kubestellar/console-marketplace/pull/85",
-        "created_at": "2026-02-24T06:17:44Z"
+        "title": "Rewards/coins balance shows significantly lower value than previously earned",
+        "url": "https://github.com/kubestellar/console/issues/14879",
+        "created_at": "2026-05-19T16:10:36Z"
       },
       "repos": [
-        "console-marketplace"
+        "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 2
     },
     {
-      "name": "homebrew, formula, kubectl",
+      "name": "hydration, slow, wasm",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "Playwright: SQLite WASM hydration delay causes skipped assertions on slower browsers",
+        "url": "https://github.com/kubestellar/console/issues/12090",
+        "created_at": "2026-05-05T08:31:48Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "indexeddb, sessionstorage, clear",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "Playwright: sessionStorage clearing races with IndexedDB cleanup causing stale data rehydration",
+        "url": "https://github.com/kubestellar/console/issues/12089",
+        "created_at": "2026-05-05T08:31:37Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "artifact, build, tsbuildinfo",
       "issue_count": 1,
       "recent_issue": {
-        "title": "📖 : fix Homebrew install command for kubectl-claude",
-        "url": "https://github.com/kubestellar/docs/pull/804",
-        "created_at": "2026-01-18T13:16:33Z"
+        "title": "fix: ignore frontend build artifacts (dist, tsbuildinfo)",
+        "url": "https://github.com/kubestellar/console/pull/11890",
+        "created_at": "2026-05-04T12:08:02Z"
       },
       "repos": [
-        "docs"
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "conflict, inability, duplicate",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: remove duplicate architecture.md due to case conflict",
+        "url": "https://github.com/kubestellar/console/pull/11871",
+        "created_at": "2026-05-04T08:57:25Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "stress, control, framework",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "## Mission Control: End-to-End Stress Test Framework (Reliability + Regression Prevention)",
+        "url": "https://github.com/kubestellar/console/issues/8296",
+        "created_at": "2026-04-16T04:43:06Z"
+      },
+      "repos": [
+        "console"
       ],
       "open_count": 0,
       "closed_count": 1
@@ -100,22 +156,16 @@
     "deepen": [],
     "stretch": [
       {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
-      },
-      {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
-      },
-      {
         "name": "Charts & Visualizations",
         "path": "web/src/components/charts/, web/src/components/drilldown/",
         "description": "Data visualization components, chart library, drill-down views",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
         "name": "GPU & AI/ML",
@@ -124,10 +174,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       },
       {
-        "name": "Cost Management",
-        "path": "web/src/components/cost/",
-        "description": "Cloud cost analysis, resource cost allocation, budgeting",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
       }
     ]
   },
@@ -138,19 +194,19 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 3
+      "issue_count": 7
     },
     {
       "month": "2026-03",
-      "issue_count": 0
+      "issue_count": 33
     },
     {
       "month": "2026-04",
-      "issue_count": 5
+      "issue_count": 421
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 73
     },
     {
       "month": "2026-06",
@@ -182,6 +238,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 458,
+      "feature_issues": 34,
+      "other_issues": 28,
+      "prs_opened": 6,
+      "prs_merged": 4
+    },
     {
       "repo": "docs",
       "bug_issues": 4,

@@ -1,6 +1,6 @@
 {
   "login": "onkar717",
-  "generated_at": "2026-12-04T06:17:48.175Z",
+  "generated_at": "2026-12-04T10:16:06.550Z",
   "total_issues_opened": 5,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/144542684?v=4",
@@ -54,7 +54,7 @@
   },
   "topics": [
     {
-      "name": "slack, link, intended",
+      "name": "link, slack, intended",
       "issue_count": 8,
       "recent_issue": {
         "title": "fix: resolve broken links in GetStartedSection",
@@ -110,7 +110,7 @@
       "closed_count": 1
     },
     {
-      "name": "ui, display, stats",
+      "name": "display, ui, 12.3",
       "issue_count": 1,
       "recent_issue": {
         "title": "bug: Mismatch between GitHub repo stats and UI display",

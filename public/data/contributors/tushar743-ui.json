@@ -1,8 +1,8 @@
 {
   "login": "tushar743-ui",
-  "generated_at": "2026-12-04T06:17:48.168Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.537Z",
+  "total_issues_opened": 1,
+  "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/199554954?v=4",
   "total_points": 1650,
   "level": "Explorer",
@@ -10,15 +10,15 @@
   "rank": 72,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 0.77,
     "by_day_of_week": [
       0,
       0,
       0,
       0,
+      1,
       0,
-      0,
-      0
+      3
     ],
     "by_hour_of_day": [
       0,
@@ -35,27 +35,87 @@
       0,
       0,
       0,
+      2,
       0,
       0,
       0,
       0,
-      0,
-      0,
-      0,
+      1,
+      1,
       0,
       0,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 2,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-05-17T14:25:44.000Z",
+    "last_issue_at": "2026-05-22T19:18:47.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "gen., workflow, gen",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "ci: add auto-test-gen workflow to detect untested components in PRs",
+        "url": "https://github.com/kubestellar/console/pull/15447",
+        "created_at": "2026-05-22T19:18:47Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "vite, smoke, server",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "added /MIME type.*text\\/event-stream/i and a proper SSE mock route fo…",
+        "url": "https://github.com/kubestellar/console/pull/14441",
+        "created_at": "2026-05-17T14:34:06Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -76,7 +136,7 @@
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 4
     },
     {
       "month": "2026-06",
@@ -107,5 +167,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 1,
+      "prs_opened": 3,
+      "prs_merged": 2
+    }
+  ]
 }

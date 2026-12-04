@@ -1,8 +1,8 @@
 {
   "login": "RajdeepKushwaha5",
-  "generated_at": "2026-12-04T06:17:47.977Z",
-  "total_issues_opened": 1,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.228Z",
+  "total_issues_opened": 25,
+  "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/157990661?v=4",
   "total_points": 11450,
   "level": "Pilot",
@@ -10,30 +10,26 @@
   "rank": 28,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 1,
+    "avg_per_day": 9.19,
     "by_day_of_week": [
+      5,
       0,
       0,
+      10,
+      14,
       0,
-      0,
-      1,
-      0,
-      0
+      2
     ],
     "by_hour_of_day": [
+      3,
       0,
       0,
       0,
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      3,
+      2,
       0,
       0,
       0,
@@ -44,18 +40,111 @@
       0,
       0,
       1,
-      0
+      1,
+      2,
+      3,
+      5,
+      11
     ],
     "current_streak_weeks": 0,
     "longest_streak_weeks": 1,
     "trend": "inactive",
-    "first_issue_at": "2026-05-08T22:19:25.000Z",
-    "last_issue_at": "2026-05-08T22:19:25.000Z"
+    "first_issue_at": "2026-05-07T23:06:21.000Z",
+    "last_issue_at": "2026-05-11T08:04:09.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "@rajdeepkushwaha5, request, card",
+      "issue_count": 23,
+      "recent_issue": {
+        "title": "🐛 GA4: marketplace install failures missing failure_stage dimension — download, parse, and persist errors are indistinguishable",
+        "url": "https://github.com/kubestellar/console/issues/13041",
+        "created_at": "2026-05-11T08:04:09Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 23
+    },
+    {
+      "name": "drasi, english, hardcoded",
+      "issue_count": 6,
+      "recent_issue": {
+        "title": "🐛 fix: hardcoded English strings in Drasi dashboard stat blocks",
+        "url": "https://github.com/kubestellar/console/pull/12720",
+        "created_at": "2026-05-08T22:25:44Z"
+      },
+      "repos": [
+        "console",
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 6
+    },
+    {
+      "name": "sonnet, relate, playwright",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: resolve Playwright CI failures across 4 test suites",
+        "url": "https://github.com/kubestellar/console/pull/13014",
+        "created_at": "2026-05-10T22:32:51Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "week, 9:00, rate",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "✨ feat: add GA4 week-over-week error rate regression workflow",
+        "url": "https://github.com/kubestellar/console/pull/12999",
+        "created_at": "2026-05-10T21:41:46Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -76,7 +165,7 @@
     },
     {
       "month": "2026-05",
-      "issue_count": 1
+      "issue_count": 31
     },
     {
       "month": "2026-06",
@@ -108,6 +197,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 23,
+      "feature_issues": 0,
+      "other_issues": 1,
+      "prs_opened": 6,
+      "prs_merged": 6
+    },
     {
       "repo": "docs",
       "bug_issues": 1,

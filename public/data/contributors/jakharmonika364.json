@@ -1,8 +1,8 @@
 {
   "login": "jakharmonika364",
-  "generated_at": "2026-12-04T06:17:48.177Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.556Z",
+  "total_issues_opened": 1,
+  "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/235066719?v=4",
   "total_points": 1200,
   "level": "Explorer",
@@ -10,33 +10,33 @@
   "rank": 86,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 3,
     "by_day_of_week": [
+      1,
       0,
       0,
       0,
       0,
       0,
-      0,
-      0
+      2
     ],
     "by_hour_of_day": [
       0,
       0,
       0,
       0,
+      1,
       0,
       0,
       0,
       0,
       0,
       0,
+      1,
       0,
       0,
       0,
-      0,
-      0,
-      0,
+      1,
       0,
       0,
       0,
@@ -47,15 +47,89 @@
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 1,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-05-17T11:12:07.000Z",
+    "last_issue_at": "2026-05-18T04:33:58.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "case, memory, duplicate",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Duplicate 'memory' case in AI/ML dashboard stat value getter",
+        "url": "https://github.com/kubestellar/console/issues/14616",
+        "created_at": "2026-05-18T04:33:58Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "getauditlog, idor, checked",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: require admin role on GetAuditLog to prevent IDOR",
+        "url": "https://github.com/kubestellar/console/pull/14446",
+        "created_at": "2026-05-17T15:48:30Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "falsy, updatesinglecluster, incache",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: replace falsy || guard with !== undefined in updateSingleCluster…",
+        "url": "https://github.com/kubestellar/console/pull/14398",
+        "created_at": "2026-05-17T11:12:07Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -76,7 +150,7 @@
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 3
     },
     {
       "month": "2026-06",
@@ -107,5 +181,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 1,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 2,
+      "prs_merged": 1
+    }
+  ]
 }

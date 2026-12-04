@@ -1,8 +1,8 @@
 {
   "login": "ghanshyam2005singh",
-  "generated_at": "2026-12-04T06:17:47.913Z",
-  "total_issues_opened": 5,
-  "total_prs_opened": 1,
+  "generated_at": "2026-12-04T10:16:04.732Z",
+  "total_issues_opened": 146,
+  "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/56252619?v=4",
   "total_points": 44200,
   "level": "Commander",
@@ -10,86 +10,107 @@
   "rank": 16,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.08,
+    "avg_per_day": 1.16,
     "by_day_of_week": [
-      0,
-      0,
-      0,
-      1,
-      0,
-      4,
-      1
+      25,
+      15,
+      18,
+      33,
+      19,
+      23,
+      15
     ],
     "by_hour_of_day": [
       0,
       0,
-      0,
+      1,
+      3,
+      4,
+      5,
+      3,
+      1,
+      4,
+      19,
+      10,
+      17,
+      7,
+      16,
+      20,
+      14,
+      3,
+      4,
+      5,
+      9,
+      1,
       0,
       2,
-      1,
-      1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 1,
+    "longest_streak_weeks": 10,
     "trend": "inactive",
     "first_issue_at": "2026-01-03T05:59:20.000Z",
-    "last_issue_at": "2026-03-22T13:29:34.000Z"
+    "last_issue_at": "2026-05-10T12:09:41.000Z"
   },
   "topics": [
     {
-      "name": "guide, gcp, deployment",
-      "issue_count": 5,
+      "name": "@ghanshyam2005singh, request, console",
+      "issue_count": 144,
       "recent_issue": {
-        "title": "AI Missions Setup guide not included in sidebar navigation",
-        "url": "https://github.com/kubestellar/docs/issues/1322",
-        "created_at": "2026-03-21T04:15:53Z"
+        "title": "Live data installation mission launches successfully but immediately fails",
+        "url": "https://github.com/kubestellar/console/issues/12953",
+        "created_at": "2026-05-10T12:09:41Z"
       },
       "repos": [
+        "console",
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 144
     },
     {
-      "name": "point, bug, report",
-      "issue_count": 1,
+      "name": "scroll, button, collapse",
+      "issue_count": 2,
       "recent_issue": {
-        "title": "Bug reports from Console are not automatically labeled `kind/bug`, causing incorrect points",
-        "url": "https://github.com/kubestellar/docs/issues/1325",
-        "created_at": "2026-03-22T13:29:34Z"
+        "title": "fix: sidebar collapse button visibility",
+        "url": "https://github.com/kubestellar/console/pull/1260",
+        "created_at": "2026-02-20T15:28:54Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "gcp, guide, deployment",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "docs: add GCP Deployment guide in documentation",
+        "url": "https://github.com/kubestellar/docs/pull/497",
+        "created_at": "2026-01-03T06:12:54Z"
       },
       "repos": [
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 2
     }
   ],
   "suggestions": {
     "deepen": [],
     "stretch": [
       {
-        "name": "Dashboard & Cards",
-        "path": "web/src/components/cards/, web/src/components/dashboard/",
-        "description": "Dashboard layout, card framework, card registry, and individual monitoring cards",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cards"
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
       },
       {
         "name": "Security & RBAC",
@@ -98,22 +119,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
       },
       {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
-      },
-      {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
-      },
-      {
         "name": "Storage & Compute",
         "path": "web/src/components/storage/, web/src/components/compute/",
         "description": "Persistent volumes, storage classes, compute resource management",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
       }
     ]
   },
@@ -124,19 +139,19 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 0
+      "issue_count": 2
     },
     {
       "month": "2026-03",
-      "issue_count": 4
+      "issue_count": 45
     },
     {
       "month": "2026-04",
-      "issue_count": 0
+      "issue_count": 79
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 20
     },
     {
       "month": "2026-06",
@@ -168,6 +183,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 140,
+      "feature_issues": 0,
+      "other_issues": 1,
+      "prs_opened": 1,
+      "prs_merged": 1
+    },
     {
       "repo": "docs",
       "bug_issues": 2,

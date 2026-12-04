@@ -1,8 +1,8 @@
 {
   "login": "shivansh-source",
-  "generated_at": "2026-12-04T06:17:47.936Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:05.443Z",
+  "total_issues_opened": 77,
+  "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/174698756?v=4",
   "total_points": 23150,
   "level": "Commander",
@@ -10,15 +10,15 @@
   "rank": 19,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 1.04,
     "by_day_of_week": [
+      1,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
+      10,
+      8,
+      31,
+      17,
+      13
     ],
     "by_hour_of_day": [
       0,
@@ -27,35 +27,165 @@
       0,
       0,
       0,
+      2,
       0,
       0,
+      3,
+      3,
+      4,
+      1,
       0,
+      20,
+      7,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      3,
+      24,
+      11,
+      2,
       0,
       0,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 5,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-02-13T06:35:49.000Z",
+    "last_issue_at": "2026-05-01T12:20:19.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "@shivansh, request, cluster",
+      "issue_count": 70,
+      "recent_issue": {
+        "title": "Card: Kube Kart (kube_kart)",
+        "url": "https://github.com/kubestellar/console/issues/8710",
+        "created_at": "2026-04-17T19:03:47Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 70
+    },
+    {
+      "name": "httptest, websocket, server",
+      "issue_count": 4,
+      "recent_issue": {
+        "title": "feature: Add HTTP-level tests for main API server (pkg/api)",
+        "url": "https://github.com/kubestellar/console/issues/1778",
+        "created_at": "2026-03-06T15:03:59Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 4
+    },
+    {
+      "name": "repository, directory, cmd",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🐛Fix: prevent cmd/console source directory from being ignored by .giti…",
+        "url": "https://github.com/kubestellar/console/pull/1011",
+        "created_at": "2026-02-14T11:05:48Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "response, want, additional",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: using ./startup-oauth.sh generates an error for some users .",
+        "url": "https://github.com/kubestellar/console/issues/11248",
+        "created_at": "2026-05-01T12:20:19Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "uncordon, cordon, nodeconditions",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Title : NodeConditions: Cordon/Uncordon Fires Immediately With No Confirmation or Feedback",
+        "url": "https://github.com/kubestellar/console/issues/4841",
+        "created_at": "2026-04-05T18:27:06Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "totalitems, healthycount, unhealthycount",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "title : CRD stats counter (healthy/unhealthy) is recalculated from pre-pagination filtered set but totalItems uses paginated hook value — counts diverge",
+        "url": "https://github.com/kubestellar/console/issues/4447",
+        "created_at": "2026-04-03T14:29:46Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "visual, regression, disabled",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature : Re-enable and Stabilize Visual Regression Tests (Playwright)",
+        "url": "https://github.com/kubestellar/console/issues/927",
+        "created_at": "2026-02-13T06:35:49Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -64,19 +194,19 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 0
+      "issue_count": 6
     },
     {
       "month": "2026-03",
-      "issue_count": 0
+      "issue_count": 48
     },
     {
       "month": "2026-04",
-      "issue_count": 0
+      "issue_count": 25
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 1
     },
     {
       "month": "2026-06",
@@ -107,5 +237,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 72,
+      "feature_issues": 4,
+      "other_issues": 1,
+      "prs_opened": 3,
+      "prs_merged": 1
+    }
+  ]
 }

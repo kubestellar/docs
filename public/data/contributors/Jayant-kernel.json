@@ -1,8 +1,8 @@
 {
   "login": "Jayant-kernel",
-  "generated_at": "2026-12-04T06:17:47.980Z",
+  "generated_at": "2026-12-04T10:16:06.266Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/212013719?v=4",
   "total_points": 7700,
   "level": "Pilot",
@@ -10,52 +10,196 @@
   "rank": 34,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 0.42,
     "by_day_of_week": [
+      1,
       0,
+      1,
+      4,
       0,
-      0,
-      0,
-      0,
-      0,
-      0
+      4,
+      1
     ],
     "by_hour_of_day": [
       0,
       0,
       0,
       0,
+      2,
+      1,
+      2,
       0,
       0,
       0,
+      1,
+      1,
+      1,
+      0,
+      1,
       0,
       0,
       0,
+      1,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      1,
       0,
       0,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 2,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-06-20T04:24:30.000Z",
+    "last_issue_at": "2026-07-16T14:09:49.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "epp, llm, health",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "feat: add llm-d endpoint health monitoring",
+        "url": "https://github.com/kubestellar/console/pull/19934",
+        "created_at": "2026-06-29T18:17:54Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "provider, cover, available",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "test: cover persistence cluster filters",
+        "url": "https://github.com/kubestellar/console/pull/21188",
+        "created_at": "2026-07-16T14:09:49Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "verification, cancel, post",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "ci: handle cancelled post-merge verification",
+        "url": "https://github.com/kubestellar/console/pull/19590",
+        "created_at": "2026-06-25T10:12:30Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "mobile, stabilize, webkit",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "test: stabilize nightly mobile navigation checks",
+        "url": "https://github.com/kubestellar/console/pull/19575",
+        "created_at": "2026-06-25T06:27:03Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "cooldown, constant, timing",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: name alert threshold constants",
+        "url": "https://github.com/kubestellar/console/pull/19497",
+        "created_at": "2026-06-24T06:18:27Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "sla, triage, doc",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "docs: add Auto-QA triage SLA",
+        "url": "https://github.com/kubestellar/console/pull/19291",
+        "created_at": "2026-06-20T11:25:21Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "schema, kb, validation",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 ci: repair KB schema validation setup",
+        "url": "https://github.com/kubestellar/console/pull/19261",
+        "created_at": "2026-06-20T05:52:04Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "marketplace, readme, doc",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": " docs: promote console marketplace in README",
+        "url": "https://github.com/kubestellar/console/pull/19251",
+        "created_at": "2026-06-20T04:24:30Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "Missions & AI Agent",
+        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
+        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -80,11 +224,11 @@
     },
     {
       "month": "2026-06",
-      "issue_count": 0
+      "issue_count": 9
     },
     {
       "month": "2026-07",
-      "issue_count": 0
+      "issue_count": 2
     },
     {
       "month": "2026-08",
@@ -107,5 +251,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 11,
+      "prs_merged": 11
+    }
+  ]
 }

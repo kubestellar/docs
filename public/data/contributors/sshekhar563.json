@@ -1,8 +1,8 @@
 {
   "login": "sshekhar563",
-  "generated_at": "2026-12-04T06:17:47.988Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.302Z",
+  "total_issues_opened": 4,
+  "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/173538652?v=4",
   "total_points": 3750,
   "level": "Navigator",
@@ -10,14 +10,14 @@
   "rank": 45,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 1.7,
     "by_day_of_week": [
+      6,
       0,
       0,
       0,
-      0,
-      0,
-      0,
+      2,
+      1,
       0
     ],
     "by_hour_of_day": [
@@ -26,18 +26,18 @@
       0,
       0,
       0,
+      2,
       0,
       0,
       0,
+      2,
+      2,
       0,
       0,
       0,
+      2,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      1,
       0,
       0,
       0,
@@ -47,15 +47,117 @@
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 2,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-05-11T09:28:50.000Z",
+    "last_issue_at": "2026-05-16T16:34:06.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "undo, redo, shortcut",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "✨ feat: add Ctrl+Z / Ctrl+Shift+Z keyboard shortcuts for dashboard undo/redo",
+        "url": "https://github.com/kubestellar/console/pull/13764",
+        "created_at": "2026-05-15T05:49:19Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "svg, sanitization, quantumqubitgrid",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🔒 fix: sanitize SVG output in QuantumQubitGrid via DOMPurify to prevent XSS",
+        "url": "https://github.com/kubestellar/console/pull/13122",
+        "created_at": "2026-05-11T14:43:31Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "operation, dashboard, delete",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🐛 fix: add console.warn logging to silent dashboard create/delete catches",
+        "url": "https://github.com/kubestellar/console/pull/13088",
+        "created_at": "2026-05-11T10:50:32Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "stockdata, portfolio, totalchange",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🐛 fix: guard against division by zero in StockMarketTicker portfolio summary",
+        "url": "https://github.com/kubestellar/console/pull/13076",
+        "created_at": "2026-05-11T09:39:59Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "3,698, line, 3,614",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "refactor: extract preflight helpers and generateRequestId into useMissions.helpers (#14148)",
+        "url": "https://github.com/kubestellar/console/pull/14179",
+        "created_at": "2026-05-16T16:34:06Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Missions & AI Agent",
+        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
+        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -76,7 +178,7 @@
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 9
     },
     {
       "month": "2026-06",
@@ -107,5 +209,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 2,
+      "feature_issues": 1,
+      "other_issues": 1,
+      "prs_opened": 5,
+      "prs_merged": 4
+    }
+  ]
 }

@@ -1,8 +1,8 @@
 {
   "login": "p172913",
-  "generated_at": "2026-12-04T06:17:47.992Z",
+  "generated_at": "2026-12-04T10:16:06.314Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 2,
+  "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/72274012?v=4",
   "total_points": 2800,
   "level": "Navigator",
@@ -10,9 +10,9 @@
   "rank": 50,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.33,
+    "avg_per_day": 0.03,
     "by_day_of_week": [
-      1,
+      3,
       1,
       0,
       0,
@@ -38,8 +38,8 @@
       0,
       0,
       1,
+      2,
       1,
-      0,
       0,
       0,
       0,
@@ -50,12 +50,74 @@
     "longest_streak_weeks": 2,
     "trend": "inactive",
     "first_issue_at": "2026-02-17T16:45:02.000Z",
-    "last_issue_at": "2026-02-23T17:15:21.000Z"
+    "last_issue_at": "2026-06-15T18:42:25.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "wasmcloud, monitoring, refactored",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "✨ Added wasmCloud monitoring card",
+        "url": "https://github.com/kubestellar/console/pull/1368",
+        "created_at": "2026-02-23T17:18:06Z"
+      },
+      "repos": [
+        "console",
+        "console-marketplace",
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "modified, modify, web",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "✨ Added Team Access Management",
+        "url": "https://github.com/kubestellar/console/pull/18424",
+        "created_at": "2026-06-15T18:42:25Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Missions & AI Agent",
+        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
+        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
+      },
+      {
+        "name": "Observability & Logs",
+        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
+        "description": "Log streaming, event timeline, alerting, notifications",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -64,7 +126,7 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 2
+      "issue_count": 3
     },
     {
       "month": "2026-03",
@@ -80,7 +142,7 @@
     },
     {
       "month": "2026-06",
-      "issue_count": 0
+      "issue_count": 1
     },
     {
       "month": "2026-07",
@@ -108,6 +170,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 2,
+      "prs_merged": 2
+    },
     {
       "repo": "console-marketplace",
       "bug_issues": 0,

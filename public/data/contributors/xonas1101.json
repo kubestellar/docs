@@ -1,8 +1,8 @@
 {
   "login": "xonas1101",
-  "generated_at": "2026-12-04T06:17:47.571Z",
-  "total_issues_opened": 14,
-  "total_prs_opened": 10,
+  "generated_at": "2026-12-04T10:15:13.134Z",
+  "total_issues_opened": 723,
+  "total_prs_opened": 33,
   "avatar_url": "https://avatars.githubusercontent.com/u/81941842?v=4",
   "total_points": 227250,
   "level": "Admiral",
@@ -10,116 +10,172 @@
   "rank": 2,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.2,
+    "avg_per_day": 5.77,
     "by_day_of_week": [
-      2,
-      3,
-      6,
-      5,
-      4,
-      4,
-      0
+      173,
+      57,
+      72,
+      116,
+      112,
+      166,
+      60
     ],
     "by_hour_of_day": [
       0,
       0,
-      1,
-      0,
-      4,
-      1,
-      0,
-      0,
-      1,
-      1,
-      2,
-      2,
-      1,
-      1,
-      1,
-      2,
-      3,
-      3,
-      1,
-      0,
-      0,
+      13,
+      14,
+      65,
+      58,
+      42,
+      24,
+      57,
+      30,
+      8,
+      51,
+      39,
+      76,
+      76,
+      51,
+      51,
+      39,
+      8,
       0,
       0,
+      24,
+      30,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 3,
+    "longest_streak_weeks": 11,
     "trend": "inactive",
     "first_issue_at": "2026-01-15T04:55:25.000Z",
-    "last_issue_at": "2026-05-16T12:20:09.000Z"
+    "last_issue_at": "2026-05-26T04:34:11.000Z"
   },
   "topics": [
     {
-      "name": "changes, captain, arrow",
-      "issue_count": 11,
+      "name": "@xonas1101, console, request",
+      "issue_count": 290,
       "recent_issue": {
-        "title": "✨ Modified contributor level pill badges",
-        "url": "https://github.com/kubestellar/docs/pull/1326",
-        "created_at": "2026-03-25T04:30:01Z"
+        "title": "Inaccurate data in usage drop down menu",
+        "url": "https://github.com/kubestellar/console/issues/15732",
+        "created_at": "2026-05-26T04:34:11Z"
       },
       "repos": [
-        "docs",
-        "console-marketplace"
-      ],
-      "open_count": 0,
-      "closed_count": 11
-    },
-    {
-      "name": "console, @xonas1101, request",
-      "issue_count": 9,
-      "recent_issue": {
-        "title": "Missing social link clicks on leaderboard",
-        "url": "https://github.com/kubestellar/docs/issues/2803",
-        "created_at": "2026-05-16T12:20:09Z"
-      },
-      "repos": [
+        "console",
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 9
+      "closed_count": 290
     },
     {
-      "name": "mode, light, bug",
-      "issue_count": 2,
+      "name": "migration, sqlite, v13",
+      "issue_count": 3,
       "recent_issue": {
-        "title": "bug: Broken link https://claude.ai/claude-code",
-        "url": "https://github.com/kubestellar/docs/issues/1315",
-        "created_at": "2026-03-20T14:58:44Z"
+        "title": "Bug Report: SQLite Migration v13 Fails — Non-Constant DEFAULT in ALTER TABLE",
+        "url": "https://github.com/kubestellar/console/issues/15036",
+        "created_at": "2026-05-20T15:59:32Z"
       },
       "repos": [
-        "docs"
+        "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 3
     },
     {
-      "name": "easily, manage, site",
+      "name": "card, development, guide",
       "issue_count": 1,
       "recent_issue": {
-        "title": "doc: Documentation content mismatch in release v0.29.0 (latest)",
-        "url": "https://github.com/kubestellar/docs/issues/1154",
-        "created_at": "2026-02-11T16:48:32Z"
+        "title": "STELLAR personal assistant",
+        "url": "https://github.com/kubestellar/console/pull/12904",
+        "created_at": "2026-05-10T03:33:35Z"
       },
       "repos": [
-        "docs"
+        "console"
       ],
       "open_count": 0,
       "closed_count": 1
     },
     {
-      "name": "banner, overflow, height",
+      "name": "ux, folder, result",
       "issue_count": 1,
       "recent_issue": {
-        "title": "🐛 Fix sidebar banner overflow",
-        "url": "https://github.com/kubestellar/docs/pull/734",
-        "created_at": "2026-01-15T11:55:37Z"
+        "title": "✨ Add Playwright UX scanning ",
+        "url": "https://github.com/kubestellar/console/pull/8055",
+        "created_at": "2026-04-15T04:17:11Z"
       },
       "repos": [
-        "docs"
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "tailwind, class, bbaf",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Dynamic Tailwind classes likely fail to generate styling for severity UI",
+        "url": "https://github.com/kubestellar/console/issues/7586",
+        "created_at": "2026-04-13T14:31:44Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "generatedat, prediction, model",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Prediction timestamp types are inconsistent across related models",
+        "url": "https://github.com/kubestellar/console/issues/7557",
+        "created_at": "2026-04-13T13:29:16Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "registeremailnotifier, port, smtp",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "RegisterEmailNotifier accepts invalid SMTP ports without validation",
+        "url": "https://github.com/kubestellar/console/issues/7537",
+        "created_at": "2026-04-13T13:04:52Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "pagerdutyroutingkey, opsgenieapikey, ce69f56dbd66",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "PagerDuty and OpsGenie key names are inconsistent across notification types",
+        "url": "https://github.com/kubestellar/console/issues/7534",
+        "created_at": "2026-04-13T13:04:25Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "wscat, websocat, c12ac",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "WebSocket client auto-detection is broken when only wscat is installed",
+        "url": "https://github.com/kubestellar/console/issues/7506",
+        "created_at": "2026-04-13T11:38:25Z"
+      },
+      "repos": [
+        "console"
       ],
       "open_count": 0,
       "closed_count": 1
@@ -129,34 +185,34 @@
     "deepen": [],
     "stretch": [
       {
-        "name": "Security & RBAC",
-        "path": "web/src/components/security/, web/src/components/rbac/",
-        "description": "Security scanning, RBAC management, role bindings, compliance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
-      },
-      {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
-      },
-      {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
-      },
-      {
-        "name": "Marketplace & Operators",
-        "path": "web/src/components/marketplace/, web/src/components/operators/",
-        "description": "Plugin marketplace, operator management, extensions",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
-      },
-      {
         "name": "Cost Management",
         "path": "web/src/components/cost/",
         "description": "Cloud cost analysis, resource cost allocation, budgeting",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
       }
     ]
   },
@@ -167,19 +223,19 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 3
-    },
-    {
-      "month": "2026-03",
       "issue_count": 9
     },
     {
+      "month": "2026-03",
+      "issue_count": 110
+    },
+    {
       "month": "2026-04",
-      "issue_count": 7
+      "issue_count": 491
     },
     {
       "month": "2026-05",
-      "issue_count": 2
+      "issue_count": 143
     },
     {
       "month": "2026-06",
@@ -211,6 +267,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 670,
+      "feature_issues": 24,
+      "other_issues": 15,
+      "prs_opened": 23,
+      "prs_merged": 17
+    },
     {
       "repo": "docs",
       "bug_issues": 11,

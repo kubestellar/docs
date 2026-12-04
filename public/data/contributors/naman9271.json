@@ -1,6 +1,6 @@
 {
   "login": "naman9271",
-  "generated_at": "2026-12-04T06:17:48.157Z",
+  "generated_at": "2026-12-04T10:16:06.501Z",
   "total_issues_opened": 41,
   "total_prs_opened": 71,
   "avatar_url": "https://avatars.githubusercontent.com/u/179296103?v=4",
@@ -54,7 +54,7 @@
   },
   "topics": [
     {
-      "name": "detailed, relate, changes",
+      "name": "relate, detailed, changes",
       "issue_count": 22,
       "recent_issue": {
         "title": ".",
@@ -68,36 +68,8 @@
       "closed_count": 22
     },
     {
-      "name": "refactor, componenet, accord",
-      "issue_count": 15,
-      "recent_issue": {
-        "title": "Many Fixes",
-        "url": "https://github.com/kubestellar/docs/pull/206",
-        "created_at": "2025-11-05T23:33:05Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 15
-    },
-    {
-      "name": "page, come, installation",
-      "issue_count": 13,
-      "recent_issue": {
-        "title": "Theme  layout fixed in Nextra",
-        "url": "https://github.com/kubestellar/docs/issues/308",
-        "created_at": "2025-11-22T17:50:05Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 13
-    },
-    {
-      "name": "thing, ladder, contribution",
-      "issue_count": 9,
+      "name": "page, ladder, installation",
+      "issue_count": 18,
       "recent_issue": {
         "title": "Feat: Revamp Contribution Ladder",
         "url": "https://github.com/kubestellar/docs/issues/362",
@@ -107,11 +79,11 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 9
+      "closed_count": 18
     },
     {
-      "name": "nextra, heading, implementation",
-      "issue_count": 7,
+      "name": "nextra, heading, documentation",
+      "issue_count": 10,
       "recent_issue": {
         "title": "Fix Contributing.md",
         "url": "https://github.com/kubestellar/docs/issues/369",
@@ -121,10 +93,38 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 7
+      "closed_count": 10
     },
     {
-      "name": "revert, kubestellar, doc",
+      "name": "refactor, componenet, figma",
+      "issue_count": 10,
+      "recent_issue": {
+        "title": "HowItWorkSection --> HowToUseSection refactor to 5 steps ",
+        "url": "https://github.com/kubestellar/docs/pull/202",
+        "created_at": "2025-11-04T18:29:57Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 10
+    },
+    {
+      "name": "thing, clean, useless",
+      "issue_count": 6,
+      "recent_issue": {
+        "title": "fix redirect thing",
+        "url": "https://github.com/kubestellar/docs/pull/339",
+        "created_at": "2025-12-01T16:23:09Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 6
+    },
+    {
+      "name": "revert, doc, kubestellar",
       "issue_count": 5,
       "recent_issue": {
         "title": "Revert \"fix: add sidebar highlighting for direct route URLs\"",
@@ -138,21 +138,7 @@
       "closed_count": 5
     },
     {
-      "name": "light, theme, mode",
-      "issue_count": 5,
-      "recent_issue": {
-        "title": "Add Light Theme for `DocsFooter.tsx`",
-        "url": "https://github.com/kubestellar/docs/issues/366",
-        "created_at": "2025-12-08T04:16:48Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 5
-    },
-    {
-      "name": "dropdown, language, blur",
+      "name": "dropdown, language, navbar",
       "issue_count": 5,
       "recent_issue": {
         "title": "Inconsistent Animation in the navbar",
@@ -194,6 +180,20 @@
       "closed_count": 4
     },
     {
+      "name": "light, theme, docnavbar",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "Add Light Theme for `DocsFooter.tsx`",
+        "url": "https://github.com/kubestellar/docs/issues/366",
+        "created_at": "2025-12-08T04:16:48Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
       "name": "push, preview, change",
       "issue_count": 3,
       "recent_issue": {
@@ -208,12 +208,12 @@
       "closed_count": 3
     },
     {
-      "name": "component, codebase, terminal",
+      "name": "greet, prs, issues",
       "issue_count": 3,
       "recent_issue": {
-        "title": "fix hero section",
-        "url": "https://github.com/kubestellar/docs/pull/146",
-        "created_at": "2025-10-22T06:30:21Z"
+        "title": "added stale.yml",
+        "url": "https://github.com/kubestellar/docs/pull/15",
+        "created_at": "2025-08-15T12:25:57Z"
       },
       "repos": [
         "docs"
@@ -222,7 +222,7 @@
       "closed_count": 3
     },
     {
-      "name": "readme, kinda, irrelevant",
+      "name": "readme, irrelevant, kinda",
       "issue_count": 2,
       "recent_issue": {
         "title": "Fix Readme",
@@ -236,7 +236,7 @@
       "closed_count": 2
     },
     {
-      "name": "pretty, lint, husky",
+      "name": "pretty, husky, lint",
       "issue_count": 2,
       "recent_issue": {
         "title": "Implement Husky",
@@ -264,12 +264,12 @@
       "closed_count": 2
     },
     {
-      "name": "issues, template, prs",
+      "name": "component, codebase, background",
       "issue_count": 2,
       "recent_issue": {
-        "title": "added stale.yml",
-        "url": "https://github.com/kubestellar/docs/pull/15",
-        "created_at": "2025-08-15T12:25:57Z"
+        "title": "Section Dividers Added",
+        "url": "https://github.com/kubestellar/docs/pull/144",
+        "created_at": "2025-10-22T05:47:23Z"
       },
       "repos": [
         "docs"
@@ -292,7 +292,7 @@
       "closed_count": 1
     },
     {
-      "name": "banner, changer, overlapping",
+      "name": "changer, banner, overlapping",
       "issue_count": 1,
       "recent_issue": {
         "title": "Bug: CSS Issue in Docs",
@@ -306,7 +306,7 @@
       "closed_count": 1
     },
     {
-      "name": "overview, shouold, wrong",
+      "name": "shouold, overview, doc",
       "issue_count": 1,
       "recent_issue": {
         "title": "Wrong Doc on overview",
@@ -334,6 +334,48 @@
       "closed_count": 1
     },
     {
+      "name": "playground, blog, navigation",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Initialising Playground ",
+        "url": "https://github.com/kubestellar/docs/pull/221",
+        "created_at": "2025-11-06T15:46:00Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "kro, jldi, usecases",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Refactor Usecases",
+        "url": "https://github.com/kubestellar/docs/pull/201",
+        "created_at": "2025-11-04T17:49:52Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "terminal, hero, experience",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix hero section",
+        "url": "https://github.com/kubestellar/docs/pull/146",
+        "created_at": "2025-10-22T06:30:21Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
       "name": "owners, add",
       "issue_count": 1,
       "recent_issue": {
@@ -348,7 +390,7 @@
       "closed_count": 1
     },
     {
-      "name": "progress, @vedansh, idea",
+      "name": "@vedansh, progress, idea",
       "issue_count": 1,
       "recent_issue": {
         "title": "Create a Workflow for progress.md",
@@ -362,21 +404,7 @@
       "closed_count": 1
     },
     {
-      "name": "greet, contributor, prs",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "added greeting.yml",
-        "url": "https://github.com/kubestellar/docs/pull/14",
-        "created_at": "2025-08-15T12:22:27Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1
-    },
-    {
-      "name": "js, initial, project",
+      "name": "js, docs, project",
       "issue_count": 1,
       "recent_issue": {
         "title": "Initial Next.js Project Setup for Kubestellar Docs",
@@ -400,6 +428,12 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       },
       {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
         "name": "Storage & Compute",
         "path": "web/src/components/storage/, web/src/components/compute/",
         "description": "Persistent volumes, storage classes, compute resource management",
@@ -412,16 +446,10 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
       },
       {
-        "name": "Security & RBAC",
-        "path": "web/src/components/security/, web/src/components/rbac/",
-        "description": "Security scanning, RBAC management, role bindings, compliance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
-      },
-      {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
       }
     ]
   },

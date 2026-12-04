@@ -1,7 +1,7 @@
 {
   "login": "castrojo",
-  "generated_at": "2026-12-04T06:17:48.205Z",
-  "total_issues_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.626Z",
+  "total_issues_opened": 3,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/1264109?v=4",
   "total_points": 250,
@@ -10,14 +10,14 @@
   "rank": 141,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 0.06,
     "by_day_of_week": [
       0,
+      1,
       0,
       0,
       0,
-      0,
-      0,
+      2,
       0
     ],
     "by_hour_of_day": [
@@ -35,10 +35,10 @@
       0,
       0,
       0,
+      1,
       0,
       0,
-      0,
-      0,
+      2,
       0,
       0,
       0,
@@ -47,15 +47,61 @@
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 1,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-04-07T14:03:52.000Z",
+    "last_issue_at": "2026-05-23T17:46:17.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "want, propose, response",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "bug: link to github issue tracker from file bug report",
+        "url": "https://github.com/kubestellar/console/issues/15485",
+        "created_at": "2026-05-23T17:46:17Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -72,11 +118,11 @@
     },
     {
       "month": "2026-04",
-      "issue_count": 0
+      "issue_count": 1
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 2
     },
     {
       "month": "2026-06",
@@ -107,5 +153,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 2,
+      "other_issues": 1,
+      "prs_opened": 0,
+      "prs_merged": 0
+    }
+  ]
 }

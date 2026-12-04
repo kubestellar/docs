@@ -1,8 +1,8 @@
 {
   "login": "Provokke",
-  "generated_at": "2026-12-04T06:17:48.214Z",
+  "generated_at": "2026-12-04T10:16:06.649Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/70989453?v=4",
   "total_points": 200,
   "level": "Observer",
@@ -10,13 +10,13 @@
   "rank": 160,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 1,
     "by_day_of_week": [
       0,
       0,
       0,
       0,
-      0,
+      1,
       0,
       0
     ],
@@ -36,7 +36,7 @@
       0,
       0,
       0,
-      0,
+      1,
       0,
       0,
       0,
@@ -47,10 +47,10 @@
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 1,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-02-06T15:55:57.000Z",
+    "last_issue_at": "2026-02-06T15:55:57.000Z"
   },
   "topics": [],
   "suggestions": {
@@ -64,7 +64,7 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 0
+      "issue_count": 1
     },
     {
       "month": "2026-03",
@@ -107,5 +107,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 1,
+      "prs_merged": 0
+    }
+  ]
 }

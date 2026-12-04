@@ -1,8 +1,8 @@
 {
   "login": "ShaistaAfreen09",
-  "generated_at": "2026-12-04T06:17:48.169Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.538Z",
+  "total_issues_opened": 3,
+  "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/97823364?v=4",
   "total_points": 1600,
   "level": "Explorer",
@@ -10,13 +10,13 @@
   "rank": 73,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 0.13,
     "by_day_of_week": [
+      1,
       0,
-      0,
-      0,
-      0,
-      0,
+      1,
+      1,
+      2,
       0,
       0
     ],
@@ -29,33 +29,121 @@
       0,
       0,
       0,
+      1,
+      1,
       0,
       0,
       0,
       0,
+      1,
+      1,
       0,
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      1,
       0,
       0,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 2,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-04-15T15:24:36.000Z",
+    "last_issue_at": "2026-05-25T08:45:20.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "backend, environment, start",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "ux: \"Connection lost\" banner hides diagnostic context and provides non-actionable recovery guidance",
+        "url": "https://github.com/kubestellar/console/issues/8633",
+        "created_at": "2026-04-17T14:39:11Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "return, repoowner, reponame",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "test: add Vitest coverage for feedback-app Netlify function",
+        "url": "https://github.com/kubestellar/console/pull/15636",
+        "created_at": "2026-05-25T08:45:20Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "badge, alert, behave",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "UX: Critical issue badge behavior is inconsistent across pages",
+        "url": "https://github.com/kubestellar/console/issues/8725",
+        "created_at": "2026-04-17T20:23:22Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "oauth, authentication, mode",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Add Playwright test for OAuth vs Demo mode validation",
+        "url": "https://github.com/kubestellar/console/pull/8342",
+        "created_at": "2026-04-16T09:51:55Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -72,11 +160,11 @@
     },
     {
       "month": "2026-04",
-      "issue_count": 0
+      "issue_count": 4
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 1
     },
     {
       "month": "2026-06",
@@ -107,5 +195,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 2,
+      "feature_issues": 1,
+      "other_issues": 0,
+      "prs_opened": 2,
+      "prs_merged": 1
+    }
+  ]
 }

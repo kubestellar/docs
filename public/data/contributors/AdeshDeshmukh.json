@@ -1,8 +1,8 @@
 {
   "login": "AdeshDeshmukh",
-  "generated_at": "2026-12-04T06:17:47.972Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.028Z",
+  "total_issues_opened": 3,
+  "total_prs_opened": 31,
   "avatar_url": "https://avatars.githubusercontent.com/u/233792877?v=4",
   "total_points": 19350,
   "level": "Commander",
@@ -10,52 +10,224 @@
   "rank": 22,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 0.58,
     "by_day_of_week": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
+      10,
+      4,
+      12,
+      3,
+      3,
+      1,
+      1
     ],
     "by_hour_of_day": [
       0,
       0,
       0,
       0,
+      1,
+      1,
       0,
+      1,
+      1,
+      4,
+      5,
+      4,
       0,
+      2,
+      1,
+      2,
+      3,
+      4,
+      2,
+      1,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      1,
+      1,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 2,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-05-10T19:07:44.000Z",
+    "last_issue_at": "2026-07-08T14:05:05.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "setstate, cancelledref, finally",
+      "issue_count": 8,
+      "recent_issue": {
+        "title": "fix: abort pending mission imports on component unmount",
+        "url": "https://github.com/kubestellar/console/pull/13853",
+        "created_at": "2026-05-15T11:32:43Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 8
+    },
+    {
+      "name": "toast, i18n, defaultvalue",
+      "issue_count": 8,
+      "recent_issue": {
+        "title": "fix(i18n): wrap theme removal toast in translation layer",
+        "url": "https://github.com/kubestellar/console/pull/13570",
+        "created_at": "2026-05-14T11:19:37Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 8
+    },
+    {
+      "name": "warn, log, error",
+      "issue_count": 8,
+      "recent_issue": {
+        "title": "fix: use console.error for MCP backend fetch failure",
+        "url": "https://github.com/kubestellar/console/pull/13568",
+        "created_at": "2026-05-14T10:59:43Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 8
+    },
+    {
+      "name": "handler, mutation, malformed",
+      "issue_count": 4,
+      "recent_issue": {
+        "title": "bug: 5 agent mutation handlers skip input validation that createNamespaceHTTP has",
+        "url": "https://github.com/kubestellar/console/issues/20597",
+        "created_at": "2026-07-08T14:05:05Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 4
+    },
+    {
+      "name": "ssrf, private, isblockedip",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(ssrf): unify server_gitops and drasi_proxy with shared IsBlockedIP",
+        "url": "https://github.com/kubestellar/console/pull/18433",
+        "created_at": "2026-06-16T10:51:23Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "picking, pure, untouched",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "test(missions): unit tests for missions pure functions [Part 1 of #17600]",
+        "url": "https://github.com/kubestellar/console/pull/18373",
+        "created_at": "2026-06-13T16:53:36Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "startwatcher, k8sclient, nil",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: add nil k8sClient guard in StartWatcher to prevent panic",
+        "url": "https://github.com/kubestellar/console/pull/13451",
+        "created_at": "2026-05-13T09:36:21Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "getuser, usercontext, currentgithublogin",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: GetUser error silently discarded in ListAllFeatureRequests",
+        "url": "https://github.com/kubestellar/console/issues/13300",
+        "created_at": "2026-05-12T15:19:07Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "replica, getdeploystatus, defaultdemoreplicas",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "refactor: name demo replica constant in workloads handler",
+        "url": "https://github.com/kubestellar/console/pull/13075",
+        "created_at": "2026-05-11T09:38:21Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "column, flexible, flex",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: prevent custom card column misalignment when card width changes",
+        "url": "https://github.com/kubestellar/console/pull/13072",
+        "created_at": "2026-05-11T09:23:59Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -76,15 +248,15 @@
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 29
     },
     {
       "month": "2026-06",
-      "issue_count": 0
+      "issue_count": 4
     },
     {
       "month": "2026-07",
-      "issue_count": 0
+      "issue_count": 1
     },
     {
       "month": "2026-08",
@@ -107,5 +279,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 3,
+      "prs_opened": 31,
+      "prs_merged": 26
+    }
+  ]
 }

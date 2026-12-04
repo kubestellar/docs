@@ -1,8 +1,8 @@
 {
   "login": "Arpit529Srivastava",
-  "generated_at": "2026-12-04T06:17:47.862Z",
-  "total_issues_opened": 7,
-  "total_prs_opened": 4,
+  "generated_at": "2026-12-04T10:16:03.060Z",
+  "total_issues_opened": 156,
+  "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/151747267?v=4",
   "total_points": 45250,
   "level": "Commander",
@@ -10,65 +10,66 @@
   "rank": 14,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.09,
+    "avg_per_day": 0.93,
     "by_day_of_week": [
-      0,
-      1,
-      0,
-      5,
-      5,
-      0,
-      0
+      42,
+      8,
+      18,
+      47,
+      16,
+      13,
+      17
     ],
     "by_hour_of_day": [
+      10,
+      17,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      1,
-      1,
-      3,
       2,
+      13,
       0,
+      10,
       1,
+      2,
+      3,
+      19,
+      7,
+      41,
+      2,
+      9,
+      16,
+      4,
+      0,
+      3,
       1,
       1,
       0,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 2,
+    "longest_streak_weeks": 7,
     "trend": "inactive",
     "first_issue_at": "2025-11-14T16:54:22.000Z",
-    "last_issue_at": "2026-03-20T16:41:49.000Z"
+    "last_issue_at": "2026-05-07T14:00:27.000Z"
   },
   "topics": [
     {
-      "name": "button, bug, products",
-      "issue_count": 4,
+      "name": "@arpit529srivastava, request, console",
+      "issue_count": 152,
       "recent_issue": {
-        "title": "bug: Primary CTA Button (“Install to Console”) is Partially Overlapped in Security Audit Modal",
-        "url": "https://github.com/kubestellar/docs/issues/1318",
-        "created_at": "2026-03-20T16:07:42Z"
+        "title": "No visual regression test for the Workloads page",
+        "url": "https://github.com/kubestellar/console/issues/12484",
+        "created_at": "2026-05-07T14:00:27Z"
       },
       "repos": [
+        "console",
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 152
     },
     {
-      "name": "changes, update, feedback",
+      "name": "update, changes, refactored",
       "issue_count": 4,
       "recent_issue": {
         "title": "fix: update kubectl-multi repository URL",
@@ -82,35 +83,50 @@
       "closed_count": 4
     },
     {
-      "name": "@arpit529srivastava, cce, b06",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "checking of the issue, if resolved or not?",
-        "url": "https://github.com/kubestellar/docs/issues/1319",
-        "created_at": "2026-03-20T16:41:49Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1
-    },
-    {
-      "name": "leaderboard, contributor, recent",
-      "issue_count": 1,
+      "name": "leaderboard, coin, appear",
+      "issue_count": 2,
       "recent_issue": {
         "title": "bug: contributors who only file issues are missing from leaderboard due to single-page discovery",
         "url": "https://github.com/kubestellar/docs/issues/1266",
         "created_at": "2026-03-12T17:39:37Z"
       },
       "repos": [
-        "docs"
+        "docs",
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "replicas, w., statefulset",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "StatefulSet scaled-to-zero is reported as Pending, not Running",
+        "url": "https://github.com/kubestellar/console/issues/6495",
+        "created_at": "2026-04-11T16:06:29Z"
+      },
+      "repos": [
+        "console"
       ],
       "open_count": 0,
       "closed_count": 1
     },
     {
-      "name": "markdown, syntax, mkdocs",
+      "name": "applicationset, gitops, synchronization",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feat(gitops): ArgoCD ApplicationSet integration and API-based synchronization",
+        "url": "https://github.com/kubestellar/console/pull/4393",
+        "created_at": "2026-04-03T11:27:00Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "markdown, mkdocs, nextra",
       "issue_count": 1,
       "recent_issue": {
         "title": "bug: Empty pages due to MkDocs include-markdown syntax not supported by Nextra",
@@ -125,38 +141,25 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "[leaderboard-gen-failure] Leaderboard generation workflow failing",
-        "url": "https://github.com/kubestellar/docs/issues/7685",
-        "repo": "docs",
-        "topic_match": "leaderboard, contributor, recent"
-      },
-      {
-        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
-        "url": "https://github.com/kubestellar/docs/issues/7654",
-        "repo": "docs",
-        "topic_match": "leaderboard, contributor, recent"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
-        "name": "GPU & AI/ML",
-        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
-        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
       },
       {
-        "name": "Deployments & GitOps",
-        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
-        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
       },
       {
-        "name": "Missions & AI Agent",
-        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
-        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
         "name": "Storage & Compute",
@@ -165,10 +168,10 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       },
       {
-        "name": "Cost Management",
-        "path": "web/src/components/cost/",
-        "description": "Cloud cost analysis, resource cost allocation, budgeting",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
       }
     ]
   },
@@ -179,19 +182,19 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 0
+      "issue_count": 2
     },
     {
       "month": "2026-03",
-      "issue_count": 4
+      "issue_count": 52
     },
     {
       "month": "2026-04",
-      "issue_count": 0
+      "issue_count": 52
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 48
     },
     {
       "month": "2026-06",
@@ -223,6 +226,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 145,
+      "feature_issues": 2,
+      "other_issues": 2,
+      "prs_opened": 1,
+      "prs_merged": 0
+    },
     {
       "repo": "docs",
       "bug_issues": 4,

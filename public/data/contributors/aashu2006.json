@@ -1,8 +1,8 @@
 {
   "login": "aashu2006",
-  "generated_at": "2026-12-04T06:17:47.572Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 7,
+  "generated_at": "2026-12-04T10:15:21.925Z",
+  "total_issues_opened": 594,
+  "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/170659176?v=4",
   "total_points": 172000,
   "level": "Admiral",
@@ -10,96 +10,181 @@
   "rank": 3,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.42,
+    "avg_per_day": 11.4,
     "by_day_of_week": [
-      1,
-      2,
-      2,
-      0,
-      2,
-      0,
-      0
+      167,
+      55,
+      35,
+      57,
+      44,
+      114,
+      134
     ],
     "by_hour_of_day": [
-      1,
+      5,
+      15,
       0,
       0,
       0,
-      0,
-      1,
-      1,
-      0,
+      2,
+      2,
       0,
       0,
+      5,
       0,
+      5,
       0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      1,
-      1,
-      0,
-      0
+      6,
+      17,
+      6,
+      6,
+      26,
+      43,
+      141,
+      95,
+      54,
+      72,
+      106
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 2,
+    "longest_streak_weeks": 4,
     "trend": "inactive",
-    "first_issue_at": "2026-04-07T13:02:55.000Z",
-    "last_issue_at": "2026-04-24T06:38:30.000Z"
+    "first_issue_at": "2026-04-04T14:25:33.000Z",
+    "last_issue_at": "2026-05-27T17:56:50.000Z"
   },
   "topics": [
     {
-      "name": "card, activate, marketplace",
-      "issue_count": 7,
+      "name": "@aashu2006, request, console",
+      "issue_count": 287,
+      "recent_issue": {
+        "title": "AlertRules card crashes when rules or channel data is undefined",
+        "url": "https://github.com/kubestellar/console/issues/15868",
+        "created_at": "2026-05-27T17:56:50Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 287
+    },
+    {
+      "name": "activate, marketplace, monitoring",
+      "issue_count": 8,
       "recent_issue": {
         "title": "feat: activate Harbor Registry monitoring card in marketplace",
         "url": "https://github.com/kubestellar/console-marketplace/pull/126",
         "created_at": "2026-04-24T06:38:30Z"
       },
       "repos": [
-        "console-marketplace"
+        "console-marketplace",
+        "console"
       ],
       "open_count": 0,
-      "closed_count": 7
+      "closed_count": 8
+    },
+    {
+      "name": "kill, unrelated, pid",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "start.sh port cleanup loop has TOCTOU race allowing unrelated processes to be killed",
+        "url": "https://github.com/kubestellar/console/issues/7853",
+        "created_at": "2026-04-13T23:55:12Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "tarball, download, path",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "start.sh downloads tarball to hardcoded /tmp path instead of secure mktemp directory",
+        "url": "https://github.com/kubestellar/console/issues/7852",
+        "created_at": "2026-04-13T23:55:02Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "busybox, alpine, sh",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "entrypoint.sh uses bash-only wait -n under #!/bin/sh shebang breaking Alpine/busybox containers",
+        "url": "https://github.com/kubestellar/console/issues/7803",
+        "created_at": "2026-04-13T21:40:15Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "slice, modification, back",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Operator cache returns slice reference without deep copy exposing backing array to concurrent modification",
+        "url": "https://github.com/kubestellar/console/issues/7748",
+        "created_at": "2026-04-13T19:45:55Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "drain, pool, connection",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "ArgoCD sync response body not drained before close causing connection pool exhaustion",
+        "url": "https://github.com/kubestellar/console/issues/7746",
+        "created_at": "2026-04-13T19:45:30Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
     }
   ],
   "suggestions": {
     "deepen": [],
     "stretch": [
       {
-        "name": "Deployments & GitOps",
-        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
-        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
-        "name": "Authentication & Settings",
-        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
-        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
-      },
-      {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
-      },
-      {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
       },
       {
         "name": "Onboarding & Rewards",
         "path": "web/src/components/onboarding/, web/src/components/rewards/",
         "description": "New user onboarding, gamification, contributor rewards system",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       }
     ]
   },
@@ -118,11 +203,11 @@
     },
     {
       "month": "2026-04",
-      "issue_count": 7
+      "issue_count": 557
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 49
     },
     {
       "month": "2026-06",
@@ -154,6 +239,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 536,
+      "feature_issues": 8,
+      "other_issues": 50,
+      "prs_opened": 5,
+      "prs_merged": 4
+    },
     {
       "repo": "console-marketplace",
       "bug_issues": 0,

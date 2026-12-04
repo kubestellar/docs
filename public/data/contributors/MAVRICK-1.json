@@ -1,8 +1,8 @@
 {
   "login": "MAVRICK-1",
-  "generated_at": "2026-12-04T06:17:47.993Z",
-  "total_issues_opened": 3,
-  "total_prs_opened": 2,
+  "generated_at": "2026-12-04T10:16:06.319Z",
+  "total_issues_opened": 14,
+  "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/146999057?v=4",
   "total_points": 2750,
   "level": "Navigator",
@@ -10,36 +10,36 @@
   "rank": 51,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.06,
+    "avg_per_day": 0.09,
     "by_day_of_week": [
       0,
       0,
       0,
-      3,
-      2,
-      0,
-      0
+      7,
+      4,
+      1,
+      5
     ],
     "by_hour_of_day": [
       0,
+      2,
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
+      4,
       0,
       0,
       0,
       1,
       1,
       0,
+      0,
+      2,
+      2,
+      0,
+      1,
+      1,
+      1,
       1,
       1,
       0,
@@ -50,11 +50,25 @@
     "longest_streak_weeks": 2,
     "trend": "inactive",
     "first_issue_at": "2025-09-18T09:43:07.000Z",
-    "last_issue_at": "2025-12-11T20:14:12.000Z"
+    "last_issue_at": "2026-03-26T05:26:09.000Z"
   },
   "topics": [
     {
-      "name": "eks, aws, host",
+      "name": "ai, @mavrick, terminate",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "Bug: AI Card Creation Fails with “Could not extract valid JSON from AI response”",
+        "url": "https://github.com/kubestellar/console/issues/3610",
+        "created_at": "2026-03-26T05:26:09Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "eks, aws, homepage",
       "issue_count": 3,
       "recent_issue": {
         "title": "Add AWS EKS Cloud Installation Path to Homepage",
@@ -66,6 +80,104 @@
       ],
       "open_count": 0,
       "closed_count": 3
+    },
+    {
+      "name": "claude, access, permission",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "Fix unauthorized access to Claude Code sessions",
+        "url": "https://github.com/kubestellar/console/issues/3159",
+        "created_at": "2026-03-22T14:08:24Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "declarative, gitops, restart",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "feat: Add declarative GitOps restart tab to Deployment drilldown",
+        "url": "https://github.com/kubestellar/console/pull/1526",
+        "created_at": "2026-03-01T10:39:21Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "compliance, kind, edb7",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Bug: Data Compliance Tab is Hardcoded (Not Dynamic in Kind Cluster)",
+        "url": "https://github.com/kubestellar/console/issues/3607",
+        "created_at": "2026-03-26T05:11:06Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "teleport, tsh, kubeconfig",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Cannot access Teleport-managed kubeconfig clusters — repeated 'tsh login/tsh kube login' relogin errors",
+        "url": "https://github.com/kubestellar/console/issues/3158",
+        "created_at": "2026-03-22T14:02:10Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "oauth, 19:16:58, ov23litn",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "/startup-oauth.sh  script not working",
+        "url": "https://github.com/kubestellar/console/issues/3155",
+        "created_at": "2026-03-22T13:53:23Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "alert, channel, grafana",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Alert Components Configuration Incorrect - Need Slack/Email Integration",
+        "url": "https://github.com/kubestellar/console/issues/232",
+        "created_at": "2026-01-30T01:55:02Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "pop, screen, different",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug:  Loading screen poping up quite often",
+        "url": "https://github.com/kubestellar/console/issues/229",
+        "created_at": "2026-01-30T01:44:24Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
     },
     {
       "name": "playground, test",
@@ -100,49 +212,49 @@
     "deepen": [],
     "stretch": [
       {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
         "name": "Dashboard & Cards",
         "path": "web/src/components/cards/, web/src/components/dashboard/",
         "description": "Dashboard layout, card framework, card registry, and individual monitoring cards",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cards"
-      },
-      {
-        "name": "GPU & AI/ML",
-        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
-        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
-      },
-      {
-        "name": "Security & RBAC",
-        "path": "web/src/components/security/, web/src/components/rbac/",
-        "description": "Security scanning, RBAC management, role bindings, compliance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
-      },
-      {
-        "name": "Missions & AI Agent",
-        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
-        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
-      },
-      {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
       }
     ]
   },
   "activity_timeline": [
     {
       "month": "2026-01",
-      "issue_count": 0
+      "issue_count": 2
     },
     {
       "month": "2026-02",
-      "issue_count": 0
+      "issue_count": 1
     },
     {
       "month": "2026-03",
-      "issue_count": 0
+      "issue_count": 9
     },
     {
       "month": "2026-04",
@@ -182,6 +294,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 8,
+      "feature_issues": 0,
+      "other_issues": 3,
+      "prs_opened": 1,
+      "prs_merged": 0
+    },
     {
       "repo": "docs",
       "bug_issues": 0,

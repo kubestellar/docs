@@ -1,8 +1,8 @@
 {
   "login": "Pranjal6955",
-  "generated_at": "2026-12-04T06:17:47.837Z",
-  "total_issues_opened": 6,
-  "total_prs_opened": 15,
+  "generated_at": "2026-12-04T10:15:52.627Z",
+  "total_issues_opened": 127,
+  "total_prs_opened": 61,
   "avatar_url": "https://avatars.githubusercontent.com/u/181936109?v=4",
   "total_points": 70100,
   "level": "Captain",
@@ -10,39 +10,39 @@
   "rank": 7,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.09,
+    "avg_per_day": 0.82,
     "by_day_of_week": [
-      4,
-      2,
-      6,
-      2,
-      3,
-      2,
-      2
+      27,
+      37,
+      24,
+      16,
+      21,
+      45,
+      18
     ],
     "by_hour_of_day": [
       1,
       0,
-      0,
-      0,
       1,
+      1,
+      8,
+      14,
+      13,
+      8,
+      16,
+      19,
+      15,
       4,
-      1,
-      0,
-      0,
-      1,
+      4,
+      9,
       3,
-      1,
-      0,
-      2,
-      2,
-      0,
-      0,
-      1,
-      1,
-      1,
-      1,
-      0,
+      11,
+      12,
+      18,
+      9,
+      8,
+      6,
+      7,
       0,
       1
     ],
@@ -50,12 +50,42 @@
     "longest_streak_weeks": 7,
     "trend": "inactive",
     "first_issue_at": "2025-09-18T10:25:39.000Z",
-    "last_issue_at": "2026-05-01T11:45:16.000Z"
+    "last_issue_at": "2026-05-05T15:05:02.000Z"
   },
   "topics": [
     {
-      "name": "nextra, section, screenshots",
-      "issue_count": 14,
+      "name": "describe, bug, unit",
+      "issue_count": 150,
+      "recent_issue": {
+        "title": "🌱 test(e2e): add enterprise compliance portal test suite and stable locators",
+        "url": "https://github.com/kubestellar/console/pull/11901",
+        "created_at": "2026-05-04T13:19:05Z"
+      },
+      "repos": [
+        "console",
+        "console-marketplace",
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 150
+    },
+    {
+      "name": "nextra, screencast, webm",
+      "issue_count": 6,
+      "recent_issue": {
+        "title": "feat: refactored new footer for Nextra docs",
+        "url": "https://github.com/kubestellar/docs/pull/182",
+        "created_at": "2025-10-27T05:58:45Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 6
+    },
+    {
+      "name": "section, contact, logo",
+      "issue_count": 5,
       "recent_issue": {
         "title": "fix: fixes functionality in the contact section",
         "url": "https://github.com/kubestellar/docs/pull/199",
@@ -65,65 +95,320 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 14
+      "closed_count": 5
     },
     {
-      "name": "profile, leaderboard, contribution",
-      "issue_count": 5,
+      "name": "rank, badges, contributor",
+      "issue_count": 3,
       "recent_issue": {
-        "title": "bug: Console Repo Contribution Visual Data Not Displaying",
-        "url": "https://github.com/kubestellar/docs/issues/1552",
-        "created_at": "2026-05-01T11:45:16Z"
+        "title": "✨: finalize high-fidelity contributor badges and privacy controls",
+        "url": "https://github.com/kubestellar/console/pull/9105",
+        "created_at": "2026-04-20T08:46:10Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "program, img, screenshots",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "Removed Extra Space from the Program Page",
+        "url": "https://github.com/kubestellar/docs/pull/98",
+        "created_at": "2025-10-01T14:04:26Z"
       },
       "repos": [
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 3
     },
     {
-      "name": "preset, promote, metadata",
+      "name": "markdown, bracket, llm",
       "issue_count": 2,
       "recent_issue": {
-        "title": "✨: update cilium preset metadata and version in registry",
-        "url": "https://github.com/kubestellar/console-marketplace/pull/121",
-        "created_at": "2026-04-21T17:19:31Z"
+        "title": "bug: Suboptimal AI Markdown JSON Parsing Execution",
+        "url": "https://github.com/kubestellar/console/issues/10168",
+        "created_at": "2026-04-26T10:24:53Z"
       },
       "repos": [
-        "console-marketplace"
+        "console"
       ],
       "open_count": 0,
       "closed_count": 2
+    },
+    {
+      "name": "e2e, nightly, d28bc",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Card: Nightly E2E Status (nightly_e2e_status)",
+        "url": "https://github.com/kubestellar/console/issues/12148",
+        "created_at": "2026-05-05T15:05:02Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "studio, preview, right",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Missing right padding in Preview panel (Console Studio)",
+        "url": "https://github.com/kubestellar/console/issues/11422",
+        "created_at": "2026-05-02T09:21:36Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "upload, video, screenshots",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature: Allow video uploads in \"Screenshots\" section of Contribute modal",
+        "url": "https://github.com/kubestellar/console/issues/11345",
+        "created_at": "2026-05-01T20:35:01Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "websockets, token, websocket",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: WebSockets fail handshake when KC_AGENT_TOKEN is configured",
+        "url": "https://github.com/kubestellar/console/issues/10183",
+        "created_at": "2026-04-26T10:57:00Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "permanently, blackouts, reconnections",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Permanent WebSocket Client Reconnect Blackouts",
+        "url": "https://github.com/kubestellar/console/issues/10169",
+        "created_at": "2026-04-26T10:26:49Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "prediction, forcefully, invariably",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: AI Prediction Loading Race Condition Masking Backend State",
+        "url": "https://github.com/kubestellar/console/issues/10164",
+        "created_at": "2026-04-26T10:22:02Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "contract, rest, suit",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🌱 : Implement cross-stack API contract validation between Go and TypeScript",
+        "url": "https://github.com/kubestellar/console/pull/10010",
+        "created_at": "2026-04-25T08:48:21Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "csrf, defense, clever",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Missing CSRF Defense on Agent Mutations",
+        "url": "https://github.com/kubestellar/console/issues/10000",
+        "created_at": "2026-04-25T06:37:04Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "record, github, shape",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Inconsistent API Response Shape on GitHub Fallback in ListAllFeatureRequests",
+        "url": "https://github.com/kubestellar/console/issues/9896",
+        "created_at": "2026-04-24T09:24:26Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "jaeger, trace, implement",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "✨ : Implement Jaeger Tracing monitoring card",
+        "url": "https://github.com/kubestellar/console/pull/9878",
+        "created_at": "2026-04-24T07:37:53Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "uncancelable, hazard, activechatctxs",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Mission State Concurrency Hazard in activeChatCtxs",
+        "url": "https://github.com/kubestellar/console/issues/9619",
+        "created_at": "2026-04-23T08:26:21Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "chunk, persistence, bottleneck",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Severe Performance Bottleneck in Data Persistence",
+        "url": "https://github.com/kubestellar/console/issues/9617",
+        "created_at": "2026-04-23T08:23:15Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "shock, vulnerability, bill",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: AI Token Exhaustion Vulnerability",
+        "url": "https://github.com/kubestellar/console/issues/9438",
+        "created_at": "2026-04-21T21:13:48Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "transaction, subsequ, method",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Brittle SQLite transactions leak resources on context cancellation",
+        "url": "https://github.com/kubestellar/console/issues/8854",
+        "created_at": "2026-04-18T15:48:26Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "unified, thanos, development",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "✨:  Modernize Thanos Monitoring Card with Unified Development Patterns",
+        "url": "https://github.com/kubestellar/console/pull/8801",
+        "created_at": "2026-04-18T04:54:20Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "cancel, acknowledgment, confirmation",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Mission cancel acknowledgment mismatch between frontend and backend",
+        "url": "https://github.com/kubestellar/console/issues/8106",
+        "created_at": "2026-04-15T07:04:52Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "namespaces, filter, excessive",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug:  NamespaceMonitor: Excessive re-filtering causes frame drops with 30+ namespaces",
+        "url": "https://github.com/kubestellar/console/issues/8096",
+        "created_at": "2026-04-15T06:00:51Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "enrichment, field, enrichments",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Missing RootCause Field in Rule-Based Insight Enrichments",
+        "url": "https://github.com/kubestellar/console/issues/8090",
+        "created_at": "2026-04-15T05:42:24Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "openrouter, llama, variety",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature: OpenRouter Support",
+        "url": "https://github.com/kubestellar/console/issues/7999",
+        "created_at": "2026-04-14T19:46:59Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
-        "url": "https://github.com/kubestellar/docs/issues/7654",
-        "repo": "docs",
-        "topic_match": "profile, leaderboard, contribution"
-      },
-      {
-        "title": "[leaderboard-gen-failure] Leaderboard generation workflow failing",
-        "url": "https://github.com/kubestellar/docs/issues/7685",
-        "repo": "docs",
-        "topic_match": "profile, leaderboard, contribution"
-      },
-      {
-        "title": "fix: generate contributor profiles with cursor pagination",
-        "url": "https://github.com/kubestellar/docs/pull/7655",
-        "repo": "docs",
-        "topic_match": "profile, leaderboard, contribution"
-      }
-    ],
+    "deepen": [],
     "stretch": [
-      {
-        "name": "GPU & AI/ML",
-        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
-        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
-      },
       {
         "name": "Deployments & GitOps",
         "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
@@ -131,22 +416,28 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
       },
       {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
       },
       {
-        "name": "Cost Management",
-        "path": "web/src/components/cost/",
-        "description": "Cloud cost analysis, resource cost allocation, budgeting",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
       },
       {
-        "name": "Missions & AI Agent",
-        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
-        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
       }
     ]
   },
@@ -165,11 +456,11 @@
     },
     {
       "month": "2026-04",
-      "issue_count": 6
+      "issue_count": 134
     },
     {
       "month": "2026-05",
-      "issue_count": 1
+      "issue_count": 40
     },
     {
       "month": "2026-06",
@@ -201,6 +492,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 115,
+      "feature_issues": 6,
+      "other_issues": 0,
+      "prs_opened": 46,
+      "prs_merged": 45
+    },
     {
       "repo": "docs",
       "bug_issues": 4,

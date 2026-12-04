@@ -1,7 +1,7 @@
 {
   "login": "khushiiagrawal",
-  "generated_at": "2026-12-04T06:17:47.859Z",
-  "total_issues_opened": 8,
+  "generated_at": "2026-12-04T10:15:59.886Z",
+  "total_issues_opened": 157,
   "total_prs_opened": 13,
   "avatar_url": "https://avatars.githubusercontent.com/u/149886195?v=4",
   "total_points": 51000,
@@ -10,36 +10,36 @@
   "rank": 11,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.11,
+    "avg_per_day": 0.75,
     "by_day_of_week": [
-      2,
-      4,
-      10,
-      0,
-      2,
-      2,
-      1
+      34,
+      30,
+      58,
+      22,
+      12,
+      3,
+      11
     ],
     "by_hour_of_day": [
       0,
       0,
       0,
       0,
-      1,
+      31,
       3,
       1,
-      0,
       6,
+      16,
       0,
-      0,
-      0,
+      5,
       1,
-      0,
-      0,
-      0,
-      0,
+      13,
+      18,
       2,
       5,
+      11,
+      13,
+      43,
       1,
       1,
       0,
@@ -47,15 +47,29 @@
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 2,
+    "longest_streak_weeks": 8,
     "trend": "inactive",
     "first_issue_at": "2025-10-11T18:28:13.000Z",
-    "last_issue_at": "2026-04-17T20:46:25.000Z"
+    "last_issue_at": "2026-05-27T18:03:59.000Z"
   },
   "topics": [
     {
-      "name": "dropdown, navbar, deprecate",
-      "issue_count": 9,
+      "name": "@khushiiagrawal, request, console",
+      "issue_count": 144,
+      "recent_issue": {
+        "title": "Hardcoded `text-white` / `bg-purple-500` on Primary Buttons in Non-Game Cards",
+        "url": "https://github.com/kubestellar/console/issues/15873",
+        "created_at": "2026-05-27T18:03:59Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 144
+    },
+    {
+      "name": "dropdown, navbar, listener",
+      "issue_count": 8,
       "recent_issue": {
         "title": "🐛 Fix GitHub stats dropdown layout issue in navbar",
         "url": "https://github.com/kubestellar/docs/pull/1471",
@@ -65,24 +79,40 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 9
+      "closed_count": 8
     },
     {
-      "name": "highlight, active, heading",
-      "issue_count": 2,
+      "name": "heading, highlight, active",
+      "issue_count": 3,
       "recent_issue": {
-        "title": "🐛 Fix TOC active heading highlighting on scroll (#1494)",
-        "url": "https://github.com/kubestellar/docs/pull/1495",
-        "created_at": "2026-04-17T20:46:25Z"
+        "title": "`a11y.spec.ts` \"headings have proper hierarchy\" test logs violations but contains no assertion — a full heading hierarchy violation passes CI",
+        "url": "https://github.com/kubestellar/console/issues/10532",
+        "created_at": "2026-04-27T17:36:52Z"
       },
       "repos": [
+        "console",
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 3
     },
     {
-      "name": "form, subscribe, handler",
+      "name": "deprecate, modern, mdn",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "`smoke.spec.ts` uses deprecated `>>` Playwright chaining syntax that may break in future versions",
+        "url": "https://github.com/kubestellar/console/issues/9523",
+        "created_at": "2026-04-22T13:13:54Z"
+      },
+      "repos": [
+        "console",
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "form, subscribe, newsletter",
       "issue_count": 2,
       "recent_issue": {
         "title": "🐛 Add onSubmit handlers to newsletter subscribe forms",
@@ -96,7 +126,7 @@
       "closed_count": 2
     },
     {
-      "name": "policy, terms, footer",
+      "name": "policy, footer, terms",
       "issue_count": 2,
       "recent_issue": {
         "title": "🐛 Remove non-functional placeholder policy links from footer",
@@ -110,21 +140,49 @@
       "closed_count": 2
     },
     {
-      "name": "banner, light, mode",
-      "issue_count": 2,
+      "name": "partial, threshold, aggregator",
+      "issue_count": 1,
       "recent_issue": {
-        "title": "fix: fix theme button overlap and keep \"What is Kubestellar?\" dropdown open",
-        "url": "https://github.com/kubestellar/docs/pull/319",
-        "created_at": "2025-11-24T12:40:16Z"
+        "title": "bug: Partial failure resilience test has an off-by-one threshold — `status: 'warn'` when `loadedCards === 0` instead of `status: 'fail'`",
+        "url": "https://github.com/kubestellar/console/issues/10273",
+        "created_at": "2026-04-26T18:25:00Z"
       },
       "repos": [
-        "docs"
+        "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 1
     },
     {
-      "name": "comment, lingering, marker",
+      "name": "el, offsetwidth, collapsedwidth",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Sidebar collapse test measures `offsetWidth` directly — unreliable in headless Playwright",
+        "url": "https://github.com/kubestellar/console/issues/9525",
+        "created_at": "2026-04-22T13:14:23Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "disconnectvcluster, vcluster, disconnect",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "DisconnectVCluster` always runs `vcluster disconnect` with no cluster arguments — disconnects the **current** vCluster regardless of which one is requested",
+        "url": "https://github.com/kubestellar/console/issues/7921",
+        "created_at": "2026-04-14T13:26:57Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "comment, lingering, regexes",
       "issue_count": 1,
       "recent_issue": {
         "title": "fix: Remove unwanted comment patterns from documentation pages",
@@ -144,6 +202,20 @@
         "title": "feat: Refine docs imagery, consistent figures and italic captions",
         "url": "https://github.com/kubestellar/docs/pull/321",
         "created_at": "2025-11-24T17:06:09Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "light, banner, mode",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: Add styling for the banner in light mode",
+        "url": "https://github.com/kubestellar/docs/pull/315",
+        "created_at": "2025-11-23T18:00:22Z"
       },
       "repos": [
         "docs"
@@ -184,34 +256,34 @@
     "deepen": [],
     "stretch": [
       {
-        "name": "Deployments & GitOps",
-        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
-        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
-      },
-      {
         "name": "Marketplace & Operators",
         "path": "web/src/components/marketplace/, web/src/components/operators/",
         "description": "Plugin marketplace, operator management, extensions",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
       },
       {
-        "name": "GPU & AI/ML",
-        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
-        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
-      },
-      {
-        "name": "Onboarding & Rewards",
-        "path": "web/src/components/onboarding/, web/src/components/rewards/",
-        "description": "New user onboarding, gamification, contributor rewards system",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
       },
       {
         "name": "Cost Management",
         "path": "web/src/components/cost/",
         "description": "Cloud cost analysis, resource cost allocation, budgeting",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       }
     ]
   },
@@ -230,11 +302,11 @@
     },
     {
       "month": "2026-04",
-      "issue_count": 15
+      "issue_count": 107
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 57
     },
     {
       "month": "2026-06",
@@ -266,6 +338,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 145,
+      "feature_issues": 0,
+      "other_issues": 4,
+      "prs_opened": 0,
+      "prs_merged": 0
+    },
     {
       "repo": "docs",
       "bug_issues": 8,

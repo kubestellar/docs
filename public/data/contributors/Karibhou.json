@@ -1,90 +1,176 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-04T06:17:47.861Z",
+  "generated_at": "2026-12-04T10:16:00.234Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 13,
+  "total_prs_opened": 101,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
-  "total_points": 45700,
+  "total_points": 46700,
   "level": "Commander",
   "level_rank": 5,
-  "rank": 13,
+  "rank": 12,
   "cadence": {
-    "avg_per_week": 1.1,
-    "avg_per_day": 0.28,
+    "avg_per_week": 8.4,
+    "avg_per_day": 2.13,
     "by_day_of_week": [
-      5,
-      2,
-      2,
-      0,
-      2,
-      1,
-      1
+      12,
+      10,
+      14,
+      14,
+      16,
+      17,
+      18
     ],
     "by_hour_of_day": [
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      2,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      2,
+      3,
       1,
       2,
-      1,
-      0,
-      0,
+      3,
       1,
       2,
-      1
+      4,
+      13,
+      2,
+      7,
+      3,
+      1,
+      2,
+      15,
+      6,
+      2,
+      1,
+      2,
+      3,
+      13,
+      7,
+      2,
+      2,
+      4
     ],
-    "current_streak_weeks": 2,
-    "longest_streak_weeks": 2,
+    "current_streak_weeks": 7,
+    "longest_streak_weeks": 7,
     "trend": "ramping_up",
-    "first_issue_at": "2026-10-16T18:32:00.000Z",
-    "last_issue_at": "2026-12-01T17:01:43.000Z"
+    "first_issue_at": "2026-10-15T20:33:57.000Z",
+    "last_issue_at": "2026-12-02T05:07:57.000Z"
   },
   "topics": [
     {
-      "name": "omp, hive, 🐝",
-      "issue_count": 6,
+      "name": "omp, hive, verification",
+      "issue_count": 66,
       "recent_issue": {
-        "title": "fix: refresh registry timestamp",
-        "url": "https://github.com/kubestellar/console-marketplace/pull/1069",
-        "created_at": "2026-12-01T06:28:11Z"
+        "title": "refactor: split complex dashboard components",
+        "url": "https://github.com/kubestellar/console/pull/25191",
+        "created_at": "2026-12-01T19:41:58Z"
       },
       "repos": [
+        "console",
         "console-marketplace",
         "console-kb",
         "docs"
       ],
-      "open_count": 0,
-      "closed_count": 6
+      "open_count": 1,
+      "closed_count": 65
     },
     {
-      "name": "footer, npm, lf",
-      "issue_count": 1,
+      "name": "frontend, configuration, dependency",
+      "issue_count": 3,
       "recent_issue": {
-        "title": "fix: update LF Projects footer disclaimer",
-        "url": "https://github.com/kubestellar/docs/pull/7682",
-        "created_at": "2026-12-01T17:01:43Z"
+        "title": "fix(acmm): align test-suite and e2e criteria patterns across catalogs",
+        "url": "https://github.com/kubestellar/console/pull/25138",
+        "created_at": "2026-11-25T07:01:26Z"
       },
       "repos": [
-        "docs"
+        "console",
+        "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 3
     },
     {
-      "name": "profile, discard, time",
+      "name": "mock, flagging, button",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "🐛 fix: stop Auto-QA loading-state check flagging test mocks",
+        "url": "https://github.com/kubestellar/console/pull/25111",
+        "created_at": "2026-11-23T13:38:23Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "highlight, takeaway, crd",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "fix(web): keep sidebar highlight on the open page only",
+        "url": "https://github.com/kubestellar/console/pull/25195",
+        "created_at": "2026-12-02T05:07:57Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "positive, false, heuristic",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "fix(auto-qa): prevent ARIA label false positives",
+        "url": "https://github.com/kubestellar/console/pull/25096",
+        "created_at": "2026-11-19T13:49:01Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "i18next, lucide, jsdom",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "chore(deps): upgrade i18next, react-i18next and jsdom",
+        "url": "https://github.com/kubestellar/console/pull/25089",
+        "created_at": "2026-11-18T19:46:57Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "cluster, gitops, usegitops",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "fix(gitops): make single-cluster auto-selection explicit in useGitOps",
+        "url": "https://github.com/kubestellar/console/pull/25070",
+        "created_at": "2026-11-17T03:06:38Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "leaf, import, barrel",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "fix: break MCP local-agent circular import",
+        "url": "https://github.com/kubestellar/console/pull/24397",
+        "created_at": "2026-10-17T09:49:20Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "profile, time, discard",
       "issue_count": 1,
       "recent_issue": {
         "title": "fix: generate contributor profiles with cursor pagination",
@@ -94,8 +180,106 @@
       "repos": [
         "docs"
       ],
-      "open_count": 1,
-      "closed_count": 0
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "refresh, standardize, update",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(ui): standardize refresh spinner animation",
+        "url": "https://github.com/kubestellar/console/pull/25095",
+        "created_at": "2026-11-19T13:38:23Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "idle, upload, notifier",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(ci): gate idle React perf alerts on uploaded results",
+        "url": "https://github.com/kubestellar/console/pull/25091",
+        "created_at": "2026-11-19T09:49:36Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "picomatch, sucrase, vulnerable",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: remove vulnerable production picomatch dependency",
+        "url": "https://github.com/kubestellar/console/pull/25085",
+        "created_at": "2026-11-18T07:36:13Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "scan, xm, datum",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(web): show last-updated time on cached-data cards",
+        "url": "https://github.com/kubestellar/console/pull/25067",
+        "created_at": "2026-11-17T02:12:44Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "rain, scene, storm",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: centralize rain and storm scene colors",
+        "url": "https://github.com/kubestellar/console/pull/25028",
+        "created_at": "2026-11-15T14:13:23Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "ancestry, sibling, reported",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: detect DOM violations using JSX ancestry",
+        "url": "https://github.com/kubestellar/console/pull/25003",
+        "created_at": "2026-11-13T19:27:42Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "notification, failure, successful",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: handle coverage notification API failures",
+        "url": "https://github.com/kubestellar/console/pull/24989",
+        "created_at": "2026-11-12T09:23:12Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
     },
     {
       "name": "shellcheck, actionlint, script",
@@ -108,11 +292,11 @@
       "repos": [
         "docs"
       ],
-      "open_count": 1,
-      "closed_count": 0
+      "open_count": 0,
+      "closed_count": 1
     },
     {
-      "name": "crash, id, string",
+      "name": "crash, unhashable, registry",
       "issue_count": 1,
       "recent_issue": {
         "title": "fix: reject non-string registry ids and verdict single-file demo-data cards",
@@ -126,7 +310,49 @@
       "closed_count": 1
     },
     {
-      "name": "case, import, dry",
+      "name": "production, boundary, live",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: stop classifying non-auth console-live failures as auth-boundary",
+        "url": "https://github.com/kubestellar/console/pull/24884",
+        "created_at": "2026-11-08T12:34:58Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "allowlist, hygiene, root",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🌱 chore: add root-hygiene allowlist check for top-level files",
+        "url": "https://github.com/kubestellar/console/pull/24869",
+        "created_at": "2026-11-08T03:06:15Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "spacing, pixel, px",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 fix: restrict Auto-QA spacing scan to spacing values",
+        "url": "https://github.com/kubestellar/console/pull/24860",
+        "created_at": "2026-11-06T14:06:28Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "dry, executor, case",
       "issue_count": 1,
       "recent_issue": {
         "title": "test: reuse mission executor module across dry-run cases",
@@ -140,21 +366,49 @@
       "closed_count": 1
     },
     {
-      "name": "parser, suite, yaml",
+      "name": "magic, comply, compliancefooter",
       "issue_count": 1,
       "recent_issue": {
-        "title": "refactor(scripts): use yaml for knowledge source config",
-        "url": "https://github.com/kubestellar/console-kb/pull/3842",
-        "created_at": "2026-10-17T17:50:38Z"
+        "title": "🌱 refactor(web): name drilldown display thresholds",
+        "url": "https://github.com/kubestellar/console/pull/24735",
+        "created_at": "2026-10-31T19:35:06Z"
       },
       "repos": [
-        "console-kb"
+        "console"
       ],
       "open_count": 0,
       "closed_count": 1
     },
     {
-      "name": "gate, skip, generation",
+      "name": "eventstimeline, game, fallb",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🌱 refactor: split hook-heavy card components",
+        "url": "https://github.com/kubestellar/console/pull/24409",
+        "created_at": "2026-10-17T19:58:30Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "pat, quota, exhaust",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: keep Auto-QA running when PAT quota is exhausted",
+        "url": "https://github.com/kubestellar/console/pull/24384",
+        "created_at": "2026-10-16T19:47:33Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "generation, skip, administrator",
       "issue_count": 1,
       "recent_issue": {
         "title": "🐛 fix(ci): clarify platform LLM skip warning",
@@ -166,35 +420,43 @@
       ],
       "open_count": 0,
       "closed_count": 1
+    },
+    {
+      "name": "v0, aw, compiler",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "chore(ci): upgrade gh-aw to v0.92.0",
+        "url": "https://github.com/kubestellar/console/pull/24374",
+        "created_at": "2026-10-16T06:35:24Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
     }
   ],
   "suggestions": {
     "deepen": [
       {
-        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
-        "url": "https://github.com/kubestellar/docs/issues/7654",
+        "title": "🌱 ci: give Maintainer Metrics Tracker a GH_TOKEN again",
+        "url": "https://github.com/kubestellar/docs/pull/7609",
         "repo": "docs",
-        "topic_match": "profile, discard, time"
+        "topic_match": "v0, aw, compiler"
+      },
+      {
+        "title": "[Auto-QA] Components missing test coverage",
+        "url": "https://github.com/kubestellar/console/issues/25100",
+        "repo": "console",
+        "topic_match": "cluster, gitops, usegitops"
       }
     ],
     "stretch": [
       {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
-      },
-      {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
-      },
-      {
-        "name": "Cost Management",
-        "path": "web/src/components/cost/",
-        "description": "Cloud cost analysis, resource cost allocation, budgeting",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
       },
       {
         "name": "Onboarding & Rewards",
@@ -203,10 +465,22 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
       },
       {
-        "name": "Marketplace & Operators",
-        "path": "web/src/components/marketplace/, web/src/components/operators/",
-        "description": "Plugin marketplace, operator management, extensions",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       }
     ]
   },
@@ -249,18 +523,26 @@
     },
     {
       "month": "2026-10",
-      "issue_count": 2
+      "issue_count": 23
     },
     {
       "month": "2026-11",
-      "issue_count": 9
+      "issue_count": 73
     },
     {
       "month": "2026-12",
-      "issue_count": 2
+      "issue_count": 5
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 88,
+      "prs_merged": 82
+    },
     {
       "repo": "console-kb",
       "bug_issues": 0,
@@ -275,7 +557,7 @@
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 4,
-      "prs_merged": 1
+      "prs_merged": 3
     },
     {
       "repo": "console-marketplace",

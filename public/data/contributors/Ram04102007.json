@@ -1,8 +1,8 @@
 {
   "login": "Ram04102007",
-  "generated_at": "2026-12-04T06:17:47.978Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.236Z",
+  "total_issues_opened": 14,
+  "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/229876746?v=4",
   "total_points": 8850,
   "level": "Pilot",
@@ -10,52 +10,168 @@
   "rank": 29,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 4.19,
     "by_day_of_week": [
+      2,
+      4,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
+      8,
+      1,
+      4,
+      7
     ],
     "by_hour_of_day": [
       0,
       0,
       0,
+      2,
+      0,
+      2,
+      0,
+      2,
+      0,
+      1,
+      2,
+      0,
+      2,
+      2,
+      2,
+      0,
+      3,
+      2,
       0,
       0,
+      2,
+      2,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
+      2
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 2,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-05-10T09:33:07.000Z",
+    "last_issue_at": "2026-05-16T14:32:10.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "test, vitest, hook",
+      "issue_count": 12,
+      "recent_issue": {
+        "title": "test: add missing Vitest tests for untested card components",
+        "url": "https://github.com/kubestellar/console/pull/13708",
+        "created_at": "2026-05-14T21:12:26Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 12
+    },
+    {
+      "name": "falsy, dedup, ts",
+      "issue_count": 7,
+      "recent_issue": {
+        "title": "fix: use ?? instead of || 1 falsy trap for d.replicas in useWorkloads.ts",
+        "url": "https://github.com/kubestellar/console/pull/14161",
+        "created_at": "2026-05-16T14:32:10Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 7
+    },
+    {
+      "name": "prefill, buildcomponentsfromdeployments, deployment",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "fix: role label takes precedence over deployment name in buildComponentsFromDeployments",
+        "url": "https://github.com/kubestellar/console/pull/13718",
+        "created_at": "2026-05-14T23:11:14Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "targetclusters, handlediagnose, handlerepair",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "fix: guard against undefined cluster in handleDiagnose and handleRepair when targetClusters is empty",
+        "url": "https://github.com/kubestellar/console/pull/13621",
+        "created_at": "2026-05-14T13:33:59Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "banner, dismissal, e2e",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "test: add Playwright E2E coverage for demo mode banner visibility, dismissal, and stat cards",
+        "url": "https://github.com/kubestellar/console/pull/12943",
+        "created_at": "2026-05-10T10:51:52Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "keys, blank, modal",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Settings → API Keys modal shows blank screen with no provider options",
+        "url": "https://github.com/kubestellar/console/issues/12926",
+        "created_at": "2026-05-10T09:33:07Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Observability & Logs",
+        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
+        "description": "Log streaming, event timeline, alerting, notifications",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -76,7 +192,7 @@
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 26
     },
     {
       "month": "2026-06",
@@ -107,5 +223,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 2,
+      "feature_issues": 5,
+      "other_issues": 7,
+      "prs_opened": 12,
+      "prs_merged": 10
+    }
+  ]
 }

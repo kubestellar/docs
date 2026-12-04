@@ -1,8 +1,8 @@
 {
   "login": "ashnaaseth2325-oss",
-  "generated_at": "2026-12-04T06:17:47.980Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "generated_at": "2026-12-04T10:16:06.264Z",
+  "total_issues_opened": 2,
+  "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/226311472?v=4",
   "total_points": 7800,
   "level": "Pilot",
@@ -10,17 +10,19 @@
   "rank": 33,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 0.26,
     "by_day_of_week": [
+      4,
+      1,
+      4,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
+      2,
+      1,
+      1
     ],
     "by_hour_of_day": [
+      1,
+      1,
       0,
       0,
       0,
@@ -28,34 +30,106 @@
       0,
       0,
       0,
+      1,
+      1,
       0,
       0,
       0,
+      1,
       0,
       0,
+      1,
+      2,
+      2,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
+      1,
+      1,
+      1
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 3,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-05-04T19:23:49.000Z",
+    "last_issue_at": "2026-06-24T14:39:08.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "filter, dataset, localized",
+      "issue_count": 10,
+      "recent_issue": {
+        "title": "feat: add search, filtering, pagination, and accurate event statistics",
+        "url": "https://github.com/kubestellar/console/pull/18377",
+        "created_at": "2026-06-13T17:19:50Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 10
+    },
+    {
+      "name": "rollback, revision, history",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "fix: incorrect rollback actions after Helm release rollback",
+        "url": "https://github.com/kubestellar/console/pull/19225",
+        "created_at": "2026-06-19T18:25:24Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "resources, relate, websocket",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix: premature WebSocket resolution in PodDrillDown related resources",
+        "url": "https://github.com/kubestellar/console/pull/19503",
+        "created_at": "2026-06-24T14:39:08Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -76,11 +150,11 @@
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 9
     },
     {
       "month": "2026-06",
-      "issue_count": 0
+      "issue_count": 4
     },
     {
       "month": "2026-07",
@@ -107,5 +181,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 2,
+      "prs_opened": 11,
+      "prs_merged": 11
+    }
+  ]
 }

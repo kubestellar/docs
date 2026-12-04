@@ -1,8 +1,8 @@
 {
   "login": "Shreya2005-2005",
-  "generated_at": "2026-12-04T06:17:47.985Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 1,
+  "generated_at": "2026-12-04T10:16:06.290Z",
+  "total_issues_opened": 13,
+  "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/217235943?v=4",
   "total_points": 4550,
   "level": "Navigator",
@@ -10,21 +10,26 @@
   "rank": 41,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 1,
+    "avg_per_day": 0.67,
     "by_day_of_week": [
-      0,
-      0,
-      0,
-      0,
-      0,
+      3,
+      2,
       1,
+      3,
+      4,
+      2,
       0
     ],
     "by_hour_of_day": [
       0,
       0,
       0,
+      3,
       0,
+      0,
+      1,
+      2,
+      3,
       0,
       0,
       0,
@@ -33,29 +38,99 @@
       0,
       0,
       0,
+      2,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      2,
+      1,
       0,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 1,
+    "longest_streak_weeks": 2,
     "trend": "inactive",
-    "first_issue_at": "2026-04-11T08:15:47.000Z",
-    "last_issue_at": "2026-04-11T08:15:47.000Z"
+    "first_issue_at": "2026-04-10T06:39:49.000Z",
+    "last_issue_at": "2026-05-02T13:27:53.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "@shreya2005, localhost, arcade",
+      "issue_count": 12,
+      "recent_issue": {
+        "title": "## Bug: AI Health Check card shows contradictory data",
+        "url": "https://github.com/kubestellar/console/issues/11514",
+        "created_at": "2026-05-02T13:27:53Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 12
+    },
+    {
+      "name": "nats, jetstream, card",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "feat: mark NATS card as available",
+        "url": "https://github.com/kubestellar/console-marketplace/pull/109",
+        "created_at": "2026-04-11T08:15:47Z"
+      },
+      "repos": [
+        "console-marketplace",
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2
+    },
+    {
+      "name": "attribute, form, f12",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "a11y: AlertRuleEditor form inputs missing id/name attributes",
+        "url": "https://github.com/kubestellar/console/issues/8236",
+        "created_at": "2026-04-15T21:06:28Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Charts & Visualizations",
+        "path": "web/src/components/charts/, web/src/components/drilldown/",
+        "description": "Data visualization components, chart library, drill-down views",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -72,11 +147,11 @@
     },
     {
       "month": "2026-04",
-      "issue_count": 1
+      "issue_count": 14
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 1
     },
     {
       "month": "2026-06",
@@ -108,6 +183,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 12,
+      "feature_issues": 0,
+      "other_issues": 1,
+      "prs_opened": 1,
+      "prs_merged": 0
+    },
     {
       "repo": "console-marketplace",
       "bug_issues": 0,

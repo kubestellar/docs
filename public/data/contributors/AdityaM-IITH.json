@@ -1,8 +1,8 @@
 {
   "login": "AdityaM-IITH",
-  "generated_at": "2026-12-04T06:17:47.991Z",
+  "generated_at": "2026-12-04T10:16:06.312Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 0,
+  "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/257356677?v=4",
   "total_points": 2800,
   "level": "Navigator",
@@ -10,14 +10,14 @@
   "rank": 49,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0,
+    "avg_per_day": 4,
     "by_day_of_week": [
       0,
       0,
       0,
       0,
-      0,
-      0,
+      3,
+      1,
       0
     ],
     "by_hour_of_day": [
@@ -28,6 +28,7 @@
       0,
       0,
       0,
+      1,
       0,
       0,
       0,
@@ -36,9 +37,8 @@
       0,
       0,
       0,
-      0,
-      0,
-      0,
+      1,
+      2,
       0,
       0,
       0,
@@ -47,15 +47,61 @@
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 0,
+    "longest_streak_weeks": 1,
     "trend": "inactive",
-    "first_issue_at": null,
-    "last_issue_at": null
+    "first_issue_at": "2026-05-15T16:46:44.000Z",
+    "last_issue_at": "2026-05-16T07:52:19.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "prototype, e2e, lfx",
+      "issue_count": 4,
+      "recent_issue": {
+        "title": "fix(e2e): suppress console errors from AppErrorBoundary in smoke tests",
+        "url": "https://github.com/kubestellar/console/pull/14066",
+        "created_at": "2026-05-16T07:52:19Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 4
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Dashboard & Cards",
+        "path": "web/src/components/cards/, web/src/components/dashboard/",
+        "description": "Dashboard layout, card framework, card registry, and individual monitoring cards",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cards"
+      },
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -76,7 +122,7 @@
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 4
     },
     {
       "month": "2026-06",
@@ -107,5 +153,14 @@
       "issue_count": 0
     }
   ],
-  "repo_breakdown": []
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 4,
+      "prs_merged": 4
+    }
+  ]
 }

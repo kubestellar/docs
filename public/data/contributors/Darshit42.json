@@ -1,8 +1,8 @@
 {
   "login": "Darshit42",
-  "generated_at": "2026-12-04T06:17:47.974Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 2,
+  "generated_at": "2026-12-04T10:16:06.150Z",
+  "total_issues_opened": 27,
+  "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/166272518?v=4",
   "total_points": 15400,
   "level": "Commander",
@@ -10,15 +10,15 @@
   "rank": 25,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.33,
+    "avg_per_day": 0.44,
     "by_day_of_week": [
-      0,
-      1,
-      1,
-      0,
-      0,
-      0,
-      0
+      2,
+      12,
+      5,
+      6,
+      9,
+      2,
+      2
     ],
     "by_hour_of_day": [
       0,
@@ -29,33 +29,219 @@
       0,
       0,
       0,
+      1,
       0,
-      0,
-      0,
-      0,
+      3,
       0,
       2,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      3,
+      2,
+      2,
+      1,
+      2,
+      2,
+      3,
+      12,
+      2,
+      3,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 2,
+    "longest_streak_weeks": 5,
     "trend": "inactive",
     "first_issue_at": "2026-04-15T13:57:18.000Z",
-    "last_issue_at": "2026-04-21T13:52:46.000Z"
+    "last_issue_at": "2026-07-11T08:12:06.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "kubara, button, browser",
+      "issue_count": 21,
+      "recent_issue": {
+        "title": "bug: Latest Benchmark card content is clipped at certain viewport sizes",
+        "url": "https://github.com/kubestellar/console/issues/20845",
+        "created_at": "2026-07-11T08:12:06Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 21
+    },
+    {
+      "name": "card, development, guide",
+      "issue_count": 8,
+      "recent_issue": {
+        "title": "✅ Add tenant isolation setup test coverage",
+        "url": "https://github.com/kubestellar/console/pull/10771",
+        "created_at": "2026-04-28T20:17:37Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 8
+    },
+    {
+      "name": "preview, stat, block",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Editing a stat block title duplicates cards in the live preview",
+        "url": "https://github.com/kubestellar/console/issues/15452",
+        "created_at": "2026-05-22T22:22:17Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "invader, game, invaders",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Node Invaders arcade game: invaders do not move game is unplayable",
+        "url": "https://github.com/kubestellar/console/issues/12538",
+        "created_at": "2026-05-07T20:52:44Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "paperclip, mic, button",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "paperclip, mic and send buttons have inconsistent sizes paperclip and mic are smaller than send button",
+        "url": "https://github.com/kubestellar/console/issues/12533",
+        "created_at": "2026-05-07T20:34:12Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "contract, federation, missing",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Add missing federation contract tests",
+        "url": "https://github.com/kubestellar/console/pull/10942",
+        "created_at": "2026-04-29T20:31:40Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "infinite, useallopenshiftusers, useallk8sserviceaccounts",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Infinite UI rendering loop in User Management tab due to un-memoized cluster dependencies",
+        "url": "https://github.com/kubestellar/console/issues/9970",
+        "created_at": "2026-04-24T19:12:50Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "runbook, idempotent, helm",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feat(runbook): add idempotent KubeStellar install runbook (Helm standalone mode)",
+        "url": "https://github.com/kubestellar/console-kb/pull/2061",
+        "created_at": "2026-04-21T13:52:46Z"
+      },
+      "repos": [
+        "console-kb"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "unstoppable, flickering, custom",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: creating blank custom dashboard unstoppable flickering and allows empty fields on creating custom dashboard",
+        "url": "https://github.com/kubestellar/console/issues/8757",
+        "created_at": "2026-04-17T22:22:27Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "groq, support, supported",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feature: Groq support",
+        "url": "https://github.com/kubestellar/console/issues/8153",
+        "created_at": "2026-04-15T14:16:40Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "poc, grader, opti",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "poc for kb scorer",
+        "url": "https://github.com/kubestellar/console-kb/pull/2019",
+        "created_at": "2026-04-15T13:57:18Z"
+      },
+      "repos": [
+        "console-kb"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      },
+      {
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+      },
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Backend API & Handlers",
+        "path": "pkg/api/, pkg/models/, pkg/store/",
+        "description": "Go backend REST API, request handlers, data models, persistence layer",
+        "url": "https://github.com/kubestellar/console/tree/main/pkg/api"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -72,11 +258,11 @@
     },
     {
       "month": "2026-04",
-      "issue_count": 2
+      "issue_count": 22
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 15
     },
     {
       "month": "2026-06",
@@ -84,7 +270,7 @@
     },
     {
       "month": "2026-07",
-      "issue_count": 0
+      "issue_count": 1
     },
     {
       "month": "2026-08",
@@ -108,6 +294,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 25,
+      "feature_issues": 2,
+      "other_issues": 0,
+      "prs_opened": 9,
+      "prs_merged": 9
+    },
     {
       "repo": "console-kb",
       "bug_issues": 0,

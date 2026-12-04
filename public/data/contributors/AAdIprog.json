@@ -1,8 +1,8 @@
 {
   "login": "AAdIprog",
-  "generated_at": "2026-12-04T06:17:47.937Z",
-  "total_issues_opened": 1,
-  "total_prs_opened": 5,
+  "generated_at": "2026-12-04T10:16:05.548Z",
+  "total_issues_opened": 58,
+  "total_prs_opened": 9,
   "avatar_url": "https://avatars.githubusercontent.com/u/213815089?v=4",
   "total_points": 20800,
   "level": "Commander",
@@ -10,93 +10,353 @@
   "rank": 20,
   "cadence": {
     "avg_per_week": 0,
-    "avg_per_day": 0.14,
+    "avg_per_day": 0.6,
     "by_day_of_week": [
-      0,
-      2,
+      16,
+      11,
+      8,
+      6,
       4,
-      0,
-      0,
-      0,
-      0
+      2,
+      20
     ],
     "by_hour_of_day": [
       0,
-      0,
-      0,
-      0,
       1,
+      4,
+      3,
+      3,
       0,
-      0,
-      0,
-      0,
-      0,
+      5,
+      6,
+      5,
+      6,
+      3,
+      4,
+      4,
+      7,
       0,
       1,
       2,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      1,
+      3,
+      3,
+      5,
+      2,
       0,
       0,
       0
     ],
     "current_streak_weeks": 0,
-    "longest_streak_weeks": 1,
+    "longest_streak_weeks": 6,
     "trend": "inactive",
     "first_issue_at": "2026-01-13T11:32:51.000Z",
-    "last_issue_at": "2026-02-25T20:34:01.000Z"
+    "last_issue_at": "2026-05-05T03:57:21.000Z"
   },
   "topics": [
     {
-      "name": ":/, keyboard, cci",
-      "issue_count": 4,
+      "name": ":/, 0:0, aadishah",
+      "issue_count": 45,
       "recent_issue": {
-        "title": "✨ Remove placeholder fields from Thanos monitoring card preset",
-        "url": "https://github.com/kubestellar/console-marketplace/pull/86",
-        "created_at": "2026-02-25T20:34:01Z"
+        "title": "WebSocket Memory Leak (Zombie Goroutines in Exec Handler)",
+        "url": "https://github.com/kubestellar/console/issues/6891",
+        "created_at": "2026-04-12T07:45:22Z"
       },
       "repos": [
+        "console",
         "console-marketplace",
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 45
     },
     {
       "name": "translation, externalize, italian",
-      "issue_count": 2,
+      "issue_count": 3,
       "recent_issue": {
-        "title": "🐛 fix(i18n): add Japanese translations and externalize hardcoded strings",
-        "url": "https://github.com/kubestellar/docs/pull/648",
-        "created_at": "2026-01-14T04:35:15Z"
+        "title": "Missing i18n JSON translation mappings severely crash TS compile build (File: ContourStatus.tsx / WasmCloudStatus.tsx)",
+        "url": "https://github.com/kubestellar/console/issues/5228",
+        "created_at": "2026-04-07T13:05:31Z"
       },
       "repos": [
+        "console",
         "docs"
       ],
       "open_count": 0,
+      "closed_count": 3
+    },
+    {
+      "name": "attacker, traversal, imagetag",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "self_upgrade.go imageTag validation allows path traversal",
+        "url": "https://github.com/kubestellar/console/issues/4941",
+        "created_at": "2026-04-06T09:02:43Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
       "closed_count": 2
+    },
+    {
+      "name": "e2e, machine, a106d9a3",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "## Issue 3: Mission Control E2E tests have flaky state machine timing (~5 tests)",
+        "url": "https://github.com/kubestellar/console/issues/12035",
+        "created_at": "2026-05-05T03:57:21Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "stress, abd427ac, f3c1",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Issue 2: Mission Control Stress tests exceed timeout (~8 tests)",
+        "url": "https://github.com/kubestellar/console/issues/12032",
+        "created_at": "2026-05-05T03:19:55Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "aeaeef9, d77f, abcb",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Dashboard Deletion Cascade Foreign Key Violations (Ghost Cards)",
+        "url": "https://github.com/kubestellar/console/issues/6905",
+        "created_at": "2026-04-12T10:14:55Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "limit, burnout, f90c72d6",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Unbounded GitHub API Rate Limiting Burnout in Proxy Mode",
+        "url": "https://github.com/kubestellar/console/issues/6899",
+        "created_at": "2026-04-12T09:43:34Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "bulk, historical, sqlite",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "SQLite Maximum Variable Limit Crash on Bulk Operations",
+        "url": "https://github.com/kubestellar/console/issues/6888",
+        "created_at": "2026-04-12T07:29:04Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "monolithic, filter, c00bdc",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Marketplace Filter Re-render Cascade due to Monolithic State Hook",
+        "url": "https://github.com/kubestellar/console/issues/5823",
+        "created_at": "2026-04-09T19:55:21Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "calendar, reservation, a57e",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Calendar Block Midnight Duration Drop (File: web/src/components/gpu/GPUReservations.tsx)",
+        "url": "https://github.com/kubestellar/console/issues/5395",
+        "created_at": "2026-04-08T04:52:18Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "usestableeffect, c92b14c12d69, sever",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "useStableEffect severs cleanup function on every re-render (File: useStableEffect.ts:34-53)",
+        "url": "https://github.com/kubestellar/console/issues/5230",
+        "created_at": "2026-04-07T13:18:45Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "download, e2c94e19, f744cb448d18",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "URL.revokeObjectURL called before download completes",
+        "url": "https://github.com/kubestellar/console/issues/5077",
+        "created_at": "2026-04-06T18:16:34Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "unrelated, dcb5, a1e8",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Multi-cluster cascade detection falsely correlates unrelated events",
+        "url": "https://github.com/kubestellar/console/issues/4925",
+        "created_at": "2026-04-06T08:18:41Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "thread, f841, f165d737c73e",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "AlertsContext condition evaluation runs O(rules × alerts) per cycle, blocking main thread",
+        "url": "https://github.com/kubestellar/console/issues/4785",
+        "created_at": "2026-04-05T12:21:24Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "dec8, d5d5, c1a395b",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Triple-duplicated dashboard card default functions with divergent card names",
+        "url": "https://github.com/kubestellar/console/issues/3825",
+        "created_at": "2026-03-29T02:41:48Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "subscribepolling, refetch, pollingmanager",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "pollingManager.ts : Stale callback references accumulate in subscriber Set — causes duplicate refetch calls per tick",
+        "url": "https://github.com/kubestellar/console/issues/3382",
+        "created_at": "2026-03-24T13:04:05Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "handleagentmessage, issidebaropen, activemissionid",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "useMissions.tsx: handleAgentMessage has empty dependency array — captures stale activeMissionId and isSidebarOpen",
+        "url": "https://github.com/kubestellar/console/issues/3359",
+        "created_at": "2026-03-24T03:54:29Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "filteritems, useglobalfilters, filter",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "useGlobalFilters: filterItems omits status and custom text filters",
+        "url": "https://github.com/kubestellar/console/issues/3352",
+        "created_at": "2026-03-24T01:38:58Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "d3c5b, a7d0, b389",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "Missing unit tests for useInsightEnrichment hook",
+        "url": "https://github.com/kubestellar/console/issues/2646",
+        "created_at": "2026-03-15T07:15:12Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
+    },
+    {
+      "name": "filter, region, field",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: clusterMatchesFilter silently ignores most filter fields",
+        "url": "https://github.com/kubestellar/console/issues/1674",
+        "created_at": "2026-03-05T08:45:23Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1
     }
   ],
   "suggestions": {
     "deepen": [],
     "stretch": [
       {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
         "name": "Security & RBAC",
         "path": "web/src/components/security/, web/src/components/rbac/",
         "description": "Security scanning, RBAC management, role bindings, compliance",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
-      },
-      {
-        "name": "Deployments & GitOps",
-        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
-        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
       },
       {
         "name": "Missions & AI Agent",
@@ -105,16 +365,10 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
       },
       {
-        "name": "Authentication & Settings",
-        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
-        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
-      },
-      {
-        "name": "Observability & Logs",
-        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
-        "description": "Log streaming, event timeline, alerting, notifications",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       }
     ]
   },
@@ -125,19 +379,19 @@
     },
     {
       "month": "2026-02",
-      "issue_count": 1
+      "issue_count": 2
     },
     {
       "month": "2026-03",
-      "issue_count": 0
+      "issue_count": 32
     },
     {
       "month": "2026-04",
-      "issue_count": 0
+      "issue_count": 26
     },
     {
       "month": "2026-05",
-      "issue_count": 0
+      "issue_count": 2
     },
     {
       "month": "2026-06",
@@ -169,6 +423,14 @@
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 55,
+      "feature_issues": 2,
+      "other_issues": 0,
+      "prs_opened": 4,
+      "prs_merged": 1
+    },
     {
       "repo": "docs",
       "bug_issues": 1,

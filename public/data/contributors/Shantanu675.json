@@ -1,6 +1,6 @@
 {
   "login": "Shantanu675",
-  "generated_at": "2026-12-04T06:17:48.163Z",
+  "generated_at": "2026-12-04T10:16:06.520Z",
   "total_issues_opened": 1,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/156588003?v=4",
@@ -54,7 +54,7 @@
   },
   "topics": [
     {
-      "name": "fixes, changes, automatic",
+      "name": "discussion, automatic, fixes",
       "issue_count": 3,
       "recent_issue": {
         "title": "Feat/hero typewriter animation",
@@ -68,7 +68,7 @@
       "closed_count": 3
     },
     {
-      "name": "presentation, homepage, width",
+      "name": "presentation, homepage, introductory",
       "issue_count": 1,
       "recent_issue": {
         "title": "doc: Improve UI layout and content presentation of the documentation homepage",
