@@ -122,6 +122,46 @@ describe('sitemap()', () => {
     expect(urls).toContain(`${SITE_URL}/docs/kubeflex/install/quickstart`)
   })
 
+  it('does not emit a flat twin for a project file that has a nav entry (#7706)', () => {
+    // Nav file keys are project-relative ('intro.md' for a2a) while the
+    // flat walks key from the content root ('a2a/intro.md'); before the
+    // normalization the membership test never matched, so every project
+    // file with a nav entry was ALSO emitted as a flat duplicate-URL twin.
+    write(root, 'docs/content/a2a/nav.yaml', [
+      '- title: Overview',
+      '  items:',
+      '    - Introduction: intro.md',
+    ].join('\n'))
+    write(root, 'docs/content/a2a/intro.md')
+    write(root, 'docs/content/a2a/unlisted.md')
+
+    const urls = sitemap().map((e) => e.url)
+    // The nav route for the listed file.
+    expect(urls).toContain(`${SITE_URL}/docs/a2a/overview/introduction`)
+    // ...and NO flat twin for the same file (the duplicate-URL noise).
+    expect(urls).not.toContain(`${SITE_URL}/docs/a2a/intro`)
+    // A file with no nav entry still gets its flat project route.
+    expect(urls).toContain(`${SITE_URL}/docs/a2a/unlisted`)
+  })
+
+  it('does not suppress a project flat route that merely shares a name with a root nav file (#7706)', () => {
+    // The normalization re-keys only each project's OWN nav files; a
+    // root-nav file (content-root-relative key) must not shadow a
+    // different project file that happens to share its name.
+    write(root, 'docs/content/nav.yaml', [
+      '- title: Overview',
+      '  items:',
+      '    - Glossary: glossary.md',
+    ].join('\n'))
+    write(root, 'docs/content/glossary.md')
+    write(root, 'docs/content/a2a/glossary.md')
+
+    const urls = sitemap().map((e) => e.url)
+    expect(urls).toContain(`${SITE_URL}/docs/overview/glossary`)
+    // The a2a file is a different file: it keeps its flat project route.
+    expect(urls).toContain(`${SITE_URL}/docs/a2a/glossary`)
+  })
+
   it('derives nav.yaml entries into section routes the router serves', () => {
     // The #7692 fix: routes come from the nav structure (title->slug), the
     // same data the router's buildPageMap uses, not raw file paths.

@@ -26,6 +26,12 @@
 #                      the "could not fetch" branch.
 #   6. CUSTOM URL    — a custom site URL is honored (trailing slash
 #                      trimmed) and the sitemap fetched from it.
+#   7. SPREAD        — a 25-URL sample of a 223-URL sitemap reaches the
+#                      /docs/kubestellar/* family at alphabetical ranks
+#                      137-184 (the #7706 rank-domination regression;
+#                      the #7692 incident shape).
+#   8. DETERMINISM   — two runs with the same sitemap probe the same
+#                      sample (reproducible failure reports).
 #
 # Usage: scripts/test_verify-sitemap-routes.sh
 # Exit status: 0 if all assertions pass, 1 otherwise.
@@ -195,6 +201,60 @@ elif [ "$exit_code" -ne 0 ]; then
   fail_count=$((fail_count + 1))
 else
   echo "OK (custom-url)"
+fi
+
+# ---------------------------------------------------------------------------
+# Case 7: the sample must SPREAD across route families, not stay inside the
+# first alphabetical one. The #7692 incident sitemap had all 48 broken
+# /docs/kubestellar/* URLs at alphabetical ranks 137-184 of 223; the old
+# (last-char + NR) key was rank-dominated over the pre-sorted list, so a
+# 25-URL sample never reached them and the probe passed vacuously while
+# every incident URL was broken (#7706). Fixture mirrors that shape: 175
+# alphabetically-first /docs/a/* URLs plus 48 broken /docs/kubestellar/*
+# URLs; the seeded hash sample of 25 must reach the kubestellar family,
+# which the stub reports as 404 so the probe fails loudly.
+# ---------------------------------------------------------------------------
+sitemap_spread='<urlset>'
+for i in $(seq 1 175); do
+  sitemap_spread+="<url><loc>https://example.test/docs/a/page-$i</loc></url>"
+done
+for i in $(seq 1 48); do
+  sitemap_spread+="<url><loc>https://example.test/docs/kubestellar/broken-$i</loc></url>"
+done
+sitemap_spread+='</urlset>'
+case_dir="$work_root/case7"
+_make_fixture "$case_dir" "$sitemap_spread" 404
+output=$(PATH="$case_dir/bin:/usr/bin:/bin" \
+  "$case_dir/scripts/verify-sitemap-routes.sh" "https://example.test" 25)
+exit_code=$?
+probed_kubestellar=$(grep -c "docs/kubestellar" "$case_dir/bin/curl.log" || true)
+if [ "$exit_code" -ne 1 ]; then
+  echo "FAIL (spread): expected exit=1 (sampled kubestellar URLs 404), got exit=$exit_code. Output: $output"
+  fail_count=$((fail_count + 1))
+elif [ "$probed_kubestellar" -lt 1 ]; then
+  echo "FAIL (spread): 25-URL sample reached zero /docs/kubestellar/* URLs — sampler is rank-dominated again. Probed: $(grep -v sitemap.xml "$case_dir/bin/curl.log" | head -5)"
+  fail_count=$((fail_count + 1))
+else
+  echo "OK (spread) — sample of 25 included $probed_kubestellar kubestellar-family URL(s)"
+fi
+
+# ---------------------------------------------------------------------------
+# Case 8: the sample is deterministic — two runs with the same sitemap and
+# seed probe exactly the same URLs (a failure report can be re-probed).
+# ---------------------------------------------------------------------------
+case_dir="$work_root/case8"
+_make_fixture "$case_dir" "$sitemap_spread" 200
+PATH="$case_dir/bin:/usr/bin:/bin" \
+  "$case_dir/scripts/verify-sitemap-routes.sh" "https://example.test" 25 > /dev/null 2>&1
+cp "$case_dir/bin/curl.log" "$case_dir/bin/curl.log.first"
+: > "$case_dir/bin/curl.log"
+PATH="$case_dir/bin:/usr/bin:/bin" \
+  "$case_dir/scripts/verify-sitemap-routes.sh" "https://example.test" 25 > /dev/null 2>&1
+if ! diff -q "$case_dir/bin/curl.log.first" "$case_dir/bin/curl.log" > /dev/null; then
+  echo "FAIL (determinism): two runs probed different URL sets. First: $(head -3 "$case_dir/bin/curl.log.first") Second: $(head -3 "$case_dir/bin/curl.log")"
+  fail_count=$((fail_count + 1))
+else
+  echo "OK (determinism)"
 fi
 
 if [ "$fail_count" -eq 0 ]; then

@@ -211,10 +211,44 @@ export function buildDocsRoutes(): DocsRoute[] {
       .map((p) => p.basePath)
       .filter((b) => b.length > 0),
   )
-  const navFiles = new Set(routes.map(r => r.file))
+  // Nav file keys are relative to each project's content path ('intro.md'
+  // for a2a), while the flat walks below key from the content root
+  // ('a2a/intro.md'). Collect them in the content-root form per project so
+  // the membership tests actually match project files that have a nav
+  // entry — otherwise every such file is also emitted as a flat twin
+  // (duplicate-URL canonicalization noise, kubestellar/docs#7706).
+  const navFiles = new Set<string>(routes.map(r => r.file))
+  const projectNavFiles = new Map<string, Set<string>>()
+  for (const projectId of projectIds) {
+    const base = PROJECTS[projectId].basePath
+    if (!base) continue
+    const files = new Set<string>()
+    let sections: { title: string; items: NavItem[] }[]
+    try {
+      sections = loadNavFile(path.join(process.cwd(), PROJECTS[projectId].navPath))
+    } catch {
+      projectNavFiles.set(projectId, files)
+      continue
+    }
+    for (const { file } of navRoutesFromFile(sections, 'docs')) {
+      // General-section files keep their content-root-relative key from
+      // any project's nav; only the project's own files are re-keyed.
+      const isGeneral = GENERAL_SECTIONS.some(section => file.startsWith(`${section}/`))
+      if (isGeneral) continue
+      files.add(`${base}/${file}`)
+    }
+    projectNavFiles.set(projectId, files)
+  }
+  const hasNavEntry = (file: string): boolean => {
+    if (navFiles.has(file)) return true
+    for (const files of projectNavFiles.values()) {
+      if (files.has(file)) return true
+    }
+    return false
+  }
   const rootFiles = findMarkdownFiles(contentRoot)
   for (const file of rootFiles) {
-    if (navFiles.has(file)) continue
+    if (hasNavEntry(file)) continue
     const noExt = file.replace(/\.(md|mdx)$/i, '')
     // Skip the #7692 shadowing class: a file whose route starts with a
     // registered project id while the file lives OUTSIDE that project's
@@ -237,7 +271,7 @@ export function buildDocsRoutes(): DocsRoute[] {
     const basePath = PROJECTS[projectId].basePath
     const dir = path.join(contentRoot, basePath)
     for (const file of findMarkdownFiles(dir)) {
-      if (navFiles.has(file)) continue
+      if (hasNavEntry(file)) continue
       const noExt = file.replace(/\.(md|mdx)$/i, '')
       routes.push({ route: `/docs/${basePath}/${noExt}`, file })
     }

@@ -63,13 +63,23 @@ if [ "$total_urls" -eq 0 ]; then
   exit 1
 fi
 
-# Deterministic sample: sort by a seeded hash so run-to-run comparisons are
-# stable but coverage still spreads across the route families.
+# Deterministic sample: rank the URLs by a seeded hash of the FULL URL so
+# run-to-run comparisons are stable while coverage spreads across route
+# families. The key must depend on the whole URL, not rank: the previous
+# (last-character + line-rank) key was dominated by NR over an
+# alphabetically pre-sorted list, so a 25-URL sample never left the first
+# alphabetical family and missed the /docs/kubestellar/* URLs this probe
+# exists to catch (kubestellar/docs#7706). cksum hashes the whole URL; the
+# leading hash+length pair sorts first so the URL text itself never drives
+# ordering (which would re-introduce alphabetical rank).
 sample=$(printf '%s\n' "$docs_urls" \
-  | awk -v seed="$SHUFFLE_SEED" '{printf "%d %s\n", (substr($0, length($0)) + seed + NR) % 100000, $0}' \
-  | sort -n \
+  | while IFS= read -r url; do
+      printf '%s %s\n' "$(printf '%s' "$url" | cksum)" "$url"
+    done \
+  | awk -v seed="$SHUFFLE_SEED" '{hash = ($1 + seed) % 1000000; sub(/^[^ ]+ [^ ]+ /, ""); printf "%d %s\n", hash, $0}' \
+  | sort -n -k1,1 \
   | cut -d' ' -f2- \
-  | head -n "$SAMPLE_SIZE")
+  | awk -v n="$SAMPLE_SIZE" 'NR <= n')
 
 sample_count=$(printf '%s\n' "$sample" | grep -c . || true)
 echo "[verify-sitemap-routes] probing $sample_count of $total_urls docs URLs"
