@@ -10,8 +10,8 @@ selected WECs.
 
 ## Before You Begin
 
-Complete the setup in [Getting Started](get-started.md) and define the shell
-variables from [Example Scenarios](example-scenarios.md#assumptions-and-variables).
+Complete the setup in [Getting Started](/docs/getting-started/quick-start) and define the shell
+variables from [Example Scenarios](/docs/user-guide/usage/example-scenarios#assumptions-and-variables).
 This tutorial uses:
 
 - `wds_context`: the kubeconfig context for the WDS.

@@ -127,9 +127,10 @@ export interface NavAliasEntry {
   /** Base path from the NavSource, e.g. 'docs/console'. */
   base: string;
   /**
-   * The section slug this entry falls under, or "" if it is a
-   * bare (top-level) entry. Sections are the slugified `title:` fields
-   * of the top-level sections in the nav file.
+   * The parent slug chain this entry falls under: the slugified top-level
+   * section `title:` joined with the slug of every nested folder title
+   * above the entry (e.g. 'usage/kubestellar-api'), or "" for a bare
+   * top-level entry.
    */
   sectionSlug: string;
   /** The slug derived from the entry's title (via slugify()). */
@@ -157,45 +158,44 @@ export interface NavAliasEntry {
  *     (slugify(title)).
  *   - Every `Title: file.md(x)` pair anywhere in the file (including nested
  *     folders) is an entry; slugify(Title) is the slug.
+ *   - Nested folder titles join the slug chain: an entry under
+ *     `Usage -> KubeStellar API -> Binding` gets the parent slug
+ *     `usage/kubestellar-api`. The route the site serves includes the whole
+ *     chain (kubestellar/docs#7692: the previous flattening to a single
+ *     section slug registered routes like /docs/overview/binding that the
+ *     router does not serve, while missing the real
+ *     /docs/user-guide/usage/kubestellar-api/binding).
  *   - Entries whose file starts with `http` or `/` are external and skipped;
  *     values without a .md/.mdx extension are not doc files and are skipped.
- *   - Every entry is emitted once per section slug in the file AND once
- *     with `sectionSlug: ""` (bare form), mirroring the two
- *     validRoutes.add() calls the main script makes. This deliberately
- *     over-approximates (an entry is registered under every section, not
- *     just its own) — safe, because it only ever adds routes that the
- *     flat route set would otherwise already accept.
  */
 export function navAliasEntries(
   source: Pick<NavSource, "name" | "base">,
   sections: NavSection[],
 ): NavAliasEntry[] {
-  const sectionSlugs = sections.map((s) => slugify(s.title));
-
-  const entries: { title: string; file: string; slug: string }[] = [];
-  const visit = (items: NavItem[]) => {
+  const results: NavAliasEntry[] = [];
+  const visit = (items: NavItem[], parentSlug: string) => {
     for (const item of items) {
       if (typeof item === "string") continue;
       for (const [title, value] of Object.entries(item)) {
         if (Array.isArray(value)) {
-          visit(value);
+          const slug = slugify(title);
+          visit(value, parentSlug ? `${parentSlug}/${slug}` : slug);
         } else if (typeof value === "string") {
           if (value.startsWith("http") || value.startsWith("/")) continue;
           if (!/\.mdx?$/i.test(value)) continue;
-          entries.push({ title, file: value, slug: slugify(title) });
+          results.push({
+            navName: source.name,
+            base: source.base,
+            sectionSlug: parentSlug,
+            slug: slugify(title),
+            title,
+            file: value,
+          });
         }
       }
     }
   };
-  for (const section of sections) visit(section.items);
-
-  const results: NavAliasEntry[] = [];
-  for (const { title, file, slug } of entries) {
-    for (const sectionSlug of sectionSlugs) {
-      results.push({ navName: source.name, base: source.base, sectionSlug, slug, title, file });
-    }
-    results.push({ navName: source.name, base: source.base, sectionSlug: "", slug, title, file });
-  }
+  for (const section of sections) visit(section.items, slugify(section.title));
   return results;
 }
 

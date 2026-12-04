@@ -4,10 +4,10 @@ This document defines how releases of the `kubestellar/kubestellar` repository a
 
 This document starts with step-by-step instructions for the current procedure, then proceeds with the thinking behind them.
 
-See the associated [packaging and delivery doc](packaging.md) for some
+See the associated [packaging and delivery doc](/docs/contributing/packaging) for some
 clues about the problem.
 
-Every release should pass all release tests before it can be officially declare as a new stable release. Please see the details in [release-testing](release-testing.md).
+Every release should pass all release tests before it can be officially declare as a new stable release. Please see the details in [release-testing](/docs/contributing/release-testing).
 
 ## Step-by-Step
 
@@ -72,11 +72,11 @@ Making a new kubestellar release requires a contributor to do the following thin
 
 - After that, the "goreleaser" GitHub workflow then creates and publishes the artifacts for that release (as discussed [above](#technology)) and then the "Test latest release" workflow will run the E2E tests using those artifacts. 
 
-- Verify that the automatic tests indeed executed and passed (see more details in [CICD release testing](release-testing.md#automatic-github-based-release-tests))
+- Verify that the automatic tests indeed executed and passed (see more details in [CICD release testing](/docs/contributing/release-testing#automatic-github-based-release-tests))
 
 - After the release artifacts have been published, create and push to `kubestellar/kubestellar` a branch named `release-$version`. This will also trigger the workflow that tests the latest release. Every push to a branch with such a name triggers that workflow, in case there has been a change in an E2E test for that release.
 
-- Follow the procedure in [OCP testing](release-testing.md#e2e-release-tests-on-ocp), to verify that the release is functional on OCP.
+- Follow the procedure in [OCP testing](/docs/contributing/release-testing#e2e-release-tests-on-ocp), to verify that the release is functional on OCP.
 
 - If the test results are good and the release is regular (not an RC) then declare the code freeze over.
 
@@ -144,7 +144,7 @@ We will maintain a document that lists releases that pass our quality bar. The l
 
 We used to maintain a statement of what is the latest stable release in `docs/content/kubestellar/README.md`.
 
-We maintain a [Getting Started](get-started.md) document that tells users how to exercise the release that the document appears in. This requires a self-reference that is updated as part of the release process.
+We maintain a [Getting Started](/docs/getting-started/quick-start) document that tells users how to exercise the release that the document appears in. This requires a self-reference that is updated as part of the release process.
 
 ## Policy
 
@@ -154,7 +154,7 @@ Right after making a release we test it thoroughly.
 
 ### Deliberately feature-incomplete releases
 
-We plan a few deliberately feature-incomplete releases. They will be regular releases as far as the technology here is concerned. They will be announced only to selected users who acknowledge that they are getting something that is incomplete. In GitHub, these will be marked as "pre-releases". The status of these releases will be made clear in their documentation (which currently appears in [the release notes](release-notes.md).
+We plan a few deliberately feature-incomplete releases. They will be regular releases as far as the technology here is concerned. They will be announced only to selected users who acknowledge that they are getting something that is incomplete. In GitHub, these will be marked as "pre-releases". The status of these releases will be made clear in their documentation (which currently appears in [the release notes](/docs/overview/release-notes).
 
 ### Website
 

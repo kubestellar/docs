@@ -40,14 +40,14 @@ Interactive AI-assisted workflows in KubeStellar Console covering five mission t
 * **Real-Life Analogy:** An automated roadside assistance unit that diagnoses an engine belt fault, retrieves the replacement part, and asks for your one-tap approval before installing it.
 * **Why It Matters:** Reduces manual debugging and operational effort across clusters while ensuring the AI never applies changes without explicit user confirmation.
 
-### [AppliedManifestWork — OCM Applied Resource](kubestellar/architecture.md) <a id="appliedmanifestwork"></a>
+### [AppliedManifestWork — OCM Applied Resource](/docs/overview/architecture) <a id="appliedmanifestwork"></a>
 
 An Open Cluster Management resource generated on a Workload Execution Cluster (WEC) verifying that all resources packaged in a ManifestWork have been unpacked and applied locally.
 
 * **Real-Life Analogy:** A signed and stamped delivery acknowledgment slip confirming every crate has arrived and been placed on store shelves.
 * **Why It Matters:** Proves to the central control plane that the application is running on the target cluster rather than lost in transit.
 
-### [ArgoCD to WDS — GitOps Multi-Cluster Integration](kubestellar/argo-to-wds1.md) <a id="argocd-to-wds"></a>
+### [ArgoCD to WDS — GitOps Multi-Cluster Integration](/docs/user-guide/usage/third-party-integrations/argocd-to-wds) <a id="argocd-to-wds"></a>
 
 A GitOps integration pattern where ArgoCD commits repository manifests into KubeStellar's Workload Description Space (WDS), allowing KubeStellar to fan out distribution across target clusters.
 
@@ -58,21 +58,21 @@ A GitOps integration pattern where ArgoCD commits repository manifests into Kube
 
 ## B <a id="b"></a>
 
-### [Binding — Resolved Binding Object](kubestellar/binding.md) <a id="binding"></a>
+### [Binding — Resolved Binding Object](/docs/user-guide/usage/kubestellar-api/binding) <a id="binding"></a>
 
 An internal compiled object created by the KubeStellar Controller Manager listing the exact resolved workloads and the exact target clusters selected by an active BindingPolicy.
 
 * **Real-Life Analogy:** A finalized shipping manifest listing carton IDs paired with specific truck license plates ready for departure.
 * **Why It Matters:** Serves as the concrete order used by transport controllers to deliver manifests to execution clusters.
 
-### [BindingPolicy — Multi-Cluster Placement Rule](kubestellar/binding.md) <a id="bindingpolicy"></a>
+### [BindingPolicy — Multi-Cluster Placement Rule](/docs/user-guide/usage/kubestellar-api/binding) <a id="bindingpolicy"></a>
 
 A Kubernetes Custom Resource (CRD) (`bindingpolicies.control.kubestellar.io`) specifying which application workloads should be deployed to which target clusters based on cluster label selectors.
 
 * **Real-Life Analogy:** Fulfillment center routing rules — "All packages labeled 'Refrigerated' must automatically be placed in temperature-controlled trucks."
 * **Why It Matters:** Enables dynamic deployment — when a new cluster with matching labels is registered, workloads deploy to it automatically without manual commands.
 
-### [BindingPolicyResolver — Policy Evaluation Component](kubestellar/architecture.md) <a id="bindingpolicyresolver"></a>
+### [BindingPolicyResolver — Policy Evaluation Component](/docs/overview/architecture) <a id="bindingpolicyresolver"></a>
 
 An internal data structure in the Binding Controller used during reconciliation to track which `Binding` objects should exist by matching inventory objects and workload objects against active `BindingPolicy` rules.
 
@@ -83,21 +83,21 @@ An internal data structure in the Binding Controller used during reconciliation 
 
 ## C <a id="c"></a>
 
-### [Claude Code Plugin — Anthropic CLI Agent Integration](kubestellar/claude-code.md) <a id="claude-code"></a>
+### [Claude Code Plugin — Anthropic CLI Agent Integration](/docs/user-guide/usage/third-party-integrations/claude-code) <a id="claude-code"></a>
 
 An MCP-based plugin and kubectl extension (`kubectl-claude`) connecting Anthropic's Claude Code agent to Kubernetes for natural-language multi-cluster queries, pod diagnostics, RBAC analysis, and security audits.
 
 * **Real-Life Analogy:** A licensed bilingual interpreter sitting next to a chief engineer, translating spoken English instructions into precise machine diagnostics.
 * **Why It Matters:** Gives developers an AI pair-programmer that can directly inspect, analyze, and diagnose multi-cluster issues from the terminal.
 
-### [clusteradm — OCM Administration CLI](kubestellar/wec-registration.md) <a id="clusteradm"></a>
+### [clusteradm — OCM Administration CLI](/docs/user-guide/general-setup/workload-execution-clusters/register-a-workload-execution-cluster) <a id="clusteradm"></a>
 
 The CLI utility for Open Cluster Management (OCM) used to initialize hubs, generate join tokens, and register or accept spoke clusters (WECs) with an ITS space.
 
 * **Real-Life Analogy:** A corporate security officer's badge-issuing desk that verifies and registers new branch offices into the central directory.
 * **Why It Matters:** Required to establish the cluster inventory and communication channels in an ITS space.
 
-### [CombinedStatus — Aggregated Workload Status](kubestellar/combined-status.md) <a id="combinedstatus"></a>
+### [CombinedStatus — Aggregated Workload Status](/docs/user-guide/usage/kubestellar-api/combining-reported-state) <a id="combinedstatus"></a>
 
 A custom status aggregation mechanism in KubeStellar that rolls up workload execution states from dozens of clusters into a single unified summary inside the WDS.
 
@@ -111,7 +111,7 @@ A custom resource managed by KubeFlex representing a dedicated, virtual Kubernet
 * **Real-Life Analogy:** An independent virtual private office inside a co-working space that has its own reception desk and filing cabinet while sharing utilities.
 * **Why It Matters:** The underlying building block that powers KubeStellar's isolated WDS and ITS spaces.
 
-### [CustomTransform — Workload Field Transformation](kubestellar/transforming.md) <a id="customtransform"></a>
+### [CustomTransform — Workload Field Transformation](/docs/user-guide/usage/kubestellar-api/transforming-desired-state) <a id="customtransform"></a>
 
 A KubeStellar custom resource (`control.kubestellar.io/v1alpha1`) defining WEC-independent manifest transformations—currently removing specified fields via JSONPath rules (such as `$.spec.suspend`)—before workload delivery.
 
@@ -129,7 +129,7 @@ A legal verification standard in open-source projects asserting that a contribut
 * **Real-Life Analogy:** Signing an authenticity waiver on an artwork before donating it to a museum, affirming you painted it yourself.
 * **Why It Matters:** Mandatory for all code and documentation pull requests submitted to KubeStellar.
 
-### [Downsync — Manifest Distribution Process](kubestellar/architecture.md) <a id="downsync"></a>
+### [Downsync — Manifest Distribution Process](/docs/overview/architecture) <a id="downsync"></a>
 
 The automated process of pushing desired application manifests from the central WDS down to target execution clusters (WECs).
 
@@ -154,7 +154,7 @@ Comparison of Git repository manifests against live cluster state via the `detec
 
 ## E <a id="e"></a>
 
-### [Edge Cluster — Remote Resource-Constrained Cluster](kubestellar/wec.md) <a id="edge-cluster"></a>
+### [Edge Cluster — Remote Resource-Constrained Cluster](/docs/user-guide/general-setup/workload-execution-clusters/about-workload-execution-clusters) <a id="edge-cluster"></a>
 
 A Kubernetes cluster (such as a lightweight MicroShift deployment) located at remote or resource-constrained edge sites, registered as a WEC and targeted via labels such as `location-group=edge`.
 
@@ -187,7 +187,7 @@ The API resource discovery mechanism used by KubeStellar A2A (`gvrc_discovery`) 
 
 ## H <a id="h"></a>
 
-### [Hosting Cluster — KubeFlex Base Cluster](kubestellar/acquire-hosting-cluster.md) <a id="hosting-cluster"></a>
+### [Hosting Cluster — KubeFlex Base Cluster](/docs/user-guide/general-setup/kubeflex-hosting-cluster/acquire-cluster-for-kubeflex-hosting) <a id="hosting-cluster"></a>
 
 The base Kubernetes cluster on which KubeFlex and the core KubeStellar controllers run. It hosts the virtual spaces (WDS, ITS) without running user workloads itself.
 
@@ -198,7 +198,7 @@ The base Kubernetes cluster on which KubeFlex and the core KubeStellar controlle
 
 ## I <a id="i"></a>
 
-### [ITS — Inventory and Transport Space](kubestellar/its.md) <a id="its"></a>
+### [ITS — Inventory and Transport Space](/docs/user-guide/general-setup/core-spaces/inventory-and-transport-spaces) <a id="its"></a>
 
 A dedicated control space that tracks registered clusters, evaluates inventory, and coordinates manifest delivery to execution clusters via OCM.
 
@@ -237,7 +237,7 @@ The web-based visual management interface for KubeStellar featuring fleet health
 * **Real-Life Analogy:** An airport air-traffic control tower displaying live radars and flight paths of all incoming and outgoing planes on unified screens.
 * **Why It Matters:** Allows non-coders, managers, and platform engineers to operate multi-cluster fleets with intuitive graphical controls rather than raw terminals.
 
-### [KubeStellar Core — Foundational Controller Engine](kubestellar/architecture.md) <a id="kubestellar-core"></a>
+### [KubeStellar Core — Foundational Controller Engine](/docs/overview/architecture) <a id="kubestellar-core"></a>
 
 The core multi-cluster orchestration engine consisting of the controller managers, pluggable transport controllers, and CRDs that deliver declarative multi-cluster automation.
 
@@ -262,21 +262,21 @@ KubeFlex's integration with KubeVirt (for example via the `kubevirt-nodes` `Post
 
 ## M <a id="m"></a>
 
-### [Mailbox Namespace — Per-WEC Delivery Inbox](kubestellar/architecture.md) <a id="mailbox-namespace"></a>
+### [Mailbox Namespace — Per-WEC Delivery Inbox](/docs/overview/architecture) <a id="mailbox-namespace"></a>
 
 A dedicated namespace created inside the ITS for each registered WEC where manifests destined for that cluster are placed as ManifestWork objects.
 
 * **Real-Life Analogy:** A dedicated, labeled pigeonhole cubby in an office mailroom designated for a specific branch office's mail.
 * **Why It Matters:** Isolates cluster delivery pipelines so clusters cannot interfere with or see each other's workloads.
 
-### [ManagedCluster — OCM Registered Spoke Cluster](kubestellar/architecture.md) <a id="managedcluster"></a>
+### [ManagedCluster — OCM Registered Spoke Cluster](/docs/overview/architecture) <a id="managedcluster"></a>
 
 An OCM custom resource inside the ITS representing a registered spoke cluster and holding its metadata, labels, and connection status.
 
 * **Real-Life Analogy:** An official employee personnel file in HR listing employee qualifications, work location, and badge status.
 * **Why It Matters:** Where cluster labels reside for BindingPolicy selectors to evaluate.
 
-### [ManifestWork — OCM Transport Package Envelope](kubestellar/architecture.md) <a id="manifestwork"></a>
+### [ManifestWork — OCM Transport Package Envelope](/docs/overview/architecture) <a id="manifestwork"></a>
 
 An Open Cluster Management resource created in the mailbox namespace packaging Kubernetes manifests for delivery to a target spoke cluster.
 
@@ -297,7 +297,7 @@ A child process spawned by the KubeStellar Console binary at startup that hosts 
 * **Real-Life Analogy:** An internal voltage transformer built into an appliance converting wall current into the exact power needed by internal components.
 * **Why It Matters:** Allows the Console Backend to query cluster state through the exact same tool implementations that AI coding agents use.
 
-### [Multi-WEC Aggregated Status — Cross-Cluster Rollup](kubestellar/multi-wec-aggregated-status.md) <a id="multi-wec-aggregated-status"></a>
+### [Multi-WEC Aggregated Status — Cross-Cluster Rollup](/docs/user-guide/usage/kubestellar-api/multi-wec-aggregated-status) <a id="multi-wec-aggregated-status"></a>
 
 A feature that rolls up workload status across multiple execution clusters into concise conditions within the WDS.
 
@@ -308,21 +308,21 @@ A feature that rolls up workload status across multiple execution clusters into 
 
 ## O <a id="o"></a>
 
-### [Open Cluster Management (OCM)](kubestellar/architecture.md) <a id="ocm"></a>
+### [Open Cluster Management (OCM)](/docs/overview/architecture) <a id="ocm"></a>
 
 A CNCF sandbox project providing modular multi-cluster infrastructure, used by KubeStellar as its default pluggable transport layer.
 
 * **Real-Life Analogy:** The national highway system and postal truck fleet that provides roads and vehicles between cities.
 * **Why It Matters:** Supplies the underlying spoke registration and manifest distribution protocols.
 
-### [OCM Agent — Klusterlet Spoke Worker](kubestellar/architecture.md) <a id="ocm-agent"></a>
+### [OCM Agent — Klusterlet Spoke Worker](/docs/overview/architecture) <a id="ocm-agent"></a>
 
 An agent running on each Workload Execution Cluster that pulls `ManifestWork` resources from its ITS mailbox namespace and applies them locally.
 
 * **Real-Life Analogy:** The local dockmaster at a seaport who unloads incoming cargo containers and stores them in local warehouses.
 * **Why It Matters:** Enables execution clusters to pull workloads asynchronously without opening inbound firewall ports.
 
-### [OCM Status Add-On — OSA Status Telemetry Agent](kubestellar/ocm-status-addon-intro.md) <a id="ocm-status-addon"></a>
+### [OCM Status Add-On — OSA Status Telemetry Agent](/docs/overview/ocm-status-addon) <a id="ocm-status-addon"></a>
 
 An add-on controller and agent that extracts pod execution statuses from WECs and writes `WorkStatus` updates back to the ITS.
 
@@ -340,21 +340,21 @@ An open-source zero-trust overlay networking platform (`ziti-host` and `ziti-edg
 
 ## P <a id="p"></a>
 
-### [Pluggable Transport Controller — Modular Delivery Coordinator](kubestellar/architecture.md) <a id="pluggable-transport"></a>
+### [Pluggable Transport Controller — Modular Delivery Coordinator](/docs/overview/architecture) <a id="pluggable-transport"></a>
 
 A modular controller in KubeStellar that decouples the workload definition API from the underlying transport mechanism, allowing alternative transport backends beyond OCM.
 
 * **Real-Life Analogy:** A modular dispatch manager who can hand parcels to FedEx, DHL, or rail freight without changing box labels.
 * **Why It Matters:** Ensures KubeStellar's architecture is not locked into any single transport provider.
 
-### [Post Office Model — Asynchronous Mailbox Architecture](kubestellar/architecture.md) <a id="post-office-model"></a>
+### [Post Office Model — Asynchronous Mailbox Architecture](/docs/overview/architecture) <a id="post-office-model"></a>
 
 The asynchronous delivery pattern where management clusters and execution clusters communicate exclusively through mailbox namespaces rather than synchronous RPC calls.
 
 * **Real-Life Analogy:** Dropping outgoing envelopes into a roadside mailbox for couriers to collect rather than driving to each recipient's house.
 * **Why It Matters:** Prevents cluster network hiccups from freezing the central management plane.
 
-### [PostCreateHook — Automated Space Initialization Hook](kubestellar/packaging.md) <a id="postcreatehook"></a>
+### [PostCreateHook — Automated Space Initialization Hook](/docs/contributing/packaging) <a id="postcreatehook"></a>
 
 A cluster-scoped KubeFlex hook executed automatically after a `ControlPlane` is created to run initialization Jobs, start controllers, or install Helm charts (such as initializing OCM and installing the OCM Status Addon on an ITS, or deploying KubeStellar controllers for a WDS).
 
@@ -365,14 +365,14 @@ A cluster-scoped KubeFlex hook executed automatically after a `ControlPlane` is 
 
 ## S <a id="s"></a>
 
-### [Space — Virtual API Server Abstraction](kubestellar/architecture.md) <a id="space"></a>
+### [Space — Virtual API Server Abstraction](/docs/overview/architecture) <a id="space"></a>
 
 An abstraction representing a Kubernetes API service that behaves like a standard kube-apiserver without managing containers directly (e.g., WDS or ITS).
 
 * **Real-Life Analogy:** A virtual digital whiteboard where you can write and organize project sticky notes without buying physical bulletin boards.
 * **Why It Matters:** Allows KubeStellar to maintain separate workspaces for definition and transport.
 
-### [StatusCollector — Status Extraction Specification](kubestellar/combined-status.md) <a id="statuscollector"></a>
+### [StatusCollector — Status Extraction Specification](/docs/user-guide/usage/kubestellar-api/combining-reported-state) <a id="statuscollector"></a>
 
 A KubeStellar custom resource defining which specific fields from workloads running on remote clusters should be reported back into the WDS.
 
@@ -394,28 +394,28 @@ A virtual Kubernetes cluster (based on the vCluster project) running on a KubeFl
 
 ## W <a id="w"></a>
 
-### [wantSingletonReportedState — Single Cluster Pass-Through Rule](kubestellar/combined-status.md) <a id="wantsingletonreportedstate"></a>
+### [wantSingletonReportedState — Single Cluster Pass-Through Rule](/docs/user-guide/usage/kubestellar-api/combining-reported-state) <a id="wantsingletonreportedstate"></a>
 
 A boolean field in a `BindingPolicy` downsync clause specifying that when a workload object is distributed to a qualified WEC set of size 1, that WEC's `.status` section should be propagated directly into the `.status` of the object in the WDS.
 
 * **Real-Life Analogy:** A live video feed from a solitary satellite — because there is only one camera, you stream it directly to the monitor without merging.
 * **Why It Matters:** Makes single-cluster deployments behave like standard Kubernetes when inspecting workload `.status` in the WDS.
 
-### [WDS — Workload Description Space](kubestellar/wds.md) <a id="wds"></a>
+### [WDS — Workload Description Space](/docs/user-guide/general-setup/core-spaces/workload-description-spaces) <a id="wds"></a>
 
 A Kubernetes API server and storage space where users author and store native workload definitions, control objects (`BindingPolicy`, `Binding`, `StatusCollector`, `CombinedStatus`, and `CustomTransform`), and returned workload status.
 
 * **Real-Life Analogy:** An architect's master drafting table — this is where the blueprint is designed once, before being copied to individual construction sites.
 * **Why It Matters:** Eliminates the tedious task of manually logging into dozens of clusters to apply and manage the same configuration repeatedly.
 
-### [WEC — Workload Execution Cluster](kubestellar/wec.md) <a id="wec"></a>
+### [WEC — Workload Execution Cluster](/docs/user-guide/general-setup/workload-execution-clusters/about-workload-execution-clusters) <a id="wec"></a>
 
 The actual physical, cloud, or edge Kubernetes clusters where application containers are scheduled, executed, and served to end users.
 
 * **Real-Life Analogy:** Regional factory floors and restaurant branches where goods are physically manufactured and served to customers.
 * **Why It Matters:** These are the destination compute targets that KubeStellar automatically coordinates and synchronizes.
 
-### [WorkStatus — Execution Condition Record](kubestellar/architecture.md) <a id="workstatus"></a>
+### [WorkStatus — Execution Condition Record](/docs/overview/architecture) <a id="workstatus"></a>
 
 A resource generated in the ITS mailbox namespace capturing the execution condition and sync status of an applied workload inside a WEC.
 

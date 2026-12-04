@@ -19,6 +19,6 @@ The OCM Status Addon consists of two roles packaged in a single container image:
 
 ## Relationship to KubeStellar
 
-The OCM Status Addon is deployed automatically when an ITS (Inventory and Transport Space) is created via the [Core Helm chart](core-chart.md). It is a required component for status reporting in the legacy KubeStellar architecture.
+The OCM Status Addon is deployed automatically when an ITS (Inventory and Transport Space) is created via the [Core Helm chart](/docs/user-guide/general-setup/core-helm-chart). It is a required component for status reporting in the legacy KubeStellar architecture.
 
-For more details on packaging, container images, and the Helm chart, see [Packaging and Delivery](packaging.md#ocm-status-addon).
+For more details on packaging, container images, and the Helm chart, see [Packaging and Delivery](/docs/contributing/packaging#ocm-status-addon).

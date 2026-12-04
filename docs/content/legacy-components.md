@@ -6,7 +6,7 @@ The KubeStellar project includes several legacy components that form the foundat
 
 | Component | Description |
 |-----------|-------------|
-| [**KubeStellar**](kubestellar/user-guide-intro.md) | The core multi-cluster configuration management engine using OCM transport |
+| [**KubeStellar**](/docs/user-guide/guide-overview) | The core multi-cluster configuration management engine using OCM transport |
 | [**A2A**](a2a/intro.md) | Agent-to-Agent protocol support for KubeStellar |
 | [**KubeFlex**](kubeflex/readme.md) | Lightweight Kube API Server instances and control planes as a service |
 | [**Multi-Plugin**](multi-plugin/overview/introduction.md) | kubectl plugin for managing multiple KubeStellar control planes |

@@ -14,18 +14,18 @@ This document explains how to use the KubeStellar core Helm chart to:
 - register every WDS as a target cluster in Argo CD; and
 - create Argo CD applications as specified by the chart values.
 
-For a detailed step-by-step installation guide with expected outputs, see [Step-by-Step Installation Guide](core-chart.md).
+For a detailed step-by-step installation guide with expected outputs, see [Step-by-Step Installation Guide](/docs/user-guide/general-setup/core-helm-chart).
 
 ## Prerequisites
 
 Before installing Argo CD with KubeStellar Core chart, ensure you have:
 
-- All prerequisites from [installing KubeStellar using the Core chart](core-chart.md#prerequisites)
+- All prerequisites from [installing KubeStellar using the Core chart](/docs/user-guide/general-setup/core-helm-chart#prerequisites)
 - A properly configured KubeFlex hosting cluster
 - Helm installed and configured
 - kubectl access to your cluster
 
-The settings described in this document are an extension of the KubeStellar Core chart settings described [here](core-chart.md#kubestellar-core-chart-values).
+The settings described in this document are an extension of the KubeStellar Core chart settings described [here](/docs/user-guide/general-setup/core-helm-chart#kubestellar-core-chart-values).
 
 > The KubeStellar core chart can optionally be used to install Argo CD in the KubeFlex hosting cluster and register each KubeStellar WDS as an Argo CD target cluster. The core chart also has the option to define some Argo CD Applications.  
 > This section will cover installing Argo CD and mapping WDSes to target clusters; the next section will show how to also define some Applications.
@@ -127,7 +127,7 @@ Open your browser and navigate to: `https://argocd.localtest.me:9443/`
 
 ## Deploying Argo CD applications
 
-The KubeStellar Core chart can also be used to deploy Argo CD applications as specified by chart values. The example below shows the relevant fragment of the chart values that could be used for deploying an application corresponding to `scenario-6` in [KubeStellar docs](example-scenarios.md#scenario-6-multi-cluster-workload-deployment-of-app-with-serviceaccount-with-argocd).
+The KubeStellar Core chart can also be used to deploy Argo CD applications as specified by chart values. The example below shows the relevant fragment of the chart values that could be used for deploying an application corresponding to `scenario-6` in [KubeStellar docs](/docs/user-guide/usage/example-scenarios#scenario-6-multi-cluster-workload-deployment-of-app-with-serviceaccount-with-argocd).
 
 ```yaml
 argocd:

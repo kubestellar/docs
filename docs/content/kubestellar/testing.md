@@ -1,6 +1,6 @@
 # Testing
 
-Make sure all prerequisites are installed as described in [pre-reqs](pre-reqs.md).
+Make sure all prerequisites are installed as described in [pre-reqs](/docs/user-guide/general-setup/prerequisites).
 
 ## Unit testing
 
@@ -56,4 +56,4 @@ If these workflows are configured in your clone of the repository, they are part
 
 ## Testing releases
 
-See [the release testing doc](release-testing.md).
+See [the release testing doc](/docs/contributing/release-testing).

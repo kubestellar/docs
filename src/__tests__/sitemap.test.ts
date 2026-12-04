@@ -91,7 +91,7 @@ describe('sitemap()', () => {
     }
   })
 
-  it('walks docs/content and emits an entry for every .md/.mdx page (KubeStellar root)', () => {
+  it('walks docs/content and emits an entry for every .md/.mdx page the router serves (KubeStellar root)', () => {
     write(root, 'docs/content/getting-started.md')
     write(root, 'docs/content/kubestellar/architecture.mdx')
     write(root, 'docs/content/community/index.md')
@@ -100,9 +100,17 @@ describe('sitemap()', () => {
     const urls = entries.map((e) => e.url)
 
     expect(urls).toContain(`${SITE_URL}/docs/getting-started`)
-    expect(urls).toContain(`${SITE_URL}/docs/kubestellar/architecture`)
-    // /index files collapse to the parent folder route
-    expect(urls).toContain(`${SITE_URL}/docs/community`)
+    // A raw file path under kubestellar/ with no nav.yaml entry is NOT
+    // advertised: the router strips `kubestellar` as the project id and
+    // 404s the natural single-prefixed URL, and the only served route is
+    // the awkward doubled path, so the file is left out until it gets a
+    // nav entry (#7692).
+    expect(urls).not.toContain(`${SITE_URL}/docs/kubestellar/architecture`)
+    expect(urls.every((u) => !u.includes('kubestellar/'))).toBe(true)
+    // /index files are advertised at their served route (/x/index), not the
+    // collapsed folder route the router cannot resolve.
+    expect(urls).toContain(`${SITE_URL}/docs/community/index`)
+    expect(urls).not.toContain(`${SITE_URL}/docs/community`)
   })
 
   it('scopes project sub-directory files under /docs/<basePath>/…', () => {
@@ -112,6 +120,25 @@ describe('sitemap()', () => {
     const urls = sitemap().map((e) => e.url)
     expect(urls).toContain(`${SITE_URL}/docs/a2a/overview`)
     expect(urls).toContain(`${SITE_URL}/docs/kubeflex/install/quickstart`)
+  })
+
+  it('derives nav.yaml entries into section routes the router serves', () => {
+    // The #7692 fix: routes come from the nav structure (title->slug), the
+    // same data the router's buildPageMap uses, not raw file paths.
+    write(root, 'docs/content/nav.yaml', [
+      '- title: Overview',
+      '  items:',
+      '    - Architecture: kubestellar/architecture.md',
+      '    - Glossary: glossary.md',
+    ].join('\n'))
+    write(root, 'docs/content/kubestellar/architecture.md')
+    write(root, 'docs/content/glossary.md')
+
+    const urls = sitemap().map((e) => e.url)
+    expect(urls).toContain(`${SITE_URL}/docs/overview/architecture`)
+    expect(urls).toContain(`${SITE_URL}/docs/overview/glossary`)
+    // The nav route replaces the dead file-path route for the same file.
+    expect(urls).not.toContain(`${SITE_URL}/docs/kubestellar/architecture`)
   })
 
   it('skips underscore-prefixed files, hidden dirs, node_modules, common-subs, and images', () => {
@@ -243,5 +270,144 @@ describe('sitemap()', () => {
     // homepage + 10 marketing + /docs + 5 project roots = 17
     expect(entries.length).toBeGreaterThanOrEqual(17)
     expect(entries.find((e) => e.url === SITE_URL)).toBeDefined()
+  })
+})
+
+describe('sitemap() — buildDocsRoutes branch coverage', () => {
+  let root: string
+  let cwdSpy: ReturnType<typeof vi.spyOn>
+
+  beforeEach(() => {
+    root = mkTmpRoot()
+    cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(root)
+  })
+
+  afterEach(() => {
+    cwdSpy.mockRestore()
+    fs.rmSync(root, { recursive: true, force: true })
+  })
+
+  it('skips bare-string nav items (no title to derive a route from)', () => {
+    // A nav.yaml may contain a bare `- path.md` item; buildPageMap's
+    // buildNavNodes skips them (no title -> no slug), and so must the
+    // sitemap's nav walk.
+    write(
+      root,
+      'docs/content/nav.yaml',
+      ['- title: Overview', '  items:', '    - readme.md', '    - Glossary: glossary.md'].join('\n'),
+    )
+    write(root, 'docs/content/readme.md')
+    write(root, 'docs/content/glossary.md')
+
+    const urls = sitemap().map((e) => e.url)
+    // The titled entry gets a nav route; the bare one contributes none.
+    expect(urls).toContain(`${SITE_URL}/docs/overview/glossary`)
+    expect(urls).not.toContain(`${SITE_URL}/docs/overview/readme`)
+  })
+
+  it('covers every findMarkdownFiles skip condition plus the missing-dir arm', () => {
+    // One directory per skip rule so each condition's skip arm is taken,
+    // plus a normal subdirectory so the recurse arm is taken too.
+    write(root, 'docs/content/_partials/skip.md')
+    write(root, 'docs/content/.hidden/skip.md')
+    write(root, 'docs/content/node_modules/pkg/skip.md')
+    write(root, 'docs/content/common-subs/skip.md')
+    write(root, 'docs/content/images/skip.md')
+    write(root, 'docs/content/normal/keep.md')
+    write(root, 'docs/content/_underscore-prefixed-file.md')
+    write(root, 'docs/content/notes.txt')
+
+    const urls = sitemap().map((e) => e.url)
+    expect(urls).toContain(`${SITE_URL}/docs/normal/keep`)
+    for (const skipped of ['_partials', 'hidden', 'pkg', 'common-subs', 'images', 'underscore']) {
+      expect(urls.some((u) => u.includes(skipped)), `${skipped} must be skipped`).toBe(false)
+    }
+    expect(urls.some((u) => u.endsWith('notes'))).toBe(false)
+  })
+
+  it('handles a nav.yaml whose titles need trailing-dash trimming in slugify', () => {
+    // slugify trims leading/trailing dashes produced by punctuation-only
+    // edges (e.g. a title ending in '!?'), which buildPageMap also does.
+    write(
+      root,
+      'docs/content/nav.yaml',
+      ['- title: Overview!', '  items:', '    - What is KubeStellar?: readme.md'].join('\n'),
+    )
+    write(root, 'docs/content/readme.md')
+    const urls = sitemap().map((e) => e.url)
+    expect(urls).toContain(`${SITE_URL}/docs/overview/what-is-kubestellar`)
+  })
+})
+
+describe('sitemap() — nav route derivation edge cases', () => {
+  let root: string
+  let cwdSpy: ReturnType<typeof vi.spyOn>
+
+  beforeEach(() => {
+    root = mkTmpRoot()
+    cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(root)
+  })
+
+  afterEach(() => {
+    cwdSpy.mockRestore()
+    fs.rmSync(root, { recursive: true, force: true })
+  })
+
+  it('skips nav values that are external URLs or root-absolute paths', () => {
+    // buildPageMap passes http(s) and /-absolute values through as link
+    // nodes, not doc pages; the sitemap's nav walk must not derive a
+    // section route for them.
+    write(
+      root,
+      'docs/content/nav.yaml',
+      [
+        '- title: Overview',
+        '  items:',
+        '    - Website: https://example.com',
+        '    - Docs Home: /docs',
+        '    - Glossary: glossary.md',
+      ].join('\n'),
+    )
+    write(root, 'docs/content/glossary.md')
+
+    const urls = sitemap().map((e) => e.url)
+    expect(urls).toContain(`${SITE_URL}/docs/overview/glossary`)
+    expect(urls).not.toContain(`${SITE_URL}/docs/overview/website`)
+    expect(urls).not.toContain(`${SITE_URL}/docs/overview/docs-home`)
+  })
+
+  it('routes a general-section file referenced from a project nav under plain /docs', () => {
+    // page-map.ts's isGeneralSectionFile branch: contributing/, community/
+    // and news/ files referenced from any project's nav route under
+    // /docs/<section>/... rather than /docs/<project>/...
+    write(
+      root,
+      'docs/content/a2a/nav.yaml',
+      ['- title: Overview', '  items:', '    - Get Involved: community/get-involved.md'].join('\n'),
+    )
+    write(root, 'docs/content/community/get-involved.md')
+
+    const urls = sitemap().map((e) => e.url)
+    // page-map.ts routes a general-section file under plain /docs, with
+    // the nav section chain (not the file's own directory) as the slug.
+    expect(urls).toContain(`${SITE_URL}/docs/overview/get-involved`)
+    expect(urls).not.toContain(`${SITE_URL}/docs/a2a/overview/get-involved`)
+  })
+
+  it('logs and skips the leaderboard section when parsing throws a non-Error', () => {
+    // JSON.parse can raise non-Error values in pathological cases; the
+    // catch must still record a string message rather than crash.
+    write(root, 'public/data/leaderboard.json', '{bad')
+    const original = JSON.parse
+    JSON.parse = () => {
+      throw 'raw string failure'
+    }
+    try {
+      expect(() => sitemap()).not.toThrow()
+      const urls = sitemap().map((e) => e.url)
+      expect(urls.some((u) => u.startsWith(`${SITE_URL}/en/leaderboard/`))).toBe(false)
+    } finally {
+      JSON.parse = original
+    }
   })
 })

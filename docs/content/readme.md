@@ -42,16 +42,16 @@ Organizations adopt multi-cluster architectures for:
 
 ## Quick Start
 
-Get up and running with KubeStellar by following the [Getting Started Guide](kubestellar/get-started.md), which walks you through the Helm-based installation and environment setup.
+Get up and running with KubeStellar by following the [Getting Started Guide](/docs/getting-started/quick-start), which walks you through the Helm-based installation and environment setup.
 
 For the KubeStellar Console UI experience, see the [Console Quick Start](console/quickstart.md).
 
 ## Documentation
 
-- [Quick Start Guide](kubestellar/get-started.md): Get up and running quickly
-- [Architecture](kubestellar/architecture.md): Deep-dive into technical architecture
-- [User Guide](kubestellar/user-guide-intro.md): Detailed usage instructions
-- [Release Notes](kubestellar/release-notes.md): What's new in each release
+- [Quick Start Guide](/docs/getting-started/quick-start): Get up and running quickly
+- [Architecture](/docs/overview/architecture): Deep-dive into technical architecture
+- [User Guide](/docs/user-guide/guide-overview): Detailed usage instructions
+- [Release Notes](/docs/overview/release-notes): What's new in each release
 
 ## Community and Support
 

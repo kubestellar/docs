@@ -32,7 +32,7 @@ Most users will wish to explore the demo and documentation for KubeStellar Conso
 
 In-depth documentation for the foundational components that power KubeStellar's multi-cluster capabilities.
 
-- [KubeStellar](kubestellar/user-guide-intro.md): The multi-cluster configuration management engine at the heart of the project
+- [KubeStellar](/docs/user-guide/guide-overview): The multi-cluster configuration management engine at the heart of the project
 - [KubeFlex](kubeflex/readme.md): A flexible and scalable platform for running Kubernetes control plane APIs with multi-tenancy support
 - [KubeStellar A2A](a2a/intro.md): Agent-to-agent orchestration for agentic multi-cluster management
 - [kubectl-multi](multi-plugin/overview/introduction.md): A kubectl plugin for multi-cluster operations with KubeStellar

@@ -2,7 +2,7 @@
 
 This document is about associating WECs with workload objects. The
 primary concept is sometimes called "downsync", which confusingly
-refers to both the propagation and [transformation](transforming.md)
+refers to both the propagation and [transformation](/docs/user-guide/usage/kubestellar-api/transforming-desired-state)
 of desired state from core to WECs _and_ the propagation and
 summarization of reported state from WECs to core.
 
