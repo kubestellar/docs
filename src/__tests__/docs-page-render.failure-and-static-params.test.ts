@@ -56,6 +56,7 @@ vi.mock('nextra/compile', () => ({
 }))
 
 import { logger } from '../lib/logger'
+import { metricsRegistry } from '../lib/metrics'
 import { DocsProvider } from '../components/docs/DocsProvider'
 import DocPage, { generateStaticParams } from '../app/docs/[...slug]/page'
 import { docsContentPath } from '../app/docs/page-map'
@@ -122,6 +123,30 @@ describe('DocPage compilationFailed fallback', () => {
             error: 'forced compile failure for test',
           }),
         )
+      } finally {
+        errorSpy.mockRestore()
+      }
+    },
+    RENDER_TIMEOUT_MS,
+  )
+
+  it(
+    'records outcome="compile_fallback" on the docs_page_renders_total series',
+    async () => {
+      metricsRegistry.resetMetrics()
+      const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => {})
+      try {
+        await renderDocsRoute(['introduction'])
+
+        const text = await metricsRegistry.metrics()
+        // The degraded render is a compile_fallback, not a hit: this is
+        // the only request-path signal for the unstyled-pages incident
+        // class (kubestellar/docs#7693, PR #6261's regression shape).
+        expect(text).toMatch(
+          /docs_page_renders_total\{project="kubestellar",outcome="compile_fallback"\} 1/,
+        )
+        expect(text).not.toMatch(/outcome="hit"/)
+        expect(text).not.toMatch(/outcome="not_found"/)
       } finally {
         errorSpy.mockRestore()
       }

@@ -14,7 +14,12 @@
  * cardinality is bounded by the number of routes we instrument. Likewise
  * `locale` on `docs_i18n_locale_fallback_total` is restricted to the
  * fixed `Locale` union from src/i18n/settings.ts (currently 10 values),
- * never from request-controlled input.
+ * never from request-controlled input. The `project`/`outcome` labels on
+ * `docs_page_renders_total` are restricted to the `ProjectId` union from
+ * src/config/versions/types.ts, with the router's own fallback to
+ * "kubestellar" when no project matched) and the closed
+ * PageRenderOutcome enum below — the raw slug is never used as a label
+ * value.
  */
 import { Counter, Histogram, Registry } from "prom-client"
 import type { Locale } from "@/i18n/settings"
@@ -53,6 +58,48 @@ export const i18nLocaleFallbackTotal = new Counter({
 /** Records one locale-bundle load failure that fell back to the default locale's messages. */
 export function recordLocaleFallback(locale: Locale) {
   i18nLocaleFallbackTotal.inc({ locale })
+}
+
+// Closed outcome enum for docs page renders (src/app/docs/[...slug]/page.tsx):
+//   - "hit": a content file was found and rendered (with or without the MDX
+//     compile fallback; see "compile_fallback" for the degraded arm).
+//   - "not_found": neither filesystem lookup nor the routeMap resolved the
+//     slug, so the render ended in notFound()'s 404. Sustained non-zero rate
+//     here is the mass-404 signal (sitemap/router divergence, a renamed
+//     content directory, a broken redirect) that no docs_api_* series can
+//     see: /api/healthz stays 200 while every advertised URL 404s.
+//   - "compile_fallback": the page rendered via the plain-text <pre> dump
+//     because compileMdx() threw — the June-2026 unstyled-pages incident
+//     class (PR #6261). Renders still "succeed" (no 4xx/5xx), so without
+//     this label the degradation is invisible to every status-based alert.
+export const PAGE_RENDER_OUTCOMES = [
+  "hit",
+  "not_found",
+  "compile_fallback",
+] as const
+export type PageRenderOutcome = (typeof PAGE_RENDER_OUTCOMES)[number]
+
+// Registry-local counter for /docs/[...slug] page renders, recorded from the
+// page component itself. Kept distinct from docs_api_* (scoped to /api/*
+// route handlers) for the same reason as docs_i18n_locale_fallback_total: a
+// page render is SSR work, not an API-handler call, and it has no HTTP
+// status at the instrumentation point (notFound() throws before a status
+// exists) — `outcome` carries the signal instead of `status_class`.
+export const docsPageRendersTotal = new Counter({
+  name: "docs_page_renders_total",
+  help: "Docs page renders by project and outcome, from /docs/[...slug].",
+  labelNames: ["project", "outcome"] as const,
+  registers: [metricsRegistry],
+})
+
+/**
+ * Records one /docs page render. `project` must be a `ProjectId` from
+ * src/config/versions/types.ts (the page component falls back to
+ * "kubestellar", its own Wrapper fallback, when no project matched the
+ * slug) — never a raw path segment, so label cardinality stays bounded.
+ */
+export function recordPageRender(project: string, outcome: PageRenderOutcome) {
+  docsPageRendersTotal.inc({ project, outcome })
 }
 
 function statusClass(status: number): "2xx" | "3xx" | "4xx" | "5xx" | "other" {

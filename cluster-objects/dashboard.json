@@ -1,5 +1,5 @@
 {
-  "_comment": "Static Grafana dashboard definition for the docs site's existing bounded Prometheus metrics (src/lib/metrics.ts, scraped via cluster-objects/servicemonitor.yaml). This file configures no exporter, backend, or credentials, and sends no data anywhere by itself \u2014 it is import-ready JSON for an operator's own Grafana instance once one is confirmed. Single canonical docs dashboard (see kubestellar/docs#6891, #7318): per-route 5xx error rate matches the DocsApiHighErrorRate alert in cluster-objects/alerts.yaml. Panels reference docs_api_requests_total, docs_api_request_duration_seconds, and docs_i18n_locale_fallback_total, whose route/status_class/locale labels are drawn from the fixed ApiRoute, status-class, and Locale unions respectively (bounded cardinality).",
+  "_comment": "Static Grafana dashboard definition for the docs site's existing bounded Prometheus metrics (src/lib/metrics.ts, scraped via cluster-objects/servicemonitor.yaml). This file configures no exporter, backend, or credentials, and sends no data anywhere by itself \u2014 it is import-ready JSON for an operator's own Grafana instance once one is confirmed. Single canonical docs dashboard (see kubestellar/docs#6891, #7318): per-route 5xx error rate matches the DocsApiHighErrorRate alert in cluster-objects/alerts.yaml. Panels reference docs_api_requests_total, docs_api_request_duration_seconds, docs_i18n_locale_fallback_total, and docs_page_renders_total, whose route/status_class/locale/project/outcome labels are drawn from the fixed ApiRoute, status-class, Locale, ProjectId, and PageRenderOutcome sets respectively (bounded cardinality).",
   "title": "KubeStellar Docs \u2014 API Requests",
   "uid": "kubestellar-docs-api",
   "tags": ["kubestellar", "docs"],
@@ -89,6 +89,20 @@
         {
           "expr": "absent(docs_api_requests_total)",
           "legendFormat": "no docs_api_requests_total series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Page renders by project and outcome (1h)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "sum(increase(docs_page_renders_total[1h])) by (project, outcome)",
+          "legendFormat": "{{project}} {{outcome}}",
           "refId": "A"
         }
       ]
