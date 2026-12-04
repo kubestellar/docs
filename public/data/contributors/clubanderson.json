@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-04T14:15:13.689Z",
+  "generated_at": "2026-12-04T18:16:51.804Z",
   "total_issues_opened": 4513,
   "total_prs_opened": 9036,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -9,7 +9,7 @@
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 43.5,
+    "avg_per_week": 43.4,
     "avg_per_day": 28.42,
     "by_day_of_week": [
       1438,
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 4,
-      "closed_count": 199
+      "open_count": 1,
+      "closed_count": 202
     },
     {
       "name": "🌱, source, mission",
@@ -79,8 +79,8 @@
       "repos": [
         "console-kb"
       ],
-      "open_count": 1,
-      "closed_count": 33
+      "open_count": 0,
+      "closed_count": 34
     },
     {
       "name": "platform, generation, mission",
@@ -209,8 +209,8 @@
       "repos": [
         "docs"
       ],
-      "open_count": 1,
-      "closed_count": 0
+      "open_count": 0,
+      "closed_count": 1
     },
     {
       "name": "monitor, resul, put",
