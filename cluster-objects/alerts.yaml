@@ -7,9 +7,11 @@
 # Operator is already watching this namespace/selector.
 #
 # Expressions reference docs_api_requests_total,
-# docs_api_request_duration_seconds, and docs_i18n_locale_fallback_total,
-# whose `route`/`status_class`/`locale` labels come from the fixed
-# ApiRoute union, status-class set, and Locale union in src/lib/metrics.ts
+# docs_api_request_duration_seconds, docs_i18n_locale_fallback_total, and
+# docs_page_renders_total, whose `route`/`status_class`/`locale`/
+# `project`/`outcome` labels come from the fixed
+# ApiRoute union, status-class set, Locale union, ProjectId union, and
+# PageRenderOutcome enum in src/lib/metrics.ts
 # (bounded cardinality, no user input in labels).
 #
 # This is the single canonical PrometheusRule for all docs_api_*/
@@ -153,3 +155,21 @@ spec:
               corrupt JSON) and visitors using that locale are silently
               seeing default-locale UI strings instead.
             runbook_url: "https://github.com/kubestellar/docs/blob/main/runbooks/i18n-locale-fallback.md"
+        - alert: DocsPageNotFoundSustained
+          expr: >-
+            sum(rate(docs_page_renders_total{outcome="not_found"}[15m])) by (project) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Docs pages are 404ing at a sustained rate for project {{ $labels.project }}"
+            description: >-
+              The /docs/[...slug] renderer has been resolving pages to
+              notFound() continuously for 15 minutes for project
+              {{ $labels.project }}. Every docs_api_* alert stays silent
+              through this failure class: /api/healthz keeps returning 200
+              (the content tree and nav files are intact) and the 404s
+              never touch an /api handler. Typical causes are a
+              sitemap/router route divergence, a renamed or moved content
+              directory, or a broken redirect.
+            runbook_url: "https://github.com/kubestellar/docs/blob/main/runbooks/page-render-404s.md"

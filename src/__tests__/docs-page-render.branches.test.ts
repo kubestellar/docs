@@ -17,7 +17,7 @@
  * docs-page-render.test.ts. The mocks below are copied verbatim from that
  * file so the two behave identically.
  */
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import fs from 'fs'
@@ -57,6 +57,7 @@ vi.mock('next/link', async () => {
 
 import { DocsProvider } from '../components/docs/DocsProvider'
 import DocPage from '../app/docs/[...slug]/page'
+import { metricsRegistry } from '../lib/metrics'
 
 async function renderDocsRoute(slug: string[]): Promise<string> {
   const page = await DocPage({ params: Promise.resolve({ slug }) })
@@ -103,6 +104,66 @@ describe('docs page branch coverage', () => {
     },
     RENDER_TIMEOUT_MS,
   )
+
+  describe('docs_page_renders_total recording (kubestellar/docs#7693)', () => {
+    // The counter's whole value is that the mass-404 failure class
+    // (#7692) becomes a visible series; these assertions pin the
+    // recording sites themselves, not just the counter definition
+    // (that part is covered by metrics-page-renders.test.ts).
+    beforeEach(() => {
+      metricsRegistry.resetMetrics()
+    })
+
+    it(
+      'records outcome="not_found" with the bounded project label on a miss',
+      async () => {
+        // A leading segment that matches no project: the bounded project
+        // label must be the router's own fallback project ("kubestellar"),
+        // never the raw slug.
+        await expect(
+          renderDocsRoute(['this-slug-does-not-exist-anywhere-xyz-123']),
+        ).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK|NOT_FOUND/)
+
+        const text = await metricsRegistry.metrics()
+        expect(text).toMatch(
+          /docs_page_renders_total\{project="kubestellar",outcome="not_found"\} 1/,
+        )
+        // A miss must not also count as a hit.
+        expect(text).not.toMatch(/outcome="hit"/)
+      },
+      RENDER_TIMEOUT_MS,
+    )
+
+    it(
+      'records outcome="not_found" with the resolved project when the slug names one',
+      async () => {
+        await expect(
+          renderDocsRoute(['console', 'no-such-page-anywhere-xyz-123']),
+        ).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK|NOT_FOUND/)
+
+        const text = await metricsRegistry.metrics()
+        expect(text).toMatch(
+          /docs_page_renders_total\{project="console",outcome="not_found"\} 1/,
+        )
+      },
+      RENDER_TIMEOUT_MS,
+    )
+
+    it(
+      'records outcome="hit" (not not_found) for a page that renders',
+      async () => {
+        const html = await renderDocsRoute(['introduction'])
+        expect(html).toMatch(/<article[^>]+class="[^"]*\bprose\b[^"]*"/)
+
+        const text = await metricsRegistry.metrics()
+        expect(text).toMatch(
+          /docs_page_renders_total\{project="kubestellar",outcome="hit"\} 1/,
+        )
+        expect(text).not.toMatch(/outcome="not_found"/)
+      },
+      RENDER_TIMEOUT_MS,
+    )
+  })
 
   describe('replaceTemplateVariables in rendered output', () => {
     let html = ''

@@ -9,6 +9,7 @@ import { readFileWithinRoot } from '@/lib/safeFsRead'
 import { buildPageMap, docsContentPath, getContentPath } from '../page-map'
 import { CURRENT_VERSION, PROJECTS, type ProjectId } from '@/config/versions'
 import { logger } from '@/lib/logger'
+import { recordPageRender } from '@/lib/metrics'
 import fs from 'fs'
 import path from 'path'
 import { notFound } from 'next/navigation'
@@ -172,12 +173,24 @@ function getProjectFromSlug(slug: string[]): { projectId: ProjectId | undefined;
 export default async function DocPage({ params }: Props) {
   const { slug } = await params
   const { projectId, docSlug } = getProjectFromSlug(slug)
+  // Bounded label for docs_page_renders_total: a fixed ProjectId — never
+  // the raw slug. Matches the Wrapper's own fallback below: kubestellar is
+  // the router's fallback project whenever no other matches (its
+  // pathPrefixes entry is empty by design, see src/config/versions).
+  const renderProject = projectId ?? 'kubestellar'
 
   const page = await buildContent(docSlug, projectId)
 
   if (!page) {
+    // Record before the throw: notFound() raises NEXT_HTTP_ERROR_FALLBACK,
+    // so a finally-style recording after it would never run. A sustained
+    // non-zero not_found rate is the mass-404 signal (see runbooks/
+    // page-render-404s.md); /api/healthz stays 200 through this whole
+    // failure class because the content tree and nav files are intact.
+    recordPageRender(renderProject, 'not_found')
     notFound()
   }
+
 
   const { content, filePath } = page
 
@@ -217,6 +230,11 @@ export default async function DocPage({ params }: Props) {
   }
 
   const MDXContent = evaluated?.default
+
+  recordPageRender(
+    renderProject,
+    compilationFailed || !MDXContent ? 'compile_fallback' : 'hit'
+  )
 
   return (
     <Wrapper
