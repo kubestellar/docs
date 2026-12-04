@@ -8,7 +8,7 @@ When most people think about Kubernetes multi-cluster management, they picture d
 
 ## The Challenge: Farming at the Edge
 
-Modern precision agriculture generates enormous amounts of data. Sensors in the field, imaging drones, soil monitors, irrigation controllers, weather stations — a single farm operation can have hundreds of data-producing endpoints. The Software-Defined Farm project, led by researchers at the [Cornell Institute for Digital Agriculture (CIDA)](https://cida.cornell.edu/), is building infrastructure to make that data useful.
+Modern precision agriculture generates enormous amounts of data. Sensors in the field, imaging drones, soil monitors, irrigation controllers, weather stations — a single farm operation can have hundreds of data-producing endpoints. The Software-Defined Farm project, led by researchers at the [Cornell Institute for Digital Agriculture (CIDA)](https://digitalagriculture.cornell.edu/), is building infrastructure to make that data useful.
 
 The core challenge: farm infrastructure is inherently distributed. Data needs to be processed close to where it's generated (edge compute), aggregated and analyzed at a regional level, and coordinated from a central management plane. That's a multi-cluster problem.
 
@@ -47,6 +47,6 @@ Come find us in [#kubestellar](https://cloud-native.slack.com/archives/C097094RZ
 ## Further Reading
 
 - [Cornell CIDA Software-Defined Farm Repository](https://github.com/Cornell-CIDA-Dev/Software-Defined-Farm)
-- [KubeStellar Quickstart](https://docs.kubestellar.io/Getting-Started/quickstart/)
+- [KubeStellar Quickstart](https://kubestellar.io/docs/getting-started/quick-start)
 - [BindingPolicy Reference](https://github.com/kubestellar/kubestellar)
 - [Add Your Organization to ADOPTERS.md](https://github.com/kubestellar/kubestellar/blob/main/ADOPTERS.md)
