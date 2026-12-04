@@ -3,7 +3,7 @@ title: "AI Features — AI Missions for Multi-Cluster Kubernetes Operations, Tro
 linkTitle: "AI Features"
 weight: 9
 description: >
-  AI Missions automate multi-cluster Kubernetes operations — troubleshoot, deploy, repair, and upgrade across your entire fleet. KubeStellar Console's AI features include missions for 400+ CNCF projects, diagnose and repair automation, smart suggestions, and AI-powered card creation that saves you time and tokens.
+  AI Missions automate multi-cluster Kubernetes operations — troubleshoot, deploy, repair, and upgrade across your entire fleet. KubeStellar Console's AI features include missions for 1,700+ CNCF projects and repair scenarios, diagnose and repair automation, smart suggestions, and AI-powered card creation that saves you time and tokens.
 keywords:
   - AI kubernetes operations
   - AI missions kubernetes

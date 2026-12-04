@@ -3,7 +3,7 @@ title: "KubeStellar Console — AI-Powered Multi-Cluster Kubernetes Dashboard fo
 linkTitle: "Console"
 weight: 5
 description: >
-  KubeStellar Console is the open source multi-cluster Kubernetes dashboard with AI Missions that automate deployment, troubleshooting, and repair across your entire fleet. 120+ monitoring cards, 400+ CNCF project missions, a community marketplace, and a resolution knowledge base — all designed to save you time and tokens.
+  KubeStellar Console is the open source multi-cluster Kubernetes dashboard with AI Missions that automate deployment, troubleshooting, and repair across your entire fleet. 350+ monitoring cards, 1,700+ CNCF project missions, a community marketplace, and a resolution knowledge base — all designed to save you time and tokens.
 keywords:
   - multi-cluster kubernetes dashboard
   - kubernetes multi-cluster management
@@ -51,7 +51,7 @@ It's a closed-loop system - your feedback directly improves the product!
 | What | Count |
 |------|-------|
 | Dashboard Pages | 20+ |
-| Card Types | 120+ |
+| Card Types | 350+ |
 | Stats Blocks | 93+ |
 
 ## Main Features
@@ -76,7 +76,7 @@ It's a closed-loop system - your feedback directly improves the product!
 
 ### Smart Cards
 
-120+ card types you can add to any dashboard:
+350+ card types you can add to any dashboard:
 
 - Cluster health checks
 - Resource usage gauges
@@ -225,12 +225,12 @@ helm install ksc oci://ghcr.io/kubestellar/charts/kubestellar-console \
 - [Installation](installation.md) - All deployment options
 - [Deploy & Orchestrate](deploy.md) - Multi-cluster deployment control plane
 - [Dashboards](dashboards.md) - All dashboards
-- [Cards](all-cards.md) - All 110+ cards
+- [Cards](all-cards.md) - All 350+ card types
 - [Stats Blocks](stats-blocks.md) - All 93+ stats
 - [AI Features](ai-features.md) - AI Missions, diagnose, repair, card creation
 - [Agentic Quality Controls](agentic-quality.md) - How the project catches AI mistakes and reviews AI-authored fixes
 - [Marketplace](marketplace.md) - Community dashboards, cards, and themes for multi-cluster Kubernetes
-- [Knowledge Base](knowledge-base.md) - 400+ AI Mission prompts for CNCF project installation and repair
+- [Knowledge Base](knowledge-base.md) - 1,700+ AI Mission prompts for CNCF project installation and repair
 - [Feedback System](feedback.md) - Bug-to-squash workflow
 - [Alerts](alerts.md) - Notifications and token usage
 - [Architecture](architecture.md) - How it works

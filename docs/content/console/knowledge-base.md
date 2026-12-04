@@ -3,7 +3,7 @@ title: "KubeStellar Console Knowledge Base — AI Mission Prompts for Kubernetes
 linkTitle: "Knowledge Base"
 weight: 13
 description: >
-  Browse 400+ AI Mission prompts to install, configure, troubleshoot, and repair CNCF open source projects across multiple Kubernetes clusters. The KubeStellar Console Knowledge Base provides ready-to-use installation missions and solution prompts powered by AI that saves you time and tokens.
+  Browse 1,700+ AI Mission prompts to install, configure, troubleshoot, and repair CNCF open source projects across multiple Kubernetes clusters. The KubeStellar Console Knowledge Base provides ready-to-use installation missions and solution prompts powered by AI that saves you time and tokens.
 keywords:
   - kubernetes knowledge base
   - AI kubernetes installation
@@ -17,7 +17,7 @@ keywords:
 
 # KubeStellar Console Knowledge Base
 
-The Knowledge Base is the library behind KubeStellar Console's AI Missions system. It contains **400+ ready-to-use mission prompts** that install, configure, troubleshoot, and repair open source Kubernetes projects across your multi-cluster fleet — all powered by AI that saves you time and tokens.
+The Knowledge Base is the library behind KubeStellar Console's AI Missions system. It contains **1,700+ ready-to-use mission prompts** that install, configure, troubleshoot, and repair open source Kubernetes projects across your multi-cluster fleet — all powered by AI that saves you time and tokens.
 
 ## Two Types of Mission Prompts
 
