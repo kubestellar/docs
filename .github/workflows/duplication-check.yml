@@ -30,9 +30,6 @@ jobs:
     name: jscpd duplication ratchet
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Warning-only until 2026-11-08 (two weeks after landing, per #7491);
-    # flip to `continue-on-error: false` (or drop the line) to enforce.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

@@ -1,0 +1,1 @@
+- The jscpd duplication ratchet gate now enforces: removed the expired `continue-on-error: true` warm-up flag from the `duplication-check` job, per the accepted decision on #7491 (the two-week warning window ended 2026-11-08). The clone-count baseline is unchanged, so only newly added duplication fails the gate (#7704).
