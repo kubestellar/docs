@@ -34,7 +34,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
-      include: ['src/**/*.{ts,tsx}'],
+      // scripts/** is in scope per the homebrew-tap#816 ruling ported to
+      // this repo (#7720): coverage-gate membership is mandatory-by-default
+      // for CI-invoked scripts, so a new script starts life guarded rather
+      // than invisible. Anything not coverable must be excluded below with
+      // a named reason (the allowlist the ruling requires); the entry mains
+      // that are 0% today are held by the low scripts/** aggregate floor
+      // until each gains its *-helpers extraction.
+      include: ['src/**/*.{ts,tsx}', 'scripts/**/*.{mjs,ts,js,cjs}'],
       exclude: [
         'src/**/*.test.ts',
         'src/**/*.test.tsx',
@@ -45,25 +52,41 @@ export default defineConfig({
         // and is already covered by src/__tests__/data-exports.test.ts.
         // See #6815 (step 3) for the analysis behind this exclusion.
         'src/components/animations/**/*.tsx',
+        // ── Named exclusion allowlist for scripts/** (#7720, porting the
+        // homebrew-tap#816 ruling) ──
+        // Every entry below names the module and why it is not coverable.
+        // An exclusion is a diff line a reviewer can question: do not add
+        // to this list silently. Test files are fixtures, not product code.
+        'scripts/**/*test*.{mjs,ts,js,cjs}',
+        'scripts/**/test_*',
+        // node-iterator-polyfill.cjs is a require-time polyfill preloaded
+        // via NODE_OPTIONS for every vitest worker (jsdom >= 26 subclasses
+        // the ES2025 Iterator global; Node 20 prow workers crash without
+        // it, see #7354). It runs before any test code executes, so v8
+        // coverage can never attribute a hit to it: structurally
+        // un-coverable, not untested logic.
+        'scripts/node-iterator-polyfill.cjs',
       ],
       thresholds: {
-        // Global floors — kept a couple of points below actual totals
-        // (~98.45 L / 97.57 S / 97.87 F / 92.78 B on 2026-11-10) so day-to-day
-        // churn doesn't false-fire while a broad regression still trips CI.
-        // Previous floors (38/37/27/27, set when actual was ~40/39/29/29 on
-        // 2026-09-11) had drifted ~55-60pp behind actual as overall suite
-        // coverage grew, leaving a wide silent-regression window across every
-        // file not already pinned by a per-glob floor below.
-        lines: 96,
-        statements: 95,
-        functions: 95,
-        branches: 90,
-        // Per-glob floors ratchet in the paths that are actually
-        // well-covered today. Without these, a file like src/lib/url.ts
-        // could regress from 100% → 15% and the global gate would still
-        // pass (the June 2026 unstyled-docs incident is the class of bug
-        // this catches — see #6720). Floors are set 2–5 pp under observed
-        // coverage per the summary in the same 2026-09-11 run.
+        // Union floors — the vitest "global" pool covers EVERY file matched
+        // by coverage.include, including files also matched by a per-glob
+        // key, so these now span src/** + scripts/** together. Measured
+        // union on 2026-12-04 with scripts/ in scope: 81.76 S / 84.23 B /
+        // 90.67 F / 82.21 L (src-only was 97.75 / 93.09 / 98.03 / 98.49).
+        // Floors sit 3-4 pp under observed per the convention below.
+        // The former src-only global floors (96 L / 95 S / 95 F / 90 B)
+        // move unchanged to the explicit 'src/**' glob key right after, so
+        // src protection is not diluted by the scripts entry mains that sit
+        // at 0% today; scripts/** gets its own aggregate floor further down.
+        lines: 78,
+        statements: 78,
+        functions: 88,
+        branches: 80,
+        // src/** floor — the exact former global floors, now scoped to the
+        // src tree they were measured against.
+        'src/**': {
+          lines: 96, statements: 95, functions: 95, branches: 90,
+        },
         'src/lib/**': {
           lines: 97, statements: 97, functions: 95, branches: 95,
         },
@@ -116,6 +139,32 @@ export default defineConfig({
         },
         'src/components/GoogleAnalytics.tsx': {
           lines: 90, statements: 90, functions: 95, branches: 90,
+        },
+        // ── scripts/** floors (#7720, porting the homebrew-tap#816 ruling) ──
+        // Measured 2026-12-04 with scripts-only coverage (same suite, same
+        // exclude list, scoped config): scripts/ aggregate 50.03 S /
+        // 55.93 B / 59.66 F / 48.4 L — the *-helpers modules and scripts/lib/
+        // sit at 89-100% while the CI-invoked entry mains sit at 0%. Floors
+        // are pinned 2-5pp under observed per the same convention as the
+        // src/ floors above.
+        // The scripts/** aggregate floor is statements/lines-only: the entry
+        // mains (check-internal-links.ts, generate-*.mjs, ...) are mostly
+        // untested today, so branch/function aggregates swing wildly when
+        // one main gains its first test. The per-glob floors below carry the
+        // weight for the well-covered areas; the aggregate starts low and
+        // ratchets as mains gain extraction (*-helpers + test).
+        // Note the union floors at the top still span scripts/** too, so a
+        // scripts regression that drags the union under 78 S / 78 L fails
+        // the gate even where the scripts-only aggregate has headroom.
+        'scripts/**': {
+          statements: 47,
+          lines: 45,
+        },
+        'scripts/lib/**': {
+          lines: 94, statements: 93, functions: 92, branches: 86,
+        },
+        'scripts/*-helpers.*': {
+          lines: 88, statements: 90, functions: 90, branches: 87,
         },
       },
     },
