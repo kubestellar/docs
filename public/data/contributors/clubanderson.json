@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-04T10:15:04.431Z",
+  "generated_at": "2026-12-04T14:15:13.689Z",
   "total_issues_opened": 4513,
   "total_prs_opened": 9036,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -9,7 +9,7 @@
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 43.6,
+    "avg_per_week": 43.5,
     "avg_per_day": 28.42,
     "by_day_of_week": [
       1438,
@@ -48,7 +48,7 @@
     ],
     "current_streak_weeks": 49,
     "longest_streak_weeks": 49,
-    "trend": "steady",
+    "trend": "slowing_down",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
     "last_issue_at": "2026-12-04T09:24:24.000Z"
   },
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 6,
-      "closed_count": 197
+      "open_count": 4,
+      "closed_count": 199
     },
     {
       "name": "🌱, source, mission",
