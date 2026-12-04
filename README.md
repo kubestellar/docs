@@ -35,7 +35,7 @@
 All docs for KubeStellar and its component products are now consolidated in this repository to render a consolidated website.
 Visit the website at: [https://kubestellar.io/](https://kubestellar.io)
 
-Website preview for a PR \#\#\#: [https://deploy-preview-\#\#\#--kubestellar-docs.netlify.app](https://deploy-preview-\#\#\#--kubestellar-docs.netlify.app)
+Website preview for a PR ###: `https://deploy-preview-<PR-number>--kubestellar-docs.netlify.app`
 
 ## Overview
 
