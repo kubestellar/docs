@@ -1,9 +1,9 @@
 ---
-title: "120+ Multi-Cluster Kubernetes Monitoring Cards — Workloads, GPU, Security, Cost & More"
+title: "350+ Multi-Cluster Kubernetes Monitoring Cards — Workloads, GPU, Security, Cost & More"
 linkTitle: "Cards"
 weight: 7
 description: >
-  120+ monitoring cards for multi-cluster Kubernetes operations — cluster health, workload status, GPU utilization, security compliance, cost tracking, and CNCF project monitoring. Build custom dashboards for your fleet with KubeStellar Console's AI-powered card system.
+  350+ monitoring cards for multi-cluster Kubernetes operations — cluster health, workload status, GPU utilization, security compliance, cost tracking, and CNCF project monitoring. Build custom dashboards for your fleet with KubeStellar Console's AI-powered card system.
 keywords:
   - kubernetes monitoring cards
   - multi-cluster monitoring
@@ -29,9 +29,9 @@ Every card has:
 
 ---
 
-## All 120+ Card Types
+## All 350+ Card Types
 
-The console ships with 120+ built-in cards, and you can create more using the Card Factory. Below are the main categories.
+The console ships with 350+ built-in card types, and you can create more using the Card Factory. Below are the main categories.
 
 ### Cluster Health Cards (7)
 
