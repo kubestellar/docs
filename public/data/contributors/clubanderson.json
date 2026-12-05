@@ -1,23 +1,23 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-05T02:18:16.647Z",
+  "generated_at": "2026-12-05T06:18:48.241Z",
   "total_issues_opened": 4514,
-  "total_prs_opened": 9036,
+  "total_prs_opened": 9038,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6372950,
+  "total_points": 6373850,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 43.4,
-    "avg_per_day": 28.4,
+    "avg_per_day": 28.37,
     "by_day_of_week": [
       1438,
       1954,
       2553,
       2595,
       2228,
-      1560,
+      1562,
       1222
     ],
     "by_hour_of_day": [
@@ -26,8 +26,8 @@
       725,
       380,
       352,
-      363,
-      1783,
+      364,
+      1784,
       596,
       407,
       261,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 49,
     "trend": "slowing_down",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-04T19:13:27.000Z"
+    "last_issue_at": "2026-12-05T06:03:24.000Z"
   },
   "topics": [
     {
@@ -70,21 +70,35 @@
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 34,
+      "issue_count": 35,
       "recent_issue": {
-        "title": "🌱 argo: Server-side pagination to make ArgoCD UI a rocket",
-        "url": "https://github.com/kubestellar/console-kb/pull/3952",
-        "created_at": "2026-12-02T06:02:25Z"
+        "title": "🌱 cilium: CFP: Install Gateway-API CRDs via helm chart",
+        "url": "https://github.com/kubestellar/console-kb/pull/4032",
+        "created_at": "2026-12-05T06:03:24Z"
       },
       "repos": [
         "console-kb"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 34
     },
     {
-      "name": "platform, generation, mission",
+      "name": "release, v0, branch",
       "issue_count": 18,
+      "recent_issue": {
+        "title": "📖 Sync console docs versions",
+        "url": "https://github.com/kubestellar/docs/pull/7723",
+        "created_at": "2026-12-05T05:21:47Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 18
+    },
+    {
+      "name": "platform, generation, mission",
+      "issue_count": 16,
       "recent_issue": {
         "title": "[leaderboard-gen-failure] Leaderboard generation workflow failing",
         "url": "https://github.com/kubestellar/docs/issues/7685",
@@ -95,21 +109,7 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 18
-    },
-    {
-      "name": "v0, release, branch",
-      "issue_count": 17,
-      "recent_issue": {
-        "title": "🐛 fix: only close the Netlify failure issue on a production deploy of main",
-        "url": "https://github.com/kubestellar/docs/pull/7684",
-        "created_at": "2026-12-01T18:30:03Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 17
+      "closed_count": 16
     },
     {
       "name": "hivecommons, hive, v6",
@@ -166,8 +166,8 @@
       "repos": [
         "docs"
       ],
-      "open_count": 1,
-      "closed_count": 1
+      "open_count": 0,
+      "closed_count": 2
     },
     {
       "name": "jscpd, baseline, ratchet",
@@ -351,7 +351,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 11
+      "issue_count": 13
     }
   ],
   "repo_breakdown": [
@@ -368,7 +368,7 @@
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2128,
+      "prs_opened": 2129,
       "prs_merged": 1783
     },
     {
@@ -376,8 +376,8 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 190,
-      "prs_opened": 643,
-      "prs_merged": 596
+      "prs_opened": 644,
+      "prs_merged": 597
     },
     {
       "repo": "console-marketplace",

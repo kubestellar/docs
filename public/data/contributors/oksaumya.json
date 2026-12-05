@@ -1,6 +1,6 @@
 {
   "login": "oksaumya",
-  "generated_at": "2026-12-05T02:19:11.242Z",
+  "generated_at": "2026-12-05T06:19:47.271Z",
   "total_issues_opened": 94,
   "total_prs_opened": 28,
   "avatar_url": "https://avatars.githubusercontent.com/u/173081204?v=4",
@@ -307,7 +307,7 @@
       "closed_count": 1
     },
     {
-      "name": "visual, regression, baseline",
+      "name": "visual, regression, commit",
       "issue_count": 1,
       "recent_issue": {
         "title": "feat: restore visual regression tests using vite preview + committed baselines",

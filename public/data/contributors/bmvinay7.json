@@ -1,6 +1,6 @@
 {
   "login": "bmvinay7",
-  "generated_at": "2026-12-05T02:19:11.419Z",
+  "generated_at": "2026-12-05T06:19:47.456Z",
   "total_issues_opened": 9,
   "total_prs_opened": 17,
   "avatar_url": "https://avatars.githubusercontent.com/u/171116665?v=4",
@@ -140,7 +140,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🌱 cilium: CFP: Install Gateway-API CRDs via helm chart",
+        "url": "https://github.com/kubestellar/console-kb/pull/4032",
+        "repo": "console-kb",
+        "topic_match": "install, mission, thanos"
+      }
+    ],
     "stretch": [
       {
         "name": "Onboarding & Rewards",
