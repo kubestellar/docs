@@ -26,9 +26,13 @@ and nothing else happens.
 ## Known gap (tracked in [#7738](https://github.com/kubestellar/docs/issues/7738))
 
 Both link-checker and typo-checker set `report-failure-as-issue: false`
-in their `safe-outputs` frontmatter (it is the gh-aw default for
-safe-output strictness, kept deliberately so a failing agent cannot
-spam the issue tracker). Every other scheduled workflow in this
+in their `safe-outputs` frontmatter. It was not always false: PR #6430
+(July 25, 2026) set it deliberately, because the default behavior
+opened one issue per failing nightly run (see the July issue record
+under "Closing the gap", item 1). The flag trades away all failure
+visibility to stop that per-run spam - the closing section describes
+how to get visibility back without reintroducing the spam. Every other
+scheduled workflow in this
 repository that can fail has a `if: failure()` step that opens or
 comments on a `ci-failure`-labeled issue - compare `stale.yml`
 (`runbooks/stale-workflow-monitoring.md`),
@@ -86,15 +90,27 @@ maintainer or an `ISSUES_PRS_MERGE`-mode agent (the same constraint recorded in
 [`gh-aw-stop-time-monitoring.md`](gh-aw-stop-time-monitoring.md) and
 every other runbook in this directory that proposes a workflow edit).
 
-A wrinkle worth knowing before proposing that edit: `report-failure-as-issue`
-fires only when the **agent** reports failure/incompleteness. The
-November quota month also produced activation-job failures
-(`Check compile-agentic version`, `Generate agentic run info`) where
-the agent never started, so no safe-output of any kind can alert on
-that class from inside the workflow. A complete fix needs both the
-safe-outputs flag and a workflow-level `if: failure()` step on a job
-that does not depend on the agent having run, the pattern every other
-scheduled workflow in this repo already uses.
+Two wrinkles worth knowing before proposing any edit, both measured on
+the run history rather than assumed:
+
+- `report-failure-as-issue` fires only when the **agent** ran and
+  reported failure/incompleteness (the conclusion job executes). The
+  November quota month also produced activation-job failures
+  (`Check compile-agentic version`, `Generate agentic run info`) where
+  the agent never started, so no safe-output of any kind can alert on
+  that class from inside the workflow. Worse: on exactly those runs
+  (41279909119, 44029738139) the compiled `conclusion` job itself is
+  **skipped**, because its `if` requires `needs.agent.result !=
+  'skipped'` or one of the eight activation-failure flags, and ordinary
+  step failures trip neither. A fix that only adds a step inside the
+  `conclusion` job cannot cover this class; the job's own condition has
+  to be widened (see "Closing the gap", item 2).
+- Enabling the flag alone would restore visibility at the cost of the
+  per-run spam that motivated #6430: gh-aw's failure issue is created
+  per run, not deduped. The dedupe has to come from a step that
+  searches for an existing open labeled issue before creating one - the
+  `netlify-error-reporter.yml` pattern - rather than from the
+  safe-outputs flag.
 
 ## Detecting a failed run manually
 
@@ -156,30 +172,62 @@ scheduled workflow in this repo already uses.
 ## Closing the gap (spec for a maintainer with workflows write access)
 
 Two changes to `.github/workflows/link-checker.md` plus a recompile
-close the detection gap; the first is the one that catches the entire
-November 2026 class, the second catches the activation-job class the
-first cannot:
+close the detection gap; the second is the one that catches the entire
+November 2026 class and is the primary fix, the first is a fallback the
+second should make unnecessary:
 
 1. In the `safe-outputs` block, replace `report-failure-as-issue: false`
-   with `report-failure-as-issue: true`. The failure issue is deduped by
-   gh-aw (the `create_report_incomplete_issue` handler already appears
-   in the compiled lock's safe-outputs config), so a month of nightly
-   quota failures comments on one issue rather than opening thirty.
-   Mirror the change into the compiled lock exactly as #7722 did for
+   with `report-failure-as-issue: true` **only if per-run issue noise is
+   acceptable**. Measured against this repository's own history, gh-aw's
+   failure issue is **not deduped**: before #6430 suppressed it, every
+   failing nightly run opened its own `[aw] Link Checker failed` issue
+   (issues #6374, #6379, #6383, #6401, #6409, #6413, #6421, #6429, one
+   per night), and #6435 was created while byte-identical #6433 was
+   still open. Each carried a roughly 7-day `gh-aw-expires` stamp, so a
+   repeat of the November quota month under this flag alone would open
+   ~29 issues with ~4 overlapping at any time - exactly the noise #6430
+   (suppress engine-failure issues for typo-checker and link-checker)
+   was merged to stop. The compiled lock already carries the handler
+   plumbing (`create_report_incomplete_issue` appears in
+   `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG`), and `GH_AW_GROUP_REPORTS` is
+   `"false"` in the lock's conclusion env, so enabling the flag changes
+   only the `GH_AW_FAILURE_REPORT_AS_ISSUE` value. Mirror any change
+   into the compiled lock exactly as #7722 did for
    `maintainer-metrics`: edit the `GH_AW_SAFE_OUTPUTS_CONFIG` /
    `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG` JSON lines and recompute the
    `# gh-aw-metadata` `frontmatter_hash` the way
    `scripts/check-aw-lock-drift.mjs` computes it. The
    `gh-aw frontmatter hash matches lock file` CI check is the verifier.
-2. Add a workflow-level `if: failure()` step in the `conclusion` job
-   (a sibling of `Handle agent failure`, before the safe-outputs
-   handling so it also fires when `activation` failed and the agent
-   jobs were skipped) that opens or comments on a
-   `label:link-checker-failure` `ci-failure` issue, following the
-   exact shape of `netlify-error-reporter.yml`'s
-   `Create issue on freshness-check failure` step (dedicated-label
-   search, `gh label create` for the new label, run link in the body,
-   and a pointer to this runbook for the manual steps above).
+2. Add a label-scoped self-alert step, following the exact shape of
+   `netlify-error-reporter.yml`'s `Create issue on freshness-check
+   failure` step: dedicated `label:link-checker-failure` search (never
+   `in:title`), `gh label create` for the new label, run link in the
+   body, a pointer to this runbook, and a **comment on the existing
+   open labeled issue instead of creating a new one** - this step, not
+   gh-aw, is what provides the dedupe. Placement matters and is
+   measured, not assumed:
+
+   - An `if: failure()` step **inside the `conclusion` job** (as a
+     sibling of `Handle agent failure`) fires on engine-quota,
+     driver-crash, and `report_incomplete` nights: on those runs the
+     conclusion job executes and fails (verified on runs 46365662497,
+     42173295274, and 47487765157). It **cannot** fire on
+     activation-failure nights: the compiled `conclusion` job's `if`
+     runs it only when `needs.agent.result != 'skipped'` or one of the
+     eight activation-failure flags is set, and on runs 41279909119 and
+     44029738139 the activation job failed on ordinary steps
+     (`Check compile-agentic version`, `Generate agentic run info`)
+     without tripping any flag, so the conclusion job was **skipped**
+     and no step inside it can run.
+   - To cover the activation class, the step's job condition must be
+     widened instead: either extend the conclusion job's `if` with
+     `needs.activation.result == 'failure'`, or add a separate
+     `if: always() && (needs.activation.result == 'failure' ||
+     needs.conclusion.result == 'failure')` job. Without one of those
+     two edits, the activation-failure class (the October
+     `Check workflow lock file` nights, runs 39103610781, 40642837393,
+     41175606562, and the November instances above) remains invisible
+     to both edits.
 
 Until both land, this runbook's manual steps are the only detection
 path (tracked in

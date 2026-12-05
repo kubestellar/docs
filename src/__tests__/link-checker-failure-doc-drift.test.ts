@@ -100,6 +100,50 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     );
   });
 
+  it("runbook's spec does not claim gh-aw dedupes failure issues (the July record proves it does not)", () => {
+    // Claim 2b: the closing-the-gap spec must stay honest about what
+    // enabling report-failure-as-issue would do. Before PR #6430
+    // suppressed it, every failing nightly run opened its own issue
+    // (one per night: #6374 through #6429), and #6435 was created
+    // while byte-identical #6433 was still open - so the failure-issue
+    // path is per-run, not deduped. A spec that promises "comments on
+    // one issue" from that flag alone would reintroduce exactly the
+    // noise #6430 stopped; the dedupe belongs to the label-scoped
+    // search in the self-alert step, which is why the runbook must say
+    // so. This assertion pins the corrected framing: the runbook names
+    // the per-run evidence and attributes the dedupe to the step, and
+    // it no longer contains the disproven claim.
+    expect(runbook).toContain("#6430");
+    expect(runbook).toContain("**not deduped**");
+    expect(runbook).toContain("one issue per failing nightly run");
+    // The dedupe is attributed to the self-alert step's search, not to
+    // gh-aw's failure-issue path.
+    expect(runbook).toContain("this step, not");
+    // And the disproven sentence shape is gone: no claim that gh-aw
+    // dedupes the failure issue or that failures comment on one issue
+    // via the flag.
+    expect(runbook).not.toMatch(
+      /failure issue is deduped by\s+gh-aw|comments on one issue rather than opening/
+    );
+  });
+
+  it("runbook's spec does not claim a conclusion-job step covers activation failures (the conclusion job is skipped there)", () => {
+    // Claim 2c: on runs 41279909119 and 44029738139 the activation job
+    // failed on ordinary steps, no activation-failure flag tripped, and
+    // the compiled conclusion job - whose `if` requires the agent to
+    // have run - was skipped entirely. No step inside a skipped job can
+    // fire, so the spec must require widening the job condition, not
+    // merely adding a step. This assertion pins that requirement.
+    expect(runbook).toContain("needs.activation.result == 'failure'");
+    expect(runbook).toContain("the conclusion job was **skipped**");
+    expect(runbook).toContain("41279909119");
+    expect(runbook).toContain("44029738139");
+    // The disproven placement claim is gone.
+    expect(runbook).not.toMatch(
+      /before the safe-outputs handling so it also fires/
+    );
+  });
+
   it("runbook's triage guidance names the offline lock-drift script and the artifact field", () => {
     // Claim 3a: the manual steps point at the two file-level entry
     // points a reader needs when a run is red. If the drift script is
