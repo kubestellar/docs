@@ -15,6 +15,7 @@ on:
       - "scripts/sync-hive-docs.ts"
       - "scripts/check-internal-links.ts"
       - "scripts/check-internal-links-helpers.ts"
+      - "scripts/check-news-twins.mjs"
       - "src/app/docs/page-map.ts"
       - "src/app/docs/**"
       - "src/lib/nav.ts"
@@ -26,6 +27,7 @@ on:
       - "scripts/sync-hive-docs.ts"
       - "scripts/check-internal-links.ts"
       - "scripts/check-internal-links-helpers.ts"
+      - "scripts/check-news-twins.mjs"
       - "src/app/docs/page-map.ts"
       - "src/app/docs/**"
       - "src/lib/nav.ts"
@@ -61,3 +63,11 @@ jobs:
 
       - name: Check internal links
         run: npm run check-links
+
+      # docs/content/news keeps byte-identical twin files by design (two live
+      # routes per pair: sidebar vs navbar/footer). This step fails when an
+      # edit touches one twin of a pair without its sibling, so a content-only
+      # PR (which skips the Vitest workflow's src/**/scripts/** path filter)
+      # cannot silently serve divergent content on the two routes (#7748).
+      - name: Check news twin drift
+        run: node scripts/check-news-twins.mjs
