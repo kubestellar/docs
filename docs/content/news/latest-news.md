@@ -4,6 +4,12 @@ Stay up to date with the latest announcements, press releases, and community new
 
 ---
 
+## December 2026
+
+- **[KubeStellar Console v0.4.0 — the AI-Native Observability Release](./kubestellar-console-v040-release.md)** — The v0.4 milestone gets its version number: llm-d inference-serving monitoring, Drasi reactive-pipeline dashboards, and kagent/kagenti agent lifecycle cards, plus nightly E2E coverage of all eight llm-d deployment guides and a nine-language UI.
+
+---
+
 ## June 2026
 
 - **[Adopter Spotlight: Cornell University's Software-Defined Farm](./cornell-sdf-spotlight.md)** — How Cornell CIDA uses KubeStellar for workload orchestration across distributed farm-edge compute, plus an invitation to add your organization to ADOPTERS.md.
