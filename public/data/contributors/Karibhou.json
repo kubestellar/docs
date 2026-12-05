@@ -1,6 +1,6 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-05T06:19:41.866Z",
+  "generated_at": "2026-12-05T10:14:37.369Z",
   "total_issues_opened": 0,
   "total_prs_opened": 101,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
@@ -437,7 +437,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "docs(console): add v0.4.0 to the console Recent Changes",
+        "url": "https://github.com/kubestellar/docs/pull/7737",
+        "repo": "docs",
+        "topic_match": "v0, aw, compiler"
+      }
+    ],
     "stretch": [
       {
         "name": "Networking & Services",

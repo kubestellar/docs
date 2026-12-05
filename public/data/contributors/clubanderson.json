@@ -1,23 +1,23 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-05T06:18:48.241Z",
-  "total_issues_opened": 4514,
+  "generated_at": "2026-12-05T10:13:50.502Z",
+  "total_issues_opened": 4515,
   "total_prs_opened": 9038,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6373850,
+  "total_points": 6373950,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 43.4,
-    "avg_per_day": 28.37,
+    "avg_per_week": 43.3,
+    "avg_per_day": 28.38,
     "by_day_of_week": [
       1438,
       1954,
       2553,
       2595,
       2228,
-      1562,
+      1563,
       1222
     ],
     "by_hour_of_day": [
@@ -27,7 +27,7 @@
       380,
       352,
       364,
-      1784,
+      1785,
       596,
       407,
       261,
@@ -50,27 +50,27 @@
     "longest_streak_weeks": 49,
     "trend": "slowing_down",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-05T06:03:24.000Z"
+    "last_issue_at": "2026-12-05T06:17:42.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 203,
+      "issue_count": 204,
       "recent_issue": {
-        "title": "[Auto-QA] Missing user feedback on actions",
-        "url": "https://github.com/kubestellar/console/issues/25197",
-        "created_at": "2026-12-02T19:27:52Z"
+        "title": "[Auto-QA] Card Type Existence: 0 error(s), 1 warning(s)",
+        "url": "https://github.com/kubestellar/console-marketplace/issues/1107",
+        "created_at": "2026-12-05T06:17:42Z"
       },
       "repos": [
-        "console",
-        "console-marketplace"
+        "console-marketplace",
+        "console"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 203
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 35,
+      "issue_count": 34,
       "recent_issue": {
         "title": "🌱 cilium: CFP: Install Gateway-API CRDs via helm chart",
         "url": "https://github.com/kubestellar/console-kb/pull/4032",
@@ -80,7 +80,7 @@
         "console-kb"
       ],
       "open_count": 1,
-      "closed_count": 34
+      "closed_count": 33
     },
     {
       "name": "release, v0, branch",
@@ -270,7 +270,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(ci): fast-forward existing console version branches, never rewrite them",
+        "url": "https://github.com/kubestellar/docs/pull/7734",
+        "repo": "docs",
+        "topic_match": "release, v0, branch"
+      },
+      {
+        "title": "docs(console): add v0.4.0 to the console Recent Changes",
+        "url": "https://github.com/kubestellar/docs/pull/7737",
+        "repo": "docs",
+        "topic_match": "release, v0, branch"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
@@ -351,7 +364,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 13
+      "issue_count": 14
     }
   ],
   "repo_breakdown": [
@@ -382,7 +395,7 @@
     {
       "repo": "console-marketplace",
       "bug_issues": 11,
-      "feature_issues": 16,
+      "feature_issues": 17,
       "other_issues": 145,
       "prs_opened": 96,
       "prs_merged": 88

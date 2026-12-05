@@ -1,6 +1,6 @@
 {
   "login": "aashu2006",
-  "generated_at": "2026-12-05T06:19:05.212Z",
+  "generated_at": "2026-12-05T10:14:05.348Z",
   "total_issues_opened": 594,
   "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/170659176?v=4",
@@ -154,7 +154,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "[Auto-QA] Card Type Existence: 0 error(s), 1 warning(s)",
+        "url": "https://github.com/kubestellar/console-marketplace/issues/1107",
+        "repo": "console-marketplace",
+        "topic_match": "activate, marketplace, monitoring"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
