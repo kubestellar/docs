@@ -92,7 +92,19 @@ jobs:
           for version in ${{ steps.releases.outputs.all }}; do
             branch="docs/console/${version}"
             if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-              echo "✅ Branch $branch already exists"
+              echo "Branch $branch exists - fast-forwarding to main if possible"
+              # Only fast-forward: never rewrite history on a published branch
+              if ! git merge-base --is-ancestor "origin/$branch" origin/main; then
+                echo "::warning::$branch has diverged from main and cannot be fast-forwarded; leaving it as-is"
+                continue
+              fi
+              if [ "$(git rev-parse origin/$branch)" = "$(git rev-parse origin/main)" ]; then
+                echo "✅ Branch $branch already at main"
+                continue
+              fi
+              git branch -f "$branch" origin/main
+              git push origin "$branch"
+              echo "✅ Fast-forwarded $branch to main"
               continue
             fi
 
