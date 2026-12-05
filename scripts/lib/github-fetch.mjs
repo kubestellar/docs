@@ -53,6 +53,22 @@ export function classifyIssueLabels(labels) {
   return "other";
 }
 
+/**
+ * Read GITHUB_TOKEN from the environment and return the default REST
+ * request headers, exiting the process with the shared usage error when
+ * the token is missing. Both scripts/add-repo-breakdown.mjs and
+ * scripts/generate-contributor-profiles.mjs ran this identical guard at
+ * module top level; it lives here once so the jscpd ratchet stays clean.
+ */
+export function requireGitHubTokenHeaders(env = process.env) {
+  const token = env.GITHUB_TOKEN;
+  if (!token) {
+    console.error("Error: GITHUB_TOKEN environment variable is required");
+    process.exit(1);
+  }
+  return buildDefaultHeaders(token);
+}
+
 /** Build the default GitHub REST API request headers for the given token. */
 export function buildDefaultHeaders(token) {
   return {
