@@ -1,0 +1,130 @@
+/**
+ * Documentation-drift invariants for
+ * runbooks/link-checker-failure-monitoring.md and the runbooks/README.md
+ * index row pointing at it.
+ *
+ * The runbook records the nightly Link Checker's silent-failure surface:
+ * `report-failure-as-issue: false` means a red run files no issue, and
+ * the workflow has no `if: failure()` step of its own. Without a guard,
+ * any of these claims can rot silently and the runbook goes back to
+ * understating a signal blackout:
+ *
+ *   1. The workflow sources really do disable failure-as-issue today
+ *      (`report-failure-as-issue: false` in link-checker.md and
+ *      typo-checker.md, and no `if: failure()` step in the compiled
+ *      lock). If someone lands the spec in the runbook's closing
+ *      section, this test forces the runbook's "Known gap" framing to
+ *      flip in the same change; the runbook must not keep describing
+ *      a gap that is closed.
+ *   2. The measured failure claims (November 2026: 29 of 30 runs
+ *      failed; the 2026-07-30..2026-09-14 unregistered window opened by
+ *      PR #6468 and closed by PR #6956) stay anchored to the issues and
+ *      PRs that document them, so a future edit cannot soften the
+ *      numbers without also removing their citations.
+ *   3. The runbook's guidance names the two file-level triage entry
+ *      points a reader needs (the offline lock-drift script and the
+ *      agent artifact's failureCause field), and the README index row
+ *      exists and states the same headline fact (failures file no
+ *      issue), so the index cannot drift into advertising a runbook
+ *      whose subject changed.
+ *
+ * All claims are about files on disk; pure filesystem reads, no network
+ * and no GitHub API calls. Mirrors the doc-drift test pattern this
+ * repository already uses (netlify-freshness-doc-drift.test.ts).
+ */
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = join(__dirname, "..", "..");
+const LINK_MD = join(REPO_ROOT, ".github", "workflows", "link-checker.md");
+const TYPO_MD = join(REPO_ROOT, ".github", "workflows", "typo-checker.md");
+const LOCK = join(REPO_ROOT, ".github", "workflows", "link-checker.lock.yml");
+const RUNBOOK = join(
+  REPO_ROOT,
+  "runbooks",
+  "link-checker-failure-monitoring.md"
+);
+const RUNBOOKS_INDEX = join(REPO_ROOT, "runbooks", "README.md");
+
+function read(p: string): string {
+  return readFileSync(p, "utf8");
+}
+
+describe("link-checker-failure-monitoring runbook drift", () => {
+  const linkMd = read(LINK_MD);
+  const typoMd = read(TYPO_MD);
+  const lock = read(LOCK);
+  const runbook = read(RUNBOOK);
+  const index = read(RUNBOOKS_INDEX);
+
+  it("exists alongside the workflows it documents", () => {
+    expect(linkMd).toContain("Link Checker");
+    expect(lock).toContain('name: "Link Checker"');
+  });
+
+  it("runbook's 'failures file no issue' claim matches the workflow sources (report-failure-as-issue still false)", () => {
+    // Claim 1: the gap is real on disk. Both gh-aw sources disable the
+    // failure issue, and the compiled lock has no if: failure() step.
+    // If this assertion fails, the spec landed: flip the runbook's
+    // "Known gap" section to record the landed state in the same change.
+    expect(linkMd).toContain("report-failure-as-issue: false");
+    expect(typoMd).toContain("report-failure-as-issue: false");
+    expect(lock).not.toMatch(/if:\s*failure\(\)/);
+    // And the runbook must still be the one saying so.
+    expect(runbook).toContain("report-failure-as-issue: false");
+    expect(runbook).toContain("skipping failure issue creation");
+  });
+
+  it("runbook's measured-failure claims keep their issue/PR citations and numbers", () => {
+    // Claim 2: the blackout record stays anchored. November 2026 is
+    // 29 failed runs of 30; the unregistered window is PR #6468
+    // (deletion) through PR #6956 (recompile). If any number is
+    // re-measured, the citation moves with it.
+    expect(runbook).toContain("29 failures out of 30");
+    expect(runbook).toContain("#6468");
+    expect(runbook).toContain("#6956");
+    expect(runbook).toContain("2026-07-30");
+    expect(runbook).toContain("2026-09-14");
+    // The single November success is named by its run id.
+    expect(runbook).toContain("43166733363");
+    // The Dec 5 report_incomplete instance cites its tracker.
+    expect(runbook).toContain("#7728");
+    expect(runbook).toContain("#7729");
+    // The gap itself has its own tracker, cited from both the runbook
+    // and the README row.
+    expect(runbook).toContain(
+      "https://github.com/kubestellar/docs/issues/7738"
+    );
+  });
+
+  it("runbook's triage guidance names the offline lock-drift script and the artifact field", () => {
+    // Claim 3a: the manual steps point at the two file-level entry
+    // points a reader needs when a run is red. If the drift script is
+    // renamed or the artifact shape changes, this runbook's step 2
+    // must be updated alongside.
+    expect(runbook).toContain("scripts/check-aw-lock-drift.mjs");
+    expect(runbook).toContain("agent_output.json");
+    expect(runbook).toContain("failureCause");
+    expect(runbook).toContain("request_rejection");
+    expect(runbook).toContain("driver_crash");
+  });
+
+  it("README index row exists and states the no-issue failure headline", () => {
+    // Claim 3b: the index row cannot drift into advertising a runbook
+    // whose subject changed. It must keep the two facts an operator
+    // skims for: failures file no issue, and the signal is the repo's
+    // only external-link check.
+    expect(index).toContain("](link-checker-failure-monitoring.md)");
+    expect(index).toMatch(
+      /link-checker-failure-monitoring\.md\)[^|]*\|[^|]*without filing any issue/
+    );
+    expect(index).toMatch(
+      /link-checker-failure-monitoring\.md\)[^|]*\|[^|]*external-link signal/
+    );
+    // And the runbook itself must still present the same headline.
+    expect(runbook).toContain("only automated external-link quality signal");
+  });
+});
