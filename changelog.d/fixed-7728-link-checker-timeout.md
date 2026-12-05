@@ -1,0 +1,1 @@
+- fix(ci): allowlist `timeout` in the gh-aw Link Checker bash tools so the agent's batched external-link probes (`timeout 500 python3 -c ...`) are not denied by the tool policy, which ended nightly runs in `report_incomplete` with all 444 external URLs unchecked (#7728).
