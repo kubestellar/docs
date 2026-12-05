@@ -150,6 +150,21 @@ npm run build
 These checks match the CI workflows used for site code and configuration
 changes.
 
+### For version-metadata changes
+
+`src/config/versions/` is the single source of truth for version metadata;
+`public/config/shared.json` is the generated artifact (`npm run prebuild`, or
+`npx tsx scripts/generate-shared-config.ts` directly, regenerates it). When
+you change version data or `shared.json` itself, verify the artifact is in
+sync with the source:
+
+```sh
+npm run check:shared-config
+```
+
+`npm test` runs the same comparison, so a drifted `shared.json` fails the
+Vitest suite even without invoking the check directly.
+
 ### For workflow or shell-script changes
 
 CI runs actionlint v1.7.7 on hand-authored workflow YAML and

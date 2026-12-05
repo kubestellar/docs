@@ -27,9 +27,13 @@
  * Run through tsx (the same runner the generator's prebuild and
  * check-internal-links use): the versions module and the helpers are
  * TypeScript with extensionless relative imports that plain node cannot
- * resolve.
+ * resolve. The vitest suite also runs this comparison against the real
+ * tree (check-shared-config-drift.test.mjs's "real tree" describe block),
+ * so a drifted shared.json fails `npm test` even where this CLI is not
+ * invoked directly (docs#7735's interim enforcement).
  *
  * Usage:
+ *   npm run check:shared-config
  *   npx tsx scripts/check-shared-config-drift.mjs
  *
  * Exits 1 with the differing JSON keys when the files diverge; exits 0 with
@@ -42,7 +46,6 @@ import { fileURLToPath } from "node:url";
 // tsx resolves these TS modules (extensionless relative imports); under plain
 // node they would fail with ERR_MODULE_NOT_FOUND. The vitest suite imports
 // this file's exported pure helpers, which never touch these imports.
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { PROJECTS } = await import("../src/config/versions/index.ts");
 const {
   buildVersionsAndProjects,

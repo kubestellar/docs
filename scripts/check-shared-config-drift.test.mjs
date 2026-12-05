@@ -10,15 +10,36 @@
  *   - a key-ORDER difference fails the text comparison (two writers insert
  *     new versions in different positions; the canonical order wins).
  *
- * Pure functions only; the CLI's tsx-dependent module imports are exercised
- * by running the script itself against the real tree.
+ * The real-tree describe block below is the interim enforcement issue #7735
+ * prescribed before the standalone workflow lands: it rebuilds the canonical
+ * render from the actual src/config/versions/ data and compares it against
+ * the committed public/config/shared.json, so a drifted committed file —
+ * e.g. an update-version.js release PR that re-introduces end-of-map
+ * insertion — fails `npm test` instead of shipping silently.
  */
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   renderCanonical,
   blankUpdatedAt,
   diffKeys,
 } from "./check-shared-config-drift.mjs";
+import {
+  buildVersionsAndProjects,
+  deriveEditBaseUrls,
+  mergeSharedConfig,
+  parseExistingSharedConfig,
+} from "./generate-shared-config-helpers.ts";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const repoRoot = join(__dirname, "..");
+const sharedJsonPath = join(repoRoot, "public", "config", "shared.json");
+// Real version data, resolved the same way the module under test and the
+// canonical generator resolve it (top-level dynamic import of the TS
+// module, which vitest transforms).
+const realVersions = await import("../src/config/versions/index.ts");
 
 const base = {
   surveyUrl: "https://example.com/survey",
@@ -122,5 +143,41 @@ describe("diffKeys", () => {
     expect(blankUpdatedAt(renderCanonical(base))).not.toBe(
       blankUpdatedAt(renderCanonical(reordered)),
     );
+  });
+});
+
+describe("committed public/config/shared.json (real tree)", () => {
+  // The gate itself, in test form: rebuild the canonical render from the
+  // real PROJECTS exactly as main() does and compare against the committed
+  // file with the updatedAt stamp excluded. The realVersions import above
+  // reuses the resolution the module under test already performs (vitest
+  // transforms the TS module the same way the script's tsx run does), so
+  // this block adds no new resolution path — it only asserts on the real
+  // tree instead of synthetic fixtures. Follows the real-tree drift-test
+  // pattern of src/__tests__/netlify-freshness-doc-drift.test.ts (docs#7735:
+  // "a drifted shared.json fails npm test" before the standalone workflow
+  // lands).
+  const committed = readFileSync(sharedJsonPath, "utf8");
+  const existing = parseExistingSharedConfig(committed);
+  const { versions, projects } = buildVersionsAndProjects(realVersions.PROJECTS);
+  const editBaseUrls = deriveEditBaseUrls(
+    existing.editBaseUrls,
+    realVersions.PROJECTS.kubestellar.versions.latest?.branch,
+  );
+  const canonical = renderCanonical(
+    mergeSharedConfig(existing, versions, projects, editBaseUrls),
+  );
+
+  it("matches what the canonical generator would produce (updatedAt excluded)", () => {
+    expect(blankUpdatedAt(committed)).toBe(blankUpdatedAt(canonical));
+  });
+
+  it("reports no content drift between the committed file and the canonical render", () => {
+    // Companion diagnostic for a failure of the test above: diffKeys' output
+    // is the key list the CLI's ::error message prints. [] with the test
+    // above red means the divergence is key-ORDER only (the CLI's orderOnly
+    // branch, e.g. end-of-map insertion by update-version.js); non-empty
+    // entries mean content drift.
+    expect(diffKeys(committed, canonical)).toEqual([]);
   });
 });
