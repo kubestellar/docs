@@ -304,8 +304,8 @@
     },
     "console": {
       "latest": {
-        "label": "v0.3.43 (Latest)",
-        "branch": "docs/console/0.3.43",
+        "label": "v0.4.0 (Latest)",
+        "branch": "docs/console/0.4.0",
         "isDefault": true
       },
       "main": {
@@ -528,6 +528,11 @@
         "label": "v0.1.0",
         "branch": "docs/console/0.1.0",
         "isDefault": false
+      },
+      "0.3.43": {
+        "label": "v0.3.43",
+        "branch": "docs/console/0.3.43",
+        "isDefault": false
       }
     }
   },
@@ -560,7 +565,7 @@
     "console": {
       "name": "Console",
       "basePath": "console",
-      "currentVersion": "0.3.43"
+      "currentVersion": "0.4.0"
     }
   },
   "relatedProjects": [
@@ -607,5 +612,5 @@
     "multi-plugin": "https://github.com/kubestellar/docs/edit/main/docs/content/multi-plugin",
     "kubestellar-mcp": "https://github.com/kubestellar/kubestellar-mcp/edit/main/docs"
   },
-  "updatedAt": "2026-12-01T01:05:54.834Z"
+  "updatedAt": "2026-12-05T05:21:43.966Z"
 }
