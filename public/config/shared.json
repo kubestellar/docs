@@ -314,6 +314,11 @@
         "isDefault": false,
         "isDev": true
       },
+      "0.3.43": {
+        "label": "v0.3.43",
+        "branch": "docs/console/0.3.43",
+        "isDefault": false
+      },
       "0.3.42": {
         "label": "v0.3.42",
         "branch": "docs/console/0.3.42",
@@ -528,11 +533,6 @@
         "label": "v0.1.0",
         "branch": "docs/console/0.1.0",
         "isDefault": false
-      },
-      "0.3.43": {
-        "label": "v0.3.43",
-        "branch": "docs/console/0.3.43",
-        "isDefault": false
       }
     }
   },
@@ -612,5 +612,5 @@
     "multi-plugin": "https://github.com/kubestellar/docs/edit/main/docs/content/multi-plugin",
     "kubestellar-mcp": "https://github.com/kubestellar/kubestellar-mcp/edit/main/docs"
   },
-  "updatedAt": "2026-12-05T05:21:43.966Z"
+  "updatedAt": "2026-12-05T08:05:44.730Z"
 }

@@ -11,6 +11,7 @@
     "lint:fix": "eslint src/ --fix",
     "lint:md": "markdownlint-cli2 \"README.md\" \"CONTRIBUTING.md\" \"docs/**/*.{md,mdx}\" \"src/**/*.{md,mdx}\"",
     "check-links": "tsx scripts/check-internal-links.ts",
+    "check:shared-config": "tsx scripts/check-shared-config-drift.mjs",
     "lint:dashboard": "node scripts/lint-dashboard.mjs",
     "type-check": "tsc --noEmit",
     "format": "prettier --write .",
