@@ -20,8 +20,7 @@ import { fileURLToPath } from "node:url";
 import {
   REST_PER_PAGE,
   API_BASE,
-  classifyIssueLabels,
-  buildDefaultHeaders,
+  requireGitHubTokenHeaders,
   fetchLinkedPages,
   TRACKED_REPOS,
 } from "./lib/github-fetch.mjs";
@@ -41,41 +40,22 @@ import {
   buildRepoBreakdown,
   CONSOLE_CODEBASE_AREAS,
 } from "./lib/contributor-metrics.mjs";
+import {
+  MIN_ISSUES_FOR_CLUSTERING,
+  normalizeRepoItems,
+  selectContributorItems,
+  selectClusteringPool,
+  buildTopicEntry,
+  buildContributorProfile,
+} from "./generate-contributor-profiles-helpers.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // ── Configuration ────────────────────────────────────────────────────
 const REPOS = TRACKED_REPOS;
 
-/** Max characters of issue body to use for topic extraction */
-const BODY_CHAR_LIMIT = 500;
-/** Minimum issues required for topic clustering */
-const MIN_ISSUES_FOR_CLUSTERING = 3;
-/**
- * Maximum issues fed into agglomerative clustering. The algorithm is O(n^3),
- * so high-volume contributors (thousands of issues/PRs) can make the step
- * run for many minutes and blow the workflow's 5-minute timeout. Cap the
- * input to the most recent N issues, which is enough to surface current
- * topics of interest.
- */
-const MAX_ISSUES_FOR_CLUSTERING = 300;
-
-// ── Bot/service accounts to exclude ──────────────────────────────────
-const EXCLUDED_LOGINS = new Set([
-  "web-flow",
-  "dependabot[bot]",
-  "github-actions[bot]",
-  "netlify[bot]",
-]);
-
 // ── GitHub API helpers ───────────────────────────────────────────────
-const TOKEN = process.env.GITHUB_TOKEN;
-if (!TOKEN) {
-  console.error("Error: GITHUB_TOKEN environment variable is required");
-  process.exit(1);
-}
-
-const defaultHeaders = buildDefaultHeaders(TOKEN);
+const defaultHeaders = requireGitHubTokenHeaders();
 
 // ── Data fetching ────────────────────────────────────────────────────
 
@@ -109,32 +89,11 @@ async function main() {
   for (const repo of REPOS) {
     try {
       const items = await fetchAllIssuesWithBodies(repo);
-      const repoShort = repo.split("/")[1];
 
-      // Extract relevant fields for both issues and PRs
-      const processed = items
-        .filter((item) => item.user?.type === "User")
-        .filter((item) => !EXCLUDED_LOGINS.has(item.user?.login))
-        .map((item) => ({
-          login: item.user.login,
-          title: item.title,
-          body: (item.body || "").slice(0, BODY_CHAR_LIMIT),
-          labels: (item.labels || []).map((l) => l.name),
-          repo: repoShort,
-          state: item.state,
-          created_at: item.created_at,
-          number: item.number,
-          url: item.html_url,
-          comments: item.comments || 0,
-          reactions: item.reactions?.total_count || 0,
-          is_pr: !!item.pull_request,
-          merged_at: item.pull_request?.merged_at || null,
-          issue_type: item.pull_request ? null : classifyIssueLabels(item.labels || []),
-        }));
+      // Normalize/drop bots (see generate-contributor-profiles-helpers.mjs).
+      const { processed, issuesCount, prsCount } = normalizeRepoItems(items, repo);
 
       allRawItems.push(...processed);
-      const issuesCount = processed.filter(p => !p.is_pr).length;
-      const prsCount = processed.filter(p => p.is_pr).length;
       console.log(`  ${repo}: ${processed.length} items (${issuesCount} issues, ${prsCount} PRs)`);
     } catch (err) {
       throw new Error(`Failed to fetch ${repo}: ${err.message}`, { cause: err });
@@ -190,14 +149,8 @@ async function main() {
   for (const login of contributorLogins) {
     console.log(`Processing ${login}...`);
 
-    // Get this contributor's issues
-    const myIssueIndices = [];
-    for (let i = 0; i < allRawItems.length; i++) {
-      if (allRawItems[i].login === login) myIssueIndices.push(i);
-    }
-
-    const myIssues = myIssueIndices.map((i) => allRawItems[i]);
-    const myVectors = myIssueIndices.map((i) => allVectors[i]);
+    // Get this contributor's issues (paired with their TF-IDF vectors)
+    const { myIssues, myVectors } = selectContributorItems(allRawItems, allVectors, login);
 
     // Cadence
     const dates = myIssues.map((issue) => issue.created_at);
@@ -215,10 +168,7 @@ async function main() {
       // Cap clustering input to the most recent issues: the algorithm is
       // O(n^3), so high-volume contributors would otherwise blow the
       // workflow's timeout (see MAX_ISSUES_FOR_CLUSTERING).
-      const recentOrder = myIssues
-        .map((issue, idx) => idx)
-        .sort((a, b) => new Date(myIssues[b].created_at) - new Date(myIssues[a].created_at))
-        .slice(0, MAX_ISSUES_FOR_CLUSTERING);
+      const recentOrder = selectClusteringPool(myIssues);
       const clusterIssuePool = recentOrder.map((idx) => myIssues[idx]);
       const clusterVectorPool = recentOrder.map((idx) => myVectors[idx]);
 
@@ -228,30 +178,10 @@ async function main() {
         const clusterVecs = cluster.map((idx) => clusterVectorPool[idx]);
         const clusterCenter = centroid(clusterVecs);
         const name = nameCluster(clusterCenter);
-        const clusterIssues = cluster.map((idx) => clusterIssuePool[idx]);
-        const openCount = clusterIssues.filter(
-          (i) => i.state === "open"
-        ).length;
-        const closedCount = clusterIssues.filter(
-          (i) => i.state === "closed"
-        ).length;
-        const repos = [...new Set(clusterIssues.map((i) => i.repo))];
-        const mostRecent = [...clusterIssues].sort(
-          (a, b) => new Date(b.created_at) - new Date(a.created_at)
-        )[0];
 
-        topics.push({
-          name,
-          issue_count: cluster.length,
-          recent_issue: {
-            title: mostRecent.title,
-            url: mostRecent.url,
-            created_at: mostRecent.created_at,
-          },
-          repos,
-          open_count: openCount,
-          closed_count: closedCount,
-        });
+        topics.push(
+          buildTopicEntry(cluster, clusterVectorPool, clusterIssuePool, clusterCenter, name)
+        );
 
         clusterCentroids.push(clusterCenter);
         clusterNames.push(name);
@@ -282,23 +212,17 @@ async function main() {
     const repoBreakdown = buildRepoBreakdown(myIssues);
 
     // Build profile
-    const lbEntry = leaderboardMap.get(login);
-    const profile = {
+    const profile = buildContributorProfile({
       login,
-      generated_at: new Date().toISOString(),
-      total_issues_opened: myIssues.filter(i => !i.is_pr).length,
-      total_prs_opened: myIssues.filter(i => i.is_pr).length,
-      avatar_url: lbEntry?.avatar_url || "",
-      total_points: lbEntry?.total_points || 0,
-      level: lbEntry?.level || "Observer",
-      level_rank: lbEntry?.level_rank || 1,
-      rank: lbEntry?.rank || 0,
+      generatedAt: new Date().toISOString(),
       cadence,
+      myIssues,
       topics,
       suggestions,
-      activity_timeline: activityTimeline,
-      repo_breakdown: repoBreakdown,
-    };
+      activityTimeline,
+      repoBreakdown,
+      leaderboardEntry: leaderboardMap.get(login),
+    });
 
     // Write file
     const outPath = join(outDir, `${login}.json`);

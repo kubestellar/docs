@@ -17,7 +17,7 @@ import {
   API_BASE,
   REST_PER_PAGE,
   REST_PAGE_DELAY_MS,
-  buildDefaultHeaders,
+  requireGitHubTokenHeaders,
   fetchAllPages,
   delay,
   TRACKED_REPOS,
@@ -27,13 +27,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const REPOS = TRACKED_REPOS;
 
-const TOKEN = process.env.GITHUB_TOKEN;
-if (!TOKEN) {
-  console.error("Error: GITHUB_TOKEN environment variable is required");
-  process.exit(1);
-}
-
-const defaultHeaders = buildDefaultHeaders(TOKEN);
+const defaultHeaders = requireGitHubTokenHeaders();
 
 async function fetchAllIssues(owner, repo, creator) {
   const data = await fetchAllPages(

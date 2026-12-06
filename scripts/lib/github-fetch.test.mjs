@@ -9,6 +9,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   classifyIssueLabels,
   buildDefaultHeaders,
+  requireGitHubTokenHeaders,
   fetchAllPages,
   fetchLinkedPages,
   ghFetch,
@@ -53,6 +54,28 @@ describe("buildDefaultHeaders", () => {
       Authorization: "Bearer abc123",
       "X-GitHub-Api-Version": "2022-11-28",
     });
+  });
+});
+
+describe("requireGitHubTokenHeaders", () => {
+  it("returns the default headers for a tokened environment", () => {
+    expect(requireGitHubTokenHeaders({ GITHUB_TOKEN: "tok" })).toEqual(
+      buildDefaultHeaders("tok")
+    );
+  });
+
+  it("exits with the shared usage error when GITHUB_TOKEN is missing", () => {
+    const exit = vi.spyOn(process, "exit").mockImplementation(() => {
+      throw new Error("process.exit called");
+    });
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => requireGitHubTokenHeaders({})).toThrow("process.exit called");
+    expect(exit).toHaveBeenCalledWith(1);
+    expect(err).toHaveBeenCalledWith(
+      "Error: GITHUB_TOKEN environment variable is required"
+    );
+    exit.mockRestore();
+    err.mockRestore();
   });
 });
 
