@@ -65,6 +65,10 @@ export const programs: Program[] = [
           name: "KubeStellar GitHub",
           url: "https://github.com/kubestellar/kubestellar",
         },
+        {
+          name: "KubeStellar GSoC Project Ideas",
+          url: "https://kubestellar.io/docs/community/gsoc/2025/ideas",
+        },
       ],
     },
   },
