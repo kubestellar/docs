@@ -41,6 +41,17 @@ export default defineConfig({
       // a named reason (the allowlist the ruling requires); the entry mains
       // that are 0% today are held by the low scripts/** aggregate floor
       // until each gains its *-helpers extraction.
+      //
+      // Attribution boundary (docs#7764): "0% today" is the GATE's number,
+      // not a test-existence claim. Three mains read 0% here while having
+      // passing integration suites that spawn them as subprocesses
+      // (update-version.js: 13 tests, check-leaderboard-regression.mjs:
+      // 10, jscpd-ratchet.mjs: 5): the v8 provider instruments only the
+      // vitest workers, so child-process execution never lands in this
+      // report (coverage.autoAttachSubprocess also does not reach the
+      // tempdir-copy fixture pattern). Do not re-file those three as
+      // untested or spend an extraction cycle on them; the honest gap is
+      // attribution, tracked in docs#7764.
       include: ['src/**/*.{ts,tsx}', 'scripts/**/*.{mjs,ts,js,cjs}'],
       exclude: [
         'src/**/*.test.ts',
