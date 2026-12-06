@@ -186,6 +186,11 @@
         "isDefault": false,
         "isDev": true
       },
+      "0.9.25": {
+        "label": "v0.9.25",
+        "branch": "docs/kubestellar-mcp/0.9.25",
+        "isDefault": false
+      },
       "0.9.23": {
         "label": "v0.9.23",
         "branch": "docs/kubestellar-mcp/0.9.23",
@@ -300,11 +305,6 @@
         "label": "v0.8.1",
         "branch": "docs/kubestellar-mcp/0.8.1",
         "isDefault": false
-      },
-      "0.9.25": {
-        "label": "v0.9.25",
-        "branch": "docs/kubestellar-mcp/0.9.25",
-        "isDefault": false
       }
     },
     "console": {
@@ -318,6 +318,11 @@
         "branch": "main",
         "isDefault": false,
         "isDev": true
+      },
+      "0.3.43": {
+        "label": "v0.3.43",
+        "branch": "docs/console/0.3.43",
+        "isDefault": false
       },
       "0.3.42": {
         "label": "v0.3.42",
@@ -532,11 +537,6 @@
       "0.1.0": {
         "label": "v0.1.0",
         "branch": "docs/console/0.1.0",
-        "isDefault": false
-      },
-      "0.3.43": {
-        "label": "v0.3.43",
-        "branch": "docs/console/0.3.43",
         "isDefault": false
       }
     }
