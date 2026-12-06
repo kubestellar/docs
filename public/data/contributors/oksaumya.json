@@ -1,6 +1,6 @@
 {
   "login": "oksaumya",
-  "generated_at": "2026-12-06T10:14:30.413Z",
+  "generated_at": "2026-12-06T14:14:14.488Z",
   "total_issues_opened": 94,
   "total_prs_opened": 28,
   "avatar_url": "https://avatars.githubusercontent.com/u/173081204?v=4",
@@ -437,6 +437,18 @@
         "url": "https://github.com/kubestellar/console/pull/25338",
         "repo": "console",
         "topic_match": "old, doc, content"
+      },
+      {
+        "title": "docs: update Go floor in README and CONTRIBUTING to 1.26.11+",
+        "url": "https://github.com/kubestellar/console/pull/25357",
+        "repo": "console",
+        "topic_match": "readme, update, fix"
+      },
+      {
+        "title": "docs: describe the paused translation pipeline in CONTRIBUTING.md",
+        "url": "https://github.com/kubestellar/console/pull/25363",
+        "repo": "console",
+        "topic_match": "translation, audit, tasks"
       },
       {
         "title": "ci: recover Playwright installs from dpkg locks",

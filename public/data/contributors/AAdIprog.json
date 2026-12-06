@@ -1,6 +1,6 @@
 {
   "login": "AAdIprog",
-  "generated_at": "2026-12-06T10:14:30.152Z",
+  "generated_at": "2026-12-06T14:14:14.213Z",
   "total_issues_opened": 58,
   "total_prs_opened": 9,
   "avatar_url": "https://avatars.githubusercontent.com/u/213815089?v=4",
@@ -358,7 +358,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "docs: describe the paused translation pipeline in CONTRIBUTING.md",
+        "url": "https://github.com/kubestellar/console/pull/25363",
+        "repo": "console",
+        "topic_match": "translation, externalize, italian"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
