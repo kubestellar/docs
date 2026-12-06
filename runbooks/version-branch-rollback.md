@@ -23,10 +23,61 @@ Applies to the automated version-branch pipeline in this repo:
 This runbook is specific to the version-routing config
 (`src/config/versions.ts` / `public/config/shared.json`), which controls
 the version picker, each project's `basePath`, and which branch is served
-as "latest"/`currentVersion`. It is distinct from
+as "latest"/`currentVersion`, and to the `docs/console/*` version branches
+that config points at. It is distinct from
 `runbooks/deploy-rollback.md`, which covers a bad deploy of already-correct
 content, and `runbooks/slo.md`, which covers readiness of the currently
 deployed instance.
+
+## Known gap: version branches freeze at creation time
+
+Until the workflow half of
+[#7730](https://github.com/kubestellar/docs/issues/7730) lands, the daily
+sync's `Ensure console version branches exist` step is **create-only**: it
+checks `git ls-remote` for each released version's `docs/console/<version>`
+branch, prints `✅ Branch <branch> already exists`, and moves on. It never
+fast-forwards or otherwise updates an existing branch, so **each version
+branch is frozen forever at whatever `main` looked like when the branch was
+first pushed**.
+
+This is not a race that occasionally bites - it is the design. The
+consequence, measured 2026-12-06: `docs/console/0.4.0`, the branch the
+version config on `main` serves as `v0.4.0 (Latest)` (`isDefault: true`),
+was cut at commit `0669ee5` (2026-12-05 03:00 UTC), three and a half hours
+**before** the v0.4.0 release-announcement content merged to `main`
+([#7725](https://github.com/kubestellar/docs/pull/7725), 06:34 UTC). The
+branch therefore stands 29 commits behind `main` and its Netlify deploy
+(`https://docs-console-0-4-0--kubestellar-docs.netlify.app`, served by the
+generic `[context.branch-deploy]` in `netlify.toml`) shows:
+
+- `Current Console Release: v0.3.18` on `/docs/console/console-overview`
+  (verified live 2026-12-06; `main`'s deploy correctly says v0.4.0);
+- no v0.4.0 release-announcement page and no December 2026 news section;
+- 28 content/source files drifted from `main`, including
+  `docs/content/console/architecture.md` and `installation.md`.
+
+The same freeze affects older branches (the `docs/console/0.3.43` tip is
+dated 2026-11-09 and 2,399 commits behind `main`), but 0.4.0 is the one
+that matters: the version selector marks it "Latest", so a reader picking
+it gets docs that contradict the release they just read about. Every daily
+run of the sync workflow concludes `success` throughout - the freeze
+produces **no red check and no issue**, which is why the section below
+("Detecting a frozen version branch") is needed at all.
+
+The fix is specified in
+[#7730](https://github.com/kubestellar/docs/issues/7730) and carried by
+[#7734](https://github.com/kubestellar/docs/pull/7734): the step becomes
+fast-forward-when-possible (a branch whose tip is an ancestor of `main`
+gets pushed up to `main`'s tip), and a branch that has **diverged** from
+`main` (someone committed to it directly) is left untouched with a
+`::warning::` rather than rewritten - fast-forward-only was the explicit
+decision there, because rewriting a published version branch can break
+reader bookmarks and any branch-local hotfixes. That change lives under
+`.github/workflows/`, so it needs the workflows lane or a maintainer; this
+runbook records the manual detection and repair until it lands, and the
+doc-drift test
+(`src/__tests__/version-branch-freeze-doc-drift.test.ts`) forces this
+section's framing to flip in the same change that lands the workflow fix.
 
 ## Why this needs its own runbook
 
@@ -104,6 +155,33 @@ console release is newer than the entry in `src/config/versions.ts` on
 means the workflow ran and reported success but produced no PR — expected
 when there is no new stable console release to sync, not a bug.
 
+## Detecting a frozen version branch
+
+The freeze produces no failed run and no issue (every daily sync ends
+`success` while the branch stands still), so the check is a diff against
+`main`:
+
+1. Find the version the picker is actually serving for the project (for
+   console: the `latest` entry in `src/config/versions/data/console.ts`),
+   then compare tips:
+   `git rev-list --count origin/docs/console/<version>..origin/main`.
+   Zero means the branch is current; a growing count with green daily runs
+   means the create-only freeze is in effect.
+2. Confirm the symptom on the branch's Netlify deploy
+   (`https://docs-console-<version-dashed>--kubestellar-docs.netlify.app`,
+   served by the generic `[context.branch-deploy]` in `netlify.toml`; most
+   console branches have no explicit context entry, and do not need one).
+   The banner on `/docs/console/console-overview` is the fastest tell: it
+   renders `Current Console Release: vX.Y.Z` from
+   `docs/content/console/console-overview.md` on the branch, so a version
+   older than the branch's own name means frozen content.
+3. Check whether the branch can be fast-forwarded at all:
+   `git merge-base --is-ancestor origin/docs/console/<version> origin/main`.
+   If the branch tip is **not** an ancestor of `main`, someone has
+   committed to the branch directly and a fast-forward repair is
+   impossible without rewriting published history - escalate to a
+   maintainer decision instead of force-pushing.
+
 ## Rollback: bad version branch
 
 1. If the pushed `docs/<project>/<version>` branch is wrong (wrong content,
@@ -117,6 +195,35 @@ when there is no new stable console release to sync, not a bug.
 3. Verify the corrected branch deploys correctly on Netlify and that
    `GET /api/healthz` on that branch's preview deploy returns
    `200 {"status":"ok"}` (see `runbooks/deploy-rollback.md`).
+
+## Repairing a frozen version branch (pre-#7734)
+
+Until the fast-forward step from
+[#7734](https://github.com/kubestellar/docs/pull/7734) lands, the workflow
+will not heal a frozen branch on its own - the repair is one manual
+fast-forward:
+
+```bash
+git fetch origin
+# confirm the branch can be fast-forwarded (see detection step 3 first)
+git push origin origin/main:refs/heads/docs/console/<version>
+```
+
+Push `origin/main` to the branch ref (a plain `git push` of a refspec is
+already a fast-forward-only operation: it is rejected unless the update is
+a fast-forward, which is the same never-rewrite guarantee #7734 builds
+into the workflow). Once the push lands, Netlify rebuilds the branch
+deploy from the new tip; the stale banner and missing announcement go away
+with no content changes, because everything the branch lacks is already on
+`main`. This is a one-time repair per branch: once #7734 merges, the next
+daily 05:17 UTC run performs the same fast-forward for every released
+version automatically, and this section should be removed together with
+the Known-gap section above (the doc-drift test enforces the pairing).
+
+Do **not** repair a diverged branch this way. If detection step 3 said the
+branch tip is not an ancestor of `main`, a fast-forward push is rejected -
+and the workaround (force-push) rewrites whatever branch-local commits
+exist. That is a maintainer decision, not a runbook step.
 
 ## Escalation
 
