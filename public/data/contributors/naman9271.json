@@ -1,6 +1,6 @@
 {
   "login": "naman9271",
-  "generated_at": "2026-12-05T22:14:20.313Z",
+  "generated_at": "2026-12-06T06:19:36.364Z",
   "total_issues_opened": 41,
   "total_prs_opened": 71,
   "avatar_url": "https://avatars.githubusercontent.com/u/179296103?v=4",
@@ -419,7 +419,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "📖 docs(support): match the Go and Node.js rows to go.mod and CONTRIBUTING",
+        "url": "https://github.com/kubestellar/console/pull/25344",
+        "repo": "console",
+        "topic_match": "js, docs, project"
+      },
+      {
+        "title": "docs: document EPP Routing card",
+        "url": "https://github.com/kubestellar/console/pull/25338",
+        "repo": "console",
+        "topic_match": "shouold, overview, doc"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

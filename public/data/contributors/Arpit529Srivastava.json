@@ -1,6 +1,6 @@
 {
   "login": "Arpit529Srivastava",
-  "generated_at": "2026-12-05T22:14:16.939Z",
+  "generated_at": "2026-12-06T06:19:33.595Z",
   "total_issues_opened": 156,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/151747267?v=4",
@@ -141,7 +141,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
+        "url": "https://github.com/kubestellar/docs/issues/7755",
+        "repo": "docs",
+        "topic_match": "leaderboard, coin, appear"
+      }
+    ],
     "stretch": [
       {
         "name": "Marketplace & Operators",

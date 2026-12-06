@@ -1,6 +1,6 @@
 {
   "login": "AkashKumar7902",
-  "generated_at": "2026-12-05T22:14:20.130Z",
+  "generated_at": "2026-12-06T06:19:36.220Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/91385321?v=4",
@@ -69,7 +69,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "docs: document EPP Routing card",
+        "url": "https://github.com/kubestellar/console/pull/25338",
+        "repo": "console",
+        "topic_match": "doc, community, pretty"
+      }
+    ],
     "stretch": [
       {
         "name": "Dashboard & Cards",

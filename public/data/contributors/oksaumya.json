@@ -1,6 +1,6 @@
 {
   "login": "oksaumya",
-  "generated_at": "2026-12-05T22:14:19.849Z",
+  "generated_at": "2026-12-06T06:19:35.989Z",
   "total_issues_opened": 94,
   "total_prs_opened": 28,
   "avatar_url": "https://avatars.githubusercontent.com/u/173081204?v=4",
@@ -407,6 +407,12 @@
   ],
   "suggestions": {
     "deepen": [
+      {
+        "title": "docs: document EPP Routing card",
+        "url": "https://github.com/kubestellar/console/pull/25338",
+        "repo": "console",
+        "topic_match": "old, doc, content"
+      },
       {
         "title": "ci: recover Playwright installs from dpkg locks",
         "url": "https://github.com/kubestellar/console/pull/25255",

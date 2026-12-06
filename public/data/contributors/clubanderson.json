@@ -1,16 +1,16 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-05T22:13:17.942Z",
-  "total_issues_opened": 4515,
-  "total_prs_opened": 9038,
+  "generated_at": "2026-12-06T06:18:45.738Z",
+  "total_issues_opened": 4516,
+  "total_prs_opened": 9040,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6373950,
+  "total_points": 6374400,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 43.2,
-    "avg_per_day": 28.38,
+    "avg_per_week": 43.1,
+    "avg_per_day": 28.32,
     "by_day_of_week": [
       1438,
       1954,
@@ -18,16 +18,16 @@
       2595,
       2228,
       1563,
-      1222
+      1225
     ],
     "by_hour_of_day": [
       519,
       668,
-      725,
+      726,
       380,
       352,
-      364,
-      1785,
+      365,
+      1786,
       596,
       407,
       261,
@@ -48,14 +48,14 @@
     ],
     "current_streak_weeks": 49,
     "longest_streak_weeks": 49,
-    "trend": "slowing_down",
+    "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-05T06:17:42.000Z"
+    "last_issue_at": "2026-12-06T06:05:55.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 204,
+      "issue_count": 203,
       "recent_issue": {
         "title": "[Auto-QA] Card Type Existence: 0 error(s), 1 warning(s)",
         "url": "https://github.com/kubestellar/console-marketplace/issues/1107",
@@ -66,50 +66,50 @@
         "console"
       ],
       "open_count": 1,
-      "closed_count": 203
+      "closed_count": 202
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 34,
+      "issue_count": 35,
       "recent_issue": {
-        "title": "🌱 cilium: CFP: Install Gateway-API CRDs via helm chart",
-        "url": "https://github.com/kubestellar/console-kb/pull/4032",
-        "created_at": "2026-12-05T06:03:24Z"
+        "title": "🌱 karmada: Add a label/annotation to the resource being rescheduled during failover",
+        "url": "https://github.com/kubestellar/console-kb/pull/4041",
+        "created_at": "2026-12-06T06:05:55Z"
       },
       "repos": [
         "console-kb"
       ],
-      "open_count": 1,
+      "open_count": 2,
       "closed_count": 33
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 18,
+      "issue_count": 19,
       "recent_issue": {
-        "title": "📖 Sync console docs versions",
-        "url": "https://github.com/kubestellar/docs/pull/7723",
-        "created_at": "2026-12-05T05:21:47Z"
+        "title": "📖 Update kubestellar-mcp docs to v0.9.26",
+        "url": "https://github.com/kubestellar/docs/pull/7762",
+        "created_at": "2026-12-06T05:13:14Z"
       },
       "repos": [
         "docs"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 18
     },
     {
-      "name": "platform, generation, mission",
-      "issue_count": 16,
+      "name": "generation, platform, report",
+      "issue_count": 15,
       "recent_issue": {
-        "title": "[leaderboard-gen-failure] Leaderboard generation workflow failing",
-        "url": "https://github.com/kubestellar/docs/issues/7685",
-        "created_at": "2026-12-01T22:15:50Z"
+        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
+        "url": "https://github.com/kubestellar/docs/issues/7755",
+        "created_at": "2026-12-06T02:13:08Z"
       },
       "repos": [
         "docs",
         "console-kb"
       ],
-      "open_count": 0,
-      "closed_count": 16
+      "open_count": 1,
+      "closed_count": 14
     },
     {
       "name": "hivecommons, hive, v6",
@@ -310,10 +310,10 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
       },
       {
-        "name": "Onboarding & Rewards",
-        "path": "web/src/components/onboarding/, web/src/components/rewards/",
-        "description": "New user onboarding, gamification, contributor rewards system",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
       }
     ]
   },
@@ -364,7 +364,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 14
+      "issue_count": 17
     }
   ],
   "repo_breakdown": [
@@ -381,15 +381,15 @@
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2129,
+      "prs_opened": 2130,
       "prs_merged": 1783
     },
     {
       "repo": "docs",
       "bug_issues": 133,
       "feature_issues": 0,
-      "other_issues": 190,
-      "prs_opened": 644,
+      "other_issues": 191,
+      "prs_opened": 645,
       "prs_merged": 597
     },
     {
