@@ -12,10 +12,20 @@
  *
  * The GITHUB_TOKEN is passed through to the scan API which uses it
  * for GitHub tree fetches (5 000 req/hr vs 60 unauthenticated).
+ *
+ * CI observability: emits one bounded `ACMM_HISTORY_SUMMARY {...}` JSON
+ * line on stdout and, when $GITHUB_STEP_SUMMARY is set (CI), a short
+ * Markdown table — the same convention as scripts/jscpd-ratchet.mjs and
+ * scripts/vitest-ci-summary.mjs. The scan loop deliberately carries a
+ * failed scan forward as the repo's last-known score and still exits 0,
+ * so a green run cannot by itself tell "scanned the corpus" from "the
+ * scan API rejected nearly everything and every trend number is stale";
+ * the record's status/scanned/failed/carried_pct fields make that
+ * distinction greppable without opening the raw step log.
  */
 
 import { readFile, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, appendFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -26,6 +36,10 @@ import {
   resolveScanResult,
   applyScanResults,
 } from './lib/acmm-history.mjs'
+import {
+  buildSummaryRecord,
+  renderSummaryMarkdown,
+} from './lib/acmm-history-summary.mjs'
 import { TRACKED_REPOS as REPOS } from './lib/acmm-tracked-repos.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -161,6 +175,15 @@ async function fetchWithRetry(url, retries = MAX_RETRIES) {
 // Main
 // ---------------------------------------------------------------------------
 
+/** Emit the bounded summary record (stdout JSON line + optional step-summary Markdown). */
+function reportObservability(summary) {
+  console.log(`ACMM_HISTORY_SUMMARY ${JSON.stringify(summary)}`)
+  const stepSummaryPath = process.env.GITHUB_STEP_SUMMARY
+  if (stepSummaryPath) {
+    appendFileSync(stepSummaryPath, renderSummaryMarkdown(summary))
+  }
+}
+
 async function main() {
   let history = { dates: [], scores: {} }
 
@@ -185,6 +208,9 @@ async function main() {
   const { isNoOp, isBackfill } = checkIdempotency(history, today)
   if (isNoOp) {
     console.log(`Date ${today} already recorded with detectedIds, nothing to do`)
+    reportObservability(
+      buildSummaryRecord({ tracked: REPOS.length, scanned: 0, failed: 0, isNoOp: true })
+    )
     process.exit(0)
   }
   if (isBackfill) {
@@ -214,6 +240,9 @@ async function main() {
   }
 
   console.log(`Done: ${scanned} scanned, ${failed} failed (carried forward)`)
+  reportObservability(
+    buildSummaryRecord({ tracked: REPOS.length, scanned, failed, isNoOp: false })
+  )
 
   // Append/backfill today's scan, store detectedIds, trim to MAX_DATA_POINTS
   // (26 weeks × 4 scans/week = 104), and drop repos no longer tracked.
