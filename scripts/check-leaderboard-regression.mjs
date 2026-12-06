@@ -19,12 +19,25 @@
  *
  * Usage (called by generate-leaderboard.yml after generation):
  *   node scripts/check-leaderboard-regression.mjs
+ *
+ * CI observability: emits one bounded `LEADERBOARD_REGRESSION_SUMMARY
+ * {...}` JSON line on stdout and, when $GITHUB_STEP_SUMMARY is set (CI),
+ * a short Markdown table — the same convention as
+ * scripts/jscpd-ratchet.mjs and vitest-ci-summary.mjs. The guard exits 0
+ * in four different worlds (pass, forced, no previous snapshot, year
+ * rollover); three of them mean nothing was compared, and before this
+ * record they were distinguishable only by grepping free text in the
+ * step log (see the issue that added this).
  */
 
 import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, appendFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  buildSummaryRecord,
+  renderSummaryMarkdown,
+} from "./check-leaderboard-regression-helpers.mjs";
 
 /** Maximum allowed point drop as a fraction (0.10 = 10%) */
 const REGRESSION_THRESHOLD_PCT = 0.10;
@@ -34,6 +47,18 @@ const TOP_N = 3;
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const LEADERBOARD_PATH = join(__dirname, "..", "public", "data", "leaderboard.json");
+
+function reportObservability(summary) {
+  // Single bounded JSON line for log-based observability tooling; the
+  // record shape is pinned by
+  // scripts/check-leaderboard-regression-helpers.test.mjs.
+  console.log(`LEADERBOARD_REGRESSION_SUMMARY ${JSON.stringify(summary)}`);
+
+  const stepSummaryPath = process.env.GITHUB_STEP_SUMMARY;
+  if (stepSummaryPath) {
+    appendFileSync(stepSummaryPath, renderSummaryMarkdown(summary));
+  }
+}
 
 function loadNew() {
   try {
@@ -59,6 +84,7 @@ function loadPrevious() {
 function main() {
   if (process.env.LEADERBOARD_FORCE === "1") {
     console.log("LEADERBOARD_FORCE=1 — skipping regression check.");
+    reportObservability(buildSummaryRecord("forced"));
     process.exit(0);
   }
 
@@ -67,6 +93,7 @@ function main() {
 
   if (!prevData) {
     console.log("No previous leaderboard snapshot — skipping regression check.");
+    reportObservability(buildSummaryRecord("no_previous"));
     process.exit(0);
   }
 
@@ -77,6 +104,7 @@ function main() {
     console.log(
       `Scoring year changed (${prevData.year_start} → ${newData.year_start}) — skipping regression check.`
     );
+    reportObservability(buildSummaryRecord("year_rollover"));
     process.exit(0);
   }
 
@@ -111,11 +139,27 @@ function main() {
     }
   }
 
+  // Every sentinel that had a previous score was compared; a sentinel new
+  // to the top N has nothing to compare against.
+  let compared = 0;
+  for (const entry of sentinels) {
+    if (prevMap.has(entry.login)) compared++;
+  }
+
   if (regressions.length === 0) {
     console.log("\nRegression check passed.");
+    reportObservability(
+      buildSummaryRecord("pass", { checked: compared, regressions: 0 })
+    );
     process.exit(0);
   }
 
+  reportObservability(
+    buildSummaryRecord("regression", {
+      checked: compared,
+      regressions: regressions.length,
+    })
+  );
   console.error("\n❌ LEADERBOARD REGRESSION DETECTED\n");
   for (const r of regressions) {
     console.error(
