@@ -1,0 +1,1 @@
+- docs(console): add a v0.4.0 (2026-12-05) section to the console "Updates and Releases" page, which still showed April 2026 as its most recent changes; the April notes stay below as "Previous Changes" (#7727).

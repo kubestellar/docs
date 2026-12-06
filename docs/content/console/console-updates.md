@@ -215,7 +215,38 @@ docker pull ghcr.io/kubestellar/console:latest
 docker pull ghcr.io/kubestellar/console:v0.3.6-weekly.20260127
 ```
 
-## Recent Changes (Apr 23–29, 2026)
+## Recent Changes (v0.4.0, Dec 5, 2026)
+
+KubeStellar Console v0.4.0 is the AI-native observability release. It numbers the v0.4 milestone: the AI/ML workload visibility features that shipped incrementally during the v0.3.x line now carry their own version. See the [v0.4.0 release announcement](../news/kubestellar-console-v040-release.md) and the [v0.4.0 release notes](https://github.com/kubestellar/console/releases/tag/v0.4.0).
+
+### New Features
+
+- **llm-d Inference Serving Monitoring** — First-class cards for [llm-d](https://llm-d.ai) inference serving: EPP routing, model endpoint health, autoscaler status, KV-cache monitoring, and hardware leaderboards, in one view across disaggregated serving topologies.
+- **Drasi Reactive Pipelines** — A real-time change-feed dashboard for [Drasi](https://drasi.io) continuous queries, sources, and reactions across Drasi deployment modes (drasi-lib, drasi-server, and drasi-platform), with a reactive-graph canvas that draws the pipeline topology.
+- **kagent/kagenti Agent Lifecycle** — `KagentAgentListCard` and `KagentStatusCard` show kagent agents and their state through MCP-compatible interfaces.
+- **Nine UI Languages** — The UI ships lazy-loaded `de`, `en`, `es`, `fr`, `hi`, `it`, `ja`, `pt`, and `zh` locale bundles.
+- **Keyboard Accessibility** — Card rows, drill-downs, cluster clickables, and dropdown menus can be activated from the keyboard. ARIA coverage and the remaining `window.confirm()` replacements are still in progress.
+
+### Bug Fixes (User-Facing)
+
+- **Nightly Releases No Longer Overwrite the Stable Homebrew Formula** (PR #25207) — Nightly releases no longer replace the stable kc-agent Homebrew formula, so `brew install kubestellar/tap/kc-agent` gets the stable release.
+
+### Security
+
+- **Auth Hardening** — JWT signatures are validated before a request can be exempted from authentication, auth failure paths report GA4 telemetry, and kc-agent calls go through `agentFetch`.
+
+### Quality
+
+- **Nightly E2E for the llm-d Guides** — All eight llm-d deployment guides run end to end every night on OpenShift, with per-guide status reporting.
+
+### Install v0.4.0
+
+- Helm: `helm repo add kubestellar-console https://kubestellar.github.io/console && helm install kc kubestellar-console/kubestellar-console`
+- Quick start: `curl -sSL https://raw.githubusercontent.com/kubestellar/console/v0.4.0/start.sh | bash`
+- Docker: `docker pull ghcr.io/kubestellar/console:v0.4.0`
+- kc-agent: `brew install kubestellar/tap/kc-agent`
+
+## Previous Changes (Apr 23–29, 2026)
 
 ### New Features
 
