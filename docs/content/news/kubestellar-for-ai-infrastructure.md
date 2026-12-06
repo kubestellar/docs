@@ -160,7 +160,7 @@ helm install kubestellar kubestellar/kubestellar-operator
 
 **Join the community:**
 - [GitHub Discussions](https://github.com/kubestellar/kubestellar/discussions)
-- [CNCF Slack #kubestellar](https://cloud-native.slack.com/archives/C058SUSL5AA)
+- [CNCF Slack #kubestellar-dev](https://cloud-native.slack.com/archives/C097094RZ3M)
 - [Community Meetings](https://kubestellar.io/community)
 
 ---

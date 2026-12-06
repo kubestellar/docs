@@ -50,7 +50,7 @@ If KubeStellar works for your use case, **tell us**. This helps:
 **How to share:**
 
 1. **Open a PR to [ADOPTERS.md](https://github.com/kubestellar/kubestellar/blob/main/ADOPTERS.md)** — one paragraph, zero commitment. See the [self-service guide](https://github.com/kubestellar/kubestellar/issues/3793).
-2. **Join #kubestellar on CNCF Slack** — share what you built
+2. **Join #kubestellar-dev on CNCF Slack** — share what you built
 3. **Write a blog post** — the KubeStellar maintainers can help publish to kubestellar.io/news
 
 ## Stage 3: Contribute Back (Month 2+)
@@ -86,7 +86,7 @@ Evaluation teams often discover bugs, missing features, or documentation gaps. T
 
 | Resource | Link |
 |----------|------|
-| CNCF Slack #kubestellar | [slack.cncf.io](https://slack.cncf.io) → search `kubestellar` |
+| CNCF Slack #kubestellar-dev | [slack.cncf.io](https://slack.cncf.io) → search `kubestellar-dev` |
 | GitHub Discussions | [github.com/kubestellar/kubestellar/discussions](https://github.com/kubestellar/kubestellar/discussions) |
 | Community meetings | [kubestellar.io/community](https://kubestellar.io/community) |
 | Contributing guide | [CONTRIBUTING.md](https://github.com/kubestellar/kubestellar/blob/main/CONTRIBUTING.md) |
