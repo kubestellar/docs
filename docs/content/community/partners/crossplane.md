@@ -9,9 +9,12 @@ Crossplane is a CNCF Graduated project that turns Kubernetes into a universal co
 - **Provider Health Dashboard** — Real-time visibility into provider authentication, connectivity, and resource quota status
 - **Composition Debugging** — Cross-cluster XR deployment tracking and failure diagnosis
 
+## What ships today
+- **Managed Resources card** — The `crossplane_managed_resources` card is part of the Console's registered card catalog: it tracks each managed resource's ready/synced/error conditions across your connected clusters, so provider connectivity and sync state are visible in the console without additional tooling.
+- **Guided install mission** — The [install-crossplane mission](https://console.kubestellar.io/missions/install-crossplane) walks through getting Crossplane running and connected to the Console.
+
 ## Console Integration Opportunities
 - **Crossplane XR Health Card** — Status dashboard for Composite Resources across multiple clusters
-- **Provider Connectivity Monitor** — Track managed resource health, sync status, and error conditions
 - **Composition Audit Trail** — Multi-cluster deployment history and compliance state
 
 ## Community Resources
@@ -30,10 +33,10 @@ Crossplane is a CNCF Graduated project that turns Kubernetes into a universal co
 1. **Slack Discussion** — Open conversation in Crossplane community about XR health dashboard needs
 2. **Console Card Development** — Build Crossplane composition visibility card (separate development issue)
 3. **Community Demo** — Present integrated solution at Crossplane community meeting
-4. **Integration Guide** — Document common use cases for platform teams
+4. **Integration Guide** — Document common use cases for platform teams; the [install-crossplane mission](https://console.kubestellar.io/missions/install-crossplane) is the live starting point for teams that want hands-on examples now
 
 ## How do I get this working with my KubeStellar instance?
-[Work with us](https://cloud-native.slack.com/archives/C097094RZ3M) to develop integration guides and example Compositions for multi-cluster scenarios.
+Run the [install-crossplane mission](https://console.kubestellar.io/missions/install-crossplane), or [work with us](https://cloud-native.slack.com/archives/C097094RZ3M) to develop integration guides and example Compositions for multi-cluster scenarios.
 
 <style type="text/css">
 .centerImage
