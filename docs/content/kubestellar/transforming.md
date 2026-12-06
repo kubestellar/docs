@@ -116,7 +116,7 @@ spec:
 ...
 ```
 
-(Note: "{\u007B" is JSON for a string consisting of two consecutive left curly brackets --- which mkdocs does not have a way to quote inside a fenced code block.)
+(Note: `"{\u007B"` is JSON for a string consisting of two consecutive left curly brackets --- which mkdocs does not have a way to quote inside a fenced code block.)
 
 The following ConfigMap in the ITS provides a value for the `clusterHash` property.
 
