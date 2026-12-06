@@ -7,44 +7,97 @@ weekly (`cron: "0 17 * * 1"`, Mondays 12:00 PM Eastern) and sequentially
 triggers `maintainer-metrics.lock.yml` for each of 7 maintainers via
 `gh workflow run`, sleeping 3.5 minutes between dispatches.
 
-## Known gap
+## Alerting that has landed
 
-The `audit-all` job has no `if: failure()` step, unlike
-`generate-leaderboard.yml` and `generate-acmm-history.yml` in this repo,
-which both open/update a dedup-tagged tracking issue on failure. Worse,
-the loop body does `exit 1` the instant a single `gh workflow run`
-dispatch fails — every maintainer later in the fixed `MAINTAINERS` array
-gets **no** audit dispatched for that week, and nothing surfaces this
-beyond a red X in the Actions tab. [#6759](https://github.com/kubestellar/docs/issues/6759)
-tracked this originally but was auto-closed when its docs-only mitigation
-PR merged, before the workflow-side fix landed. See
-[#6896](https://github.com/kubestellar/docs/issues/6896) for the current
-open tracking issue and exact replacement YAML; the workflow-side
-`if: failure()` fix needs a maintainer with `workflows` permission to
-add, since agent tokens cannot write files under `.github/workflows/*`.
+The `audit-all` job has had a `Create issue on failure` step with
+`if: failure()` since 2026-09-13
+([#6913](https://github.com/kubestellar/docs/pull/6913)), plus the
+`issues: write` permission it needs: if the dispatch loop itself fails
+(a `gh workflow run` call errors, so the step `exit 1`s partway through
+the `MAINTAINERS` array), the step opens or comments on a
+`[maintainer-audit-failure]`-tagged `ci-failure` issue, deduping by tag
+the same way `generate-leaderboard.yml` and
+`generate-acmm-history.yml` do. The earlier gaps
+([#6759](https://github.com/kubestellar/docs/issues/6759),
+[#6714](https://github.com/kubestellar/docs/issues/6714),
+[#6896](https://github.com/kubestellar/docs/issues/6896),
+[#6902](https://github.com/kubestellar/docs/issues/6902)) are all
+closed by this; the "no `if: failure()` step" claim this runbook used to
+carry stopped being true when #6913 merged.
+
+## Known gap: the dispatch alert cannot see child-run failures
+
+The alert above fires only when a **dispatch** fails. A week in which all
+7 dispatches succeed but every dispatched
+`maintainer-metrics.lock.yml` run fails is reported by the orchestrator
+as a green run (`audit-all` ends `success`, the log prints
+`Successfully triggered audit for <maintainer>` seven times and
+`🎉 All maintainer audits have been triggered!`), and the child workflow's
+own alerting never fires for its dominant failure class, because:
+
+- the child's only issue-opening surface is its compiled
+  `conclusion` job (`Handle agent failure` / `Report failed jobs`,
+  `GH_AW_FAILURE_REPORT_AS_ISSUE: "true"`), and
+- on a `fetch-data` failure the `conclusion` job is **skipped**: its
+  `if` requires `needs.agent.result != 'skipped'` (or one of the
+  activation-failure flags), but `agent` needs `fetch-data`, so a failed
+  `fetch-data` skips `agent`, which skips `conclusion`. Verified on every
+  401-stricken run of the 2026-10-26 → 2026-11-30 window (e.g. runs
+  [41490734538](https://github.com/kubestellar/docs/actions/runs/41490734538),
+  [46472817626](https://github.com/kubestellar/docs/actions/runs/46472817626)):
+  `Fetch GitHub Data failure`, every downstream job including
+  `conclusion` `skipped`, no issue filed.
+
+This exact hole swallowed six consecutive weekly cycles: every dispatched
+run from 2026-10-26 through 2026-11-30 failed (42 runs, the
+unauthenticated-`gh search` 401s tracked in
+[#7569](https://github.com/kubestellar/docs/issues/7569), plus one
+`GH_AW_INFO_WORKFLOW_SHA` activation error on 2026-11-23 and the
+`curl: (22) 404` agent failure on 2026-10-26), the last successful audit
+batch was 2026-10-19, and no `[maintainer-audit-failure]` or
+`[aw]` issue was ever opened for any of it — #7569 was filed by a human
+triage pass two weeks into the outage. The job-level `GH_TOKEN` fix
+landed 2026-12-05
+([#7722](https://github.com/kubestellar/docs/pull/7722)) but is
+**unverified**: no dispatch has run since it merged, and #7569's stated
+close condition ("a dispatch clears `Fetch GitHub data` without a 401")
+was never exercised.
 
 ## Detecting a silent or partial failure manually
 
-Until the automated alert is added, check for a stalled, failed, or
-partial run:
+Because the dispatch alert is green exactly when this gap bites, check
+the child runs, not the orchestrator:
 
 1. Open the [Run All Maintainer Audits run history](https://github.com/kubestellar/docs/actions/workflows/run-all-maintainer-audits.yml)
    and confirm a run exists for the most recent Monday with a green
    check. A missing run, or one that ended with a red X, means the weekly
-   dispatch did not complete for all 7 maintainers.
-2. Open the failed run's logs and check which maintainer's `gh workflow
-   run maintainer-metrics.lock.yml` dispatch the loop stopped at (the
-   step logs `❌ Failed to trigger audit for $maintainer` right before
-   `exit 1`) — every maintainer after that one in the list got no audit
-   dispatched this week.
-3. Cross-check the [maintainer-metrics.lock.yml run history](https://github.com/kubestellar/docs/actions/workflows/maintainer-metrics.lock.yml)
-   for the same date: it should show exactly 7 dispatched runs (one per
-   maintainer). Fewer than 7 confirms a partial week.
-4. If a partial/failed run is confirmed, re-run
-   `run-all-maintainer-audits.yml` manually via `workflow_dispatch`
-   (Actions tab → "Run All Maintainer Audits" → "Run workflow") after
-   addressing the underlying cause (transient API error, rate limit, or
-   the target workflow being renamed/removed).
+   dispatch did not complete for all 7 maintainers (the step logs
+   `❌ Failed to trigger audit for $maintainer` right before `exit 1`;
+   every maintainer after that one in the list got no audit dispatched
+   that week — this is the class the landed alert now covers).
+2. Open the [maintainer-metrics.lock.yml run history](https://github.com/kubestellar/docs/actions/workflows/maintainer-metrics.lock.yml)
+   for the same date and check the **conclusions of the dispatched
+   runs**, not just that 7 exist. Seven red runs behind a green
+   orchestrator is the signature of this gap (the 2026-10-26 → 2026-11-30
+   window looked exactly like that every Monday).
+3. For a red child run, check which job failed before anything else:
+   a `Fetch GitHub Data` failure skips `conclusion` entirely (no issue
+   will ever be filed for it), while an `agent`/`conclusion` failure at
+   least leaves the compiled failure-reporting machinery a chance to
+   run — the skipped-`conclusion` runs are the ones nobody will ever
+   hear about otherwise.
+4. If a failed batch is confirmed, fix the underlying cause first (the
+   401s were the compiled-workflow `GH_TOKEN` drop fixed by #7722; a
+   fresh 401 means `GH_AUDIT_TOKEN` needs re-checking, which is
+   owner-side), then verify the fix the way #7569's close condition
+   requires: one manual `workflow_dispatch` of _Maintainer Metrics
+   Tracker_ for any maintainer whose `Fetch GitHub Data` step passes.
+   Re-running the orchestrator alone re-fires 7 dispatches but proves
+   nothing about their outcome.
+5. Only after a dispatched run succeeds end-to-end (through
+   `send_email`, ~3 minutes) consider the weekly cycle restored; a run
+   that clears `fetch-data` but dies in `agent`/`detection` is a
+   different failure class and still produces no metrics email.
 
 ## Recovery
 
@@ -52,3 +105,11 @@ No rollback is required — a failed or partial audit run does not affect
 the production docs site or its content. The impact is limited to one or
 more maintainers missing their weekly metrics audit until the next
 successful (or manually re-triggered) run.
+
+The durable fix for the gap itself is workflow-side (this lane's token
+cannot push `.github/workflows/**`): either extend the compiled lock's
+`conclusion` job `if` with `needs.fetch-data.result == 'failure'`, or add
+a separate `if: always() && (needs.fetch-data.result == 'failure' || needs.agent.result == 'failure')`
+job carrying the failure-issue step — and, independently, make the
+orchestrator's loop check child-run conclusions instead of trusting
+dispatch success. Both specs live in the tracking issue for that work.
