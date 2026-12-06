@@ -16,6 +16,8 @@ import {
   REST_PER_PAGE,
   REST_MAX_PAGES,
   REST_PAGE_DELAY_MS,
+  REST_PAGE_MAX_ATTEMPTS,
+  RETRYABLE_STATUS,
 } from "./github-fetch.mjs";
 
 describe("classifyIssueLabels", () => {
@@ -62,6 +64,18 @@ describe("REST constants", () => {
     expect(REST_PER_PAGE).toBe(100);
     expect(REST_MAX_PAGES).toBe(100);
     expect(REST_PAGE_DELAY_MS).toBe(100);
+  });
+
+  it("retries transient server/rate-limit statuses, not client errors", () => {
+    // The #7755 failure class is a 502 mid-walk; 429/403 rate-limit shapes
+    // recover via Retry-After, while 4xx auth/scope errors never will.
+    for (const status of [403, 429, 500, 502, 503, 504]) {
+      expect(RETRYABLE_STATUS.has(status)).toBe(true);
+    }
+    for (const status of [400, 401, 404, 410, 422]) {
+      expect(RETRYABLE_STATUS.has(status)).toBe(false);
+    }
+    expect(REST_PAGE_MAX_ATTEMPTS).toBeGreaterThanOrEqual(2);
   });
 });
 
@@ -199,14 +213,117 @@ describe("fetchLinkedPages", () => {
               get: () => '<https://api.github.com/second>; rel="next"',
             },
           }
-        : { ok: false, status: 403, text: async () => "rate limit" }
+        : { ok: false, status: 422, text: async () => "validation failed" }
     );
     vi.stubGlobal("fetch", failing);
 
     await expect(
       fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 })
-    ).rejects.toThrow(/GitHub API 403/);
+    ).rejects.toThrow(/GitHub API 422/);
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries a transient 502 mid-walk and completes the fetch (#7755)", async () => {
+    // The live failure class: kubestellar/console's issue walk died at
+    // page 101 on GitHub API 502 {"message":"Server Error"} (run
+    // 47596871367). One transient 5xx must not kill a 100-page walk.
+    let secondCalls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url) => {
+        if (url.endsWith("second")) {
+          secondCalls += 1;
+          if (secondCalls === 1) {
+            return {
+              ok: false,
+              status: 502,
+              text: async () => '{"message": "Server Error"}',
+              headers: { get: () => null },
+            };
+          }
+        }
+        return {
+          ok: true,
+          json: async () => (url.endsWith("first") ? [{ id: 1 }] : [{ id: 2 }]),
+          headers: {
+            get: (name) =>
+              name === "link" && url.endsWith("first")
+                ? '<https://api.github.com/second>; rel="next"'
+                : null,
+          },
+        };
+      })
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 0 });
+
+    expect(items).toEqual([{ id: 1 }, { id: 2 }]);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it("honors Retry-After when a rate-limited page carries one", async () => {
+    // retryBaseDelayMs is deliberately huge: if the walk ignored the
+    // server's Retry-After and used the exponential backoff instead, this
+    // test would not finish within its timeout.
+    let calls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        calls += 1;
+        if (calls === 1) {
+          return {
+            ok: false,
+            status: 429,
+            text: async () => "rate limit",
+            headers: { get: (name) => (name === "retry-after" ? "1" : null) },
+          };
+        }
+        return {
+          ok: true,
+          json: async () => [{ id: 1 }],
+          headers: { get: () => null },
+        };
+      })
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 60000 });
+
+    expect(items).toEqual([{ id: 1 }]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after maxAttempts consecutive failures and reports the status", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 503,
+        text: async () => '{"message": "Service Unavailable"}',
+        headers: { get: () => null },
+      }))
+    );
+
+    await expect(
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 0 })
+    ).rejects.toThrow(/GitHub API 503/);
+    expect(fetch).toHaveBeenCalledTimes(REST_PAGE_MAX_ATTEMPTS);
+  });
+
+  it("does not retry non-retryable statuses like 404", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 404,
+        text: async () => "Not Found",
+        headers: { get: () => null },
+      }))
+    );
+
+    await expect(
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 })
+    ).rejects.toThrow(/GitHub API 404/);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
 
