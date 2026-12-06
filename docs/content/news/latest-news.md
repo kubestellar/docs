@@ -14,6 +14,9 @@ Stay up to date with the latest announcements, press releases, and community new
 
 - **[Adopter Spotlight: Cornell University's Software-Defined Farm](./cornell-sdf-spotlight.md)** — How Cornell CIDA uses KubeStellar for workload orchestration across distributed farm-edge compute, plus an invitation to add your organization to ADOPTERS.md.
 - **[KubeStellar MCP: AI-Native Multi-Cluster Management for Claude Code](./kubestellar-mcp-launch.md)** — `kubestellar-mcp` brings native multi-cluster Kubernetes capabilities to Claude Code via MCP. Install in one brew command; work with your apps, not your clusters.
+- **[Run AI Agents Anywhere: KubeStellar's A2A + MCP Integration](./a2a-mcp-multi-cluster-ai-agents.md)** — `kubestellar/a2a` brings the Agent-to-Agent protocol and a Model Context Protocol server to multi-cluster orchestration, so AI agents discover each other and coordinate work across clusters.
+- **[KubeStellar for AI Infrastructure: Multi-Cluster Orchestration for LLM-d and Kagenti](./kubestellar-for-ai-infrastructure.md)** — Native monitoring and orchestration for LLM-d inference disaggregation and Kagenti AI agent fleets: a multi-cluster control plane for enterprise AI infrastructure.
+- **[How Drasi Became the First CNCF Sandbox Project to Verify a KubeStellar Install Mission End-to-End](./drasi-case-study-verified-install-mission.md)** — A Drasi maintainer ran the install mission, reported issues, and confirmed it end-to-end: the first maintainer-verified install mission in the console, and Drasi's entry in ADOPTERS.md.
 
 ---
 
