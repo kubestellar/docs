@@ -11,9 +11,15 @@ KubeStellar video content is published on the [KubeStellar YouTube channel](http
 ## Partner and integration demos
 
 - [Argo CD and KubeStellar](./partners/argocd.md)
+- [Crossplane and KubeStellar](./partners/crossplane.md)
+- [Dapr and KubeStellar](./partners/dapr.md)
+- [Flux CD and KubeStellar](./partners/fluxcd.md)
 - [Kyverno and KubeStellar](./partners/kyverno.md)
 - [MVI and KubeStellar](./partners/mvi.md)
+- [OpenZiti and KubeStellar](./partners/openziti.md)
+- [Security ecosystem partners](./partners/security-ecosystem.md)
 - [Turbonomic and KubeStellar](./partners/turbonomic.md)
+- [WasmCloud and KubeStellar](./partners/wasmcloud.md)
 
 ## Request a tutorial topic
 
