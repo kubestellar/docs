@@ -1,6 +1,5 @@
 {
   "dates": [
-    "2026-06-07",
     "2026-06-08",
     "2026-06-10",
     "2026-06-12",
@@ -103,7 +102,8 @@
     "2026-11-29",
     "2026-11-30",
     "2026-12-02",
-    "2026-12-04"
+    "2026-12-04",
+    "2026-12-06"
   ],
   "scores": {
     "kubestellar/console": [
@@ -117,7 +117,6 @@
       41,
       41,
       41,
-      41,
       42,
       42,
       42,
@@ -158,6 +157,7 @@
       47,
       47,
       47,
+      48,
       48,
       48,
       48,
@@ -744,7 +744,7 @@
       18
     ],
     "cri-o/cri-o": [
-      18,
+      32,
       32,
       32,
       32,
@@ -1889,7 +1889,6 @@
       14,
       14,
       14,
-      14,
       48,
       14,
       14,
@@ -1908,7 +1907,8 @@
       14,
       14,
       14,
-      14
+      14,
+      15
     ],
     "radius-project/radius": [
       18,
@@ -22874,7 +22874,7 @@
     "volcano-sh/kthena": [],
     "wasmCloud/wasmCloud": []
   },
-  "generated_at": "2026-12-04T02:32:06.851Z",
+  "generated_at": "2026-12-06T02:30:02.930Z",
   "detectedIds": {
     "kubestellar/console": [
       "acmm:prereq-test-suite",
@@ -23243,6 +23243,7 @@
       "acmm:prereq-pr-template",
       "acmm:prereq-issue-template",
       "acmm:prereq-contrib-guide",
+      "acmm:prereq-code-style",
       "acmm:claude-md",
       "acmm:copilot-review-apply",
       "acmm:ai-fix-workflow",
