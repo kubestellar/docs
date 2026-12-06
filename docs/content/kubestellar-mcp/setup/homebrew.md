@@ -112,4 +112,4 @@ Both tools read from the same config location (`~/.kubestellar/`), so existing c
 
 - See the [README](https://github.com/kubestellar/kubestellar-mcp/blob/main/README.md) for installation and usage instructions.
 - Read the [kubestellar-mcp README](https://github.com/kubestellar/kubestellar-mcp) for expanded setup and operational guidance.
-- Open an issue at <https://github.com/kubestellar/kubestellar-mcp/issues>.
+- Open an issue at `https://github.com/kubestellar/kubestellar-mcp/issues`.

@@ -69,7 +69,7 @@ open https://argocd.localtest.me:9443
 
 Note: if you are working on a VM via SSH, just take the IP of the VM (VM_IP)
 and add the line `<VM_IP> argocd.localtest.me` to your '/etc/hosts' file, replacing
-<VM_IP> with the actual IP of your desktop.
+`<VM_IP>` with the actual IP of your desktop.
 
 Get the password for Argo with:
 
@@ -80,7 +80,7 @@ argocd admin initial-password -n argocd
 
 Login into the ArgoCD console with `admin` and the password just retrieved. Type
 the following on a shell terminal in your desktop (or just enter the address
-<https://argocd.localtest.me:9443> on your browser):
+`https://argocd.localtest.me:9443` on your browser):
 
 ```shell
 open https://argocd.localtest.me:9443

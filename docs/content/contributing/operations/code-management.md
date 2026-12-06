@@ -1,8 +1,6 @@
-{%
-   include-markdown "../../common-subs/coming-soon.md"
-   start="<!--coming-soon-start-->"
-   end="<!--coming-soon-end-->"
-%}
+<p align="center">
+<img src="https://static.wixstatic.com/media/141bfd_f750b94d365a406f9bf5cf080d97c1c2~mv2.gif" width="600"  />
+</p>
 
 <!-- Code management
   Prow, Gh actions broken links, pr verifier, emoji in titles of prs, add issue to project. Add pr to project. Check spelling errors, wordlist.txt, 
@@ -105,14 +103,14 @@ The commits will then be squashed into one commit.
 ### When you are done with the squash, push your changes to your remote branch. You can either:
 
 ```bash
-git push -u origin <branch-name>
+git push -u origin `<branch-name>`
 
 or 
 
 git push --force-with-lease
 ```
 
-Note: if using the git push -u origin <branch-name> command, the -u only needs to specified the first time you push. It will set tracking for subsequent pushes to the branch. On the other hand, keeping the -u in the command does no particular harm.
+Note: if using the git push -u origin `<branch-name>` command, the -u only needs to specified the first time you push. It will set tracking for subsequent pushes to the branch. On the other hand, keeping the -u in the command does no particular harm.
 
 ## Run Actions (automated workflow tests) manually in your personal GitHub repository
 
