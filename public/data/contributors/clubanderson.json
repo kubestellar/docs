@@ -1,10 +1,10 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-06T18:15:46.436Z",
+  "generated_at": "2026-12-06T22:13:12.859Z",
   "total_issues_opened": 4516,
   "total_prs_opened": 9040,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6374900,
+  "total_points": 6374350,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
@@ -65,8 +65,8 @@
         "console-marketplace",
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 202,
+      "open_count": 0,
+      "closed_count": 203,
       "pool_size": 300
     },
     {
@@ -291,6 +291,12 @@
         "url": "https://github.com/kubestellar/docs/pull/7734",
         "repo": "docs",
         "topic_match": "release, v0, branch"
+      },
+      {
+        "title": "fix(ci): run TS unit tests when the checkout-console-pin action changes",
+        "url": "https://github.com/kubestellar/console-marketplace/pull/1152",
+        "repo": "console-marketplace",
+        "topic_match": "checkout, ci, filter"
       },
       {
         "title": "docs(console): add v0.4.0 to the console Recent Changes",
