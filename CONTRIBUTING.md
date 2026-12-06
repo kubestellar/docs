@@ -163,7 +163,9 @@ npm run check:shared-config
 ```
 
 `npm test` runs the same comparison, so a drifted `shared.json` fails the
-Vitest suite even without invoking the check directly.
+Vitest suite even without invoking the check directly. CI also runs the
+standalone `check-shared-config-drift.yml` workflow on the paths that
+affect this contract.
 
 ### For workflow or shell-script changes
 

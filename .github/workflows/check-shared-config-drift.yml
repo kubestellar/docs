@@ -1,0 +1,58 @@
+name: Shared Config Drift Check
+
+# Fails the build when the committed public/config/shared.json no longer
+# matches what the canonical generator (scripts/generate-shared-config.ts)
+# would produce from src/config/versions/ (the single source of truth,
+# kubestellar/docs#7735). The generator runs as prebuild inside the build
+# and silently rewrites the artifact there, so a drifted committed file
+# ships invisibly unless this gate catches it at PR time. The same
+# comparison also runs in the vitest suite (the real-tree describe block
+# in scripts/check-shared-config-drift.test.mjs); this workflow covers
+# PRs that change version data without running the full test suite.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/config/versions/**"
+      - "public/config/shared.json"
+      - "scripts/check-shared-config-drift.mjs"
+      - "scripts/generate-shared-config.ts"
+      - "scripts/generate-shared-config-helpers.ts"
+      - ".github/workflows/check-shared-config-drift.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/config/versions/**"
+      - "public/config/shared.json"
+      - "scripts/check-shared-config-drift.mjs"
+      - "scripts/generate-shared-config.ts"
+      - "scripts/generate-shared-config-helpers.ts"
+      - ".github/workflows/check-shared-config-drift.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-shared-config-drift:
+    name: shared.json matches the canonical generator
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      # The check resolves TS modules (src/config/versions/index.ts) through
+      # tsx, which is a devDependency, so a full npm ci is required.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compare shared.json with the canonical render
+        run: npm run check:shared-config
