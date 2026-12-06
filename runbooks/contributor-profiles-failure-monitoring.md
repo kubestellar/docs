@@ -34,6 +34,26 @@ them.
    "The action has timed out" message despite the job overall reporting
    success.
 
+## Known failure classes
+
+- **Transient GitHub API 5xx mid-walk** (`Failed to fetch <repo>: GitHub
+API 502: ...&page=10X` in the stack trace, `{"message": "Server Error"}`
+  as the body). The step walks ~100 cursor-paginated pages per repo, so a
+  single transient `502`/`503` on any page kills the whole fetch with no
+  partial data. Since [#7755](https://github.com/kubestellar/docs/issues/7755)
+  the walk retries retryable pages (5xx, 429, rate-limit-shaped 403) up to
+  3 attempts each with exponential backoff and `Retry-After` honored, so
+  this class self-heals within the run; if it still fails after 3 attempts,
+  GitHub was down for the whole backoff window and re-running is the fix.
+- **18-minute timeout** (`The action has timed out`, killed by
+  `timeout --kill-after=30s 18m`). The O(n^3) clustering step is capped by
+  `MAX_ISSUES_FOR_CLUSTERING` per contributor, so a timeout usually means
+  the API walk itself is slow (see the class above: retries add up to
+  ~3s per affected page).
+- **Script bug** (a stack trace naming a line in
+  `scripts/generate-contributor-profiles.mjs` or `scripts/lib/*.mjs` with a
+  cause other than a `GitHub API <status>` error).
+
 ## Recovery
 
 - No rollback is required for a failed generation: profile changes from that
@@ -41,3 +61,5 @@ them.
 - Re-run `scripts/generate-contributor-profiles.mjs` locally or via
   `workflow_dispatch` to refresh the stale/missing profile data once the
   underlying cause (timeout, API rate limit, script bug) is understood.
+- For the transient-5xx class specifically, the next scheduled run (every 4
+  hours) is the recovery: nothing is wrong with the script or the data.

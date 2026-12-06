@@ -76,11 +76,43 @@ export async function ghFetch(url, headers) {
   return res.json();
 }
 
+/**
+ * HTTP status codes worth one transparent retry before failing the whole
+ * walk. 5xx are GitHub's transient server errors: a 4-page fetch of 100
+ * issue/PR pages dies at page 101 on a single 502 today (run 47596871367,
+ * #7755) because the caller gets no partial data and no second attempt.
+ * 429/403 are rate-limit shapes whose `Retry-After` header is honored, so
+ * they also recover without operator action. 4xx authentication/scope
+ * errors are NOT retried: no delay makes them succeed.
+ */
+export const RETRYABLE_STATUS = new Set([403, 429, 500, 502, 503, 504]);
+/** Attempts per page (1 try + 2 retries) before surfacing the error. */
+export const REST_PAGE_MAX_ATTEMPTS = 3;
+/** Base delay for the exponential backoff between attempts (ms). */
+export const REST_RETRY_BASE_DELAY_MS = 1000;
+
 /** Follow GitHub's next links, including cursor-based pagination for large datasets. */
-export async function fetchLinkedPages(url, headers, { delayMs = REST_PAGE_DELAY_MS } = {}) {
+export async function fetchLinkedPages(
+  url,
+  headers,
+  { delayMs = REST_PAGE_DELAY_MS, maxAttempts = REST_PAGE_MAX_ATTEMPTS, retryBaseDelayMs = REST_RETRY_BASE_DELAY_MS } = {}
+) {
   const allItems = [];
   while (url) {
-    const res = await fetch(url, { headers });
+    let res;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      res = await fetch(url, { headers });
+      if (res.ok || !RETRYABLE_STATUS.has(res.status)) break;
+      if (attempt === maxAttempts) break;
+      // Honor the server's own Retry-After when present (seconds), else
+      // exponential backoff: base * 2^(attempt-1).
+      const retryAfter = Number(res.headers.get("retry-after"));
+      const waitMs =
+        Number.isFinite(retryAfter) && retryAfter > 0
+          ? retryAfter * 1000
+          : retryBaseDelayMs * 2 ** (attempt - 1);
+      await delay(waitMs);
+    }
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       throw new Error(`GitHub API ${res.status}: ${url}\n${body.slice(0, 200)}`);
