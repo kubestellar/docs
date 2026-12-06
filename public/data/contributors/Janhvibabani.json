@@ -1,6 +1,6 @@
 {
   "login": "Janhvibabani",
-  "generated_at": "2026-12-06T06:19:36.199Z",
+  "generated_at": "2026-12-06T10:14:30.555Z",
   "total_issues_opened": 8,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/114232474?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 16
     },
     {
       "name": "year, footer, copyright",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 16
     },
     {
       "name": "hover, projects, dark",
@@ -93,7 +95,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 16
     },
     {
       "name": "windows, backslashes, normalize",
@@ -107,7 +110,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 16
     }
   ],
   "suggestions": {

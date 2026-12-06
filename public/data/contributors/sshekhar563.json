@@ -1,6 +1,6 @@
 {
   "login": "sshekhar563",
-  "generated_at": "2026-12-06T06:19:36.218Z",
+  "generated_at": "2026-12-06T10:14:30.563Z",
   "total_issues_opened": 4,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/173538652?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 9
     },
     {
       "name": "svg, sanitization, quantumqubitgrid",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 9
     },
     {
       "name": "operation, dashboard, delete",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 9
     },
     {
       "name": "stockdata, portfolio, totalchange",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 9
     },
     {
       "name": "3,698, line, 3,614",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 9
     }
   ],
   "suggestions": {

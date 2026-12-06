@@ -1,6 +1,6 @@
 {
   "login": "Anvesha-Khandelwal",
-  "generated_at": "2026-12-06T06:19:36.214Z",
+  "generated_at": "2026-12-06T10:14:30.561Z",
   "total_issues_opened": 16,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/189449740?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 10
+      "closed_count": 10,
+      "pool_size": 16
     },
     {
       "name": "px, banner, height",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 16
     },
     {
       "name": "toast, corner, right",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 16
     },
     {
       "name": "setup, manifest, sign",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 16
     },
     {
       "name": "item, icon, nav",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 16
     },
     {
       "name": "zoom, option, browser",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 16
     }
   ],
   "suggestions": {

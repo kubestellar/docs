@@ -1,6 +1,6 @@
 {
   "login": "nancysangani",
-  "generated_at": "2026-12-06T06:19:36.187Z",
+  "generated_at": "2026-12-06T10:14:30.550Z",
   "total_issues_opened": 27,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/205338758?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 24
+      "closed_count": 24,
+      "pool_size": 27
     },
     {
       "name": "critical, insights, badge",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 27
     },
     {
       "name": "pod, healthy, diagnosis",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 27
     },
     {
       "name": "ctrl, unicode, u21b5",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 27
     }
   ],
   "suggestions": {

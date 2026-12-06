@@ -1,6 +1,6 @@
 {
   "login": "vibhor-5",
-  "generated_at": "2026-12-06T06:19:36.378Z",
+  "generated_at": "2026-12-06T10:14:30.678Z",
   "total_issues_opened": 0,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/103275045?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 3
     },
     {
       "name": "reject, traversal, path",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 3
     },
     {
       "name": "remaining, confirma, confirm",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 3
     }
   ],
   "suggestions": {

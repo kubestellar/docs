@@ -1,6 +1,6 @@
 {
   "login": "shubhamkumar9199",
-  "generated_at": "2026-12-06T06:19:36.387Z",
+  "generated_at": "2026-12-06T10:14:30.682Z",
   "total_issues_opened": 1,
   "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/177775088?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 3
     },
     {
       "name": "stream, unit, usecardrecommendations",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 3
     }
   ],
   "suggestions": {

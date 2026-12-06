@@ -1,6 +1,6 @@
 {
   "login": "ANAMASGARD",
-  "generated_at": "2026-12-06T06:19:25.792Z",
+  "generated_at": "2026-12-06T10:14:22.836Z",
   "total_issues_opened": 60,
   "total_prs_opened": 75,
   "avatar_url": "https://avatars.githubusercontent.com/u/137998824?v=4",
@@ -66,7 +66,8 @@
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 126
+      "closed_count": 126,
+      "pool_size": 135
     },
     {
       "name": "sse, stellar, optimistic",
@@ -80,7 +81,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 135
     },
     {
       "name": "submenu, width, coordination",
@@ -94,7 +96,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 135
     },
     {
       "name": "vulnerability, high, :/",
@@ -108,7 +111,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 135
     },
     {
       "name": "useasyncdata, triplet, settlement",
@@ -122,7 +126,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 135
     },
     {
       "name": "getuser, listallfeaturerequests, handl",
@@ -136,7 +141,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 135
     },
     {
       "name": "logo, homepage, redirect",
@@ -150,7 +156,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 135
     }
   ],
   "suggestions": {

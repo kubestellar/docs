@@ -1,6 +1,6 @@
 {
   "login": "Shantanu675",
-  "generated_at": "2026-12-06T06:19:36.376Z",
+  "generated_at": "2026-12-06T10:14:30.677Z",
   "total_issues_opened": 1,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/156588003?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 4
     },
     {
       "name": "presentation, homepage, introductory",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 4
     }
   ],
   "suggestions": {

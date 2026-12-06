@@ -1,6 +1,6 @@
 {
   "login": "rudy128",
-  "generated_at": "2026-12-06T06:19:36.216Z",
+  "generated_at": "2026-12-06T10:14:30.562Z",
   "total_issues_opened": 3,
   "total_prs_opened": 7,
   "avatar_url": "https://avatars.githubusercontent.com/u/77375030?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 10
     },
     {
       "name": "light, dark, accordion",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 10
     },
     {
       "name": "language, english, locale",
@@ -93,7 +95,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 10
     },
     {
       "name": "href, legacy, project",
@@ -107,7 +110,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 10
     },
     {
       "name": "route, direct, highlight",
@@ -121,7 +125,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 10
     }
   ],
   "suggestions": {

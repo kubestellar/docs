@@ -1,6 +1,6 @@
 {
   "login": "naman9271",
-  "generated_at": "2026-12-06T06:19:36.364Z",
+  "generated_at": "2026-12-06T10:14:30.671Z",
   "total_issues_opened": 41,
   "total_prs_opened": 71,
   "avatar_url": "https://avatars.githubusercontent.com/u/179296103?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 22
+      "closed_count": 22,
+      "pool_size": 112
     },
     {
       "name": "page, ladder, installation",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 18
+      "closed_count": 18,
+      "pool_size": 112
     },
     {
       "name": "nextra, heading, documentation",
@@ -93,7 +95,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 10
+      "closed_count": 10,
+      "pool_size": 112
     },
     {
       "name": "refactor, componenet, figma",
@@ -107,7 +110,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 10
+      "closed_count": 10,
+      "pool_size": 112
     },
     {
       "name": "thing, clean, useless",
@@ -121,7 +125,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 6
+      "closed_count": 6,
+      "pool_size": 112
     },
     {
       "name": "revert, doc, kubestellar",
@@ -135,7 +140,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 5,
+      "pool_size": 112
     },
     {
       "name": "dropdown, language, navbar",
@@ -149,7 +155,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 5,
+      "pool_size": 112
     },
     {
       "name": "animation, globe, star",
@@ -163,7 +170,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 5,
+      "pool_size": 112
     },
     {
       "name": "section, contact, netlify",
@@ -177,7 +185,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 112
     },
     {
       "name": "light, theme, docnavbar",
@@ -191,7 +200,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 112
     },
     {
       "name": "push, preview, change",
@@ -205,7 +215,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 112
     },
     {
       "name": "greet, prs, issues",
@@ -219,7 +230,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 112
     },
     {
       "name": "readme, irrelevant, kinda",
@@ -233,7 +245,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 112
     },
     {
       "name": "pretty, husky, lint",
@@ -247,7 +260,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 112
     },
     {
       "name": "loader, docsloader, remove",
@@ -261,7 +275,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 112
     },
     {
       "name": "component, codebase, background",
@@ -275,7 +290,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 112
     },
     {
       "name": "io, redirect, kubestellar",
@@ -289,7 +305,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 112
     },
     {
       "name": "changer, banner, overlapping",
@@ -303,7 +320,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 112
     },
     {
       "name": "shouold, overview, doc",
@@ -317,7 +335,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 112
     },
     {
       "name": "galaxy, navbar, marketplace",
@@ -331,7 +350,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 112
     },
     {
       "name": "playground, blog, navigation",
@@ -345,7 +365,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 112
     },
     {
       "name": "kro, jldi, usecases",
@@ -359,7 +380,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 112
     },
     {
       "name": "terminal, hero, experience",
@@ -373,7 +395,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 112
     },
     {
       "name": "owners, add",
@@ -387,7 +410,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 112
     },
     {
       "name": "@vedansh, progress, idea",
@@ -401,7 +425,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 112
     },
     {
       "name": "js, docs, project",
@@ -415,7 +440,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 112
     }
   ],
   "suggestions": {

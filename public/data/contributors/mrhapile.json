@@ -1,6 +1,6 @@
 {
   "login": "mrhapile",
-  "generated_at": "2026-12-06T06:19:08.470Z",
+  "generated_at": "2026-12-06T10:14:09.904Z",
   "total_issues_opened": 556,
   "total_prs_opened": 24,
   "avatar_url": "https://avatars.githubusercontent.com/u/196413886?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 296
+      "closed_count": 296,
+      "pool_size": 300
     },
     {
       "name": "planningmissionid, currentstate, askaiforsuggestions",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "forkfullname, string, split",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "replica, number, readyreplicas",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "pacity, :o, hover",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     }
   ],
   "suggestions": {

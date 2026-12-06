@@ -1,6 +1,6 @@
 {
   "login": "aaradhychinche-alt",
-  "generated_at": "2026-12-06T06:19:15.987Z",
+  "generated_at": "2026-12-06T10:14:15.427Z",
   "total_issues_opened": 525,
   "total_prs_opened": 18,
   "avatar_url": "https://avatars.githubusercontent.com/u/235337173?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 291
+      "closed_count": 291,
+      "pool_size": 300
     },
     {
       "name": "coin, account, balance",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 300
     },
     {
       "name": "hydration, slow, wasm",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 300
     },
     {
       "name": "indexeddb, sessionstorage, clear",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 300
     },
     {
       "name": "artifact, build, tsbuildinfo",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "conflict, inability, duplicate",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "stress, control, framework",
@@ -149,7 +155,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     }
   ],
   "suggestions": {

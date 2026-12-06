@@ -1,6 +1,6 @@
 {
   "login": "onkar717",
-  "generated_at": "2026-12-06T06:19:36.398Z",
+  "generated_at": "2026-12-06T10:14:30.687Z",
   "total_issues_opened": 5,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/144542684?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 13
     },
     {
       "name": "conduct, contact, committee",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 13
     },
     {
       "name": "spelling, orchestration, orchestation",
@@ -93,7 +95,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 13
     },
     {
       "name": "linkdin, point, correct",
@@ -107,7 +110,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 13
     },
     {
       "name": "display, ui, 12.3",
@@ -121,7 +125,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 13
     }
   ],
   "suggestions": {

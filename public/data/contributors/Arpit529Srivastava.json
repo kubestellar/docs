@@ -1,6 +1,6 @@
 {
   "login": "Arpit529Srivastava",
-  "generated_at": "2026-12-06T06:19:33.595Z",
+  "generated_at": "2026-12-06T10:14:28.623Z",
   "total_issues_opened": 156,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/151747267?v=4",
@@ -66,7 +66,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 152
+      "closed_count": 152,
+      "pool_size": 161
     },
     {
       "name": "update, changes, refactored",
@@ -80,7 +81,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 161
     },
     {
       "name": "leaderboard, coin, appear",
@@ -95,7 +97,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 161
     },
     {
       "name": "replicas, w., statefulset",
@@ -109,7 +112,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 161
     },
     {
       "name": "applicationset, gitops, synchronization",
@@ -123,7 +127,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 161
     },
     {
       "name": "markdown, mkdocs, nextra",
@@ -137,7 +142,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 161
     }
   ],
   "suggestions": {

@@ -1,6 +1,6 @@
 {
   "login": "rakshityadav1868",
-  "generated_at": "2026-12-06T06:19:36.375Z",
+  "generated_at": "2026-12-06T10:14:30.676Z",
   "total_issues_opened": 8,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/227184454?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 5,
+      "pool_size": 8
     },
     {
       "name": "compile, a9588f5, b34a5a4ecbe",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 8
     },
     {
       "name": "deployment, bb3d79a, af90",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 8
     },
     {
       "name": "long, cluster, layout",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 8
     }
   ],
   "suggestions": {

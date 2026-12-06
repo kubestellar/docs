@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-06T06:19:34.141Z",
+  "generated_at": "2026-12-06T10:14:29.025Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 50
+      "closed_count": 50,
+      "pool_size": 131
     },
     {
       "name": "quantum, circuit, allowlist",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 36
+      "closed_count": 36,
+      "pool_size": 131
     },
     {
       "name": "@kproche, console, request",
@@ -94,7 +96,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 17
+      "closed_count": 17,
+      "pool_size": 131
     },
     {
       "name": "variable, document, claude",
@@ -108,7 +111,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 131
     },
     {
       "name": "kc, local, cluster",
@@ -122,7 +126,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 131
     },
     {
       "name": "loader2, quantumcontrolpanel, frontend",
@@ -136,7 +141,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 131
     },
     {
       "name": "stellar, stream, sse",
@@ -150,7 +156,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 131
     },
     {
       "name": "reset, deduplication, inflightpromise",
@@ -164,7 +171,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 131
     },
     {
       "name": "dark, gray, item",
@@ -178,7 +186,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 131
     },
     {
       "name": "themes, theme, marketplace",
@@ -192,7 +201,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 131
     },
     {
       "name": "human, assign, assignee",
@@ -206,7 +216,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "invariant, mechanism, greps",
@@ -220,7 +231,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "visual, buildable, stem",
@@ -234,7 +246,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "baseline, nil, safety",
@@ -248,7 +261,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "e2e, unrelated, spec",
@@ -262,7 +276,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "height, alert, banner",
@@ -276,7 +291,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "credentials, ibm, save",
@@ -290,7 +306,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "elision, word, phrase",
@@ -304,7 +321,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "consolidated, kevin, experimental",
@@ -318,7 +336,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "hamburger, narrow, menu",
@@ -332,7 +351,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "reader, website, webserver",
@@ -346,7 +366,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     },
     {
       "name": "preview, notes, fork",
@@ -360,7 +381,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 131
     }
   ],
   "suggestions": {

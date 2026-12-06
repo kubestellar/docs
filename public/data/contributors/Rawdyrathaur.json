@@ -1,6 +1,6 @@
 {
   "login": "Rawdyrathaur",
-  "generated_at": "2026-12-06T06:19:36.380Z",
+  "generated_at": "2026-12-06T10:14:30.679Z",
   "total_issues_opened": 2,
   "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/116822525?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 4
     },
     {
       "name": "mutable, msw, module",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 4
     },
     {
       "name": "popup, settings, dashb",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 4
     },
     {
       "name": "external, badge, investigate",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 4
     }
   ],
   "suggestions": {

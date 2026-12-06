@@ -1,6 +1,6 @@
 {
   "login": "arnavgogia20",
-  "generated_at": "2026-12-06T06:19:27.220Z",
+  "generated_at": "2026-12-06T10:14:23.903Z",
   "total_issues_opened": 162,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/242623817?v=4",
@@ -66,7 +66,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 156
+      "closed_count": 156,
+      "pool_size": 173
     },
     {
       "name": "replace, theme, class",
@@ -80,7 +81,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 173
     },
     {
       "name": "typescript, ignoredeprecations, tsconfig",
@@ -94,7 +96,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 173
     },
     {
       "name": "router, gin, setupdebug",
@@ -108,7 +111,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 173
     },
     {
       "name": "cover, userevent, interaction",
@@ -122,7 +126,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 173
     },
     {
       "name": "permission, pat, creation",
@@ -136,7 +141,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 173
     },
     {
       "name": "compilation, proceed, backend",
@@ -150,7 +156,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 173
     },
     {
       "name": "🚀, survey, banner",
@@ -164,7 +171,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 173
     },
     {
       "name": "clientset, time, tick",
@@ -178,7 +186,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 173
     },
     {
       "name": "touch, minimum, conservatively",
@@ -192,7 +201,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 173
     },
     {
       "name": "handler, remove, ensured",
@@ -206,7 +216,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 173
     },
     {
       "name": "marketplace, documentation, repository",
@@ -220,7 +231,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 173
     },
     {
       "name": "spanish, complete, documentation",
@@ -234,7 +246,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 173
     }
   ],
   "suggestions": {

@@ -1,6 +1,6 @@
 {
   "login": "MAVRICK-1",
-  "generated_at": "2026-12-06T06:19:36.228Z",
+  "generated_at": "2026-12-06T10:14:30.566Z",
   "total_issues_opened": 14,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/146999057?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 17
     },
     {
       "name": "eks, aws, homepage",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 17
     },
     {
       "name": "claude, access, permission",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 17
     },
     {
       "name": "declarative, gitops, restart",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 17
     },
     {
       "name": "compliance, kind, edb7",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 17
     },
     {
       "name": "teleport, tsh, kubeconfig",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 17
     },
     {
       "name": "oauth, 19:16:58, ov23litn",
@@ -149,7 +155,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 17
     },
     {
       "name": "alert, channel, grafana",
@@ -163,7 +170,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 17
     },
     {
       "name": "pop, screen, different",
@@ -177,7 +185,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 17
     },
     {
       "name": "playground, test",
@@ -191,7 +200,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 17
     },
     {
       "name": "prow, config, add",
@@ -205,7 +215,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 17
     }
   ],
   "suggestions": {

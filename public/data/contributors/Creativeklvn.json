@@ -1,6 +1,6 @@
 {
   "login": "Creativeklvn",
-  "generated_at": "2026-12-06T06:19:36.202Z",
+  "generated_at": "2026-12-06T10:14:30.556Z",
   "total_issues_opened": 3,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/216730209?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 11
     },
     {
       "name": "controller, install, change",
@@ -79,7 +80,8 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 11
     },
     {
       "name": "0.3.26, 13.7.8, codex",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 11
     },
     {
       "name": "subheading, casing, kubernetes",
@@ -107,7 +110,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 11
     },
     {
       "name": "page, navigation, installation",
@@ -121,7 +125,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     }
   ],
   "suggestions": {

@@ -1,6 +1,6 @@
 {
   "login": "AdeshDeshmukh",
-  "generated_at": "2026-12-06T06:19:36.001Z",
+  "generated_at": "2026-12-06T10:14:30.421Z",
   "total_issues_opened": 3,
   "total_prs_opened": 31,
   "avatar_url": "https://avatars.githubusercontent.com/u/233792877?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 34
     },
     {
       "name": "toast, i18n, defaultvalue",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 34
     },
     {
       "name": "warn, log, error",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 34
     },
     {
       "name": "handler, mutation, malformed",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 34
     },
     {
       "name": "ssrf, private, isblockedip",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 34
     },
     {
       "name": "picking, pure, untouched",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 34
     },
     {
       "name": "startwatcher, k8sclient, nil",
@@ -149,7 +155,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 34
     },
     {
       "name": "getuser, usercontext, currentgithublogin",
@@ -163,7 +170,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 34
     },
     {
       "name": "replica, getdeploystatus, defaultdemoreplicas",
@@ -177,7 +185,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 34
     },
     {
       "name": "column, flexible, flex",
@@ -191,7 +200,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 34
     }
   ],
   "suggestions": {

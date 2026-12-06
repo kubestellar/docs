@@ -1,6 +1,6 @@
 {
   "login": "DavidDiaz0317",
-  "generated_at": "2026-12-06T06:19:36.210Z",
+  "generated_at": "2026-12-06T10:14:30.560Z",
   "total_issues_opened": 1,
   "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/183157248?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 5,
+      "pool_size": 7
     },
     {
       "name": "collection, storybook, prerequisite",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 7
     }
   ],
   "suggestions": {

@@ -1,6 +1,6 @@
 {
   "login": "btwshivam",
-  "generated_at": "2026-12-06T06:19:36.373Z",
+  "generated_at": "2026-12-06T10:14:30.675Z",
   "total_issues_opened": 5,
   "total_prs_opened": 7,
   "avatar_url": "https://avatars.githubusercontent.com/u/127589548?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 12
     },
     {
       "name": "icon, duplicate, remove",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 12
     },
     {
       "name": "localstorage, theme, themeprovider",
@@ -93,7 +95,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 12
     },
     {
       "name": "redesign, installation, getstartedsection",
@@ -107,7 +110,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 12
     },
     {
       "name": "downside, increse, box",
@@ -121,7 +125,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "hover, background, cases",
@@ -135,7 +140,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     }
   ],
   "suggestions": {

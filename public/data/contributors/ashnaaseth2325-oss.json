@@ -1,6 +1,6 @@
 {
   "login": "ashnaaseth2325-oss",
-  "generated_at": "2026-12-06T06:19:36.189Z",
+  "generated_at": "2026-12-06T10:14:30.551Z",
   "total_issues_opened": 2,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/226311472?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 10
+      "closed_count": 10,
+      "pool_size": 13
     },
     {
       "name": "rollback, revision, history",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 13
     },
     {
       "name": "resources, relate, websocket",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 13
     }
   ],
   "suggestions": {

@@ -1,6 +1,6 @@
 {
   "login": "shivansh-source",
-  "generated_at": "2026-12-06T06:19:35.550Z",
+  "generated_at": "2026-12-06T10:14:30.092Z",
   "total_issues_opened": 77,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/174698756?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 70
+      "closed_count": 70,
+      "pool_size": 80
     },
     {
       "name": "httptest, websocket, server",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 80
     },
     {
       "name": "repository, directory, cmd",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 80
     },
     {
       "name": "response, want, additional",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 80
     },
     {
       "name": "uncordon, cordon, nodeconditions",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 80
     },
     {
       "name": "totalitems, healthycount, unhealthycount",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 80
     },
     {
       "name": "visual, regression, disabled",
@@ -149,7 +155,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 80
     }
   ],
   "suggestions": {

@@ -1,6 +1,6 @@
 {
   "login": "ShaistaAfreen09",
-  "generated_at": "2026-12-06T06:19:36.389Z",
+  "generated_at": "2026-12-06T10:14:30.683Z",
   "total_issues_opened": 3,
   "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/97823364?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 5
     },
     {
       "name": "return, repoowner, reponame",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 5
     },
     {
       "name": "badge, alert, behave",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 5
     },
     {
       "name": "oauth, authentication, mode",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 5
     }
   ],
   "suggestions": {

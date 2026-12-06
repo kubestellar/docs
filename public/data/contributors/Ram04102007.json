@@ -1,6 +1,6 @@
 {
   "login": "Ram04102007",
-  "generated_at": "2026-12-06T06:19:36.169Z",
+  "generated_at": "2026-12-06T10:14:30.538Z",
   "total_issues_opened": 14,
   "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/229876746?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 12
+      "closed_count": 12,
+      "pool_size": 26
     },
     {
       "name": "falsy, dedup, ts",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 7
+      "closed_count": 7,
+      "pool_size": 26
     },
     {
       "name": "prefill, buildcomponentsfromdeployments, deployment",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 26
     },
     {
       "name": "targetclusters, handlediagnose, handlerepair",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 26
     },
     {
       "name": "banner, dismissal, e2e",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 26
     },
     {
       "name": "keys, blank, modal",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 26
     }
   ],
   "suggestions": {

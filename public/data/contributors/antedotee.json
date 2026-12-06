@@ -1,6 +1,6 @@
 {
   "login": "antedotee",
-  "generated_at": "2026-12-06T06:19:36.404Z",
+  "generated_at": "2026-12-06T10:14:30.689Z",
   "total_issues_opened": 4,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/151192805?v=4",
@@ -66,7 +66,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 5
     },
     {
       "name": "readme, image, sure",
@@ -80,7 +81,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 5
     }
   ],
   "suggestions": {

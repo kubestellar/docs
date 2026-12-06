@@ -1,6 +1,6 @@
 {
   "login": "AAdIprog",
-  "generated_at": "2026-12-06T06:19:35.638Z",
+  "generated_at": "2026-12-06T10:14:30.152Z",
   "total_issues_opened": 58,
   "total_prs_opened": 9,
   "avatar_url": "https://avatars.githubusercontent.com/u/213815089?v=4",
@@ -67,7 +67,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 45
+      "closed_count": 45,
+      "pool_size": 67
     },
     {
       "name": "translation, externalize, italian",
@@ -82,7 +83,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 67
     },
     {
       "name": "attacker, traversal, imagetag",
@@ -96,7 +98,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 67
     },
     {
       "name": "e2e, machine, a106d9a3",
@@ -110,7 +113,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "stress, abd427ac, f3c1",
@@ -124,7 +128,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "aeaeef9, d77f, abcb",
@@ -138,7 +143,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "limit, burnout, f90c72d6",
@@ -152,7 +158,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "bulk, historical, sqlite",
@@ -166,7 +173,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "monolithic, filter, c00bdc",
@@ -180,7 +188,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "calendar, reservation, a57e",
@@ -194,7 +203,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "usestableeffect, c92b14c12d69, sever",
@@ -208,7 +218,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "download, e2c94e19, f744cb448d18",
@@ -222,7 +233,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "unrelated, dcb5, a1e8",
@@ -236,7 +248,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "thread, f841, f165d737c73e",
@@ -250,7 +263,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "dec8, d5d5, c1a395b",
@@ -264,7 +278,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "subscribepolling, refetch, pollingmanager",
@@ -278,7 +293,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "handleagentmessage, issidebaropen, activemissionid",
@@ -292,7 +308,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "filteritems, useglobalfilters, filter",
@@ -306,7 +323,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "d3c5b, a7d0, b389",
@@ -320,7 +338,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     },
     {
       "name": "filter, region, field",
@@ -334,7 +353,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 67
     }
   ],
   "suggestions": {

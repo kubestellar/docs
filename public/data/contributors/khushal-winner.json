@@ -1,6 +1,6 @@
 {
   "login": "khushal-winner",
-  "generated_at": "2026-12-06T06:19:35.072Z",
+  "generated_at": "2026-12-06T10:14:29.733Z",
   "total_issues_opened": 29,
   "total_prs_opened": 43,
   "avatar_url": "https://avatars.githubusercontent.com/u/175409209?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 41
+      "closed_count": 41,
+      "pool_size": 72
     },
     {
       "name": "error, visible, handle",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 72
     },
     {
       "name": "utilization, gpu, threshold",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 5,
+      "pool_size": 72
     },
     {
       "name": "embed, frame, iframe",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 72
     },
     {
       "name": "init, container, resource",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 72
     },
     {
       "name": "sanitize, instance, reactmarkdown",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 72
     },
     {
       "name": "audit, logging, attempt",
@@ -149,7 +155,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 72
     },
     {
       "name": "automount, serviceaccount, yaml",
@@ -163,7 +170,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 72
     },
     {
       "name": "enum, integer, tls",
@@ -177,7 +185,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 72
     },
     {
       "name": "kubectl, validate, context",
@@ -191,7 +200,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 72
     },
     {
       "name": "timeout, rbacrequesttimeout, rbac",
@@ -205,7 +215,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 72
     },
     {
       "name": "tsx, optional, errorboundary",
@@ -219,7 +230,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 72
     },
     {
       "name": "image, default, pull",
@@ -233,7 +245,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 72
     },
     {
       "name": "email, accept, validation",
@@ -247,7 +260,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 72
     },
     {
       "name": "csrf, protection, duplication",
@@ -261,7 +275,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 72
     },
     {
       "name": "exponential, backoff, reconnect",
@@ -275,7 +290,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 72
     }
   ],
   "suggestions": {

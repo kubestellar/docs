@@ -1,6 +1,6 @@
 {
   "login": "castrojo",
-  "generated_at": "2026-12-06T06:19:36.450Z",
+  "generated_at": "2026-12-06T10:14:30.706Z",
   "total_issues_opened": 3,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/1264109?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 3
     }
   ],
   "suggestions": {

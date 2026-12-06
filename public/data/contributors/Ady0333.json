@@ -1,6 +1,6 @@
 {
   "login": "Ady0333",
-  "generated_at": "2026-12-06T06:19:36.366Z",
+  "generated_at": "2026-12-06T10:14:30.672Z",
   "total_issues_opened": 7,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/219995563?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 8
     },
     {
       "name": "validation, nightly, grep",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 8
     },
     {
       "name": "path, outcome, verification",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 8
     }
   ],
   "suggestions": {

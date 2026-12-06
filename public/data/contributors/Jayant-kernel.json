@@ -1,6 +1,6 @@
 {
   "login": "Jayant-kernel",
-  "generated_at": "2026-12-06T06:19:36.191Z",
+  "generated_at": "2026-12-06T10:14:30.552Z",
   "total_issues_opened": 0,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/212013719?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 11
     },
     {
       "name": "provider, cover, available",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 11
     },
     {
       "name": "verification, cancel, post",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     },
     {
       "name": "mobile, stabilize, webkit",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     },
     {
       "name": "cooldown, constant, timing",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     },
     {
       "name": "sla, triage, doc",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     },
     {
       "name": "schema, kb, validation",
@@ -149,7 +155,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     },
     {
       "name": "marketplace, readme, doc",
@@ -163,7 +170,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     }
   ],
   "suggestions": {

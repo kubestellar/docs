@@ -1,6 +1,6 @@
 {
   "login": "AresPhoenix345",
-  "generated_at": "2026-12-06T06:19:36.223Z",
+  "generated_at": "2026-12-06T10:14:30.564Z",
   "total_issues_opened": 2,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/229183175?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 6
     },
     {
       "name": "wantmultiwecreportedstate, senario, example",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 6
     },
     {
       "name": "url, deprecate, canonical",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     }
   ],
   "suggestions": {

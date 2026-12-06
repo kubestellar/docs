@@ -1,6 +1,6 @@
 {
   "login": "oksaumya",
-  "generated_at": "2026-12-06T06:19:35.989Z",
+  "generated_at": "2026-12-06T10:14:30.413Z",
   "total_issues_opened": 94,
   "total_prs_opened": 28,
   "avatar_url": "https://avatars.githubusercontent.com/u/173081204?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 31
+      "closed_count": 31,
+      "pool_size": 122
     },
     {
       "name": "e2e, spec, unconditionally",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 15
+      "closed_count": 15,
+      "pool_size": 122
     },
     {
       "name": "section, hero, head",
@@ -93,7 +95,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 15
+      "closed_count": 15,
+      "pool_size": 122
     },
     {
       "name": "translation, audit, tasks",
@@ -107,7 +110,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 10
+      "closed_count": 10,
+      "pool_size": 122
     },
     {
       "name": "mts, netlify, blob",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 122
     },
     {
       "name": "projects, products, a2a",
@@ -135,7 +140,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 122
     },
     {
       "name": "dropdown, navbar, click",
@@ -150,7 +156,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 5,
+      "pool_size": 122
     },
     {
       "name": "okay, response, docsnavbar",
@@ -164,7 +171,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 122
     },
     {
       "name": "figma, refactor, design",
@@ -178,7 +186,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 122
     },
     {
       "name": "unguarded, int, assertion",
@@ -192,7 +201,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 122
     },
     {
       "name": "usenightlye2edata, effectiveisloading, isdemofallback",
@@ -206,7 +216,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 122
     },
     {
       "name": "hydration, href, relatedprojects",
@@ -220,7 +231,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 122
     },
     {
       "name": "icon, edit, hover",
@@ -234,7 +246,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 122
     },
     {
       "name": "lading, page, remove",
@@ -248,7 +261,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 122
     },
     {
       "name": "mvi, partners, capital",
@@ -262,7 +276,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 122
     },
     {
       "name": "ladder, contribution, activity",
@@ -276,7 +291,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 122
     },
     {
       "name": "readme, update, fix",
@@ -290,7 +306,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 122
     },
     {
       "name": "access, k8s, demo",
@@ -304,7 +321,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 122
     },
     {
       "name": "visual, regression, commit",
@@ -318,7 +336,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 122
     },
     {
       "name": "learn, clickable, style",
@@ -332,7 +351,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 122
     },
     {
       "name": "device, responsive, fully",
@@ -346,7 +366,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 122
     },
     {
       "name": "star, fork, connect",
@@ -360,7 +381,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 122
     },
     {
       "name": "lfx, cloud, project",
@@ -374,7 +396,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 122
     },
     {
       "name": "old, doc, content",
@@ -388,7 +411,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 122
     },
     {
       "name": "scratch, repository, initialize",
@@ -402,7 +426,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 122
     }
   ],
   "suggestions": {

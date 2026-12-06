@@ -1,6 +1,6 @@
 {
   "login": "Lakshya-2440",
-  "generated_at": "2026-12-06T06:19:36.381Z",
+  "generated_at": "2026-12-06T10:14:30.679Z",
   "total_issues_opened": 2,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/98229279?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 6
     },
     {
       "name": "usemulticlusterinsights, refresh, state",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 6
     },
     {
       "name": "confirmation, native, theme",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     },
     {
       "name": "card, development, guide",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     }
   ],
   "suggestions": {

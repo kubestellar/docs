@@ -1,6 +1,6 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-06T06:19:31.331Z",
+  "generated_at": "2026-12-06T10:14:26.920Z",
   "total_issues_opened": 0,
   "total_prs_opened": 101,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
@@ -68,7 +68,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 66
+      "closed_count": 66,
+      "pool_size": 101
     },
     {
       "name": "frontend, configuration, dependency",
@@ -83,7 +84,8 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 101
     },
     {
       "name": "mock, flagging, button",
@@ -97,7 +99,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 101
     },
     {
       "name": "highlight, takeaway, crd",
@@ -111,7 +114,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 101
     },
     {
       "name": "positive, false, heuristic",
@@ -125,7 +129,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 101
     },
     {
       "name": "i18next, lucide, jsdom",
@@ -139,7 +144,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 101
     },
     {
       "name": "cluster, gitops, usegitops",
@@ -153,7 +159,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 101
     },
     {
       "name": "leaf, import, barrel",
@@ -167,7 +174,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 101
     },
     {
       "name": "profile, time, discard",
@@ -181,7 +189,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "refresh, standardize, update",
@@ -195,7 +204,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "idle, upload, notifier",
@@ -209,7 +219,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "picomatch, sucrase, vulnerable",
@@ -223,7 +234,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "scan, xm, datum",
@@ -237,7 +249,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "rain, scene, storm",
@@ -251,7 +264,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "ancestry, sibling, reported",
@@ -265,7 +279,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "notification, failure, successful",
@@ -279,7 +294,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "shellcheck, actionlint, script",
@@ -293,7 +309,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "crash, unhashable, registry",
@@ -307,7 +324,8 @@
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "production, boundary, live",
@@ -321,7 +339,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "allowlist, hygiene, root",
@@ -335,7 +354,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "spacing, pixel, px",
@@ -349,7 +369,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "dry, executor, case",
@@ -363,7 +384,8 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "magic, comply, compliancefooter",
@@ -377,7 +399,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "eventstimeline, game, fallb",
@@ -391,7 +414,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "pat, quota, exhaust",
@@ -405,7 +429,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "generation, skip, administrator",
@@ -419,7 +444,8 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     },
     {
       "name": "v0, aw, compiler",
@@ -433,7 +459,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 101
     }
   ],
   "suggestions": {

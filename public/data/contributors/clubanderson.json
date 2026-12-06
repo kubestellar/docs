@@ -1,15 +1,15 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-06T06:18:45.738Z",
+  "generated_at": "2026-12-06T10:13:52.528Z",
   "total_issues_opened": 4516,
   "total_prs_opened": 9040,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6374400,
+  "total_points": 6374900,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 43.1,
+    "avg_per_week": 43,
     "avg_per_day": 28.32,
     "by_day_of_week": [
       1438,
@@ -66,7 +66,8 @@
         "console"
       ],
       "open_count": 1,
-      "closed_count": 202
+      "closed_count": 202,
+      "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
@@ -80,7 +81,8 @@
         "console-kb"
       ],
       "open_count": 2,
-      "closed_count": 33
+      "closed_count": 33,
+      "pool_size": 300
     },
     {
       "name": "release, v0, branch",
@@ -93,8 +95,9 @@
       "repos": [
         "docs"
       ],
-      "open_count": 1,
-      "closed_count": 18
+      "open_count": 0,
+      "closed_count": 19,
+      "pool_size": 300
     },
     {
       "name": "generation, platform, report",
@@ -109,7 +112,8 @@
         "console-kb"
       ],
       "open_count": 1,
-      "closed_count": 14
+      "closed_count": 14,
+      "pool_size": 300
     },
     {
       "name": "hivecommons, hive, v6",
@@ -123,7 +127,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 9
+      "closed_count": 9,
+      "pool_size": 300
     },
     {
       "name": "checkout, ci, filter",
@@ -139,7 +144,8 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 5,
+      "pool_size": 300
     },
     {
       "name": "live, synthetic, red",
@@ -153,7 +159,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 300
     },
     {
       "name": "gh, aw, compiler",
@@ -167,7 +174,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 300
     },
     {
       "name": "jscpd, baseline, ratchet",
@@ -182,7 +190,8 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 300
     },
     {
       "name": "ladder, governance, contributor",
@@ -196,7 +205,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "sc2129, tide, grouped",
@@ -210,7 +220,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "sitemap, sampler, dominate",
@@ -224,7 +235,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "monitor, resul, put",
@@ -238,7 +250,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "deny, probe, checker",
@@ -252,7 +265,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "trust, alpine, can",
@@ -266,7 +280,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     }
   ],
   "suggestions": {
@@ -390,7 +405,7 @@
       "feature_issues": 0,
       "other_issues": 191,
       "prs_opened": 645,
-      "prs_merged": 597
+      "prs_merged": 598
     },
     {
       "repo": "console-marketplace",

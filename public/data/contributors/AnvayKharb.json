@@ -1,6 +1,6 @@
 {
   "login": "AnvayKharb",
-  "generated_at": "2026-12-06T06:19:36.411Z",
+  "generated_at": "2026-12-06T10:14:30.692Z",
   "total_issues_opened": 1,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/185811796?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 5
     },
     {
       "name": "readme, fix, issue",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 5
     },
     {
       "name": "ladder, height, contribution",
@@ -93,7 +95,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 5
     },
     {
       "name": "nextra, config, theme",
@@ -107,7 +110,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 5
     }
   ],
   "suggestions": {

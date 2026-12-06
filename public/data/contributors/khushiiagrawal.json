@@ -1,6 +1,6 @@
 {
   "login": "khushiiagrawal",
-  "generated_at": "2026-12-06T06:19:31.055Z",
+  "generated_at": "2026-12-06T10:14:26.714Z",
   "total_issues_opened": 157,
   "total_prs_opened": 13,
   "avatar_url": "https://avatars.githubusercontent.com/u/149886195?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 144
+      "closed_count": 144,
+      "pool_size": 170
     },
     {
       "name": "dropdown, navbar, listener",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 170
     },
     {
       "name": "heading, highlight, active",
@@ -94,7 +96,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 170
     },
     {
       "name": "deprecate, modern, mdn",
@@ -109,7 +112,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 170
     },
     {
       "name": "form, subscribe, newsletter",
@@ -123,7 +127,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 170
     },
     {
       "name": "policy, footer, terms",
@@ -137,7 +142,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 170
     },
     {
       "name": "partial, threshold, aggregator",
@@ -151,7 +157,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 170
     },
     {
       "name": "el, offsetwidth, collapsedwidth",
@@ -165,7 +172,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 170
     },
     {
       "name": "disconnectvcluster, vcluster, disconnect",
@@ -179,7 +187,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 170
     },
     {
       "name": "comment, lingering, regexes",
@@ -193,7 +202,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 170
     },
     {
       "name": "figure, caption, italic",
@@ -207,7 +217,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 170
     },
     {
       "name": "light, banner, mode",
@@ -221,7 +232,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 170
     },
     {
       "name": "traditional, chinese, locale",
@@ -235,7 +247,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 170
     },
     {
       "name": "mobile, tablet, responsive",
@@ -249,7 +262,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 170
     }
   ],
   "suggestions": {

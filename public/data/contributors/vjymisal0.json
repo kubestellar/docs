@@ -1,6 +1,6 @@
 {
   "login": "vjymisal0",
-  "generated_at": "2026-12-06T06:19:36.195Z",
+  "generated_at": "2026-12-06T10:14:30.554Z",
   "total_issues_opened": 1,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/97379957?v=4",
@@ -9,7 +9,7 @@
   "level_rank": 4,
   "rank": 36,
   "cadence": {
-    "avg_per_week": 0.3,
+    "avg_per_week": 0.2,
     "avg_per_day": 0.15,
     "by_day_of_week": [
       2,
@@ -66,7 +66,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 12
     },
     {
       "name": "logoutcleanup, branch, token",
@@ -80,7 +81,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 12
     },
     {
       "name": "updater, seam, ar",
@@ -94,7 +96,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "typecheck, yml, observability",
@@ -108,7 +111,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "font, heme, weight",
@@ -122,7 +126,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "usedashboardcards, warn, safejsonparse",
@@ -136,7 +141,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "vitest, concurrency, self",
@@ -150,7 +156,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "adr, knowledge, hive",
@@ -164,7 +171,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "shard, artifact, artificia",
@@ -178,7 +186,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     }
   ],
   "suggestions": {

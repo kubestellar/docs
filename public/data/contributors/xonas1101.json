@@ -1,6 +1,6 @@
 {
   "login": "xonas1101",
-  "generated_at": "2026-12-06T06:18:52.873Z",
+  "generated_at": "2026-12-06T10:13:58.001Z",
   "total_issues_opened": 723,
   "total_prs_opened": 33,
   "avatar_url": "https://avatars.githubusercontent.com/u/81941842?v=4",
@@ -66,7 +66,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 290
+      "closed_count": 290,
+      "pool_size": 300
     },
     {
       "name": "migration, sqlite, v13",
@@ -80,7 +81,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 300
     },
     {
       "name": "card, development, guide",
@@ -94,7 +96,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "ux, folder, result",
@@ -108,7 +111,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "tailwind, class, bbaf",
@@ -122,7 +126,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "generatedat, prediction, model",
@@ -136,7 +141,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "registeremailnotifier, port, smtp",
@@ -150,7 +156,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "pagerdutyroutingkey, opsgenieapikey, ce69f56dbd66",
@@ -164,7 +171,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "wscat, websocat, c12ac",
@@ -178,7 +186,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     }
   ],
   "suggestions": {

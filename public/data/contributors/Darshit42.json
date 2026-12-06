@@ -1,6 +1,6 @@
 {
   "login": "Darshit42",
-  "generated_at": "2026-12-06T06:19:36.100Z",
+  "generated_at": "2026-12-06T10:14:30.491Z",
   "total_issues_opened": 27,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/166272518?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 21
+      "closed_count": 21,
+      "pool_size": 38
     },
     {
       "name": "card, development, guide",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 38
     },
     {
       "name": "preview, stat, block",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 38
     },
     {
       "name": "invader, game, invaders",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 38
     },
     {
       "name": "paperclip, mic, button",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 38
     },
     {
       "name": "contract, federation, missing",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 38
     },
     {
       "name": "infinite, useallopenshiftusers, useallk8sserviceaccounts",
@@ -149,7 +155,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 38
     },
     {
       "name": "runbook, idempotent, helm",
@@ -163,7 +170,8 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 38
     },
     {
       "name": "unstoppable, flickering, custom",
@@ -177,7 +185,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 38
     },
     {
       "name": "groq, support, supported",
@@ -191,7 +200,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 38
     },
     {
       "name": "poc, grader, opti",
@@ -205,7 +215,8 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 38
     }
   ],
   "suggestions": {

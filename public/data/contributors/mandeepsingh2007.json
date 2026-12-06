@@ -1,6 +1,6 @@
 {
   "login": "mandeepsingh2007",
-  "generated_at": "2026-12-06T06:19:36.383Z",
+  "generated_at": "2026-12-06T10:14:30.680Z",
   "total_issues_opened": 6,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/177451296?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 6
     },
     {
       "name": "label, accessible, control",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     },
     {
       "name": "agents, count, ai",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     }
   ],
   "suggestions": {

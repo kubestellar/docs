@@ -1,6 +1,6 @@
 {
   "login": "anusha19murthy",
-  "generated_at": "2026-12-06T06:19:36.193Z",
+  "generated_at": "2026-12-06T10:14:30.553Z",
   "total_issues_opened": 2,
   "total_prs_opened": 9,
   "avatar_url": "https://avatars.githubusercontent.com/u/76055754?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 5,
+      "pool_size": 11
     },
     {
       "name": "unregister, unbuffered, broadcastall",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     },
     {
       "name": "calldeploytool, rbac, guard",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     },
     {
       "name": "double, fds, race",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     },
     {
       "name": "deadline, sse, 60s",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     },
     {
       "name": "insert, repo, persist",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     },
     {
       "name": "kill, afterfunc, process",
@@ -149,7 +155,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 11
     }
   ],
   "suggestions": {

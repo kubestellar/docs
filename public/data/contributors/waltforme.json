@@ -1,6 +1,6 @@
 {
   "login": "waltforme",
-  "generated_at": "2026-12-06T06:19:36.442Z",
+  "generated_at": "2026-12-06T10:14:30.703Z",
   "total_issues_opened": 6,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/8633434?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 7
     },
     {
       "name": "orchestrate, entry, deserve",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 7
     },
     {
       "name": "statement, workload, unclear",
@@ -93,7 +95,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 7
     },
     {
       "name": "mouse, cursor, home",
@@ -107,7 +110,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 7
     }
   ],
   "suggestions": {

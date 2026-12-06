@@ -1,6 +1,6 @@
 {
   "login": "senutpal",
-  "generated_at": "2026-12-06T06:19:36.145Z",
+  "generated_at": "2026-12-06T10:14:30.523Z",
   "total_issues_opened": 50,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/168703537?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 31
+      "closed_count": 31,
+      "pool_size": 55
     },
     {
       "name": "localstorage, array, shape",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 13
+      "closed_count": 13,
+      "pool_size": 55
     },
     {
       "name": "radix, parseint, useref",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 55
     },
     {
       "name": "slider, segmented, button",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 55
     },
     {
       "name": "setwritedeadline, c., err",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 55
     },
     {
       "name": "record, hardcoded, mvp",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 55
     },
     {
       "name": "literal, numeric, interval",
@@ -149,7 +155,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 55
     },
     {
       "name": "cm, agentconfig, apikey",
@@ -163,7 +170,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 55
     },
     {
       "name": "ipv6, rfc, range",
@@ -177,7 +185,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 55
     },
     {
       "name": "corrupt, sm, setting",
@@ -191,7 +200,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 55
     },
     {
       "name": "uniqueid, render, ids",
@@ -205,7 +215,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 55
     },
     {
       "name": "login, oauth, flow",
@@ -219,7 +230,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 55
     }
   ],
   "suggestions": {

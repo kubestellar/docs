@@ -1,6 +1,6 @@
 {
   "login": "ParthKshirsagar7",
-  "generated_at": "2026-12-06T06:19:36.386Z",
+  "generated_at": "2026-12-06T10:14:30.682Z",
   "total_issues_opened": 1,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/149901357?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 4
     },
     {
       "name": "end, documentation, management",
@@ -79,7 +80,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 4
     }
   ],
   "suggestions": {

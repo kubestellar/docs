@@ -1,6 +1,6 @@
 {
   "login": "Pranjal6955",
-  "generated_at": "2026-12-06T06:19:25.173Z",
+  "generated_at": "2026-12-06T10:14:22.368Z",
   "total_issues_opened": 127,
   "total_prs_opened": 61,
   "avatar_url": "https://avatars.githubusercontent.com/u/181936109?v=4",
@@ -67,7 +67,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 150
+      "closed_count": 150,
+      "pool_size": 188
     },
     {
       "name": "nextra, screencast, webm",
@@ -81,7 +82,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 6
+      "closed_count": 6,
+      "pool_size": 188
     },
     {
       "name": "section, contact, logo",
@@ -95,7 +97,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 5
+      "closed_count": 5,
+      "pool_size": 188
     },
     {
       "name": "rank, badges, contributor",
@@ -109,7 +112,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 188
     },
     {
       "name": "program, img, screenshots",
@@ -123,7 +127,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 188
     },
     {
       "name": "markdown, bracket, llm",
@@ -137,7 +142,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 188
     },
     {
       "name": "e2e, nightly, d28bc",
@@ -151,7 +157,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "studio, preview, right",
@@ -165,7 +172,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "upload, video, screenshots",
@@ -179,7 +187,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "websockets, token, websocket",
@@ -193,7 +202,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "permanently, blackouts, reconnections",
@@ -207,7 +217,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "prediction, forcefully, invariably",
@@ -221,7 +232,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "contract, rest, suit",
@@ -235,7 +247,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "csrf, defense, clever",
@@ -249,7 +262,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "record, github, shape",
@@ -263,7 +277,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "jaeger, trace, implement",
@@ -277,7 +292,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "uncancelable, hazard, activechatctxs",
@@ -291,7 +307,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "chunk, persistence, bottleneck",
@@ -305,7 +322,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "shock, vulnerability, bill",
@@ -319,7 +337,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "transaction, subsequ, method",
@@ -333,7 +352,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "unified, thanos, development",
@@ -347,7 +367,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "cancel, acknowledgment, confirmation",
@@ -361,7 +382,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "namespaces, filter, excessive",
@@ -375,7 +397,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "enrichment, field, enrichments",
@@ -389,7 +412,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     },
     {
       "name": "openrouter, llama, variety",
@@ -403,7 +427,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 188
     }
   ],
   "suggestions": {

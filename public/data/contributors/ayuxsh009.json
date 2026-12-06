@@ -1,6 +1,6 @@
 {
   "login": "ayuxsh009",
-  "generated_at": "2026-12-06T06:19:36.011Z",
+  "generated_at": "2026-12-06T10:14:30.427Z",
   "total_issues_opened": 5,
   "total_prs_opened": 26,
   "avatar_url": "https://avatars.githubusercontent.com/u/149216976?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 26
+      "closed_count": 26,
+      "pool_size": 31
     },
     {
       "name": "quantum, function, global",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 31
     },
     {
       "name": "bubble, attention, toast",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 31
     },
     {
       "name": "submenu, expand, reopen",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 31
     },
     {
       "name": "dialog, timer, close",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 31
     }
   ],
   "suggestions": {

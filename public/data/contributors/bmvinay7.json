@@ -1,6 +1,6 @@
 {
   "login": "bmvinay7",
-  "generated_at": "2026-12-06T06:19:36.152Z",
+  "generated_at": "2026-12-06T10:14:30.527Z",
   "total_issues_opened": 9,
   "total_prs_opened": 17,
   "avatar_url": "https://avatars.githubusercontent.com/u/171116665?v=4",
@@ -66,7 +66,8 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 17
+      "closed_count": 17,
+      "pool_size": 26
     },
     {
       "name": "missions, truncated, panel",
@@ -80,7 +81,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 3
+      "closed_count": 3,
+      "pool_size": 26
     },
     {
       "name": "runbooks, kubeadm, runbook",
@@ -94,7 +96,8 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 26
     },
     {
       "name": "track, slider, thumb",
@@ -108,7 +111,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 26
     },
     {
       "name": "embed, c222ced, f75c",
@@ -122,7 +126,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 26
     },
     {
       "name": "prompt, reappear, yes",
@@ -136,7 +141,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 26
     }
   ],
   "suggestions": {

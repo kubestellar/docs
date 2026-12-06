@@ -1,6 +1,6 @@
 {
   "login": "Abhishek-Punhani",
-  "generated_at": "2026-12-06T06:19:32.479Z",
+  "generated_at": "2026-12-06T10:14:27.798Z",
   "total_issues_opened": 150,
   "total_prs_opened": 10,
   "avatar_url": "https://avatars.githubusercontent.com/u/137152932?v=4",
@@ -66,7 +66,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 157
+      "closed_count": 157,
+      "pool_size": 160
     },
     {
       "name": "kubeconfig, helm, template",
@@ -80,7 +81,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 160
     },
     {
       "name": "drilldownvie, stack, exports",
@@ -94,7 +96,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 160
     },
     {
       "name": "french, translation, githubcreateissue",
@@ -108,7 +111,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 160
     }
   ],
   "suggestions": {

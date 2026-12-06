@@ -1,6 +1,6 @@
 {
   "login": "Ap-0007",
-  "generated_at": "2026-12-06T06:19:36.372Z",
+  "generated_at": "2026-12-06T10:14:30.675Z",
   "total_issues_opened": 0,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/200978133?v=4",
@@ -65,7 +65,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 4
     }
   ],
   "suggestions": {

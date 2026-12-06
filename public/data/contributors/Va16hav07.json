@@ -1,6 +1,6 @@
 {
   "login": "Va16hav07",
-  "generated_at": "2026-12-06T06:19:36.385Z",
+  "generated_at": "2026-12-06T10:14:30.681Z",
   "total_issues_opened": 6,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/174449060?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     },
     {
       "name": "submission, return, untriaged",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     },
     {
       "name": "cluster, iterate, concurrency",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     },
     {
       "name": "orbit, magic, history",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     },
     {
       "name": "limit, endpoint, repe",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     },
     {
       "name": "scheduler, corruption, orbithandler",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 6
     }
   ],
   "suggestions": {

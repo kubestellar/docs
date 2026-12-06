@@ -1,6 +1,6 @@
 {
   "login": "mendezr",
-  "generated_at": "2026-12-06T06:19:36.172Z",
+  "generated_at": "2026-12-06T10:14:30.540Z",
   "total_issues_opened": 0,
   "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/18744521?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 4
+      "closed_count": 4,
+      "pool_size": 12
     },
     {
       "name": "swatch, theme, legend",
@@ -79,7 +80,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "menu, priority, focus",
@@ -93,7 +95,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "fixture, scan, exclusion",
@@ -107,7 +110,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "copy, label, drill",
@@ -121,7 +125,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "bounded, transient, 429/503",
@@ -135,7 +140,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "refresh, scann, invert",
@@ -149,7 +155,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "reclaim, image, rollback",
@@ -163,7 +170,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     },
     {
       "name": "hive, hivecommons, dispatch",
@@ -177,7 +185,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 12
     }
   ],
   "suggestions": {

@@ -1,6 +1,6 @@
 {
   "login": "ghanshyam2005singh",
-  "generated_at": "2026-12-06T06:19:34.970Z",
+  "generated_at": "2026-12-06T10:14:29.661Z",
   "total_issues_opened": 146,
   "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/56252619?v=4",
@@ -66,7 +66,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 144
+      "closed_count": 144,
+      "pool_size": 148
     },
     {
       "name": "scroll, button, collapse",
@@ -80,7 +81,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 148
     },
     {
       "name": "gcp, guide, deployment",
@@ -94,7 +96,8 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2
+      "closed_count": 2,
+      "pool_size": 148
     }
   ],
   "suggestions": {

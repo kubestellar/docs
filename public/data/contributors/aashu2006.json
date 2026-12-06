@@ -1,6 +1,6 @@
 {
   "login": "aashu2006",
-  "generated_at": "2026-12-06T06:18:59.969Z",
+  "generated_at": "2026-12-06T10:14:03.434Z",
   "total_issues_opened": 594,
   "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/170659176?v=4",
@@ -65,7 +65,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 287
+      "closed_count": 287,
+      "pool_size": 300
     },
     {
       "name": "activate, marketplace, monitoring",
@@ -80,7 +81,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 8
+      "closed_count": 8,
+      "pool_size": 300
     },
     {
       "name": "kill, unrelated, pid",
@@ -94,7 +96,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "tarball, download, path",
@@ -108,7 +111,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "busybox, alpine, sh",
@@ -122,7 +126,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "slice, modification, back",
@@ -136,7 +141,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     },
     {
       "name": "drain, pool, connection",
@@ -150,7 +156,8 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 1
+      "closed_count": 1,
+      "pool_size": 300
     }
   ],
   "suggestions": {
