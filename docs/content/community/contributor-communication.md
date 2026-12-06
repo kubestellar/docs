@@ -75,7 +75,7 @@ This doesn't reflect on the quality of your work. We'd love to have you contribu
 - [link to good first issues]
 - [link to help wanted issues]
 
-Feel free to ask in CNCF Slack #kubestellar if you'd like guidance on where to start next.
+Feel free to ask in CNCF Slack #kubestellar-dev if you'd like guidance on where to start next.
 ```
 
 ### PR Merged — Celebration
@@ -85,7 +85,7 @@ Feel free to ask in CNCF Slack #kubestellar if you'd like guidance on where to s
 
 Here's how to stay involved:
 - **Star** the repo if you haven't already ⭐
-- **Join CNCF Slack** [#kubestellar](https://cloud-native.slack.com/archives/C058SUSL5AA) for community discussions
+- **Join CNCF Slack** [#kubestellar-dev](https://cloud-native.slack.com/archives/C097094RZ3M) for community discussions
 - **Check [good first issues](https://github.com/kubestellar/kubestellar/labels/good%20first%20issue)** for your next contribution
 - **Add your org to [ADOPTERS.md](https://github.com/kubestellar/kubestellar/blob/main/ADOPTERS.md)** if you're using KubeStellar
 

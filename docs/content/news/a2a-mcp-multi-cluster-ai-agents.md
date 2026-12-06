@@ -71,7 +71,7 @@ Then add it to your MCP client configuration. Full docs at [kubestellar.io/docs/
 - **Policy-driven agent placement**: KubeStellar's placement engine extended to route agent tasks
 - **Integration guides**: LangChain, CrewAI, AutoGen, and Semantic Kernel
 
-If you're building multi-cluster AI infrastructure, we'd love to hear from you. Open a discussion at [github.com/kubestellar/a2a](https://github.com/kubestellar/a2a) or join [#kubestellar-dev](https://kubernetes.slack.com/archives/C058SUSL5AA) on the Kubernetes Slack.
+If you're building multi-cluster AI infrastructure, we'd love to hear from you. Open a discussion at [github.com/kubestellar/a2a](https://github.com/kubestellar/a2a) or join [#kubestellar-dev](https://cloud-native.slack.com/archives/C097094RZ3M) in the [CNCF Slack workspace](https://slack.cncf.io/).
 
 ---
 
