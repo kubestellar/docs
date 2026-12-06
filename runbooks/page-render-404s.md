@@ -2,7 +2,8 @@
 
 ## Scope
 
-Applies to the `DocsPageNotFoundSustained` alert in
+Applies to the `DocsPageNotFoundSustained` and
+`DocsPageCompileFallbackSustained` alerts in
 `cluster-objects/alerts.yaml`, over the `docs_page_renders_total` counter
 (`src/lib/metrics.ts`, incremented from
 `src/app/docs/[...slug]/page.tsx` — the `/docs/*` renderer, which a
@@ -28,6 +29,16 @@ no project matched the slug, matching its own Wrapper fallback) and `outcome` �
   serving 404s to everything), and a small but steady 404 stream on an
   otherwise healthy site is itself worth investigating (crawl-budget
   waste, a stale inbound link farm, a half-applied rename).
+- **`DocsPageCompileFallbackSustained`** — fires when a project's
+  `compile_fallback` rate has been non-zero continuously for 15 minutes
+  ([#7745](https://github.com/kubestellar/docs/issues/7745)). Mirrors the
+  sibling alert over the same counter's third outcome; before it existed,
+  the compile-fallback arm was the one degraded render outcome with a
+  metric and dashboard panel but no alert — detectable only by watching
+  the "Page renders by project and outcome" panel. Count-based for the
+  sibling's reasons, plus: the pages return `200` through this state, so
+  no status-based alert (or user-visible error page) surfaces it either —
+  visitors silently read raw markdown dumps.
 
 ## Why no other alert sees this failure class
 
@@ -78,11 +89,16 @@ user-visible check — this alert is that check, automated.
    is the step-3 probe recommended in
    [#7692](https://github.com/kubestellar/docs/issues/7692), and its
    behavior is pinned by `scripts/test_verify-sitemap-routes.sh`.
-5. For `compile_fallback` (visible on the same dashboard panel): check
+5. For `compile_fallback` (the arm `DocsPageCompileFallbackSustained`
+   fires on, also visible on the same dashboard panel): check
    application logs for the `mdx compilation failed, falling back to
 plain text` entry, which records the offending `filePath` and error.
    That is a content or compile regression on a specific page, not a
-   routing problem.
+   routing problem. A single page's malformed MDX construct (a stray
+   JSX fragment, an unterminated import) or an `nextra/compile` version
+   regression produces a sustained stream on one project while every
+   other project stays clean — compare `project` label values to scope
+   it, then fix the named file or pin the compile dependency back.
 
 ## Recovery
 

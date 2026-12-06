@@ -173,3 +173,28 @@ spec:
               sitemap/router route divergence, a renamed or moved content
               directory, or a broken redirect.
             runbook_url: "https://github.com/kubestellar/docs/blob/main/runbooks/page-render-404s.md"
+        - alert: DocsPageCompileFallbackSustained
+          # Companion to DocsPageNotFoundSustained over the same counter's
+          # third outcome (#7745): the two degraded arms of
+          # docs_page_renders_total had asymmetric coverage — not_found
+          # paged someone, compile_fallback was a dashboard panel only.
+          # Count-based for the same reason as the sibling (see #7693):
+          # a ratio is undefined in the exact situation this alert exists
+          # to catch, and a small steady fallback stream is itself worth
+          # investigating.
+          expr: >-
+            sum(rate(docs_page_renders_total{outcome="compile_fallback"}[15m])) by (project) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Docs pages are falling back to plain-text rendering for project {{ $labels.project }}"
+            description: >-
+              The /docs/[...slug] renderer has been serving the plain-text
+              fallback (compileMdx() threw) continuously for 15 minutes for
+              project {{ $labels.project }}. Pages still return 200, so no
+              docs_api_* alert can see this: visitors are reading raw
+              markdown dumps instead of rendered pages. Typical causes are
+              a malformed MDX construct introduced by a content change, or
+              an nextra/compile regression.
+            runbook_url: "https://github.com/kubestellar/docs/blob/main/runbooks/page-render-404s.md"
