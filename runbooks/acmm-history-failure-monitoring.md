@@ -53,6 +53,54 @@ auto-close, under this repo's current stale-bot exemption list.
    `chore: update ACMM history data` commit (or an explicit "No changes"
    log line in a successful run) indicates the generation step itself is
    failing, not just finding no diff.
+4. Check the run's step log for the `ACMM_HISTORY_SUMMARY {...}` line
+   (and the Summary tab's "ACMM History Generation" table). A record
+   with `"status":"degraded"` and a high `carried_pct` means the run
+   completed but most tracked repos carried forward a failed scan — the
+   green-but-disarmed class below, not a hard failure.
+
+## Known gap: green-but-disarmed (carry-forward) runs
+
+The generator's scan loop deliberately carries a failed scan forward as
+the repo's last-known score (`resolveScanResult` in
+`scripts/lib/acmm-history.mjs`) so a transient scan-API outage cannot
+wipe the leaderboard's trend history. The cost is that a *permanent*
+outage is invisible everywhere the alerting looks: the run stays green,
+commits, and pushes, so the `if: failure()` issue step never fires.
+
+This was not hypothetical. From the **2026-06-03** data point through
+**2026-12-06**, every scheduled run looked exactly like this: the
+console scan API (`https://console.kubestellar.io/api/acmm/scan`)
+returned `403 {"error":"Repository not allowed"}` for every
+non-kubestellar repo, so **287 of 289** tracked repos' trend data froze
+at their June values while the workflow reported success and the
+leaderboard page kept rendering `Last scanned: <today>`. The only trace
+was one free-text step-log line ("Done: 289 scanned, 287 failed
+(carried forward)"). The allowlist that rejects them lives in the
+console repository (`web/netlify/functions/_shared/repo-allowlist.ts`):
+its default is the seven kubestellar repos, extended only by the
+`ACMM_REPOS`/`PIPELINE_REPOS` Netlify env vars, so resolving this class
+is a console-side configuration decision, not a docs-side code fix.
+
+The `ACMM_HISTORY_SUMMARY` record added alongside this section is the
+detection step: `status` is `"degraded"` when more than half the
+tracked repos carried forward (see `MAX_CARRY_FORWARD_FRAC` in
+`scripts/lib/acmm-history-summary.mjs`), `"noop"` when the run exited
+early as already-recorded, and `"scanned"` otherwise. The record does
+not change the exit code — a degraded run is still a completed run — it
+makes the disarm greppable at a glance instead of requiring the raw
+step log.
+
+Detection step for this class (either works):
+
+1. Grep the run log for `ACMM_HISTORY_SUMMARY` and read `status` /
+   `carried_pct`.
+2. Curl the scan API once for a non-kubestellar tracked repo:
+   `curl -s -o /dev/null -w "%{http_code}\n"
+   "https://console.kubestellar.io/api/acmm/scan?repo=cilium/cilium&force=true"`
+   — a `403` with `{"error":"Repository not allowed"}` in the body
+   confirms the allowlist signature; a timeout or 5xx points at the
+   scan API or its GitHub token instead.
 
 ## Recovery
 
