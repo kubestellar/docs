@@ -143,6 +143,63 @@ jobs:
           path: /tmp/metrics-data/
           retention-days: 1
 
+  # Plain sibling job (not gh-aw-specific): the compiled `conclusion` job's
+  # `if` gates on `needs.agent.result != 'skipped'`, and `agent` needs
+  # `fetch-data`, so a failed `fetch-data` skips `agent` and with it
+  # `conclusion` - the 42-run Oct 26-Nov 30 outage filed zero issues
+  # through that hole (#7749). This job sees exactly that failure class.
+  fetch-failure-alert:
+    name: fetch-failure-alert
+    needs:
+      - fetch-data
+    if: always() && needs.fetch-data.result == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Create issue on fetch failure
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GH_AUDIT_TOKEN || github.token }}
+          script: |
+            const tag = '[maintainer-metrics-failure]';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'ci-failure', per_page: 20,
+            });
+            const existing = issues.find(i => i.title.includes(tag));
+            const body = [
+              '## Maintainer Metrics Tracker failed at fetch-data',
+              '',
+              `**Run:** [${context.runId}](${runUrl})`,
+              `**Date:** ${new Date().toISOString().slice(0, 10)}`,
+              `**Maintainer input:** ${process.env.MAINTAINER_INPUT || '(unknown)'}`,
+              '',
+              'The `Fetch GitHub Data` job failed, so no metrics email was generated',
+              'for this maintainer this cycle. Every downstream job (including the',
+              'compiled `conclusion` failure reporting) was skipped, which is why',
+              'nothing filed this issue before (#7749).',
+            ].join('\n');
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: existing.number,
+                body: `Still failing as of ${new Date().toISOString().slice(0, 10)}. [Run](${runUrl})`,
+              });
+              return;
+            }
+            try {
+              await github.rest.issues.getLabel({ owner: context.repo.owner, repo: context.repo.repo, name: 'ci-failure' });
+            } catch {
+              await github.rest.issues.createLabel({ owner: context.repo.owner, repo: context.repo.repo, name: 'ci-failure', color: 'b60205' });
+            }
+            await github.rest.issues.create({
+              owner: context.repo.owner, repo: context.repo.repo,
+              title: `${tag} Maintainer Metrics Tracker failing at fetch-data`,
+              body, labels: ['ci-failure'],
+            });
+
 steps:
   - name: Download metrics data
     uses: actions/download-artifact@v4

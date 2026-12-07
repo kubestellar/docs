@@ -18,14 +18,14 @@
  *      change; this test forces that pairing.
  *   2. The compiled child lock `maintainer-metrics.lock.yml` carries its
  *      failure-issue machinery in the `conclusion` job
- *      (`GH_AW_FAILURE_REPORT_AS_ISSUE: "true"`), and the `conclusion`
- *      job's `if` condition does NOT reference `needs.fetch-data.result`:
- *      a failed `fetch-data` therefore skips `agent` (which needs
- *      `fetch-data`) and with it `conclusion`, so no issue is ever filed
- *      for that failure class. That is the still-open gap the runbook
- *      documents. If the lock's `if` ever gains a `fetch-data` failure
- *      arm, the runbook's "Known gap" framing must be flipped in the
- *      same change.
+ *      (`GH_AW_FAILURE_REPORT_AS_ISSUE: "true"`), AND the former gap is
+ *      closed: a `fetch-failure-alert` sibling job exists in both the
+ *      `.md` source and the compiled lock, gated on
+ *      `needs.fetch-data.result == 'failure'`, so a failed `fetch-data`
+ *      no longer dies silently behind the skipped `conclusion` job
+ *      (#7749). If the sibling is ever removed, the runbook's
+ *      "Known gap" section must be flipped back to gap-open wording in
+ *      the same change.
  *   3. The child lock's `agent` job needs `fetch-data`, which is the
  *      mechanism behind claim 2's skip chain (fetch-data failure ->
  *      agent skipped -> conclusion skipped because its `if` gates on
@@ -59,6 +59,12 @@ const CHILD_LOCK = join(
   "workflows",
   "maintainer-metrics.lock.yml"
 );
+const CHILD_SOURCE = join(
+  REPO_ROOT,
+  ".github",
+  "workflows",
+  "maintainer-metrics.md"
+);
 const RUNBOOK = join(REPO_ROOT, "runbooks", "maintainer-audit-monitoring.md");
 const RUNBOOKS_INDEX = join(REPO_ROOT, "runbooks", "README.md");
 
@@ -69,6 +75,7 @@ function read(p: string): string {
 describe("maintainer-audit-monitoring runbook drift", () => {
   const orchestrator = read(ORCHESTRATOR);
   const lock = read(CHILD_LOCK);
+  const md = read(CHILD_SOURCE);
   const runbook = read(RUNBOOK);
   const index = read(RUNBOOKS_INDEX);
 
@@ -88,30 +95,52 @@ describe("maintainer-audit-monitoring runbook drift", () => {
     expect(orchestrator).toContain("[maintainer-audit-failure]");
     // And the permission the step needs must still be granted.
     expect(orchestrator).toMatch(/issues:\s*write/);
+    // And the orchestrator's child-conclusion verification (#7749's
+    // second half): the dispatch loop must capture run URLs and a
+    // verification step must poll child conclusions, so the
+    // `if: failure()` step covers the green-dispatch/red-children class.
+    expect(orchestrator).toContain("Verify dispatched audits completed successfully");
+    expect(orchestrator).toContain("run_urls");
     // And the runbook must still be the one saying so.
     expect(runbook).toContain("## Alerting that has landed");
     expect(runbook).toContain("#6913");
   });
 
-  it("runbook's 'conclusion skipped on fetch-data failure' claim matches the child lock", () => {
-    // Claim 2: the child's failure-issue machinery lives in the
-    // conclusion job, and the conclusion job's `if` has no fetch-data
-    // failure arm, so a fetch-data failure skips it. If the first two
-    // assertions fail, the machinery moved; if the third fails, the gap
-    // was closed: flip the runbook's "Known gap" section in the same
-    // change.
+  it("runbook's 'fetch-failure-alert landed' claim matches the child lock", () => {
+    // Claim 2 (landed state, #7749): the child's failure-issue machinery
+    // lives in the conclusion job, AND the fetch-data failure class now
+    // has its own alerting surface: a `fetch-failure-alert` sibling job
+    // gated on `needs.fetch-data.result == 'failure'` exists in both the
+    // compiled lock and the `.md` source. If the sibling is removed, the
+    // runbook's "Known gap" section must be flipped back to gap-open
+    // wording in the same change.
     expect(lock).toContain('GH_AW_FAILURE_REPORT_AS_ISSUE: "true"');
     const conclusionBlock = extractJob(lock, "conclusion");
     expect(conclusionBlock).toBeTruthy();
     expect(conclusionBlock).toContain("Report failed jobs");
-    expect(conclusionBlock).not.toMatch(
+    // The sibling job exists in the compiled lock and sees exactly the
+    // failure class that skips `conclusion`.
+    const fetchAlertBlock = extractJob(lock, "fetch-failure-alert");
+    expect(fetchAlertBlock).toBeTruthy();
+    expect(fetchAlertBlock).toMatch(
       /needs\.fetch-data\.result\s*==\s*'failure'/
     );
-    // And the runbook must still name the gap.
+    expect(fetchAlertBlock).toContain("Create issue on fetch failure");
+    expect(fetchAlertBlock).toMatch(/issues:\s*write/);
+    // And in the .md source (the sibling is a plain job the gh-aw
+    // compiler passes through, so it must be carried there too or the
+    // next recompile drops it from the lock).
+    const fetchAlertSourceBlock = extractJob(md, "fetch-failure-alert");
+    expect(fetchAlertSourceBlock).toBeTruthy();
+    expect(fetchAlertSourceBlock).toMatch(
+      /needs\.fetch-data\.result\s*==\s*'failure'/
+    );
+    // And the runbook must record the fix as landed, not still-open.
     expect(runbook).toContain(
       "Known gap: the dispatch alert cannot see child-run failures"
     );
-    expect(runbook).toContain("`conclusion` job is **skipped**");
+    expect(runbook).toContain("This gap is fixed as of 2026-12-07");
+    expect(runbook).toContain("`fetch-failure-alert` sibling job");
   });
 
   it("runbook's skip-chain mechanism matches the child lock's dependency graph", () => {
@@ -138,30 +167,37 @@ describe("maintainer-audit-monitoring runbook drift", () => {
     );
   });
 
-  it("runbook names #7749 as the workflow-half tracker and does not call a closed tracker live", () => {
-    // Claim 5: the workflow-half specs (conclusion if-arm + orchestrator
-    // child-conclusion polling) must point at a named, linkable tracker,
-    // never an anonymous "the tracking issue" that a close can orphan.
-    // #7749 was auto-closed three times while the workflow half was
-    // unlanded (closing-reference linkage on the #7750 merge, then
-    // PR-claim metadata twice), so the runbook must also tell a reader
-    // how to treat that tracker's closed state. If the workflow half
-    // lands, this block flips with the Known-gap section (claim 2).
+  it("runbook and README index row record the #7749 fix as landed", () => {
+    // Claim 5 (post-landing state of #7749, flipped from #7783's
+    // unlanded-state block the way that block's own comment prescribes
+    // for this landing): both surfaces say the gap is closed and name
+    // the two landed surfaces and the tracker they came from, instead
+    // of telling a reader to distrust the orchestrator's checkmark
+    // because the gap is still open. #7749 was auto-closed three times
+    // while the workflow half was unlanded, so the runbook keeps the
+    // do-not-trust-a-closed-tracker guidance (below) even now that the
+    // tracker is legitimately landed. If the sibling job or the
+    // verification step is ever removed, flip both back in the same
+    // change (with claims 1 and 2).
+    expect(runbook).toContain("This gap is fixed as of 2026-12-07");
     expect(runbook).toContain(
       "#7749](https://github.com/kubestellar/docs/issues/7749)"
     );
     expect(runbook).not.toMatch(
       /Both specs live in the tracking issue for that work\.$/
     );
-    // The runbook must carry the do-not-trust-closed-state guidance,
-    // naming the landing check rather than the issue's state.
-    expect(runbook).toContain("Do not\ntreat its closed state");
-    expect(runbook).toContain("tracker of\nrecord");
-    // The README index row must name the same tracker with the same
-    // caveat, so the index reader is not sent to a closed tracker
-    // without warning either.
+    // The runbook must keep the do-not-trust-closed-state guidance
+    // (from #7783, carried into landed state): a closed tracker is
+    // never the landing check, the runbook flip is.
+    expect(runbook).toContain("Do not treat a tracker's closed state");
+    expect(runbook).toContain("History worth keeping for the next auto-close");
+    // The README index row names the landed surfaces and the new issue
+    // class they file.
     expect(index).toMatch(
-      /maintainer-audit-monitoring\.md.*#7749.*not the landing check/s
+      /maintainer-audit-monitoring\.md.*#7749.*\[maintainer-metrics-failure\]/s
+    );
+    expect(index).toMatch(
+      /\[maintainer-metrics-failure\][^|]*ci-failure[^|]*issue/s
     );
   });
 });

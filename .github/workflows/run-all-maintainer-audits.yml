@@ -40,19 +40,26 @@ jobs:
           echo "Each audit will wait 3.5 minutes before starting the next one."
           echo ""
 
+          # Run URLs of every dispatched child run, for the verification
+          # step below. `gh workflow run` prints the run URL on stdout.
+          run_urls=()
+
           for maintainer in "${MAINTAINERS[@]}"; do
             echo "📧 Triggering audit for: $maintainer"
-            
-            if gh workflow run maintainer-metrics.lock.yml \
+
+            if run_url="$(gh workflow run maintainer-metrics.lock.yml \
               --repo ${{ github.repository }} \
               --ref ${{ github.ref_name }} \
-              --field maintainer="$maintainer"; then
-              echo "Successfully triggered audit for $maintainer" 
+              --field maintainer="$maintainer")"; then
+              echo "Successfully triggered audit for $maintainer"
+              if [ -n "$run_url" ]; then
+                run_urls+=("$run_url")
+              fi
             else
               echo "❌ Failed to trigger audit for $maintainer"
               exit 1
             fi
-            
+
             # Don't sleep after the last maintainer
             if [ "$maintainer" != "${MAINTAINERS[-1]}" ]; then
               echo "⏳ Waiting 3.5 minutes before next audit..."
@@ -63,6 +70,48 @@ jobs:
 
           echo ""
           echo "🎉 All maintainer audits have been triggered!"
+          # Export for the verification step (same job).
+          echo "RUN_URLS=${run_urls[*]}" >> "$GITHUB_ENV"
+
+      # The loop above only proves the dispatch succeeded; a week where all
+      # 7 dispatches succeed but every child run fails still ends green
+      # (the 2026-10-26 -> 2026-11-30 all-401 window looked exactly like
+      # that, #7749). This step checks the children's conclusions so the
+      # `Create issue on failure` step below can fire for that class.
+      - name: Verify dispatched audits completed successfully
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          failed=0
+          # RUN_URLS was exported by the dispatch step (same job).
+          read -r -a run_urls <<< "${RUN_URLS:-}"
+          if [ "${#run_urls[@]}" -eq 0 ]; then
+            echo "::warning::No dispatched run URLs were captured; cannot verify child conclusions."
+            exit 1
+          fi
+          for url in "${run_urls[@]}"; do
+            run_id="${url##*/}"
+            # Poll until the run completes (they take ~40s when fetch
+            # fails, ~3min when it succeeds). 60 x 10s = 10 minutes max.
+            for i in $(seq 1 60); do
+              status=$(gh api "repos/${{ github.repository }}/actions/runs/${run_id}" --jq '.status')
+              [ "$status" = "completed" ] && break
+              echo "  run ${run_id} still ${status} (poll ${i}/60), waiting 10s..."
+              sleep 10
+            done
+            conclusion=$(gh api "repos/${{ github.repository }}/actions/runs/${run_id}" --jq '.conclusion')
+            if [ "$conclusion" != "success" ]; then
+              echo "::warning::Dispatched audit run ${run_id} concluded ${conclusion} (${url})"
+              failed=$((failed+1))
+            else
+              echo "Dispatched audit run ${run_id} succeeded (${url})"
+            fi
+          done
+          if [ "$failed" -gt 0 ]; then
+            echo "${failed} of ${#run_urls[@]} dispatched audits failed"
+            exit 1
+          fi
+          echo "All ${#run_urls[@]} dispatched audits succeeded."
 
       - name: Create issue on failure
         if: failure()

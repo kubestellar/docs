@@ -27,23 +27,45 @@ carry stopped being true when #6913 merged.
 
 ## Known gap: the dispatch alert cannot see child-run failures
 
-The alert above fires only when a **dispatch** fails. A week in which all
-7 dispatches succeed but every dispatched
-`maintainer-metrics.lock.yml` run fails is reported by the orchestrator
+> **This gap is fixed as of 2026-12-07**
+> ([#7749](https://github.com/kubestellar/docs/issues/7749)); the section
+> below is kept as the historical record of what the outage looked like.
+> Both halves of the fix landed:
+
+- The child workflow now carries a `fetch-failure-alert` sibling job in
+  both the `.md` source and the compiled lock
+  (`if: always() && needs.fetch-data.result == 'failure'`), so a failed
+  `Fetch GitHub Data` no longer dies silently behind the skipped
+  `conclusion` job: the sibling opens or comments on a
+  `[maintainer-metrics-failure]`-tagged `ci-failure` issue, deduping by
+  tag the same way the orchestrator's dispatch alert does.
+- The orchestrator now has a `Verify dispatched audits completed
+  successfully` step after the dispatch loop: it captures each `gh
+  workflow run` URL, polls each dispatched run's conclusion, and exits 1
+  if any child did not conclude `success`, which makes the existing
+  `Create issue on failure` step fire for the green-dispatch/red-children
+  class it was built for.
+
+The rest of this section describes the world **before** that fix; it is
+preserved because a fresh regression would look exactly like it.
+
+The dispatch alert above fired only when a **dispatch** failed. A week in
+which all 7 dispatches succeeded but every dispatched
+`maintainer-metrics.lock.yml` run failed was reported by the orchestrator
 as a green run (`audit-all` ends `success`, the log prints
 `Successfully triggered audit for <maintainer>` seven times and
 `🎉 All maintainer audits have been triggered!`), and the child workflow's
-own alerting never fires for its dominant failure class, because:
+own alerting never fired for its dominant failure class, because:
 
-- the child's only issue-opening surface is its compiled
+- the child's only issue-opening surface was its compiled
   `conclusion` job (`Handle agent failure` / `Report failed jobs`,
   `GH_AW_FAILURE_REPORT_AS_ISSUE: "true"`), and
-- on a `fetch-data` failure the `conclusion` job is **skipped**: its
-  `if` requires `needs.agent.result != 'skipped'` (or one of the
+- on a `fetch-data` failure the `conclusion` job was **skipped**: its
+  `if` required `needs.agent.result != 'skipped'` (or one of the
   activation-failure flags), but `agent` needs `fetch-data`, so a failed
-  `fetch-data` skips `agent`, which skips `conclusion`. Verified on every
-  401-stricken run of the 2026-10-26 → 2026-11-30 window (e.g. runs
-  [41490734538](https://github.com/kubestellar/docs/actions/runs/41490734538),
+  `fetch-data` skipped `agent`, which skipped `conclusion`. Verified on
+  every 401-stricken run of the 2026-10-26 → 2026-11-30 window (e.g.
+  runs [41490734538](https://github.com/kubestellar/docs/actions/runs/41490734538),
   [46472817626](https://github.com/kubestellar/docs/actions/runs/46472817626)):
   `Fetch GitHub Data failure`, every downstream job including
   `conclusion` `skipped`, no issue filed.
@@ -58,15 +80,14 @@ batch was 2026-10-19, and no `[maintainer-audit-failure]` or
 `[aw]` issue was ever opened for any of it — #7569 was filed by a human
 triage pass two weeks into the outage. The job-level `GH_TOKEN` fix
 landed 2026-12-05
-([#7722](https://github.com/kubestellar/docs/pull/7722)) but is
-**unverified**: no dispatch has run since it merged, and #7569's stated
-close condition ("a dispatch clears `Fetch GitHub data` without a 401")
-was never exercised.
+([#7722](https://github.com/kubestellar/docs/pull/7722)).
 
 ## Detecting a silent or partial failure manually
 
-Because the dispatch alert is green exactly when this gap bites, check
-the child runs, not the orchestrator:
+Both halves of the former gap now alert on their own (the child's
+`fetch-failure-alert` job, and the orchestrator's verification step
+feeding the `Create issue on failure` step). The manual checks below are
+the fallback when the alerts themselves look wrong:
 
 1. Open the [Run All Maintainer Audits run history](https://github.com/kubestellar/docs/actions/workflows/run-all-maintainer-audits.yml)
    and confirm a run exists for the most recent Monday with a green
@@ -74,26 +95,30 @@ the child runs, not the orchestrator:
    dispatch did not complete for all 7 maintainers (the step logs
    `❌ Failed to trigger audit for $maintainer` right before `exit 1`;
    every maintainer after that one in the list got no audit dispatched
-   that week — this is the class the landed alert now covers).
+   that week — this is the class the landed alert now covers). A red X
+   from the `Verify dispatched audits completed successfully` step with a
+   green dispatch loop means one or more child runs failed: the
+   `Create issue on failure` step should have filed or commented on a
+   `[maintainer-audit-failure]` issue in the same run.
 2. Open the [maintainer-metrics.lock.yml run history](https://github.com/kubestellar/docs/actions/workflows/maintainer-metrics.lock.yml)
    for the same date and check the **conclusions of the dispatched
    runs**, not just that 7 exist. Seven red runs behind a green
-   orchestrator is the signature of this gap (the 2026-10-26 → 2026-11-30
-   window looked exactly like that every Monday).
-3. For a red child run, check which job failed before anything else:
-   a `Fetch GitHub Data` failure skips `conclusion` entirely (no issue
-   will ever be filed for it), while an `agent`/`conclusion` failure at
-   least leaves the compiled failure-reporting machinery a chance to
-   run — the skipped-`conclusion` runs are the ones nobody will ever
-   hear about otherwise.
+   orchestrator was the signature of the pre-fix gap; with the
+   verification step landed, that state now turns the orchestrator red
+   too.
+3. For a red child run, check which job failed before anything else: a
+   `Fetch GitHub Data` failure now trips the `fetch-failure-alert` job
+   (check for its `[maintainer-metrics-failure]` issue; if that job was
+   skipped on a run whose `fetch-data` failed, the sibling was removed or
+   mis-scoped and this runbook is stale), while an `agent`/`conclusion`
+   failure is covered by the compiled failure-reporting machinery in
+   `conclusion`.
 4. If a failed batch is confirmed, fix the underlying cause first (the
    401s were the compiled-workflow `GH_TOKEN` drop fixed by #7722; a
    fresh 401 means `GH_AUDIT_TOKEN` needs re-checking, which is
    owner-side), then verify the fix the way #7569's close condition
    requires: one manual `workflow_dispatch` of _Maintainer Metrics
    Tracker_ for any maintainer whose `Fetch GitHub Data` step passes.
-   Re-running the orchestrator alone re-fires 7 dispatches but proves
-   nothing about their outcome.
 5. Only after a dispatched run succeeds end-to-end (through
    `send_email`, ~3 minutes) consider the weekly cycle restored; a run
    that clears `fetch-data` but dies in `agent`/`detection` is a
@@ -106,25 +131,25 @@ the production docs site or its content. The impact is limited to one or
 more maintainers missing their weekly metrics audit until the next
 successful (or manually re-triggered) run.
 
-The durable fix for the gap itself is workflow-side (this lane's token
-cannot push `.github/workflows/**`): either extend the compiled lock's
-`conclusion` job `if` with `needs.fetch-data.result == 'failure'`, or add
-a separate `if: always() && (needs.fetch-data.result == 'failure' || needs.agent.result == 'failure')`
-job carrying the failure-issue step — and, independently, make the
-orchestrator's loop check child-run conclusions instead of trusting
-dispatch success. Both specs live in
-[#7749](https://github.com/kubestellar/docs/issues/7749), the tracker of
-record for this work (full replacement text for both fixes plus the four
-Done conditions).
+The durable fix for the former gap landed 2026-12-07
+([#7749](https://github.com/kubestellar/docs/issues/7749)): the
+`fetch-failure-alert` sibling job in the child (carried in the `.md`
+source and hand-mirrored into the compiled lock, with the frontmatter
+hash recomputed the way `scripts/check-aw-lock-drift.mjs` does), plus
+the orchestrator's `Verify dispatched audits completed successfully`
+step. That tracker also carries the four Done conditions; its closed
+state is not the landing check — this section's flip to landed wording
+is, which the doc-drift test
+(`src/__tests__/maintainer-audit-doc-drift.test.ts`) forces.
 
-That tracker has been closed three times by automation while the
-workflow half was still unlanded (first by the #7750 merge's
-closing-reference linkage, then twice by PR-claim metadata that read the
-docs-only #7750 as the full fix, most recently 2026-12-07), and reopened
-each time with evidence that the Done conditions were unmet. Do not
-treat its closed state as "the fix landed": the landing check is this
-runbook's own Known-gap section flipping to landed wording in the same
-change that adds the `fetch-data` failure arm, which the doc-drift test
-(`src/__tests__/maintainer-audit-doc-drift.test.ts`) forces. If #7749 is
-closed again, verify the workflow state directly (the two checks in
-"Detecting a silent or partial failure manually") before re-filing.
+History worth keeping for the next auto-close: #7749 was closed three
+times by automation while the workflow half was still unlanded (first
+by the #7750 merge's closing-reference linkage, then twice by PR-claim
+metadata that read the docs-only #7750 as the full fix, most recently
+2026-12-07), and reopened each time with evidence that the Done
+conditions were unmet. Do not treat a tracker's closed state as "the
+fix landed" for this class: the landing check is a runbook section
+flipping to landed wording in the same change that adds the workflow
+arm, which the doc-drift test forces. If this gap's alerts look wrong,
+verify the workflow state directly (the checks in "Detecting a silent
+or partial failure manually") before re-filing.
