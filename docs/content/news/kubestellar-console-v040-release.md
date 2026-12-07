@@ -3,7 +3,7 @@ title: "KubeStellar Console v0.4.0 — the AI-Native Observability Release"
 linkTitle: "Console v0.4.0"
 weight: 6
 description: >
-  KubeStellar Console v0.4.0 numbers the AI-native observability milestone: llm-d inference-serving monitoring, Drasi reactive-pipeline dashboards, and kagent/kagenti agent lifecycle cards, plus nightly E2E coverage of all eight llm-d deployment guides and a nine-language UI.
+  KubeStellar Console v0.4.0 numbers the AI-native observability milestone: llm-d inference-serving monitoring, Drasi reactive-pipeline dashboards, and kagent/kagenti agent lifecycle cards, plus nightly verification of the llm-d deployment guides and a nine-language UI.
 keywords:
   - kubestellar console
   - ai-native observability
@@ -19,7 +19,7 @@ keywords:
 
 KubeStellar Console v0.4.0 is out. This minor release numbers the v0.4 milestone: the AI/ML workload visibility and operations layer for Kubernetes that shipped incrementally inside the v0.3.x line now carries its own version.
 
-The headline is a set of three workload-visibility suites — llm-d inference serving, Drasi reactive pipelines, and kagent/kagenti agent lifecycle management — plus the quality work that surrounds them: nightly end-to-end coverage of the llm-d deployment guides, nine languages in the UI, and accessibility and auth-hardening improvements.
+The headline is a set of three workload-visibility suites — llm-d inference serving, Drasi reactive pipelines, and kagent/kagenti agent lifecycle management — plus the quality work that surrounds them: nightly verification of the llm-d deployment guides, nine languages in the UI, and accessibility and auth-hardening improvements.
 
 If you are new to the console, start with the [console overview](https://kubestellar.io/docs/console/readme) or try it directly at [console.kubestellar.io](https://console.kubestellar.io) — no install, demo data built in.
 
@@ -54,7 +54,7 @@ The third suite manages the agent lifecycle itself. The kagent cards surface age
 
 The v0.4 milestone carried a quality program alongside the features, and the release notes enumerate it:
 
-- **Nightly E2E for the llm-d guides** — all eight llm-d deployment guides run end-to-end nightly on OpenShift runners, with per-guide status reporting
+- **Nightly E2E for the llm-d guides** — the 8 llm-d deployment guides run nightly on OpenShift runners with per-guide status reporting; the workload-variant-autoscaler guide runs end-to-end, the other 7 run scaffold-level checks pending full implementations
 - **Nine languages** — the UI ships German, English, Spanish, French, Hindi, Italian, Japanese, Portuguese, and Chinese locale bundles, lazy-loaded, with an i18n compliance E2E spec holding the line
 - **Accessibility** — keyboard activation for card rows, drill-downs, cluster clickables, and dropdown menus landed in this cycle
 - **Auth hardening** — JWT signature validation before request exemption, GA4 telemetry on auth failure paths, and the agentFetch migration for kc-agent calls
