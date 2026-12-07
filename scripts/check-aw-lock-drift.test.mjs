@@ -1,12 +1,20 @@
 /**
- * Unit tests for scripts/check-aw-lock-drift.mjs — frontmatter hash
- * computation and lock-file hash extraction, which gate the
+ * Unit tests for scripts/check-aw-lock-drift.mjs — frontmatter and body
+ * hash computation and lock-file hash extraction, which gate the
  * check-aw-lock-drift.yml CI workflow (kubestellar/docs#7423 stale-lock
  * class of failure). Prior to this file these pure functions had zero
- * test coverage.
+ * test coverage. The body-hash half (computeBodyHash/extractLockBodyHash)
+ * covers the folded telemetry finding on the tracker issue: a body-only
+ * .md edit (the agent prompt the lock runtime-imports) previously left
+ * every recorded hash the gate checked unchanged.
  */
 import { describe, it, expect } from "vitest";
-import { computeFrontmatterHash, extractLockHash } from "./check-aw-lock-drift.mjs";
+import {
+  computeFrontmatterHash,
+  computeBodyHash,
+  extractLockHash,
+  extractLockBodyHash,
+} from "./check-aw-lock-drift.mjs";
 
 function withFrontmatter(frontmatter, body = "") {
   return `---\n${frontmatter}\n---\n${body}`;
@@ -93,5 +101,79 @@ describe("extractLockHash", () => {
   it("returns an empty string when no recognizable hash comment is present", () => {
     const lock = `name: test\non: push\n`;
     expect(extractLockHash(lock)).toBe("");
+  });
+});
+
+describe("computeBodyHash", () => {
+  it("is deterministic for the same content", () => {
+    const content = withFrontmatter("on: push", "You are an agent.");
+    expect(computeBodyHash(content)).toBe(computeBodyHash(content));
+  });
+
+  it("changes when the body changes but the frontmatter is identical", () => {
+    const a = withFrontmatter("on: push", "You are an agent.");
+    const b = withFrontmatter("on: push", "You are an agent. Report issues.");
+    expect(computeBodyHash(a)).not.toBe(computeBodyHash(b));
+  });
+
+  it("matches computeFrontmatterHash's blindness: a body-only prose edit leaves the frontmatter hash unchanged", () => {
+    // The gap this suite pins (the tracker's folded telemetry finding): the
+    // original gate only saw frontmatter + env./vars. expressions, so a
+    // prompt-body edit was invisible to it. computeBodyHash is the half that
+    // must see it.
+    const src = withFrontmatter("on: push", "You are an agent. Check links.");
+    const edited = withFrontmatter("on: push", "You are an agent. Check links. Also check images.");
+    expect(computeFrontmatterHash(src)).toBe(computeFrontmatterHash(edited));
+    expect(computeBodyHash(src)).not.toBe(computeBodyHash(edited));
+  });
+
+  it("is stable across \\r\\n vs \\n line endings", () => {
+    const lf = withFrontmatter("on: push", "line one\nline two");
+    const crlf = lf.replace(/\n/g, "\r\n");
+    expect(computeBodyHash(crlf)).toBe(computeBodyHash(lf));
+  });
+
+  it("ignores leading/trailing blank lines around the body (trim)", () => {
+    const padded = withFrontmatter("on: push", "\n\n\nYou are an agent.\n\n\n");
+    const tight = withFrontmatter("on: push", "You are an agent.");
+    expect(computeBodyHash(padded)).toBe(computeBodyHash(tight));
+  });
+
+  it("treats content with no frontmatter delimiter as all-body", () => {
+    const noFrontmatter = "just a body\nwith no frontmatter";
+    expect(() => computeBodyHash(noFrontmatter)).not.toThrow();
+    // Matching gh-aw's extractFrontmatterAndBody: with no leading `---`,
+    // the whole text IS the body, so wrapping the same text in frontmatter
+    // does not change the body hash (only the frontmatter hash).
+    expect(computeBodyHash(noFrontmatter)).toBe(
+      computeBodyHash(withFrontmatter("on: push", "just a body\nwith no frontmatter"))
+    );
+  });
+});
+
+describe("extractLockBodyHash", () => {
+  it("reads the body hash from a gh-aw-metadata JSON comment", () => {
+    const lock = `# gh-aw-metadata: {"frontmatter_hash":"abc123","body_hash":"def456"}\nname: test\n`;
+    expect(extractLockBodyHash(lock)).toBe("def456");
+  });
+
+  it("returns an empty string when the metadata JSON has no body_hash key (lock predates body-hash support)", () => {
+    const lock = `# gh-aw-metadata: {"frontmatter_hash":"abc123"}\nname: test\n`;
+    expect(extractLockBodyHash(lock)).toBe("");
+  });
+
+  it("returns an empty string when the metadata JSON is malformed", () => {
+    const lock = `# gh-aw-metadata: {not valid json}\nname: test\n`;
+    expect(extractLockBodyHash(lock)).toBe("");
+  });
+
+  it("returns an empty string for legacy-format locks (no gh-aw-metadata line)", () => {
+    const lock = `# frontmatter-hash: abc123\nname: test\n`;
+    expect(extractLockBodyHash(lock)).toBe("");
+  });
+
+  it("returns an empty string when no recognizable metadata comment is present", () => {
+    const lock = `name: test\non: push\n`;
+    expect(extractLockBodyHash(lock)).toBe("");
   });
 });

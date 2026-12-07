@@ -1,14 +1,34 @@
 #!/usr/bin/env node
 
 /**
- * Fails when a gh-aw workflow source (.github/workflows/<name>.md) has
- * frontmatter that no longer matches the frontmatter_hash recorded in its
- * compiled <name>.lock.yml. A stale lock file makes every run fail activation
- * with E009 CONFIG_HASH_MISMATCH (kubestellar/docs#7423).
+ * Fails when a gh-aw workflow source (.github/workflows/<name>.md) no
+ * longer matches the hashes recorded in its compiled <name>.lock.yml.
+ * A stale lock file makes every run fail activation with E009
+ * CONFIG_HASH_MISMATCH (kubestellar/docs#7423).
  *
- * The hash is recomputed the way gh-aw does (frontmatter_hash_pure.cjs):
- * sha256 of canonical JSON of {"frontmatter-text", "template-expressions"}.
+ * Two hashes are checked, matching what gh-aw records in the lock's
+ * `# gh-aw-metadata` line:
+ *
+ *   1. frontmatter_hash — sha256 of canonical JSON of
+ *      {"frontmatter-text", "template-expressions"} over the frontmatter
+ *      plus any env./vars. template expressions found in the body
+ *      (gh-aw's frontmatter_hash_pure.cjs). The original #7479 check.
+ *   2. body_hash — sha256 of the source's prompt body (everything after
+ *      the closing `---`, LF-normalized and trimmed). gh-aw records this
+ *      in every lock compiled with body-hash support, and every lock's
+ *      agent job runtime-imports the `.md` body
+ *      (`GH_AW_PROMPT_CONTENT_0005: "{{#runtime-import ...}}"`), so a
+ *      body-only edit changes what the scheduled agent actually does
+ *      while leaving frontmatter_hash — and therefore the original check
+ *      — unchanged. gh-aw's own runtime activation check only enforces
+ *      the body hash when GH_AW_STALE_CHECK_FULL=true, which none of
+ *      this repo's compiled locks set, so the PR-time gate is the only
+ *      place this half of the contract is verified.
+ *
  * Hash comparison only; the gh aw extension is not required.
+ *
+ * A lock with no body_hash recorded (predating body-hash support) is a
+ * skip, not a failure — same treatment as a missing frontmatter_hash.
  *
  * Usage:
  *   node scripts/check-aw-lock-drift.mjs
@@ -62,6 +82,27 @@ export function computeFrontmatterHash(mdContent) {
   return createHash("sha256").update(canonicalJSON(canonical), "utf8").digest("hex");
 }
 
+/**
+ * Compute the body hash the way gh-aw's frontmatter_hash_pure.cjs does:
+ * sha256 over the source's prompt body (everything after the closing
+ * `---`), LF-normalized and trimmed. None of this repo's workflow
+ * sources declare an `imports:` frontmatter list, so the
+ * sorted-imported-bodies join gh-aw appends when they exist is not
+ * needed here; if a source ever gains imports, extend this to match
+ * gh-aw's collectImportedBodies (sorted normalized bodies joined with
+ * "\n---\n" after the main body).
+ *
+ * The runtime-import directive means this body is exactly what the
+ * compiled lock's agent job executes, so a body edit without a lock
+ * recompile is a behavior change that ships unreviewed by the compiled
+ * artifact — the drift this gate exists to catch.
+ */
+export function computeBodyHash(mdContent) {
+  const { body } = extractFrontmatterAndBody(mdContent);
+  const normalized = body.trim().replace(/\r\n/g, "\n");
+  return createHash("sha256").update(normalized, "utf8").digest("hex");
+}
+
 export function extractLockHash(lockContent) {
   for (const line of lockContent.split("\n")) {
     const meta = line.match(/^#\s*gh-aw-metadata:\s*(\{.+\})/);
@@ -78,6 +119,28 @@ export function extractLockHash(lockContent) {
   return "";
 }
 
+/**
+ * Extract the body_hash from the lock's `# gh-aw-metadata` JSON comment.
+ * The legacy `# frontmatter-hash:` line format predates body-hash support
+ * entirely, so there is no legacy fallback: an empty string means the lock
+ * was compiled before body hashes existed and the body check is skipped.
+ */
+export function extractLockBodyHash(lockContent) {
+  for (const line of lockContent.split("\n")) {
+    const meta = line.match(/^#\s*gh-aw-metadata:\s*(\{.+\})/);
+    if (meta) {
+      try {
+        const h = JSON.parse(meta[1]).body_hash;
+        if (h) return h;
+      } catch {
+        // malformed metadata JSON: no body hash to check
+      }
+      return "";
+    }
+  }
+  return "";
+}
+
 function main() {
   const stale = [];
   let checked = 0;
@@ -88,23 +151,51 @@ function main() {
     const lockFile = `${name}.lock.yml`;
     if (!existsSync(join(WORKFLOWS_DIR, lockFile))) continue;
 
-    const recorded = extractLockHash(readFileSync(join(WORKFLOWS_DIR, lockFile), "utf8"));
+    const lockContent = readFileSync(join(WORKFLOWS_DIR, lockFile), "utf8");
+    const mdContent = readFileSync(join(WORKFLOWS_DIR, file), "utf8");
+
+    const recorded = extractLockHash(lockContent);
     if (!recorded) {
       console.log(`skip  ${lockFile}: no frontmatter_hash recorded`);
       continue;
     }
     checked++;
-    const actual = computeFrontmatterHash(readFileSync(join(WORKFLOWS_DIR, file), "utf8"));
-    if (actual === recorded) {
-      console.log(`ok    ${file} matches ${lockFile}`);
+
+    const actualFrontmatter = computeFrontmatterHash(mdContent);
+    if (actualFrontmatter !== recorded) {
+      stale.push({
+        file,
+        lockFile,
+        kind: "frontmatter",
+        recorded,
+        actual: actualFrontmatter,
+      });
+      continue;
+    }
+
+    const recordedBody = extractLockBodyHash(lockContent);
+    if (!recordedBody) {
+      console.log(`ok    ${file} matches ${lockFile} (frontmatter; lock predates body_hash, body not checked)`);
+      continue;
+    }
+    const actualBody = computeBodyHash(mdContent);
+    if (actualBody === recordedBody) {
+      console.log(`ok    ${file} matches ${lockFile} (frontmatter + body)`);
     } else {
-      stale.push({ file, lockFile, recorded, actual });
+      stale.push({
+        file,
+        lockFile,
+        kind: "body",
+        recorded: recordedBody,
+        actual: actualBody,
+      });
     }
   }
 
   for (const s of stale) {
+    const what = s.kind === "body" ? `body of ${s.file} changed` : `frontmatter of ${s.file} changed`;
     console.error(
-      `::error file=.github/workflows/${s.lockFile}::${s.lockFile} is stale: frontmatter of ${s.file} changed ` +
+      `::error file=.github/workflows/${s.lockFile}::${s.lockFile} is stale: ${what} ` +
         `(lock ${s.recorded.slice(0, 12)}..., source ${s.actual.slice(0, 12)}...). ` +
         `Run \`gh aw compile ${s.file.slice(0, -3)}\` and commit the regenerated ${s.lockFile}. ` +
         `A stale lock fails every run with E009 CONFIG_HASH_MISMATCH.`
