@@ -1,18 +1,18 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-07T10:16:33.431Z",
-  "total_issues_opened": 4516,
+  "generated_at": "2026-12-07T18:18:27.908Z",
+  "total_issues_opened": 4518,
   "total_prs_opened": 9041,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6375100,
+  "total_points": 6375250,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 42.4,
-    "avg_per_day": 28.27,
+    "avg_per_day": 28.24,
     "by_day_of_week": [
-      1439,
+      1441,
       1954,
       2553,
       2595,
@@ -34,11 +34,11 @@
       233,
       294,
       307,
-      653,
+      654,
       698,
       662,
       467,
-      530,
+      531,
       668,
       962,
       801,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 49,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-07T05:24:35.000Z"
+    "last_issue_at": "2026-12-07T17:03:30.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 203,
       "recent_issue": {
-        "title": "[Auto-QA] Card Type Existence: 0 error(s), 1 warning(s)",
-        "url": "https://github.com/kubestellar/console-marketplace/issues/1107",
-        "created_at": "2026-12-05T06:17:42Z"
+        "title": "[Auto-QA] State management patterns need improvement",
+        "url": "https://github.com/kubestellar/console/issues/25440",
+        "created_at": "2026-12-07T13:25:22Z"
       },
       "repos": [
-        "console-marketplace",
-        "console"
+        "console",
+        "console-marketplace"
       ],
-      "open_count": 0,
-      "closed_count": 203,
+      "open_count": 1,
+      "closed_count": 202,
       "pool_size": 300
     },
     {
@@ -101,7 +101,7 @@
     },
     {
       "name": "generation, platform, report",
-      "issue_count": 14,
+      "issue_count": 13,
       "recent_issue": {
         "title": "[contributor-profiles-failure] Contributor profile generation step failing",
         "url": "https://github.com/kubestellar/docs/issues/7755",
@@ -112,7 +112,7 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 14,
+      "closed_count": 13,
       "pool_size": 300
     },
     {
@@ -163,18 +163,18 @@
       "pool_size": 300
     },
     {
-      "name": "gh, aw, compiler",
+      "name": "maintainer, metrics, tracker",
       "issue_count": 2,
       "recent_issue": {
-        "title": "🌱 ci: give Maintainer Metrics Tracker a GH_TOKEN again",
-        "url": "https://github.com/kubestellar/docs/pull/7609",
-        "created_at": "2026-11-11T15:05:04Z"
+        "title": "[maintainer-metrics-failure] Maintainer Metrics Tracker failing at fetch-data",
+        "url": "https://github.com/kubestellar/docs/issues/7787",
+        "created_at": "2026-12-07T17:03:30Z"
       },
       "repos": [
         "docs"
       ],
-      "open_count": 0,
-      "closed_count": 2,
+      "open_count": 1,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -260,6 +260,21 @@
         "title": "Link Checker: curl -o /dev/null probe still denied after python3 allowlist (#7493 follow-up)",
         "url": "https://github.com/kubestellar/docs/issues/7503",
         "created_at": "2026-10-26T00:36:06Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 300
+    },
+    {
+      "name": "lock, approved, frontmatter",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 ci: allow python3 in Link Checker bash allowlist",
+        "url": "https://github.com/kubestellar/docs/pull/7502",
+        "created_at": "2026-10-26T00:20:51Z"
       },
       "repos": [
         "docs"
@@ -385,14 +400,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 18
+      "issue_count": 20
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 604,
-      "feature_issues": 1545,
+      "feature_issues": 1546,
       "other_issues": 1718,
       "prs_opened": 6169,
       "prs_merged": 5728
@@ -409,7 +424,7 @@
       "repo": "docs",
       "bug_issues": 133,
       "feature_issues": 0,
-      "other_issues": 191,
+      "other_issues": 192,
       "prs_opened": 646,
       "prs_merged": 598
     },

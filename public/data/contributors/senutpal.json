@@ -1,6 +1,6 @@
 {
   "login": "senutpal",
-  "generated_at": "2026-12-07T10:17:32.214Z",
+  "generated_at": "2026-12-07T18:19:36.089Z",
   "total_issues_opened": 50,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/168703537?v=4",
@@ -235,7 +235,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(tour): guard localStorage access in useTour",
+        "url": "https://github.com/kubestellar/console/pull/25442",
+        "repo": "console",
+        "topic_match": "localstorage, array, shape"
+      }
+    ],
     "stretch": [
       {
         "name": "Deployments & GitOps",
