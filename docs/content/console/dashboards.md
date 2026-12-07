@@ -388,6 +388,26 @@ Monitor AI and Machine Learning workloads:
 
 ---
 
+### llm-d Monitoring Dashboard
+
+**Route:** `/llm-d-monitoring`
+
+Operational health of the llm-d inference serving stack, scoped to the stack you pick in the header's stack selector (the same selector the AI/ML dashboard carries; the choice persists across sessions):
+
+- **EPP Health**: health rollup of the Endpoint Picker deployments (healthy / degraded / unavailable)
+- **Model Endpoint Health**: readiness and replica counts of every model-serving endpoint
+- **llm-d Stack Overview**: full-stack health with AI diagnosis: pods, EPP, gateway, autoscaler state per stack
+- **EPP Routing**: request routing between gateway, EPP, prefill, and decode servers with per-link RPS and latency
+- **KV Cache Monitor**: per-pod KV-cache utilization, hit rate, and eviction rate with gauges and trend sparklines
+- **Request Flow**: animated request flow diagram with glowing gauges and per-server load/queue/throughput
+- **AI Insights**: optimization suggestions, warnings, and anomaly detection based on the selected stack's real state
+
+Live metrics poll vLLM's Prometheus endpoints through the local agent's proxy (`vllm:kv_cache_usage_perc`, running/waiting requests, token throughput, TTFT p50, inter-token latency p50); with no live metrics the cards render simulated values, and with no stack at all they run on built-in demo data. Cards auto-refresh on a 30-second interval and can be rearranged or extended via **+ Add Card**.
+
+**Best for:** Answering "is inference healthy, and why" for a specific llm-d stack without opening one dashboard per component
+
+---
+
 ### llm-d Benchmarks Dashboard
 
 **Route:** `/llm-d-benchmarks`
