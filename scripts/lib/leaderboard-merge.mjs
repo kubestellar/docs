@@ -42,6 +42,27 @@ export function filterFrozenItems(items, yearStart, advanceTo) {
 }
 
 /**
+ * Decide which cutoff `saveSnapshot` records after the freeze step: the
+ * live-window boundary on a clean run, or the PREVIOUS cutoff when any
+ * frozen-window fetch failed.
+ *
+ * This is the data-loss guard added by #7476 for #7475: the snapshot
+ * strategy freezes items from snapshot_date to liveWindowStart and then
+ * advances the recorded cutoff. If a repo's fetch failed during the
+ * freeze step, advancing anyway would permanently drop every item in the
+ * unfetched window — the 7-day delta window never reaches back that far
+ * and the frozen record is never re-read — so the previous cutoff must be
+ * kept to make the next run re-fetch the window. Extracted from
+ * generate-leaderboard.mjs's main() (previously untested: the whole entry
+ * main read 0% because main() ran at module top level) so the decision is
+ * unit-testable; the runner's save call is a one-line caller.
+ */
+export function resolveSnapshotCutoff({ freezeFetchFailed, previousSnapshotDate, liveWindowStart }) {
+  if (freezeFetchFailed) return previousSnapshotDate;
+  return liveWindowStart;
+}
+
+/**
  * Freeze items into the snapshot state (mutates state). Returns number of newly scored items.
  */
 export function freezeItemsIntoSnapshot(items, yearStart, state) {

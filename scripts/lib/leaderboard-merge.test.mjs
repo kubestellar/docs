@@ -3,9 +3,11 @@
  * advance decision, freeze, frozen + live merge, and final entry-list
  * assembly (level/bonus/weekly merge + ranking).
  *
- * Filed under kubestellar/docs#7419 (merge helpers) and kubestellar/docs#7531
+ * Filed under kubestellar/docs#7419 (merge helpers), kubestellar/docs#7531
  * (buildLeaderboardEntries/applyBonusPoints, extracted from generate-leaderboard.mjs's
- * previously-untested main() orchestration).
+ * previously-untested main() orchestration), and kubestellar/docs#7813
+ * (resolveSnapshotCutoff: the #7476 data-loss guard for #7475, extracted
+ * from main() so the failed-fetch cutoff decision is pinned).
  */
 import { describe, it, expect } from "vitest";
 import {
@@ -16,6 +18,7 @@ import {
   mergeSnapshotWithLive,
   buildLeaderboardEntries,
   applyBonusPoints,
+  resolveSnapshotCutoff,
 } from "./leaderboard-merge.mjs";
 import { POINTS_PR_OPENED, getLevelForPoints, computeRecentScore } from "./scoring.mjs";
 
@@ -95,6 +98,58 @@ describe("shouldAdvanceSnapshot / filterFrozenItems", () => {
       pr(4, "2026-03-02T00:00:00Z"),
     ];
     expect(filterFrozenItems(items, YEAR_START, "2026-03-02T00:00:00Z").map((i) => i.id)).toEqual([2, 3]);
+  });
+});
+
+describe("resolveSnapshotCutoff (the #7476/#7475 data-loss guard)", () => {
+  // generate-leaderboard.mjs's main() decides which cutoff saveSnapshot
+  // records. Advancing past a failed freeze fetch permanently drops the
+  // unfetched window's items (issue #7475, fixed in PR #7476); until this
+  // extraction that decision ran untested at module top level.
+
+  it("keeps the previous cutoff when a freeze fetch failed", () => {
+    // The fix's core assertion: a single failed repo fetch must pin the
+    // recorded cutoff back to snapshot_date so the next run re-fetches
+    // the window instead of skipping over it.
+    const cutoff = resolveSnapshotCutoff({
+      freezeFetchFailed: true,
+      previousSnapshotDate: "2026-03-01T00:00:00Z",
+      liveWindowStart: "2026-12-01T00:00:00Z",
+    });
+    expect(cutoff).toBe("2026-03-01T00:00:00Z");
+  });
+
+  it("advances to the live-window boundary on a clean run", () => {
+    const cutoff = resolveSnapshotCutoff({
+      freezeFetchFailed: false,
+      previousSnapshotDate: "2026-03-01T00:00:00Z",
+      liveWindowStart: "2026-12-01T00:00:00Z",
+    });
+    expect(cutoff).toBe("2026-12-01T00:00:00Z");
+  });
+
+  it("returns null as the previous cutoff on a cold start", () => {
+    // Full-build path: restoreSnapshot(null, ...) yields snapshotDate
+    // null, and the runner still records the live-window boundary as the
+    // first cutoff. The guard must not turn null into a "keep previous".
+    const cutoff = resolveSnapshotCutoff({
+      freezeFetchFailed: false,
+      previousSnapshotDate: null,
+      liveWindowStart: "2026-12-01T00:00:00Z",
+    });
+    expect(cutoff).toBe("2026-12-01T00:00:00Z");
+  });
+
+  it("also keeps the previous cutoff on a failed cold-start fetch", () => {
+    // A full build whose fetches failed records null (no cutoff yet), so
+    // the next run redoes the full build rather than believing it froze
+    // a window it could not read.
+    const cutoff = resolveSnapshotCutoff({
+      freezeFetchFailed: true,
+      previousSnapshotDate: null,
+      liveWindowStart: "2026-12-01T00:00:00Z",
+    });
+    expect(cutoff).toBeNull();
   });
 });
 

@@ -42,6 +42,7 @@ import {
   mergeSnapshotWithLive,
   buildLeaderboardEntries,
   applyBonusPoints,
+  resolveSnapshotCutoff,
 } from "./lib/leaderboard-merge.mjs";
 import { fetchBonusPoints } from "./lib/bonus-points.mjs";
 import { startOfDayUTC, addDays } from "./lib/dates.mjs";
@@ -153,8 +154,15 @@ async function main() {
     console.log(`Frozen into snapshot: ${snapshotItemIds.size} items\n`);
   }
 
-  // Save updated snapshot (frozen through liveWindowStart)
-  const savedSnapshotDate = freezeFetchFailed ? snapshotDate : liveWindowISO;
+  // Save updated snapshot (frozen through liveWindowStart, or through the
+  // previous cutoff when a freeze fetch failed — see resolveSnapshotCutoff,
+  // the #7476/#7475 data-loss guard, now unit-tested in
+  // scripts/lib/leaderboard-merge.test.mjs).
+  const savedSnapshotDate = resolveSnapshotCutoff({
+    freezeFetchFailed,
+    previousSnapshotDate: snapshotDate,
+    liveWindowStart: liveWindowISO,
+  });
   if (freezeFetchFailed) {
     console.warn("Warning: a fetch failed while freezing items — keeping previous snapshot cutoff so the next run retries.");
   }
