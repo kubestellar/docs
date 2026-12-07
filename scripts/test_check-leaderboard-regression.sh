@@ -71,7 +71,12 @@ make_fixture() {
   local dir="$1"
   local prev_json="${2:-}"
   mkdir -p "$dir/scripts" "$dir/public/data"
+  # The runner imports ./check-leaderboard-regression-helpers.mjs, so the
+  # fixture needs the helpers module next to the copied runner or every
+  # case dies with ERR_MODULE_NOT_FOUND before asserting anything.
   cp "$SCRIPT_SOURCE" "$dir/scripts/check-leaderboard-regression.mjs"
+  cp "$REPO_ROOT/scripts/check-leaderboard-regression-helpers.mjs" \
+     "$dir/scripts/check-leaderboard-regression-helpers.mjs"
 
   (
     cd "$dir" || exit 1
