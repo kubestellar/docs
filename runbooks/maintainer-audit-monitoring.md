@@ -112,4 +112,19 @@ cannot push `.github/workflows/**`): either extend the compiled lock's
 a separate `if: always() && (needs.fetch-data.result == 'failure' || needs.agent.result == 'failure')`
 job carrying the failure-issue step — and, independently, make the
 orchestrator's loop check child-run conclusions instead of trusting
-dispatch success. Both specs live in the tracking issue for that work.
+dispatch success. Both specs live in
+[#7749](https://github.com/kubestellar/docs/issues/7749), the tracker of
+record for this work (full replacement text for both fixes plus the four
+Done conditions).
+
+That tracker has been closed three times by automation while the
+workflow half was still unlanded (first by the #7750 merge's
+closing-reference linkage, then twice by PR-claim metadata that read the
+docs-only #7750 as the full fix, most recently 2026-12-07), and reopened
+each time with evidence that the Done conditions were unmet. Do not
+treat its closed state as "the fix landed": the landing check is this
+runbook's own Known-gap section flipping to landed wording in the same
+change that adds the `fetch-data` failure arm, which the doc-drift test
+(`src/__tests__/maintainer-audit-doc-drift.test.ts`) forces. If #7749 is
+closed again, verify the workflow state directly (the two checks in
+"Detecting a silent or partial failure manually") before re-filing.
