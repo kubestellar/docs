@@ -6,6 +6,8 @@ on:
     paths:
       - "src/**"
       - "scripts/**"
+      - "runbooks/**"
+      - "README.md"
       - "package.json"
       - "package-lock.json"
       - "vitest.config.ts"
@@ -16,6 +18,8 @@ on:
     paths:
       - "src/**"
       - "scripts/**"
+      - "runbooks/**"
+      - "README.md"
       - "package.json"
       - "package-lock.json"
       - "vitest.config.ts"
