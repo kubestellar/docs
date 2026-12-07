@@ -96,6 +96,7 @@ jobs:
             for i in $(seq 1 60); do
               status=$(gh api "repos/${{ github.repository }}/actions/runs/${run_id}" --jq '.status')
               [ "$status" = "completed" ] && break
+              echo "  run ${run_id} still ${status} (poll ${i}/60), waiting 10s..."
               sleep 10
             done
             conclusion=$(gh api "repos/${{ github.repository }}/actions/runs/${run_id}" --jq '.conclusion')
