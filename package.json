@@ -32,7 +32,7 @@
     "@theguild/remark-mermaid": "^0.3.0",
     "braces": "file:vendor/braces",
     "dotenv": "^18.0.10",
-    "framer-motion": "^14.14.0",
+    "framer-motion": "^15.0.1",
     "js-yaml": "^5.5.0",
     "lucide-react": "^1.87.0",
     "mermaid": "^12.4.0",
