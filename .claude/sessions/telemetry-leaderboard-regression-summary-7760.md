@@ -78,3 +78,22 @@ class #7726 closed for the jscpd ratchet.
 - docs #7760 (this issue): PR pending review.
 - Repo rotation next: console-kb or homebrew-tap (both covered 12-05
   late; mcp #1443 and marketplace #1129 need merge-state checks).
+
+## Session 2026-12-07 (rebase + bash-suite repair)
+
+- Rebased onto main `9006571` (20 commits, zero file overlap; summary
+  commit replayed content-identical).
+- Found the bash subprocess suite
+  `scripts/test_check-leaderboard-regression.sh` all-six-red on the PR
+  head: `make_fixture` copies only the runner, and the runner now
+  imports the helpers sibling, so every case died with
+  ERR_MODULE_NOT_FOUND before asserting. No CI job runs that suite, so
+  it broke silently when the summary record landed. Fixed by copying
+  `check-leaderboard-regression-helpers.mjs` beside the runner in
+  `make_fixture` (the 4th copy site; vitest already had 3).
+- Verified on the new head `fbc2084`: 204 files / 2143 vitest tests
+  green, tsc --noEmit clean, jscpd 14 clones at baseline, every
+  scripts/test_*.sh suite passes.
+- PR still parked on stage/085-needs-decision (reviewer question about
+  whether no_previous should stay exit 0); head re-verified green while
+  the decision stays with the maintainer.
