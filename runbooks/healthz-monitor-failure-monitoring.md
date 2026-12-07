@@ -10,9 +10,9 @@ opening/closing a `[production-outage]` issue based on the result.
 ## Known gap (resolved)
 
 Unlike `stale.yml`, `run-all-maintainer-audits.yml`,
-`generate-leaderboard.yml`, and every other scheduled workflow in this
-repo, `healthz-monitor.yml` previously had no `if: failure()` step of its
-own. If the job itself failed outright (for example a malformed state
+`generate-leaderboard.yml`, and the other scheduled workflows in this
+repo at the time, `healthz-monitor.yml` previously had no `if: failure()`
+step of its own. If the job itself failed outright (for example a malformed state
 file breaking the `jq -r` parse, or a `gh api` call erroring instead of
 returning an empty result), the run would end with a red
 X and nothing would alert a maintainer. Because this workflow **is** the
@@ -20,12 +20,16 @@ alerting mechanism for the production readiness SLO, a silent failure
 here is more severe than the equivalent gap in a cosmetic scheduled job:
 the site could be down and serving broken documentation with zero
 automated signal, because the one check that would have caught it never
-ran to completion.
+ran to completion. (The "every other" phrasing this paragraph carried
+before 2026-12-06 stopped holding when #7612 added `actionlint.yml`'s
+weekly leg with no alert step; that newer gap is covered by
+[`actionlint-failure-monitoring.md`](actionlint-failure-monitoring.md).)
 
 **This is now closed.** A `Create issue on monitor failure` step with
 `if: failure()` files/updates a `[healthz-monitor-failure]`
 `ci-failure`-labeled issue whenever the workflow itself fails, matching
-the pattern used by the repo's other scheduled workflows. Applied in
+the pattern the repo's other scheduled workflows used at the time.
+Applied in
 [#7288](https://github.com/kubestellar/docs/pull/7288), closing
 [#7284](https://github.com/kubestellar/docs/issues/7284).
 

@@ -58,8 +58,11 @@ the commit/push step exhausting its retries) would leave the readiness
 SLI unmeasured for that cycle with no notification. This gap is now
 closed: a `Create issue on monitor failure` step with `if: failure()`
 files/updates a `[healthz-monitor-failure]` `ci-failure` issue whenever the
-workflow itself fails, matching the pattern used by the repo's other
-scheduled workflows. Applied in
+workflow itself fails, matching the pattern the repo's other scheduled
+workflows used at the time (scheduled workflows added later without an
+alert step of their own are covered by their own monitoring runbooks, e.g.
+[`actionlint-failure-monitoring.md`](actionlint-failure-monitoring.md)).
+Applied in
 [#7288](https://github.com/kubestellar/docs/pull/7288), closing
 [#7284](https://github.com/kubestellar/docs/issues/7284). See
 [`runbooks/healthz-monitor-failure-monitoring.md`](healthz-monitor-failure-monitoring.md)

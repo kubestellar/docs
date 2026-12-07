@@ -31,16 +31,19 @@ in their `safe-outputs` frontmatter. It was not always false: PR #6430
 opened one issue per failing nightly run (see the July issue record
 under "Closing the gap", item 1). The flag trades away all failure
 visibility to stop that per-run spam - the closing section describes
-how to get visibility back without reintroducing the spam. Every other
-scheduled workflow in this
-repository that can fail has a `if: failure()` step that opens or
-comments on a `ci-failure`-labeled issue - compare `stale.yml`
+how to get visibility back without reintroducing the spam. Every scheduled
+workflow in this
+repository that can fail had a `if: failure()` step that opens or
+comments on a `ci-failure`-labeled issue when this was written - compare `stale.yml`
 (`runbooks/stale-workflow-monitoring.md`),
 `generate-leaderboard.yml`, `generate-acmm-history.yml`,
 `healthz-monitor.yml`, `netlify-error-reporter.yml`,
 `run-all-maintainer-audits.yml`, `scorecard.yml`, and `fuzz-mdx.yml`.
 The link checker has no such step, so its failure surface is a red X in
-the Actions tab that nobody is notified about.
+the Actions tab that nobody is notified about. (`actionlint.yml`'s weekly
+leg, added 2026-12-04 by #7612, is the second workflow with no such step;
+see
+[`actionlint-failure-monitoring.md`](actionlint-failure-monitoring.md).)
 
 The gap is not theoretical. Measured 2026-12-05 over the run history
 (236 scheduled runs since 2026-03-10, 86 failures):
