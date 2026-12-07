@@ -23,7 +23,7 @@
  * CI observability: emits one bounded `LEADERBOARD_REGRESSION_SUMMARY
  * {...}` JSON line on stdout and, when $GITHUB_STEP_SUMMARY is set (CI),
  * a short Markdown table — the same convention as
- * scripts/jscpd-ratchet.mjs and vitest-ci-summary.mjs. The guard exits 0
+ * scripts/jscpd-ratchet.mjs and generate-acmm-history.mjs. The guard exits 0
  * in four different worlds (pass, forced, no previous snapshot, year
  * rollover); three of them mean nothing was compared, and before this
  * record they were distinguishable only by grepping free text in the
