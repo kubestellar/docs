@@ -151,11 +151,19 @@ docs live under [`runbooks/`](./runbooks/):
 
 - [`runbooks/slo.md`](./runbooks/slo.md) — the docs-site readiness
   SLI/SLO and current alerting coverage.
+- [`runbooks/healthz-monitor-failure-monitoring.md`](./runbooks/healthz-monitor-failure-monitoring.md) —
+  detecting the readiness monitor itself failing: the 15-minute
+  `healthz-monitor.yml` job that implements the SLI/SLO above stopping
+  or ending red with no issue filed.
 - [`runbooks/deploy-rollback.md`](./runbooks/deploy-rollback.md) —
   detecting and rolling back a bad Netlify or container deploy.
 - [`runbooks/netlify-build-failure.md`](./runbooks/netlify-build-failure.md) —
   diagnosing and recovering from a build-time Netlify deploy failure
   (alerted by `netlify-error-reporter.yml`).
+- [`runbooks/netlify-freshness-check-failure-monitoring.md`](./runbooks/netlify-freshness-check-failure-monitoring.md) —
+  detecting the 6-hourly deploy-freshness check itself failing: the
+  fallback for when the Netlify build pipeline succeeds but deploys go
+  stale because the Netlify-to-GitHub integration went silent.
 - [`runbooks/version-branch-rollback.md`](./runbooks/version-branch-rollback.md) —
   recovering from a bad automated version-branch/config push.
 - [`runbooks/scorecard-monitoring.md`](./runbooks/scorecard-monitoring.md),
@@ -164,9 +172,31 @@ docs live under [`runbooks/`](./runbooks/):
   [`runbooks/maintainer-audit-monitoring.md`](./runbooks/maintainer-audit-monitoring.md),
   and [`runbooks/gh-aw-stop-time-monitoring.md`](./runbooks/gh-aw-stop-time-monitoring.md) —
   detecting silently-failed or silently-skipped scheduled workflow runs.
+- [`runbooks/gh-aw-workflow-disabled-monitoring.md`](./runbooks/gh-aw-workflow-disabled-monitoring.md) —
+  detecting a `gh-aw`-generated scheduled workflow disabled at the
+  Actions level: no run history at all, not even "skipped" (the sibling
+  of the stop-time and uncompiled-source gaps above).
+- [`runbooks/link-checker-failure-monitoring.md`](./runbooks/link-checker-failure-monitoring.md)
+  and [`runbooks/actionlint-failure-monitoring.md`](./runbooks/actionlint-failure-monitoring.md) —
+  the two scheduled workflows with no failure signal of their own: the
+  nightly Link Checker (the repo's only external-link signal) and the
+  weekly actionlint/shellcheck catch-all both end red without filing
+  any issue; these runbooks hold the manual detection steps.
 - [`runbooks/api-error-rate-latency.md`](./runbooks/api-error-rate-latency.md) —
   diagnosing the docs API error-rate / latency alerts
   (`cluster-objects/alerts.yaml`).
+- [`runbooks/rollout-checker-failure.md`](./runbooks/rollout-checker-failure.md) —
+  diagnosing the `DocsRolloutCheckerStalled` /
+  `DocsPrRolloutCheckerStalled` alerts: the CronJobs that roll out new
+  image builds have stopped completing (`cluster-objects/prometheusrule.yaml`).
+- [`runbooks/page-render-404s.md`](./runbooks/page-render-404s.md) —
+  diagnosing the `DocsPageNotFoundSustained` and
+  `DocsPageCompileFallbackSustained` alerts: `/docs/*` pages 404ing or
+  rendering as unstyled plain-text fallbacks at a sustained rate.
+- [`runbooks/i18n-locale-fallback.md`](./runbooks/i18n-locale-fallback.md) —
+  diagnosing the `DocsI18nLocaleFallbackSustained` alert: a locale's
+  message bundle failing to load, so its visitors silently see
+  default-locale strings.
 - [`runbooks/acmm-history-failure-monitoring.md`](./runbooks/acmm-history-failure-monitoring.md) —
   detecting and resolving a stale/unresolved `[acmm-history-failure]`
   alert from `generate-acmm-history.yml`.
