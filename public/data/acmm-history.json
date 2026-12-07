@@ -1,6 +1,5 @@
 {
   "dates": [
-    "2026-06-08",
     "2026-06-10",
     "2026-06-12",
     "2026-06-14",
@@ -103,7 +102,8 @@
     "2026-11-30",
     "2026-12-02",
     "2026-12-04",
-    "2026-12-06"
+    "2026-12-06",
+    "2026-12-07"
   ],
   "scores": {
     "kubestellar/console": [
@@ -116,7 +116,6 @@
       41,
       41,
       41,
-      41,
       42,
       42,
       42,
@@ -210,7 +209,8 @@
       48,
       48,
       48,
-      48
+      48,
+      49
     ],
     "chaos-mesh/chaos-mesh": [
       20,
@@ -1888,7 +1888,6 @@
       14,
       14,
       14,
-      14,
       48,
       14,
       14,
@@ -1908,6 +1907,7 @@
       14,
       14,
       14,
+      15,
       15
     ],
     "radius-project/radius": [
@@ -22874,7 +22874,7 @@
     "volcano-sh/kthena": [],
     "wasmCloud/wasmCloud": []
   },
-  "generated_at": "2026-12-06T02:30:02.930Z",
+  "generated_at": "2026-12-07T02:31:38.386Z",
   "detectedIds": {
     "kubestellar/console": [
       "acmm:prereq-test-suite",
@@ -22924,7 +22924,8 @@
       "aef:structural-gates",
       "aef:session-continuity",
       "aef:cross-tool-config",
-      "aef:change-classification"
+      "aef:change-classification",
+      "claude-reflect:session-summary"
     ],
     "chaos-mesh/chaos-mesh": [
       "acmm:prereq-test-suite",
