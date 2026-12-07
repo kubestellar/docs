@@ -1,18 +1,18 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-07T02:18:41.233Z",
+  "generated_at": "2026-12-07T06:25:27.479Z",
   "total_issues_opened": 4516,
-  "total_prs_opened": 9040,
+  "total_prs_opened": 9041,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6374900,
+  "total_points": 6375100,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 42.5,
-    "avg_per_day": 28.32,
+    "avg_per_week": 42.4,
+    "avg_per_day": 28.27,
     "by_day_of_week": [
-      1438,
+      1439,
       1954,
       2553,
       2595,
@@ -26,7 +26,7 @@
       726,
       380,
       352,
-      365,
+      366,
       1786,
       596,
       407,
@@ -48,9 +48,9 @@
     ],
     "current_streak_weeks": 49,
     "longest_streak_weeks": 49,
-    "trend": "steady",
+    "trend": "slowing_down",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-06T06:05:55.000Z"
+    "last_issue_at": "2026-12-07T05:24:35.000Z"
   },
   "topics": [
     {
@@ -86,22 +86,22 @@
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 19,
+      "issue_count": 20,
       "recent_issue": {
-        "title": "📖 Update kubestellar-mcp docs to v0.9.26",
-        "url": "https://github.com/kubestellar/docs/pull/7762",
-        "created_at": "2026-12-06T05:13:14Z"
+        "title": "📖 Sync console docs versions",
+        "url": "https://github.com/kubestellar/docs/pull/7779",
+        "created_at": "2026-12-07T05:24:35Z"
       },
       "repos": [
         "docs"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 19,
       "pool_size": 300
     },
     {
       "name": "generation, platform, report",
-      "issue_count": 15,
+      "issue_count": 14,
       "recent_issue": {
         "title": "[contributor-profiles-failure] Contributor profile generation step failing",
         "url": "https://github.com/kubestellar/docs/issues/7755",
@@ -112,7 +112,7 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 15,
+      "closed_count": 14,
       "pool_size": 300
     },
     {
@@ -385,7 +385,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 17
+      "issue_count": 18
     }
   ],
   "repo_breakdown": [
@@ -410,7 +410,7 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 191,
-      "prs_opened": 645,
+      "prs_opened": 646,
       "prs_merged": 598
     },
     {
