@@ -1,6 +1,6 @@
 {
   "login": "oksaumya",
-  "generated_at": "2026-12-07T18:19:35.896Z",
+  "generated_at": "2026-12-07T22:16:04.142Z",
   "total_issues_opened": 94,
   "total_prs_opened": 28,
   "avatar_url": "https://avatars.githubusercontent.com/u/173081204?v=4",
@@ -325,7 +325,7 @@
       "pool_size": 122
     },
     {
-      "name": "visual, regression, baseline",
+      "name": "visual, regression, commit",
       "issue_count": 1,
       "recent_issue": {
         "title": "feat: restore visual regression tests using vite preview + committed baselines",
@@ -449,6 +449,12 @@
         "url": "https://github.com/kubestellar/console/pull/25363",
         "repo": "console",
         "topic_match": "translation, audit, tasks"
+      },
+      {
+        "title": "ci: recover Playwright installs from dpkg locks",
+        "url": "https://github.com/kubestellar/console/pull/25255",
+        "repo": "console",
+        "topic_match": "e2e, spec, unconditionally"
       }
     ],
     "stretch": [
