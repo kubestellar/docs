@@ -137,6 +137,33 @@ describe("maintainer-audit-monitoring runbook drift", () => {
       /maintainer-audit-monitoring\.md.*added in \[#6759\]/s
     );
   });
+
+  it("runbook names #7749 as the workflow-half tracker and does not call a closed tracker live", () => {
+    // Claim 5: the workflow-half specs (conclusion if-arm + orchestrator
+    // child-conclusion polling) must point at a named, linkable tracker,
+    // never an anonymous "the tracking issue" that a close can orphan.
+    // #7749 was auto-closed three times while the workflow half was
+    // unlanded (closing-reference linkage on the #7750 merge, then
+    // PR-claim metadata twice), so the runbook must also tell a reader
+    // how to treat that tracker's closed state. If the workflow half
+    // lands, this block flips with the Known-gap section (claim 2).
+    expect(runbook).toContain(
+      "#7749](https://github.com/kubestellar/docs/issues/7749)"
+    );
+    expect(runbook).not.toMatch(
+      /Both specs live in the tracking issue for that work\.$/
+    );
+    // The runbook must carry the do-not-trust-closed-state guidance,
+    // naming the landing check rather than the issue's state.
+    expect(runbook).toContain("Do not\ntreat its closed state");
+    expect(runbook).toContain("tracker of\nrecord");
+    // The README index row must name the same tracker with the same
+    // caveat, so the index reader is not sent to a closed tracker
+    // without warning either.
+    expect(index).toMatch(
+      /maintainer-audit-monitoring\.md.*#7749.*not the landing check/s
+    );
+  });
 });
 
 /**
