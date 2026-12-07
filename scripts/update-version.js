@@ -270,6 +270,56 @@ if (fs.existsSync(sharedJsonPath)) {
   const sharedConfigSnapshot = (config) => JSON.stringify({ ...config, updatedAt: undefined });
   const sharedConfigBefore = sharedConfigSnapshot(sharedConfig);
 
+  // Reorder this project's version map to the TS source's key order before
+  // serializing (docs#7776). The mutations below add new keys with plain
+  // assignment, which lands them at the END of the map, while the canonical
+  // generator (generate-shared-config.ts) emits Object.entries order of the
+  // TS source — the same file this run just edited, whose key sequence is
+  // therefore authoritative for this write. Without the reorder, every run
+  // that adds a key produces key-order drift that the shared-config drift
+  // gate fails (the sync-console-release-versions PR goes red; the workflow
+  // never runs the canonical generator, and it force-pushes, so a human
+  // fixup does not survive the next daily run).
+  const tsVersionKeyOrder = (() => {
+    const decl = new RegExp(`(?:export\\s+)?const ${constName}[^=]*=\\s*\\{`);
+    const m = content.match(decl);
+    if (!m) return null;
+    // Walk to the const's closing brace (depth count), then read the
+    // top-level keys of the table — quoted (double or single) or bare.
+    let i = m.index + m[0].length, depth = 1;
+    while (depth > 0 && i < content.length) {
+      if (content[i] === '{') depth++;
+      else if (content[i] === '}') depth--;
+      i++;
+    }
+    const body = content.slice(m.index + m[0].length, i - 1);
+    const keyRe = /^ {2}(["](?:[^"\\]|\\.)+["]|['](?:[^'\\]|\\.)+[']|[A-Za-z0-9_-]+):\s*\{/gm;
+    const keys = [];
+    let k;
+    while ((k = keyRe.exec(body)) !== null) keys.push(k[1].replace(/^["']|["']$/g, ''));
+    return keys.length > 0 ? keys : null;
+  })();
+  const reorderProjectVersionsToTsOrder = (config) => {
+    if (!tsVersionKeyOrder) return;
+    const current = config.versions[project];
+    if (!current) return;
+    const reordered = {};
+    let copied = 0;
+    for (const key of tsVersionKeyOrder) {
+      if (Object.prototype.hasOwnProperty.call(current, key)) {
+        reordered[key] = current[key];
+        copied++;
+      }
+    }
+    // Any key present in shared.json but absent from the TS table (a
+    // hand-maintained entry the generator would preserve through the
+    // merge) keeps its relative position after the TS-ordered keys.
+    for (const key of Object.keys(current)) {
+      if (!Object.prototype.hasOwnProperty.call(reordered, key)) reordered[key] = current[key];
+    }
+    if (copied > 0) config.versions[project] = reordered;
+  };
+
   // Initialize project versions if not exists
   if (!sharedConfig.versions[project]) {
     sharedConfig.versions[project] = {};
@@ -336,6 +386,14 @@ if (fs.existsSync(sharedJsonPath)) {
       console.log(`  Updated editBaseUrls.kubestellar to ${newEditBaseUrl}`);
     }
   }
+
+  // Emit the canonical key order (docs#7776): after all mutations, reorder
+  // this project's version map to the TS source order so the written file
+  // matches what generate-shared-config.ts would produce. Runs on every
+  // path — including the no-op one, where the snapshot comparison below
+  // still keeps an already-canonical file byte-for-byte untouched (the
+  // reorder is a no-op when the orders already agree).
+  reorderProjectVersionsToTsOrder(sharedConfig);
 
   if (sharedConfigSnapshot(sharedConfig) === sharedConfigBefore) {
     console.log(`No changes needed for ${sharedJsonPath}`);

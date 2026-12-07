@@ -482,6 +482,136 @@ describe("update-version.js — shared.json is kept in sync", () => {
   });
 });
 
+describe("update-version.js — shared.json emits the canonical key order (docs#7776)", () => {
+  // The sync-console-release-versions workflow calls only update-version.js,
+  // never the canonical generator, then commits src/config/versions/** (which
+  // triggers vitest.yml) — so the shared.json this script writes must already
+  // match generate-shared-config.ts's output, key order included. Before this
+  // fix, new keys landed at the map's end while the TS source (and therefore
+  // the canonical render) orders them after `main`: the sync PR went red on
+  // the drift gate with content matching and only key order differing.
+
+  test("non-latest addition lands the new version key in TS-source position, not at map end", () => {
+    const dir = makeFixtureDir();
+    try {
+      const res = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+      ]);
+      expect(res.status).toBe(0);
+      // Canonical order from the fixture TS table after the TS edit: the new
+      // version is inserted right after `main` (the TS edit's insertion
+      // point), so the canonical sequence is latest, main, 0.31.0, 0.29.0.
+      expect(Object.keys(res.sharedJson.versions.kubestellar)).toEqual([
+        "latest",
+        "main",
+        "0.31.0",
+        "0.29.0",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("--set-latest preserves the demoted latest in TS-source position, not at map end", () => {
+    const dir = makeFixtureDir();
+    try {
+      const res = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+        "--set-latest",
+      ]);
+      expect(res.status).toBe(0);
+      // The demoted previous latest (0.30.0) is inserted after main in the
+      // TS table; the shared.json map must follow, not append.
+      expect(Object.keys(res.sharedJson.versions.kubestellar)).toEqual([
+        "latest",
+        "main",
+        "0.30.0",
+        "0.29.0",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("a hand-maintained shared.json key absent from the TS table keeps its position after the TS-ordered keys", () => {
+    const dir = makeFixtureDir();
+    try {
+      // A key that exists only in shared.json (the generator's merge would
+      // preserve it; the reorder must not drop or relocate it ahead of the
+      // TS-ordered keys).
+      const sharedPath = join(dir, "public", "config", "shared.json");
+      const shared = JSON.parse(readFileSync(sharedPath, "utf8"));
+      shared.versions.kubestellar["0.28.0"] = {
+        label: "v0.28.0",
+        branch: "docs/0.28.0",
+        isDefault: false,
+      };
+      writeFileSync(sharedPath, JSON.stringify(shared, null, 2) + "\n");
+
+      const res = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+      ]);
+      expect(res.status).toBe(0);
+      expect(Object.keys(res.sharedJson.versions.kubestellar)).toEqual([
+        "latest",
+        "main",
+        "0.31.0",
+        "0.29.0",
+        // Extra-TS keys keep their relative order after the canonical keys.
+        "0.28.0",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("the written shared.json matches the canonical generator's render for the same TS state", () => {
+    const dir = makeFixtureDir();
+    try {
+      const res = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+        "--set-latest",
+      ]);
+      expect(res.status).toBe(0);
+
+      // The canonical order is the TS table's key order (the input the
+      // generator reads): mirror the drift gate's assertion by extracting
+      // the post-run dataTs keys and requiring the shared.json map to
+      // carry them in the same sequence.
+      const dataTs = res.dataTs;
+      const keyRe = /^ {2}(["](?:[^"\\]|\\.)+["]|['](?:[^'\\]|\\.)+[']|[A-Za-z0-9_-]+):\s*\{/gm;
+      const bodyMatch = dataTs.match(
+        /(?:export\s+)?const KUBESTELLAR_VERSIONS[^=]*=\s*\{/
+      );
+      if (!bodyMatch || bodyMatch.index === undefined) {
+        throw new Error("fixture dataTs lost its version table");
+      }
+      const bodyStart = bodyMatch.index + bodyMatch[0].length;
+      let i = bodyStart, depth = 1;
+      while (depth > 0 && i < dataTs.length) {
+        if (dataTs[i] === "{") depth++;
+        else if (dataTs[i] === "}") depth--;
+        i++;
+      }
+      const body = dataTs.slice(bodyStart, i - 1);
+      const tsKeys: string[] = [];
+      let k: RegExpExecArray | null;
+      while ((k = keyRe.exec(body)) !== null) tsKeys.push(k[1].replace(/^["']|["']$/g, ""));
+      expect(Object.keys(res.sharedJson.versions.kubestellar)).toEqual(tsKeys);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("update-version.js — regex-metacharacter safety", () => {
   test("a version containing regex metacharacters ('0.30.0.*') is escaped, not injected", () => {
     const dir = makeFixtureDir();
