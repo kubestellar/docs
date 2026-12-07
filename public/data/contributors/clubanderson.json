@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-07T06:25:27.479Z",
+  "generated_at": "2026-12-07T10:16:33.431Z",
   "total_issues_opened": 4516,
   "total_prs_opened": 9041,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -48,7 +48,7 @@
     ],
     "current_streak_weeks": 49,
     "longest_streak_weeks": 49,
-    "trend": "slowing_down",
+    "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
     "last_issue_at": "2026-12-07T05:24:35.000Z"
   },

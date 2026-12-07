@@ -1,6 +1,6 @@
 {
   "login": "Jayant-kernel",
-  "generated_at": "2026-12-07T06:26:05.291Z",
+  "generated_at": "2026-12-07T10:17:32.260Z",
   "total_issues_opened": 0,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/212013719?v=4",
@@ -180,6 +180,12 @@
         "title": "docs: document EPP Routing card",
         "url": "https://github.com/kubestellar/console/pull/25338",
         "repo": "console",
+        "topic_match": "epp, llm, health"
+      },
+      {
+        "title": "docs(console): add llm-d inference monitoring guide",
+        "url": "https://github.com/kubestellar/docs/pull/7782",
+        "repo": "docs",
         "topic_match": "epp, llm, health"
       }
     ],
