@@ -1,19 +1,19 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-07T22:15:00.772Z",
-  "total_issues_opened": 4518,
+  "generated_at": "2026-12-08T02:19:13.486Z",
+  "total_issues_opened": 4519,
   "total_prs_opened": 9041,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6375250,
+  "total_points": 6375350,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 42.3,
-    "avg_per_day": 28.24,
+    "avg_per_day": 28.23,
     "by_day_of_week": [
       1441,
-      1954,
+      1955,
       2553,
       2595,
       2228,
@@ -22,7 +22,7 @@
     ],
     "by_hour_of_day": [
       519,
-      668,
+      669,
       726,
       380,
       352,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 49,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-07T17:03:30.000Z"
+    "last_issue_at": "2026-12-08T01:24:11.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 203,
       "recent_issue": {
-        "title": "[Auto-QA] State management patterns need improvement",
-        "url": "https://github.com/kubestellar/console/issues/25440",
-        "created_at": "2026-12-07T13:25:22Z"
+        "title": "[Auto-QA] Touch targets may be too small for mobile",
+        "url": "https://github.com/kubestellar/console/issues/25485",
+        "created_at": "2026-12-08T01:24:11Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 1,
-      "closed_count": 202,
+      "open_count": 2,
+      "closed_count": 201,
       "pool_size": 300
     },
     {
@@ -400,14 +400,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 20
+      "issue_count": 21
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 604,
-      "feature_issues": 1546,
+      "feature_issues": 1547,
       "other_issues": 1718,
       "prs_opened": 6169,
       "prs_merged": 5728
