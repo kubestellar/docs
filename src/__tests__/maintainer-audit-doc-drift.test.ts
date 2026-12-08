@@ -106,6 +106,34 @@ describe("maintainer-audit-monitoring runbook drift", () => {
     expect(runbook).toContain("#6913");
   });
 
+  it("orchestrator's failure issue names the failure class instead of always describing the dispatch loop", () => {
+    // Claim 1b (#7791): the verification step exports the failed-child
+    // count and per-child conclusions, and the `Create issue on
+    // failure` script renders them, so a green-dispatch/red-children
+    // week is not filed as "check the run log for the maintainer it
+    // stopped at" (the dispatch-loop class the fixed body text
+    // described). The first firing of the verification step (2026-12-07)
+    // filed exactly that misleading body while all 7 dispatches had
+    // succeeded. If the export or the conditional rendering is removed,
+    // this test fails and the runbook's step 4 note about issue bodies
+    // naming the class must be reverted in the same change.
+    expect(orchestrator).toContain("FAILED_CHILD_COUNT=");
+    expect(orchestrator).toContain("CHILD_SUMMARIES<<");
+    const createIssueStep = orchestrator.slice(
+      orchestrator.indexOf("Create issue on failure")
+    );
+    expect(createIssueStep).toContain("FAILED_CHILD_COUNT");
+    expect(createIssueStep).toContain("CHILD_SUMMARIES");
+    expect(createIssueStep).toContain("Dispatched child runs");
+    // The dispatch-loop class text stays for the class it describes.
+    expect(createIssueStep).toContain(
+      "check the run log for the maintainer it stopped at"
+    );
+    // And the runbook records the landed state of the issue-body fix.
+    expect(runbook).toContain("names which class the");
+    expect(runbook).toContain("lists each dispatched child run");
+  });
+
   it("runbook's 'fetch-failure-alert landed' claim matches the child lock", () => {
     // Claim 2 (landed state, #7749): the child's failure-issue machinery
     // lives in the conclusion job, AND the fetch-data failure class now

@@ -112,14 +112,28 @@ the fallback when the alerts themselves look wrong:
    skipped on a run whose `fetch-data` failed, the sibling was removed or
    mis-scoped and this runbook is stale), while an `agent`/`conclusion`
    failure is covered by the compiled failure-reporting machinery in
-   `conclusion`.
-4. If a failed batch is confirmed, fix the underlying cause first (the
+   `conclusion`. A `send_email` failure means the metrics email itself
+   did not go out (the 2026-12-07 batch: 3 of 7 children died at `Send
+   via Postmark` with `Postmark error: 401 - Request does not contain a
+   valid Server token` while the other 4 died earlier at
+   `Fetch GitHub Data`); a Postmark 401 is a `POSTMARK_API_TOKEN`
+   problem, which is owner-side the way a `GH_AUDIT_TOKEN` 401 is.
+4. A `[maintainer-audit-failure]` issue body now names which class the
+   run hit and lists each dispatched child run with its conclusion
+   (landed 2026-12-08, after the first firing of the verification step
+   [#7791](https://github.com/kubestellar/docs/issues/7791) had shown
+   the fixed body text describing only the dispatch-loop class while
+   all 7 dispatches had succeeded). Older issue bodies and comments say
+   "check the run log for the maintainer it stopped at" regardless of
+   class; for those, the run log's failed step (dispatch loop vs
+   `Verify dispatched audits completed successfully`) is the class.
+5. If a failed batch is confirmed, fix the underlying cause first (the
    401s were the compiled-workflow `GH_TOKEN` drop fixed by #7722; a
    fresh 401 means `GH_AUDIT_TOKEN` needs re-checking, which is
    owner-side), then verify the fix the way #7569's close condition
    requires: one manual `workflow_dispatch` of _Maintainer Metrics
    Tracker_ for any maintainer whose `Fetch GitHub Data` step passes.
-5. Only after a dispatched run succeeds end-to-end (through
+6. Only after a dispatched run succeeds end-to-end (through
    `send_email`, ~3 minutes) consider the weekly cycle restored; a run
    that clears `fetch-data` but dies in `agent`/`detection` is a
    different failure class and still produces no metrics email.
