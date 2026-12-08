@@ -46,7 +46,7 @@ import { dirname } from "node:path";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(SCRIPT_DIR, "..");
-const SCRIPT_PATH = join(REPO_ROOT, "assemble-changelog.mjs");
+const SCRIPT_PATH = join(SCRIPT_DIR, "assemble-changelog.mjs");
 
 import {
   parseFragment,
