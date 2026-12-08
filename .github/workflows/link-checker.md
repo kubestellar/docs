@@ -82,6 +82,11 @@ tools:
     - "jq *"
     - "gh *"
     - "python3 *"
+    # timeout only bounds the runtime of an already-allowlisted command
+    # (the agent wraps its batched python3 probes in `timeout 500 ...`,
+    # which without this entry is denied and ends the run in
+    # report_incomplete — kubestellar/docs#7728)
+    - "timeout *"
 
 timeout-minutes: 30
 ---
@@ -121,7 +126,7 @@ For each markdown file:
 3. Check each link:
    - **Internal links**: verify the target file exists in the repo using `test -f`
    - **Anchor links**: verify the heading exists in the target file
-   - **External links**: probe with a single `python3 -c` command using `urllib.request` (do NOT use `curl -o /dev/null` or any command that writes a file, and do not chain commands with `mkdir` or other non-allowlisted segments). Send a `HEAD` request with `timeout=10` and a browser-like `User-Agent`; if it returns 405 (or 501), retry once with `GET`. Treat `urllib.error.HTTPError` codes as the status and print `status url` per link. Example:
+   - **External links**: probe with a single `python3 -c` command using `urllib.request` (do NOT use `curl -o /dev/null` or any command that writes a file, and do not chain commands with `mkdir` or other non-allowlisted segments; `timeout <seconds> python3 -c ...` IS allowlisted and is the right way to bound a batched probe). Send a `HEAD` request with `timeout=10` and a browser-like `User-Agent`; if it returns 405 (or 501), retry once with `GET`. Treat `urllib.error.HTTPError` codes as the status and print `status url` per link. Example:
        `python3 -c "import sys,urllib.request as u,urllib.error as e; f=lambda m: (lambda r: r)(u.urlopen(u.Request(sys.argv[1],method=m,headers={'User-Agent':'Mozilla/5.0'}),timeout=10).status); exec('try: c=f(\"HEAD\")\nexcept e.HTTPError as x: c=x.code\nexcept Exception as x: c=repr(x)\nif c in (405,501):\n try: c=f(\"GET\")\n except e.HTTPError as x: c=x.code\n except Exception as x: c=repr(x)'); print(c,sys.argv[1])" <url>`
      - For external URLs that return 4xx: mark as **definitely broken**
      - For external URLs that return 5xx or timeout: retry once after 5 seconds
