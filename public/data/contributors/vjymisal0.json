@@ -1,6 +1,6 @@
 {
   "login": "vjymisal0",
-  "generated_at": "2026-12-08T14:20:17.448Z",
+  "generated_at": "2026-12-08T18:19:56.880Z",
   "total_issues_opened": 1,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/97379957?v=4",
@@ -192,12 +192,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "[Auto-QA] Keyboard navigation gaps detected",
-        "url": "https://github.com/kubestellar/console/issues/25531",
-        "repo": "console",
-        "topic_match": "tooltip, kubestellar, escape"
-      },
       {
         "title": "fix(ci): run TS unit tests when the checkout-console-pin action changes",
         "url": "https://github.com/kubestellar/console-marketplace/pull/1152",
