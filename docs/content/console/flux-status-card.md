@@ -2,8 +2,7 @@
 title: "Flux Status Card"
 linkTitle: "Flux Status Card"
 weight: 19
-description: >
-  One health verdict for your entire Flux GitOps stack — all four Source kinds, Kustomizations, and HelmReleases across every cluster — in a single card.
+description: "One health verdict for your entire Flux GitOps stack: all four Source kinds, Kustomizations, and HelmReleases across every cluster in a single card"
 keywords:
   - flux
   - gitops
