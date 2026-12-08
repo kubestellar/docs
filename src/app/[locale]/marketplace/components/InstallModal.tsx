@@ -19,6 +19,7 @@ import {
   detectConsole,
 } from "../lib/constants";
 import type { ConsoleStatus, MarketplaceItem } from "../lib/types";
+import { gtagEvent } from "@/components/GoogleAnalytics";
 
 export function InstallModal({
   item,
@@ -65,6 +66,16 @@ export function InstallModal({
           "_blank",
         );
       }
+      // Bounded outcome signal: the automated install (item download plus,
+      // for dashboards, the POST to the Console import API) completed
+      // without falling back. `item_type` is the fixed MarketplaceItem
+      // type union (dashboard | card-preset | theme), never the raw item
+      // id/URL — matching the bounded-label rule on contact_form_submit
+      // and docs_search.
+      gtagEvent("marketplace_install", {
+        outcome: "direct_api",
+        item_type: item.type,
+      });
       setInstallResult("success");
     } catch (error) {
       // The automated install call failed (download error or a non-ok
@@ -74,6 +85,16 @@ export function InstallModal({
       // no console record — matching the gap class already fixed in
       // ContributorHoverCard.tsx and acmm-leaderboard/page.tsx.
       console.error("Marketplace install to Console failed, falling back to manual link:", error);
+      // Same bounded event, distinct outcome: this arm is the only signal
+      // that the one-click install funnel degraded to a manual link. Both
+      // the console.error above and this event stay out of production
+      // preview/feature deploys (GoogleAnalytics gates gtag itself on
+      // isProductionDeploy()), so only real main/release-branch traffic
+      // is counted.
+      gtagEvent("marketplace_install", {
+        outcome: "manual_fallback",
+        item_type: item.type,
+      });
       window.open(
         `http://localhost:${consolePort}/?marketplace-install=${encodeURIComponent(item.id)}`,
         "_blank",

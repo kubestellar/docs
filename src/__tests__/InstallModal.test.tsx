@@ -25,6 +25,14 @@ vi.mock('@/app/[locale]/marketplace/lib/constants', async () => {
   }
 })
 
+// Mocked at the module boundary so the funnel tests below can assert the
+// bounded `marketplace_install` outcome event without a GA4 script ever
+// loading (mirroring the useContactForm/useDocsSearch gtagEvent mocks).
+const gtagEventMock = vi.fn()
+vi.mock('@/components/GoogleAnalytics', () => ({
+  gtagEvent: (...args: unknown[]) => gtagEventMock(...args),
+}))
+
 import { detectConsole } from '@/app/[locale]/marketplace/lib/constants'
 import type { MarketplaceItem } from '@/app/[locale]/marketplace/lib/types'
 import { InstallModal } from '@/app/[locale]/marketplace/components/InstallModal'
@@ -145,6 +153,42 @@ describe('InstallModal', () => {
     vi.unstubAllGlobals()
   })
 
+  it('fires marketplace_install with outcome="direct_api" when the automated install succeeds', async () => {
+    const fetchMock = vi
+      .fn()
+      // download item JSON
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'dash-1' }) })
+      // POST to /api/dashboards/import
+      .mockResolvedValueOnce({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<InstallModal item={item} onClose={() => {}} />)
+    await waitFor(() => expect(screen.getByText(/Running on port/)).toBeTruthy())
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Install to Console/i }))
+    })
+
+    await waitFor(() =>
+      expect(screen.getByText(/Sent to Console/)).toBeTruthy(),
+    )
+
+    // Exactly one install-outcome event, on the direct-API arm. The payload
+    // is bounded: outcome is the closed two-value set, item_type is the
+    // fixed MarketplaceItem type union — never the item id or the Console's
+    // HTTP status text.
+    expect(gtagEventMock).toHaveBeenCalledTimes(1)
+    expect(gtagEventMock).toHaveBeenCalledWith('marketplace_install', {
+      outcome: 'direct_api',
+      item_type: 'dashboard',
+    })
+    const [eventName, payload] = gtagEventMock.mock.calls[0]
+    expect(eventName).toBe('marketplace_install')
+    expect(Object.keys(payload as Record<string, unknown>).sort()).toEqual(['item_type', 'outcome'])
+
+    vi.unstubAllGlobals()
+  })
+
   it('falls back to opening the console URL when the install fetch fails', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error('network error'))
     vi.stubGlobal('fetch', fetchMock)
@@ -169,6 +213,21 @@ describe('InstallModal', () => {
       expect.stringContaining('Marketplace install to Console failed'),
       expect.any(Error),
     )
+
+    // The fallback arm fires the same bounded event with the distinct
+    // outcome, so the degraded-funnel rate is measurable in GA4 instead of
+    // only in the visitor's browser console (where the console.error above
+    // lands and nobody aggregates it).
+    expect(gtagEventMock).toHaveBeenCalledTimes(1)
+    expect(gtagEventMock).toHaveBeenCalledWith('marketplace_install', {
+      outcome: 'manual_fallback',
+      item_type: 'dashboard',
+    })
+    // Regression guard: no error text or item id may leak into the payload.
+    const [, payload] = gtagEventMock.mock.calls[0]
+    const values = Object.values(payload as Record<string, unknown>).map(String)
+    expect(values.some(v => v.includes('network error'))).toBe(false)
+    expect(values.some(v => v.includes('dash-1'))).toBe(false)
 
     openSpy.mockRestore()
     errorSpy.mockRestore()

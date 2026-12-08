@@ -25,10 +25,21 @@ vi.mock('../app/[locale]/marketplace/components/InstallModal', () => ({
     ),
 }))
 
+// Mocked at the module boundary so the funnel tests below can assert the
+// bounded `marketplace_install_click` event (fixed item_type label, never
+// the item id/name/url) without a GA4 script ever loading.
+const gtagEventMock = vi.fn()
+vi.mock('@/components/GoogleAnalytics', () => ({
+  gtagEvent: (...args: unknown[]) => gtagEventMock(...args),
+}))
+
 import type { MarketplaceItem } from '@/app/[locale]/marketplace/lib/types'
 import { MarketplaceCard } from '@/app/[locale]/marketplace/components/MarketplaceCard'
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  gtagEventMock.mockClear()
+})
 
 const baseItem: MarketplaceItem = {
   id: 'dash-1',
@@ -97,5 +108,37 @@ describe('MarketplaceCard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'close-modal' }))
     expect(screen.queryByTestId('install-modal')).toBeNull()
+  })
+
+  it('fires a bounded marketplace_install_click event when Install opens the modal', () => {
+    render(<MarketplaceCard item={baseItem} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /install/i }))
+
+    // Bounded label check: only the fixed item type is carried — never the
+    // item id, name, or downloadUrl, which would leak per-item detail and
+    // create unbounded label values in GA4.
+    expect(gtagEventMock).toHaveBeenCalledTimes(1)
+    expect(gtagEventMock).toHaveBeenCalledWith('marketplace_install_click', {
+      item_type: 'dashboard',
+    })
+    const [eventName, payload] = gtagEventMock.mock.calls[0]
+    expect(eventName).toBe('marketplace_install_click')
+    expect(Object.keys(payload as Record<string, unknown>)).toEqual(['item_type'])
+  })
+
+  it('carries the item type of a theme item on marketplace_install_click', () => {
+    const item: MarketplaceItem = {
+      ...baseItem,
+      type: 'theme',
+      themeColors: ['#111111'],
+    }
+    render(<MarketplaceCard item={item} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /install/i }))
+
+    expect(gtagEventMock).toHaveBeenCalledWith('marketplace_install_click', {
+      item_type: 'theme',
+    })
   })
 })
