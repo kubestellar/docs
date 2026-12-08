@@ -14,6 +14,7 @@
     "knip:summary": "knip --no-config-hints --reporter json",
     "knip:gate": "vitest run scripts/knip-gate-membership.test.ts",
     "check-links": "tsx scripts/check-internal-links.ts",
+    "check-mdx-compile": "tsx scripts/check-mdx-compile.ts",
     "check:shared-config": "tsx scripts/check-shared-config-drift.mjs",
     "lint:dashboard": "node scripts/lint-dashboard.mjs",
     "type-check": "tsc --noEmit",

@@ -12,6 +12,8 @@ on:
     branches: [main]
     paths:
       - "docs/content/**"
+      - "scripts/check-mdx-compile.ts"
+      - "scripts/check-mdx-compile-helpers.ts"
       - "scripts/sync-hive-docs.ts"
       - "scripts/check-internal-links.ts"
       - "scripts/check-internal-links-helpers.ts"
@@ -24,6 +26,8 @@ on:
     branches: [main]
     paths:
       - "docs/content/**"
+      - "scripts/check-mdx-compile.ts"
+      - "scripts/check-mdx-compile-helpers.ts"
       - "scripts/sync-hive-docs.ts"
       - "scripts/check-internal-links.ts"
       - "scripts/check-internal-links-helpers.ts"
@@ -63,6 +67,16 @@ jobs:
 
       - name: Check internal links
         run: npm run check-links
+
+      # MDX compile sweep (issue #7763): run every docs/content/** file
+      # through the renderer's own compileMdx + sanitizeHtmlForMdx pipeline
+      # and fail on any throw - the renderer catches those throws and serves
+      # a plain-text compile_fallback dump, so the class shipped green twice
+      # (PR #1431's include-markdown directives, then PR #7759's four
+      # siblings and five MDX-hostile files). Runs in this workflow because
+      # it already installs the npm deps and filters on docs/content/**.
+      - name: Check MDX compile
+        run: npm run check-mdx-compile
 
       # docs/content/news keeps byte-identical twin files by design (two live
       # routes per pair: sidebar vs navbar/footer). This step fails when an
