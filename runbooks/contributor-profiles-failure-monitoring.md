@@ -16,23 +16,22 @@ a `[contributor-profiles-failure]` issue using the step outcome. When the step
 fails, the commit step discards any profile files it wrote instead of staging
 them.
 
-**Known gap in this signal (tracked in [#7818](https://github.com/kubestellar/docs/issues/7818)):**
+**How the failure signal survives fetch-PAT quota exhaustion (fixed in
+[#7818](https://github.com/kubestellar/docs/issues/7818)):**
 both `if:`-gated alert steps (`Create issue on failure` and
-`Create issue on contributor profiles failure`) authenticate with the same
-`LEADERBOARD_GITHUB_TOKEN` PAT the data-fetch steps exhaust against the REST
-API. When a run burns that token's quota, the alert step dies on its first
-API call with the same 403, so a red run files no issue and leaves no record
-anywhere (measured on run
+`Create issue on contributor profiles failure`) authenticate with the
+run-scoped `github.token` (job-level `issues: write`), whose quota pool is
+independent of the `LEADERBOARD_GITHUB_TOKEN` PAT the data-fetch steps use.
+Until this landed, a run that burned the PAT's quota killed the alert step
+on its first API call with the same 403, so a red run filed no issue and left
+no record anywhere (measured on run
 [47838227061](https://github.com/kubestellar/docs/actions/runs/47838227061),
 2026-12-07: the profile walk died at page 107 of `kubestellar/console` and
 the alert step's very first `GET /repos/kubestellar/docs/issues` also 403'd
-for the same user ID). The spec in #7818 is to re-point both alert steps at
-the run-scoped `github.token` (its quota pool is independent of the fetch
-PAT), which needs a `.github/workflows/` write this runbook cannot carry.
-Until it lands, **do not treat the absence of a
-`[contributor-profiles-failure]` issue as the absence of a failure** when the
-step log shows an API 403/429 for user ID 407614: check the run history
-directly (step 1 below).
+for the same user ID). Runs before the fix left no issue for that class, so
+when correlating an old outage **do not treat the absence of a
+`[contributor-profiles-failure]` issue as the absence of a failure**: check
+the run history directly (step 1 below).
 
 ## Investigating a contributor-profiles failure
 
@@ -71,16 +70,17 @@ API 502: ...&page=10X` in the stack trace, `{"message": "Server Error"}`
 - **Script bug** (a stack trace naming a line in
   `scripts/generate-contributor-profiles.mjs` or `scripts/lib/*.mjs` with a
   cause other than a `GitHub API <status>` error).
-- **Fetch-PAT quota exhaustion disarms the alert step** (`API rate limit
+- **Fetch-PAT quota exhaustion** (`API rate limit
   exceeded for user ID 407614` as the body, on a 403 that survives all 3
   retry attempts). Unlike the transient class above, the quota is spent, not
-  blipping: every retry also 403s, the walk dies, and then the alert step —
-  authenticated with the same `LEADERBOARD_GITHUB_TOKEN` — dies on its first
-  API call the same way, so this issue does not get filed for that run at
-  all (run 47838227061 left zero record; #7818 tracks the decoupling). The
-  next scheduled run is usually the recovery (the quota window resets), but
-  an expired/rotated PAT stays in this class until the secret is fixed, and
-  each affected run is invisible from the issue tracker.
+  blipping: every retry also 403s and the walk dies. Since the #7818 fix
+  re-pointed the alert steps at the run-scoped `github.token`, the alert
+  step survives this class and files the issue even though the walk died
+  (before the fix, run 47838227061 left zero record). The next
+  scheduled run is usually the recovery (the quota window resets), but
+  an expired/rotated PAT stays in this class until the secret is fixed; each
+  affected run still shows up in the issue tracker as a filed
+  `[contributor-profiles-failure]` issue.
 
 ## Recovery
 

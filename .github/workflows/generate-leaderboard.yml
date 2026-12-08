@@ -20,6 +20,15 @@ permissions: {} # deny all at top level
 jobs:
   generate:
     runs-on: ubuntu-latest
+    # The two if:-gated alert steps below authenticate with the
+    # run-scoped github.token (an independent quota pool), not the
+    # LEADERBOARD_GITHUB_TOKEN PAT the data-fetch steps can exhaust:
+    # an alert step must not die on the same 403 it exists to report
+    # (#7818, measured on run 47838227061). The data-fetch and push
+    # steps keep the PAT for its higher quota; the alert steps only
+    # need issues: write.
+    permissions:
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,7 +98,10 @@ jobs:
         if: failure()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
-          github-token: ${{ secrets.LEADERBOARD_GITHUB_TOKEN }}
+          # Run-scoped token: the alert must survive the fetch PAT's
+          # quota exhaustion (#7818); needs only issues: write, granted
+          # at the job level above.
+          github-token: ${{ github.token }}
           script: |
             const tag = '[leaderboard-gen-failure]';
             const { data: issues } = await github.rest.issues.listForRepo({
@@ -140,7 +152,10 @@ jobs:
         if: steps.contrib-profiles.outcome == 'failure'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
-          github-token: ${{ secrets.LEADERBOARD_GITHUB_TOKEN }}
+          # Run-scoped token: the alert must survive the fetch PAT's
+          # quota exhaustion (#7818); needs only issues: write, granted
+          # at the job level above.
+          github-token: ${{ github.token }}
           script: |
             const tag = '[contributor-profiles-failure]';
             const { data: issues } = await github.rest.issues.listForRepo({
