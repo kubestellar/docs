@@ -16,7 +16,7 @@
  * CI observability: emits one bounded `ACMM_HISTORY_SUMMARY {...}` JSON
  * line on stdout and, when $GITHUB_STEP_SUMMARY is set (CI), a short
  * Markdown table — the same convention as scripts/jscpd-ratchet.mjs and
- * scripts/vitest-ci-summary.mjs. The scan loop deliberately carries a
+ * scripts/check-leaderboard-regression.mjs. The scan loop deliberately carries a
  * failed scan forward as the repo's last-known score and still exits 0,
  * so a green run cannot by itself tell "scanned the corpus" from "the
  * scan API rejected nearly everything and every trend number is stale";

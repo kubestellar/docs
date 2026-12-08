@@ -6,7 +6,7 @@
 //
 // CI observability: emits one bounded `JSCPD_RATCHET_SUMMARY {...}` JSON
 // line on stdout and, when $GITHUB_STEP_SUMMARY is set (CI), a short
-// Markdown table — the same convention as scripts/vitest-ci-summary.mjs
+// Markdown table — the same convention as generate-acmm-history.mjs
 // and the CI_OBSERVABILITY lines in vitest.yml/typecheck.yml/fuzz-mdx.yml.
 // The duplication-check CI job previously had no structured record: a
 // green run was distinguishable from a skipped one only by opening the

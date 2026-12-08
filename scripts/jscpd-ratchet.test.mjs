@@ -7,7 +7,7 @@
  * observable CI-observability side effects that the helpers cannot pin:
  * the `JSCPD_RATCHET_SUMMARY {...}` stdout line, the Markdown append to
  * $GITHUB_STEP_SUMMARY, and the exit code, following the same
- * subprocess pattern as scripts/vitest-ci-summary.test.mjs.
+ * subprocess pattern as the sibling runner suites.
  *
  * jscpd itself is NOT run here: it scans src/** + scripts/** and takes
  * minutes. Instead the runner is driven against a stubbed `npx` on PATH

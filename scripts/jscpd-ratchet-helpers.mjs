@@ -43,7 +43,7 @@ export function evaluateRatchet(clones, baselineClones) {
 
 /**
  * Build the fixed-shape CI-observability summary record for the ratchet
- * run, mirroring buildSummary() in vitest-ci-summary-helpers.mjs: one
+ * run, mirroring buildSummaryRecord() in lib/acmm-history-summary.mjs: one
  * bounded JSON line to stdout plus a short Markdown block appended to
  * $GITHUB_STEP_SUMMARY by the runner, so a duplication-check CI run has
  * a machine-readable verdict and a Summary-tab table instead of only

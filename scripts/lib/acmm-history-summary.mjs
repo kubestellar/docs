@@ -3,7 +3,7 @@
  * scripts/generate-acmm-history.mjs, extracted so the record shape is
  * unit-testable independently of the scan-API network calls the runner
  * makes (same pattern as scripts/jscpd-ratchet-helpers.mjs and
- * scripts/vitest-ci-summary-helpers.mjs).
+ * scripts/check-leaderboard-regression-helpers.mjs).
  *
  * Why this exists: the generator's scan loop carries a failed scan
  * forward as the repo's last-known score and still exits 0, commits, and
