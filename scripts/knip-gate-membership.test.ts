@@ -53,12 +53,8 @@ const BASELINE_UNUSED_FILES: Readonly<Record<string, string>> = {
 
 /** Named baseline for unused dependencies. */
 const BASELINE_UNUSED_DEPENDENCIES: Readonly<Record<string, string>> = {
-  "@theguild/remark-mermaid":
-    "dead since src/lib/Mermaid.tsx removal (#7064) — the site renders Mermaid via nextra/components; removal decision rides the gate follow-up",
   braces:
     "file:vendor/braces local override (GHSA-vfj7-8cjw-p6xm patch) — knip cannot follow the file: protocol to its consumer, keep while the override stands",
-  dotenv: "no importer anywhere in the tree — removal decision rides the gate follow-up",
-  mermaid: "dead pair of @theguild/remark-mermaid — removal decision rides the gate follow-up",
 };
 
 /**
