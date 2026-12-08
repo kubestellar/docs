@@ -4,6 +4,7 @@ import { useSharedConfig } from "@/hooks/useSharedConfig";
 import type { ProjectId } from "@/config/versions";
 import { GitPullRequest, FileCode, AlertCircle } from "lucide-react";
 import { getKubestellarEditBaseUrl } from "@/lib/url";
+import { gtagEvent } from "@/components/GoogleAnalytics";
 
 
 const STATIC_EDIT_BASE_URLS: Record<ProjectId, string> = {
@@ -68,6 +69,24 @@ function buildIssueUrl(pageTitle: string, sourceUrl: string): string {
   )}&body=${encodeURIComponent(`Source file:\n${sourceUrl}`)}`;
 }
 
+// The three outbound links the component renders, in DOM order. Used only as
+// a bounded action label on the GA4 click event — the fixed three-value set
+// below, never the raw href, filePath, or resolved GitHub URL.
+type SourceActionKind = "compose_pr" | "view_source" | "open_issue";
+
+// Bounded usage signal for the docs page's outbound source links, mirroring
+// the docs_search/contact_form_submit convention: project_id is the fixed
+// ProjectId union and action is the fixed SourceActionKind set, so the event
+// stream can never grow a label per page or per user. The event itself rides
+// the existing gtagEvent() helper, which GoogleAnalytics already gates on
+// isProductionDeploy(), keeping preview/feature-branch traffic out.
+function trackSourceActionClick(projectId: ProjectId, action: SourceActionKind) {
+  gtagEvent("docs_source_action_click", {
+    project_id: projectId,
+    action,
+  });
+}
+
 type DocsSourceActionsProps = {
   filePath: string;
   projectId: ProjectId;
@@ -107,6 +126,7 @@ export function DocsSourceActions({
         href={safeEditUrl}
         compact={variant === "compact"}
         title="Compose a PR"
+        onClick={() => trackSourceActionClick(projectId, "compose_pr")}
       >
         <GitPullRequest className="h-4 w-4" />
         {variant === "full" && "Compose a PR"}
@@ -116,6 +136,7 @@ export function DocsSourceActions({
         href={sourceUrl}
         compact={variant === "compact"}
         title="View Source"
+        onClick={() => trackSourceActionClick(projectId, "view_source")}
       >
         <FileCode className="h-4 w-4" />
         {variant === "full" && "View Source"}
@@ -125,6 +146,7 @@ export function DocsSourceActions({
         href={issueUrl}
         compact={variant === "compact"}
         title="Open Issue"
+        onClick={() => trackSourceActionClick(projectId, "open_issue")}
       >
         <AlertCircle className="h-4 w-4" />
         {variant === "full" && "Open Issue"}
@@ -138,11 +160,13 @@ function ActionLink({
   children,
   compact,
   title,
+  onClick,
 }: {
   href: string;
   children: React.ReactNode;
   compact?: boolean;
   title?: string;
+  onClick?: () => void;
 }) {
   return (
     <a
@@ -150,6 +174,7 @@ function ActionLink({
       title={title}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={onClick}
       className={[
         "inline-flex items-center justify-center rounded-md border font-medium transition-all duration-150",
         compact
