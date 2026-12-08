@@ -20,6 +20,14 @@ vi.mock("../app/[locale]/marketplace/components/MarketplaceCard", () => ({
     React.createElement("div", { "data-testid": "card" }, item.name),
 }));
 
+// Mocked at the module boundary so the registry-load tests below can
+// assert the bounded `marketplace_registry_load` outcome event without a
+// GA4 script ever loading (mirroring the InstallModal gtagEvent mock).
+const gtagEventMock = vi.fn();
+vi.mock("@/components/GoogleAnalytics", () => ({
+  gtagEvent: (...args: unknown[]) => gtagEventMock(...args),
+}));
+
 function makeItem(over: Record<string, unknown> = {}) {
   return {
     id: "a",
@@ -59,6 +67,7 @@ describe("MarketplacePage", () => {
     cleanup();
     vi.unstubAllGlobals();
     vi.useRealTimers();
+    gtagEventMock.mockClear();
   });
 
   it("shows loading state before fetch resolves", () => {
@@ -180,5 +189,90 @@ describe("MarketplacePage", () => {
     expect(screen.getByText("View on GitHub").closest("a")?.getAttribute("href")).toBe(
       "https://github.com/kubestellar/console-marketplace",
     );
+  });
+
+  it("fires marketplace_registry_load with outcome=success when the registry renders", async () => {
+    render(<MarketplacePage />);
+    await waitFor(() => expect(screen.getAllByTestId("card")).toHaveLength(3));
+    expect(gtagEventMock).toHaveBeenCalledTimes(1);
+    expect(gtagEventMock).toHaveBeenCalledWith("marketplace_registry_load", {
+      outcome: "success",
+    });
+  });
+
+  it("fires marketplace_registry_load with outcome=error on a non-ok response", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ ok: false, json: () => Promise.resolve({}) })));
+    render(<MarketplacePage />);
+    await waitFor(() => expect(screen.getByText("Failed to load marketplace")).toBeTruthy());
+    expect(gtagEventMock).toHaveBeenCalledWith("marketplace_registry_load", {
+      outcome: "error",
+    });
+  });
+
+  it("fires marketplace_registry_load with outcome=error on a network failure", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("boom"))));
+    render(<MarketplacePage />);
+    await waitFor(() => expect(screen.getByText("boom")).toBeTruthy());
+    expect(gtagEventMock).toHaveBeenCalledWith("marketplace_registry_load", {
+      outcome: "error",
+    });
+  });
+
+  it("fires marketplace_registry_load with outcome=timeout on AbortError", async () => {
+    const err = Object.assign(new Error("aborted"), { name: "AbortError" });
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(err)));
+    render(<MarketplacePage />);
+    await waitFor(() =>
+      expect(screen.getByText(/Request timed out/)).toBeTruthy(),
+    );
+    expect(gtagEventMock).toHaveBeenCalledTimes(1);
+    expect(gtagEventMock).toHaveBeenCalledWith("marketplace_registry_load", {
+      outcome: "timeout",
+    });
+  });
+
+  it("fires marketplace_registry_load with retry=true on both Retry endings", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, json: () => Promise.resolve({}) })
+      .mockImplementation(() => okResponse(REGISTRY));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<MarketplacePage />);
+    await waitFor(() => expect(screen.getByText("Failed to load marketplace")).toBeTruthy());
+    fireEvent.click(screen.getByText("Retry"));
+    await waitFor(() => expect(screen.getAllByTestId("card")).toHaveLength(3));
+    // First attempt (error) then the successful retry (success, retry=true).
+    expect(gtagEventMock).toHaveBeenCalledTimes(2);
+    expect(gtagEventMock).toHaveBeenNthCalledWith(2, "marketplace_registry_load", {
+      outcome: "success",
+      retry: true,
+    });
+  });
+
+  it("fires marketplace_registry_load with outcome=error and retry=true when the retry fails", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("boom"))));
+    render(<MarketplacePage />);
+    await waitFor(() => expect(screen.getByText("boom")).toBeTruthy());
+    fireEvent.click(screen.getByText("Retry"));
+    await waitFor(() => expect(gtagEventMock).toHaveBeenCalledTimes(2));
+    expect(gtagEventMock).toHaveBeenNthCalledWith(2, "marketplace_registry_load", {
+      outcome: "error",
+      retry: true,
+    });
+  });
+
+  it("never leaks error text or the registry URL into the event payload", async () => {
+    // Non-ok responses surface e.message ("Failed to fetch marketplace
+    // data"); network failures surface theirs ("boom"). The bounded-label
+    // rule (contact_form_submit / docs_search) forbids either reaching GA4.
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("boom"))));
+    render(<MarketplacePage />);
+    await waitFor(() => expect(screen.getByText("boom")).toBeTruthy());
+    expect(gtagEventMock).toHaveBeenCalledTimes(1);
+    const [eventName, payload] = gtagEventMock.mock.calls[0];
+    expect(eventName).toBe("marketplace_registry_load");
+    expect(Object.keys(payload as Record<string, unknown>)).toEqual(["outcome"]);
+    expect(JSON.stringify(payload)).not.toContain("boom");
+    expect(JSON.stringify(payload)).not.toContain("raw.githubusercontent.com");
   });
 });
