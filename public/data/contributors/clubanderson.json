@@ -1,19 +1,19 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-08T02:19:13.486Z",
+  "generated_at": "2026-12-08T06:20:40.176Z",
   "total_issues_opened": 4519,
-  "total_prs_opened": 9041,
+  "total_prs_opened": 9043,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6375350,
+  "total_points": 6375550,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 42.3,
-    "avg_per_day": 28.23,
+    "avg_per_week": 42.2,
+    "avg_per_day": 28.22,
     "by_day_of_week": [
       1441,
-      1955,
+      1957,
       2553,
       2595,
       2228,
@@ -27,7 +27,7 @@
       380,
       352,
       366,
-      1786,
+      1788,
       596,
       407,
       261,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 49,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-08T01:24:11.000Z"
+    "last_issue_at": "2026-12-08T06:17:47.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 203,
+      "issue_count": 201,
       "recent_issue": {
         "title": "[Auto-QA] Touch targets may be too small for mobile",
         "url": "https://github.com/kubestellar/console/issues/25485",
@@ -65,22 +65,22 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 2,
-      "closed_count": 201,
+      "open_count": 1,
+      "closed_count": 200,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 35,
+      "issue_count": 37,
       "recent_issue": {
-        "title": "🌱 karmada: Add a label/annotation to the resource being rescheduled during failover",
-        "url": "https://github.com/kubestellar/console-kb/pull/4041",
-        "created_at": "2026-12-06T06:05:55Z"
+        "title": "🌱 k3s: AppArmor signal DENIED for SIGURG on kernel 6.17 with profile stacking",
+        "url": "https://github.com/kubestellar/console-kb/pull/4091",
+        "created_at": "2026-12-08T06:17:47Z"
       },
       "repos": [
         "console-kb"
       ],
-      "open_count": 2,
+      "open_count": 4,
       "closed_count": 33,
       "pool_size": 300
     },
@@ -400,7 +400,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 21
+      "issue_count": 23
     }
   ],
   "repo_breakdown": [
@@ -417,7 +417,7 @@
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2130,
+      "prs_opened": 2132,
       "prs_merged": 1783
     },
     {
