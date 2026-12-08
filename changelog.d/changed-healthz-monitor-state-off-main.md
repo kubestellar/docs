@@ -1,1 +1,0 @@
-- The docs site health monitor (`healthz-monitor.yml`) now keeps its consecutive-failure state in the GitHub Actions cache instead of committing `.github/state/healthz-monitor-status.json` to `main` every 15 minutes, so it no longer starts (and cancels) a Netlify production build each run. The healthz-only skip in `scripts/netlify-ignore.sh` is removed as dead code.

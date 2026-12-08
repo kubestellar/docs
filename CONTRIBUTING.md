@@ -215,6 +215,29 @@ one pull request.
 
 ---
 
+## Changelog
+
+Every PR that makes a user- or operator-visible change ships one fragment
+file in [`changelog.d/`](./changelog.d/) named
+`<category>-<slug>.md`, where `<category>` is one of `added`, `changed`,
+`deprecated`, `fixed`, `removed`, or `security`. The fragment body is one
+bullet describing the change (prose is fine; it is normalized).
+
+Nothing folds the fragments automatically. A maintainer runs:
+
+```sh
+node scripts/assemble-changelog.mjs
+```
+
+before any future versioned release to fold every accumulated fragment into
+the `## [Unreleased]` section of [`CHANGELOG.md`](./CHANGELOG.md) and delete
+the consumed fragments (`--dry-run` previews the fold, `--check` fails while
+fragments are unconsumed). Between folds, the GitHub compare view remains
+the per-commit record. This repository has no tags or releases yet, so
+`[Unreleased]` is the only destination a fold targets.
+
+---
+
 ## Review and merge process
 
 Maintainers review docs PRs for clarity, technical accuracy, structure, and

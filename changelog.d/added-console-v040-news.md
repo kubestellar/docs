@@ -1,1 +1,0 @@
-- added(news): publish the KubeStellar Console v0.4.0 release announcement as a news page (`docs/content/news/kubestellar-console-v040-release.md`) and list it under a new December 2026 section in the news index, so the AI-native observability release (llm-d, Drasi, kagent/kagenti suites) has a site-facing announcement.

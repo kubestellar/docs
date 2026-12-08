@@ -1,1 +1,0 @@
-- Netlify builds kubestellar.io on the latest Node 22 LTS again (the 22.11.0 pin could not require() ES modules and failed every build since 2026-11-09), and production builds are skipped for healthz-monitor status-only commits.
