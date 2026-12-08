@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/knip@6.53.0/schema.json",
+  "project": ["src/**/*.{ts,tsx,js,css}", "scripts/**/*.{mjs,ts,js,cjs}", "e2e/**/*.ts"],
+  "ignore": ["src/__tests__/**", "**/*.test.*", "**/*.pw.ts", "vendor/**"],
+  "ignoreDependencies": [
+    "@eslint/eslintrc",
+    "@playwright/test",
+    "@testing-library/dom",
+    "@testing-library/react",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "eslint",
+    "eslint-config-next",
+    "jsdom",
+    "markdownlint",
+    "markdownlint-cli2",
+    "next",
+    "prettier",
+    "react",
+    "react-dom",
+    "tsx",
+    "typescript",
+    "vitest",
+    "@vitest/coverage-v8"
+  ],
+  "include": ["files", "dependencies"]
+}
