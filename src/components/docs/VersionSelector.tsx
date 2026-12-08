@@ -11,11 +11,18 @@ import {
 import { useSharedConfig, getVersionsForProject } from '@/hooks/useSharedConfig';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { gtagEvent } from '@/components/GoogleAnalytics';
 
 interface VersionSelectorProps {
   className?: string;
   isMobile?: boolean;
 }
+
+// The four navigation arms of handleVersionChange, in evaluation order. Used
+// only as a bounded action label on the GA4 switch event — the fixed
+// four-value set below, never the raw version key, branch slug, pathname,
+// or resolved URL.
+type VersionSwitchTarget = 'not_found' | 'external' | 'latest' | 'branch_deploy';
 
 // Find the default version key for a given set of versions.
 // Returns the key of the version marked isDefault, or 'latest' as a fallback.
@@ -114,6 +121,21 @@ export function VersionSelector({ className = '', isMobile = false }: VersionSel
   // Close dropdown on escape key
   useEscapeKey(closeDropdown);
 
+  // Bounded usage signal for the version switch, mirroring the
+  // docs_source_action_click convention: project_id is the fixed ProjectId
+  // union and target_kind is the fixed VersionSwitchTarget set, so the event
+  // stream can never grow a label per version or per page. Never the raw
+  // version key, branch slug, or resolved URL — branch slugs would grow a
+  // label per branch. The event rides the existing gtagEvent() helper, which
+  // GoogleAnalytics already gates on isProductionDeploy(), keeping
+  // preview/feature-branch traffic out.
+  const trackVersionSwitch = (targetKind: VersionSwitchTarget) => {
+    gtagEvent('docs_version_switch', {
+      project_id: projectId,
+      target_kind: targetKind,
+    });
+  };
+
   const handleVersionChange = (versionKey: string) => {
     setIsOpen(false);
 
@@ -122,24 +144,28 @@ export function VersionSelector({ className = '', isMobile = false }: VersionSel
 
     if (!version) {
       // Fallback to static config if version not found
+      trackVersionSwitch('not_found');
       window.location.href = getVersionUrl(versionKey, pathname, projectId);
       return;
     }
 
     // If it has an external URL (like legacy), use that
     if (version.externalUrl) {
+      trackVersionSwitch('external');
       window.location.href = version.externalUrl;
       return;
     }
 
     // Latest/default version uses production URL
     if (versionKey === 'latest' || version.isDefault) {
+      trackVersionSwitch('latest');
       window.location.href = `https://kubestellar.io${pathname}`;
       return;
     }
 
     // Other versions use Netlify branch deploys
     // Netlify converts branch names: docs/kubestellar-mcp/0.5.0 -> docs-kubestellar-mcp-0-5-0
+    trackVersionSwitch('branch_deploy');
     const branchSlug = version.branch.replace(/\//g, '-').replace(/\./g, '-');
     window.location.href = `https://${branchSlug}--kubestellar-docs.netlify.app${pathname}`;
   };
