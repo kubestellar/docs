@@ -36,6 +36,7 @@
     - Stats Blocks: stats-blocks.md
     - Alerts: alerts.md
     - Cost Optimization Cards: cost-optimization.md
+    - llm-d Inference Monitoring: llm-d-monitoring.md
     - Drasi Reactive Pipeline Dashboard: drasi-dashboard.md
     - KServe Monitoring Card: kserve-monitoring.md
     - Feedback System: feedback.md
