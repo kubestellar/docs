@@ -15,6 +15,7 @@ import {
 
 import PageShell from "@/components/master-page/PageShell";
 import { useClickOutside } from "@/hooks/useClickOutside";
+import { gtagEvent } from "@/components/GoogleAnalytics";
 
 import { MarketplaceCard } from "./components/MarketplaceCard";
 import { REGISTRY_URL } from "./lib/constants";
@@ -44,13 +45,26 @@ export default function MarketplacePage() {
         const allItems = [...(d.items || []), ...(d.presets || [])];
         setData({ ...d, items: allItems });
         setLoading(false);
+        // Entry leg of the install funnel: the registry load completed.
+        // Bounded outcome signal, matching the marketplace_install rule
+        // below — never the registry URL or any item data.
+        gtagEvent("marketplace_registry_load", { outcome: "success" });
       })
       .catch((e) => {
-        const message = e.name === "AbortError"
+        const isTimeout = e.name === "AbortError";
+        const message = isTimeout
           ? "Request timed out. The marketplace registry may be temporarily unavailable."
           : e.message;
         setError(message);
         setLoading(false);
+        // Bounded outcome signal: the closed two-value error set, never
+        // the raw error message (e.message is user-facing text and
+        // unbounded). This is the only measurable trace of the whole
+        // marketplace section failing for a visitor — every downstream
+        // leg (install click, install outcome) already carries its own.
+        gtagEvent("marketplace_registry_load", {
+          outcome: isTimeout ? "timeout" : "error",
+        });
       })
       .finally(() => clearTimeout(timer));
   }, []);
@@ -229,10 +243,23 @@ export default function MarketplacePage() {
                         const allItems = [...(d.items || []), ...(d.presets || [])];
                         setData({ ...d, items: allItems });
                         setLoading(false);
+                        gtagEvent("marketplace_registry_load", {
+                          outcome: "success",
+                          retry: true,
+                        });
                       })
                       .catch((e) => {
                         setError(e.message);
                         setLoading(false);
+                        // Same bounded event as the initial load, with the
+                        // retry flag so a visitor's second attempt is
+                        // distinguishable from their first; the outcome set
+                        // stays closed (a Retry cannot time out — it has no
+                        // AbortController).
+                        gtagEvent("marketplace_registry_load", {
+                          outcome: "error",
+                          retry: true,
+                        });
                       });
                   }}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-600/30 text-gray-400 hover:text-white hover:border-gray-500 transition-colors text-sm"
