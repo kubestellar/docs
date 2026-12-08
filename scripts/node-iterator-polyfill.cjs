@@ -93,6 +93,39 @@ if (typeof Promise.withResolvers !== 'function') {
   }
 }
 
+// vitest's DefaultReporter calls the ES2024 `Map.groupBy` (added in Node 21)
+// when it formats failed attempts (dist/chunks/cli-api.*.js,
+// formatErrorAttempts). On the Node 20 prow image that runs AFTER a failing
+// test has been detected, so the run dies with
+// "TypeError: Map.groupBy is not a function or its return value is not
+// iterable" while printing the summary — the failure count is reported but
+// the failing test's name and assertion message are lost, exactly when they
+// are needed. That is why several presubmits showed a bare "Failed Tests 1"
+// (kubestellar/docs#7836; the image pin itself is tracked in #7838).
+//
+// The reporter runs in the main vitest process, which `npm test` starts under
+// this same NODE_OPTIONS preload, so the host realm is enough — no vm-context
+// mirroring is needed for the reporter path. Grouping is SameValueZero, which
+// Map.get already gives us (including -0 -> +0 normalization).
+function groupByPolyfill (items, callback, thisArg) {
+  const groups = new Map()
+  for (const item of items) {
+    const key = callback.call(thisArg, item)
+    const group = groups.get(key)
+    if (group === undefined) groups.set(key, [item])
+    else group.push(item)
+  }
+  return groups
+}
+
+if (typeof Map.groupBy !== 'function') {
+  Object.defineProperty(Map, 'groupBy', {
+    value: groupByPolyfill,
+    writable: true,
+    configurable: true
+  })
+}
+
 // The `test` script preloads this file with a cwd-relative path
 // (`--require ./scripts/node-iterator-polyfill.cjs`). Node resolves that
 // against the cwd of EACH process, so a child `node` process a test spawns
