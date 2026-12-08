@@ -1,6 +1,6 @@
 {
   "login": "btwshivam",
-  "generated_at": "2026-12-08T18:19:57.055Z",
+  "generated_at": "2026-12-08T22:15:40.697Z",
   "total_issues_opened": 5,
   "total_prs_opened": 7,
   "avatar_url": "https://avatars.githubusercontent.com/u/127589548?v=4",
@@ -145,14 +145,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "fix(tour): guard localStorage access in useTour",
-        "url": "https://github.com/kubestellar/console/pull/25442",
-        "repo": "console",
-        "topic_match": "localstorage, theme, themeprovider"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "GPU & AI/ML",

@@ -1,19 +1,19 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-08T18:19:05.299Z",
+  "generated_at": "2026-12-08T22:14:30.299Z",
   "total_issues_opened": 4524,
-  "total_prs_opened": 9043,
+  "total_prs_opened": 9044,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6376750,
+  "total_points": 6377450,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 42.4,
-    "avg_per_day": 28.21,
+    "avg_per_day": 28.2,
     "by_day_of_week": [
       1441,
-      1962,
+      1963,
       2553,
       2595,
       2228,
@@ -40,7 +40,7 @@
       467,
       531,
       668,
-      962,
+      963,
       801,
       442,
       415,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 49,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-08T13:24:25.000Z"
+    "last_issue_at": "2026-12-08T19:15:39.000Z"
   },
   "topics": [
     {
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 1,
-      "closed_count": 204,
+      "open_count": 0,
+      "closed_count": 205,
       "pool_size": 300
     },
     {
@@ -100,8 +100,8 @@
       "pool_size": 300
     },
     {
-      "name": "generation, platform, report",
-      "issue_count": 11,
+      "name": "generation, platform, leaderboard",
+      "issue_count": 10,
       "recent_issue": {
         "title": "[contributor-profiles-failure] Contributor profile generation step failing",
         "url": "https://github.com/kubestellar/docs/issues/7755",
@@ -112,7 +112,7 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 11,
+      "closed_count": 10,
       "pool_size": 300
     },
     {
@@ -191,6 +191,21 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "refs, node, 🩹",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🩹 fix(test): polyfill Map.groupBy so Node 20 presubmits keep failure detail (Refs #7836)",
+        "url": "https://github.com/kubestellar/docs/pull/7839",
+        "created_at": "2026-12-08T19:15:39Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -312,12 +327,6 @@
         "url": "https://github.com/kubestellar/console-marketplace/pull/1152",
         "repo": "console-marketplace",
         "topic_match": "checkout, ci, filter"
-      },
-      {
-        "title": "docs(console): add v0.4.0 to the console Recent Changes",
-        "url": "https://github.com/kubestellar/docs/pull/7737",
-        "repo": "docs",
-        "topic_match": "release, v0, branch"
       }
     ],
     "stretch": [
@@ -400,7 +409,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 28
+      "issue_count": 29
     }
   ],
   "repo_breakdown": [
@@ -425,8 +434,8 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 192,
-      "prs_opened": 646,
-      "prs_merged": 598
+      "prs_opened": 647,
+      "prs_merged": 599
     },
     {
       "repo": "console-marketplace",

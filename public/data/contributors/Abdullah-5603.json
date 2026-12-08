@@ -1,13 +1,13 @@
 {
   "login": "Abdullah-5603",
-  "generated_at": "2026-12-08T18:19:57.101Z",
+  "generated_at": "2026-12-08T22:15:40.734Z",
   "total_issues_opened": 0,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/102359047?v=4",
-  "total_points": 200,
-  "level": "Observer",
-  "level_rank": 1,
-  "rank": 149,
+  "total_points": 700,
+  "level": "Explorer",
+  "level_rank": 2,
+  "rank": 102,
   "cadence": {
     "avg_per_week": 0.1,
     "avg_per_day": 1,
@@ -114,7 +114,7 @@
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 1,
-      "prs_merged": 0
+      "prs_merged": 1
     }
   ]
 }

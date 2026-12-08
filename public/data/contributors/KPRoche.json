@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-08T18:19:54.732Z",
+  "generated_at": "2026-12-08T22:15:37.741Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -387,12 +387,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "docs(console): add v0.4.0 to the console Recent Changes",
-        "url": "https://github.com/kubestellar/docs/pull/7737",
-        "repo": "docs",
-        "topic_match": "link, doc, changes"
-      },
       {
         "title": "docs: document EPP Routing card",
         "url": "https://github.com/kubestellar/console/pull/25338",
