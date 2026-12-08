@@ -1,0 +1,1 @@
+- chore(dead-code): remove `src/components/animations/globe/globe-animation.css` and its knip-baseline row — the file the dead-code gate's first run flagged as the 6th instance of the class (never imported, and no class it defines referenced anywhere, since landing in #223) (docs#7792 follow-up).
