@@ -5,6 +5,7 @@ import { Download, Rocket, User } from "lucide-react";
 
 import { TYPE_CONFIG } from "../lib/constants";
 import type { MarketplaceItem } from "../lib/types";
+import { gtagEvent } from "@/components/GoogleAnalytics";
 import { InstallModal } from "./InstallModal";
 
 export function MarketplaceCard({ item }: { item: MarketplaceItem }) {
@@ -93,7 +94,14 @@ export function MarketplaceCard({ item }: { item: MarketplaceItem }) {
             JSON
           </a>
           <button
-            onClick={() => setShowInstall(true)}
+            onClick={() => {
+              // Top of the install funnel: the modal opens with the
+              // automated-install action available. Bounded to the fixed
+              // MarketplaceItem type union, matching the outcome-carrying
+              // marketplace_install event InstallModal fires downstream.
+              gtagEvent("marketplace_install_click", { item_type: item.type });
+              setShowInstall(true);
+            }}
             className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-500 hover:to-purple-500 transition-all hover:scale-105"
           >
             <Rocket size={12} />
