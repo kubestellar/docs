@@ -1,19 +1,19 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-08T06:20:40.176Z",
-  "total_issues_opened": 4519,
+  "generated_at": "2026-12-08T10:15:59.245Z",
+  "total_issues_opened": 4523,
   "total_prs_opened": 9043,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6375550,
+  "total_points": 6376150,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 42.2,
+    "avg_per_week": 42.5,
     "avg_per_day": 28.22,
     "by_day_of_week": [
       1441,
-      1957,
+      1961,
       2553,
       2595,
       2228,
@@ -28,7 +28,7 @@
       352,
       366,
       1788,
-      596,
+      600,
       407,
       261,
       233,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 49,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-08T06:17:47.000Z"
+    "last_issue_at": "2026-12-08T07:24:29.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 201,
+      "issue_count": 204,
       "recent_issue": {
-        "title": "[Auto-QA] Touch targets may be too small for mobile",
-        "url": "https://github.com/kubestellar/console/issues/25485",
-        "created_at": "2026-12-08T01:24:11Z"
+        "title": "[Auto-QA] ARIA label and role gaps detected",
+        "url": "https://github.com/kubestellar/console/issues/25511",
+        "created_at": "2026-12-08T07:24:29Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 1,
-      "closed_count": 200,
+      "open_count": 3,
+      "closed_count": 201,
       "pool_size": 300
     },
     {
@@ -101,7 +101,7 @@
     },
     {
       "name": "generation, platform, report",
-      "issue_count": 13,
+      "issue_count": 12,
       "recent_issue": {
         "title": "[contributor-profiles-failure] Contributor profile generation step failing",
         "url": "https://github.com/kubestellar/docs/issues/7755",
@@ -112,12 +112,12 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 13,
+      "closed_count": 12,
       "pool_size": 300
     },
     {
       "name": "hivecommons, hive, v6",
-      "issue_count": 9,
+      "issue_count": 7,
       "recent_issue": {
         "title": "🐛 1 test failure(s) in Coverage Suite run #5288",
         "url": "https://github.com/kubestellar/console/issues/24812",
@@ -127,7 +127,7 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 9,
+      "closed_count": 7,
       "pool_size": 300
     },
     {
@@ -346,10 +346,10 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
       },
       {
-        "name": "Authentication & Settings",
-        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
-        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       }
     ]
   },
@@ -400,14 +400,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 23
+      "issue_count": 27
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 604,
-      "feature_issues": 1547,
+      "feature_issues": 1551,
       "other_issues": 1718,
       "prs_opened": 6169,
       "prs_merged": 5728

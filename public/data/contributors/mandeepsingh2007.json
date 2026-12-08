@@ -1,6 +1,6 @@
 {
   "login": "mandeepsingh2007",
-  "generated_at": "2026-12-08T06:21:40.524Z",
+  "generated_at": "2026-12-08T10:16:58.315Z",
   "total_issues_opened": 6,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/177451296?v=4",
@@ -69,7 +69,7 @@
       "pool_size": 6
     },
     {
-      "name": "label, accessible, control",
+      "name": "accessible, label, control",
       "issue_count": 1,
       "recent_issue": {
         "title": "Accessibility issue: unlabeled controls in Settings",
