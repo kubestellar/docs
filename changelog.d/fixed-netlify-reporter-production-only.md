@@ -1,1 +1,0 @@
-- fix(ci): `netlify-error-reporter` now closes the `[netlify-deploy-failure]` issue only when a Netlify production deploy of a commit on main is ready and published, and only opens or updates it for production deploy failures; deploy-preview and branch-deploy statuses no longer close or open it (#7614, #7601).

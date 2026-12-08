@@ -221,7 +221,7 @@ using the "Incident Postmortem" template
 
 ## Contributing
 
-We welcome contributions of all kinds — from documentation improvements to site updates. Please review this repository's [Contributing Guide](./CONTRIBUTING.md) for the docs-specific workflow, and use the main `kubestellar/kubestellar` guide only when your change also touches product code outside this repository.
+We welcome contributions of all kinds — from documentation improvements to site updates. Please review this repository's [Contributing Guide](./CONTRIBUTING.md) for the docs-specific workflow, and use the main `kubestellar/kubestellar` guide only when your change also touches product code outside this repository. Notable changes are recorded in the [changelog](./CHANGELOG.md): each PR ships a `changelog.d/` fragment, and a maintainer folds the accumulated fragments into `CHANGELOG.md` before any versioned release.
 
 ### Areas for Contribution
 
