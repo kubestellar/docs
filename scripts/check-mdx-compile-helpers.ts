@@ -15,7 +15,21 @@
  * A file that throws here is the file the renderer serves as a
  * compile_fallback plain-text dump (issue #7763).
  */
-import { compileMdx } from "nextra/compile";
+// nextra's ./compile export exposes only an "import" condition (no
+// "require"), and this package.json has no "type": "module", so tsx
+// compiles a static `import ... from "nextra/compile"` to a require()
+// that fails ERR_PACKAGE_PATH_NOT_EXPORTED (the same class
+// check-internal-links-routes.ts documents for nextra/page-map). A lazy
+// dynamic import() keeps the ESM resolution path, defers nextra's ~3.9s
+// cold-start beyond module load, and loads it once per process.
+let compileMdxFn: typeof import("nextra/compile").compileMdx | null = null;
+async function getCompileMdx() {
+  if (!compileMdxFn) {
+    const mod = await import("nextra/compile");
+    compileMdxFn = mod.compileMdx;
+  }
+  return compileMdxFn;
+}
 import fs from "fs";
 import path from "path";
 import {
@@ -82,6 +96,7 @@ export async function runRendererPipeline(
   processed = removeCommentPatterns(processed);
   processed = sanitizeHtmlForMdx(processed);
 
+  const compileMdx = await getCompileMdx();
   await compileMdx(processed, {
     mdxOptions: {
       remarkPlugins: [],
