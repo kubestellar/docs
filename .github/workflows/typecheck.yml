@@ -5,21 +5,30 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "scripts/**"
       - "*.ts"
       - "*.tsx"
       - "tsconfig.json"
       - "package.json"
+      - "package-lock.json"
+      - "knip.json"
       - ".eslintrc*"
       - "eslint.config.*"
       - "next.config.*"
+      - ".github/workflows/typecheck.yml"
   push:
     branches: [main]
     paths:
       - "src/**"
+      - "scripts/**"
       - "*.ts"
       - "*.tsx"
       - "tsconfig.json"
+      - "package.json"
+      - "package-lock.json"
+      - "knip.json"
       - "eslint.config.*"
+      - ".github/workflows/typecheck.yml"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -74,5 +83,52 @@ jobs:
           | TypeScript | \`$TC_OUTCOME\` | $TC_ICON |
           | ESLint | \`$ES_OUTCOME\` | $ES_ICON |
           | Overall | \`$STATUS\` | $STATUS_ICON $STATUS |
+          EOF
+          fi
+
+  # ── knip dead-code gate (issue #7792, Option A ruling) ──
+  # ADVISORY for now: continue-on-error keeps this non-blocking while the
+  # knip.json allowlist stabilizes against real PR traffic. The promotion
+  # to a blocking gate (dropping continue-on-error) is a deliberate
+  # follow-up once the allowlist has settled — do NOT make it blocking in
+  # this PR.
+  knip:
+    name: knip (advisory)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Reports unused files, unused dependencies, and unlisted imports
+      # (dead code the lint/type/test gates cannot see). Findings surface
+      # in the job log as the advisory baseline without failing the PR.
+      - name: knip dead-code scan
+        id: knip
+        run: npm run knip
+
+      - name: CI Observability Summary
+        if: always()
+        run: |
+          KNIP_OUTCOME="${{ steps.knip.outcome }}"
+          echo "CI_OBSERVABILITY check=knip knip=${KNIP_OUTCOME} status=advisory"
+          if [ -n "$GITHUB_STEP_SUMMARY" ]; then
+            ICON=$([ "$KNIP_OUTCOME" = "success" ] && echo "✅" || echo "⚠️")
+            cat <<EOF >> "$GITHUB_STEP_SUMMARY"
+          ## knip Summary
+
+          | Check | Outcome | Status |
+          | --- | --- | --- |
+          | knip (advisory) | \`$KNIP_OUTCOME\` | $ICON advisory |
           EOF
           fi

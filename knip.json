@@ -1,0 +1,46 @@
+{
+  "$schema": "https://unpkg.com/knip@5.88.1/schema.json",
+  // Dead-code gate config (issue #7792, Option A ruling: advisory first,
+  // then blocking once the allowlist stabilizes).
+  //
+  // Scope matches the issue's affected area: src/ and scripts/. Knip's
+  // bundled plugins auto-resolve the convention-loaded configs (the
+  // Next.js/Nextra plugin covers next.config.ts, mdx-components.js and
+  // the src/app/** router tree; the next-intl, postcss, tailwind,
+  // eslint, playwright and vitest plugins cover their own configs and
+  // test entry points), so none of those are listed below — every entry
+  // knip itself reported as redundant has been pruned by running the
+  // scan against the tree. What remains is the complete allowlist, and
+  // every entry is a triaged false positive from one of the two classes
+  // the issue names as tolerable:
+  "entry": [
+    // Invoked by name from .github/workflows/generate-leaderboard.yml
+    // (`run: node scripts/generate-contributor-profiles.mjs`) rather
+    // than via an import edge; knip's static analysis cannot see it.
+    "scripts/generate-contributor-profiles.mjs"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "scripts/**/*.{ts,tsx,mjs,cjs,js}"],
+  "include": ["files", "dependencies", "unlisted", "unresolved", "exports", "types"],
+  "ignoreDependencies": [
+    // Patched local copy wired via the "braces": "file:vendor/braces"
+    // override; consumed transitively by micromatch, never imported by
+    // name from this repo's code.
+    "braces",
+    // Binaries invoked by filename from npm scripts (lint:md, format,
+    // format:check) rather than imported, so knip attributes no usage.
+    "markdownlint-cli2",
+    "prettier"
+  ],
+  "ignore": [
+    // Barrel re-exports — the tolerable class the issue names. Contents
+    // are reached via deep imports in production code; the barrels are
+    // convenience surfaces whose export shape tests assert directly
+    // (e.g. NavbarSubcomponents.render.test.tsx).
+    // src/components/docs/index.tsx is NOT here: src/app/docs/layout.tsx
+    // imports it, so knip resolves it without help.
+    "src/components/index.tsx",
+    "src/components/docs/navbar/index.ts",
+    "src/components/navbar/index.ts",
+    "src/config/versions/index.ts"
+  ]
+}

@@ -24,7 +24,8 @@
     "test:e2e": "playwright test",
     "audit": "npm audit --audit-level=moderate",
     "update-deps": "npm update && npm audit fix",
-    "duplication-check": "node scripts/jscpd-ratchet.mjs"
+    "duplication-check": "node scripts/jscpd-ratchet.mjs",
+    "knip": "knip"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -68,6 +69,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^31.0.1",
+    "knip": "5.88.1",
     "markdownlint": "^0.42.2",
     "markdownlint-cli2": "^0.24.2",
     "prettier": "^3.10.2",
