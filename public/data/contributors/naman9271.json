@@ -1,6 +1,6 @@
 {
   "login": "naman9271",
-  "generated_at": "2026-12-08T10:16:58.302Z",
+  "generated_at": "2026-12-08T14:20:17.633Z",
   "total_issues_opened": 41,
   "total_prs_opened": 71,
   "avatar_url": "https://avatars.githubusercontent.com/u/179296103?v=4",
@@ -446,12 +446,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "📖 docs(support): match the Go and Node.js rows to go.mod and CONTRIBUTING",
-        "url": "https://github.com/kubestellar/console/pull/25344",
-        "repo": "console",
-        "topic_match": "js, docs, project"
-      },
       {
         "title": "docs: document EPP Routing card",
         "url": "https://github.com/kubestellar/console/pull/25338",

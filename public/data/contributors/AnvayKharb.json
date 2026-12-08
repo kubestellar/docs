@@ -1,6 +1,6 @@
 {
   "login": "AnvayKharb",
-  "generated_at": "2026-12-08T10:16:58.333Z",
+  "generated_at": "2026-12-08T14:20:17.665Z",
   "total_issues_opened": 1,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/185811796?v=4",
@@ -115,14 +115,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs: update Go floor in README and CONTRIBUTING to 1.26.11+",
-        "url": "https://github.com/kubestellar/console/pull/25357",
-        "repo": "console",
-        "topic_match": "readme, fix, issue"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "GPU & AI/ML",
