@@ -176,6 +176,11 @@ docs live under [`runbooks/`](./runbooks/):
   detecting a `gh-aw`-generated scheduled workflow disabled at the
   Actions level: no run history at all, not even "skipped" (the sibling
   of the stop-time and uncompiled-source gaps above).
+- [`runbooks/gh-aw-setup-contract-drift.md`](./runbooks/gh-aw-setup-contract-drift.md) —
+  detecting a `gh-aw` lock workflow failing in its `detection` job
+  because a `gh-aw-actions/setup` bump inside the lock outpaced the
+  compiler that generated it: the scripts the lock calls no longer ship
+  in the pinned action (#7829).
 - [`runbooks/link-checker-failure-monitoring.md`](./runbooks/link-checker-failure-monitoring.md)
   and [`runbooks/actionlint-failure-monitoring.md`](./runbooks/actionlint-failure-monitoring.md) —
   the two scheduled workflows with no failure signal of their own: the
