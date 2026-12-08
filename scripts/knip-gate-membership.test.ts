@@ -49,8 +49,6 @@ const BASELINE_UNUSED_FILES: Readonly<Record<string, string>> = {
     "standalone maintainer utility (usage comment in header; manual invocation with GITHUB_TOKEN), superseded in the nightly pipeline by contributor-metrics.mjs's repo_breakdown mirror — removal is a separate decision, tracked on the gate proposal",
   "scripts/generate-contributor-profiles.mjs":
     "false positive: invoked by .github/workflows/generate-leaderboard.yml (knip does not parse workflow run: steps for .mjs entry files); its helpers and lib imports are live",
-  "src/components/animations/globe/globe-animation.css":
-    "true positive, 6th instance of the class: never imported anywhere since landing in #223 — removal rides this gate's follow-up, not the gate PR itself",
 };
 
 /** Named baseline for unused dependencies. */
