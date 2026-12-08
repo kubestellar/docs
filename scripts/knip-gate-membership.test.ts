@@ -143,31 +143,41 @@ describe("knip dead-code gate (docs#7792, Option A: advisory first)", () => {
     }
   });
 
-  it("knip findings match the adjudicated baseline exactly — a new finding fails here, not in production", () => {
-    const { files, dependencies } = runKnipJson();
+  // knip itself walks the whole project graph, so this arm must outlive
+  // vitest's 5s default test timeout: the first CI run killed the spawn at
+  // ~5.5s and reported a bare "Failed Tests 1" (the Node 20 reporter then
+  // crashed on Map.groupBy and hid the reason). The spawn's own timeout is
+  // 240s, so give the test the same budget — the assertions below are
+  // unchanged.
+  it(
+    "knip findings match the adjudicated baseline exactly — a new finding fails here, not in production",
+    { timeout: 240_000 },
+    () => {
+      const { files, dependencies } = runKnipJson();
 
-    const newFiles = files.filter((f) => !BASELINE_UNUSED_FILES[f]);
-    const staleFiles = Object.keys(BASELINE_UNUSED_FILES).filter((f) => !files.includes(f));
-    const newDeps = dependencies.filter((d) => !BASELINE_UNUSED_DEPENDENCIES[d]);
-    const staleDeps = Object.keys(BASELINE_UNUSED_DEPENDENCIES).filter(
-      (d) => !dependencies.includes(d)
-    );
+      const newFiles = files.filter((f) => !BASELINE_UNUSED_FILES[f]);
+      const staleFiles = Object.keys(BASELINE_UNUSED_FILES).filter((f) => !files.includes(f));
+      const newDeps = dependencies.filter((d) => !BASELINE_UNUSED_DEPENDENCIES[d]);
+      const staleDeps = Object.keys(BASELINE_UNUSED_DEPENDENCIES).filter(
+        (d) => !dependencies.includes(d)
+      );
 
-    expect(
-      newFiles,
-      "knip found unused files outside the named baseline — this is the 6th-instance shape the gate exists to catch (docs#7792): either wire the file to a consumer, remove it, or adjudicate it into BASELINE_UNUSED_FILES with a reason"
-    ).toEqual([]);
-    expect(
-      staleFiles,
-      "these baseline entries no longer reproduce — a finding was resolved without deleting its baseline entry; remove the stale entry"
-    ).toEqual([]);
-    expect(
-      newDeps,
-      "knip found unused dependencies outside the named baseline (docs#7792): either import it, remove it, or adjudicate it into BASELINE_UNUSED_DEPENDENCIES with a reason"
-    ).toEqual([]);
-    expect(
-      staleDeps,
-      "these dependency baseline entries no longer reproduce — remove the stale entry"
-    ).toEqual([]);
-  });
+      expect(
+        newFiles,
+        "knip found unused files outside the named baseline — this is the 6th-instance shape the gate exists to catch (docs#7792): either wire the file to a consumer, remove it, or adjudicate it into BASELINE_UNUSED_FILES with a reason"
+      ).toEqual([]);
+      expect(
+        staleFiles,
+        "these baseline entries no longer reproduce — a finding was resolved without deleting its baseline entry; remove the stale entry"
+      ).toEqual([]);
+      expect(
+        newDeps,
+        "knip found unused dependencies outside the named baseline (docs#7792): either import it, remove it, or adjudicate it into BASELINE_UNUSED_DEPENDENCIES with a reason"
+      ).toEqual([]);
+      expect(
+        staleDeps,
+        "these dependency baseline entries no longer reproduce — remove the stale entry"
+      ).toEqual([]);
+    }
+  );
 });
