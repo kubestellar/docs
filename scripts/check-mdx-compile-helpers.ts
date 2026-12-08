@@ -5,7 +5,7 @@
  * spawning a subprocess (the same extraction pattern
  * check-internal-links-routes.ts set): `runRendererPipeline(file, content)`
  * applies the renderer's own buildContent() steps and compileMdx call to one
- * file, and `sweepContentTree(root)` walks every `**/*.{md,mdx}` under the
+ * file, and `sweepContentTree(root)` walks every all markdown and MDX files under the
  * root applying it.
  *
  * The pipeline mirrors src/app/docs/[...slug]/page.tsx exactly:

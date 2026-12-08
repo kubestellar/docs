@@ -16,7 +16,7 @@
  * WHAT: run the renderer's own pipeline — `replaceTemplateVariables`,
  * `rewriteRelativeImagePaths`, `removeCommentPatterns`,
  * `sanitizeHtmlForMdx`, then `compileMdx` — over every
- * `docs/content/**/*.{md,mdx}` file, and fail on any throw. The transform
+ * `docs/content/**` markdown and MDX file, and fail on any throw. The transform
  * sequence is exactly the renderer's `buildContent()` + `compileMdx` call:
  * a file that compiles here compiles there, and a file that throws here is
  * the exact file that would render as a fallback dump.
