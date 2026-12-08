@@ -145,11 +145,14 @@ Maintainers who fail to meet activity thresholds for **2 consecutive cycles** (4
 
 ## Metric Tracking
 
-Contribution metrics will be gathered via GitHub API and updated to a public Google Sheet (link TBD). Contributions across the following repos count toward intern and maintainer totals:
+Contribution metrics will be gathered via GitHub API and updated to a public Google Sheet (link TBD). Contributions in **any non-archived repository in the [`kubestellar`](https://github.com/kubestellar) GitHub organization** count toward intern and maintainer totals. This matches the Emeritus inactivity rule above ("no contributions across any KubeStellar repository within 9 months") and the maintainer-metrics workflow, which searches the organization rather than a fixed repository list.
 
-- [`kubestellar/kubestellar`](https://github.com/kubestellar/kubestellar)
-- [`kubestellar/kubeflex`](https://github.com/kubestellar/kubeflex)
-- [`kubestellar/ui`](https://github.com/kubestellar/ui)
+Archived repositories do not count for **ongoing** activity, but their histories still count for past contributions (a maintainer's 2023 `kubestellar/ui` PRs were real work). The currently archived repositories are superseded by their active successors:
+
+- [`kubestellar/ui`](https://github.com/kubestellar/ui) — superseded by [`kubestellar/console`](https://github.com/kubestellar/console)
+- [`kubestellar/a2a`](https://github.com/kubestellar/a2a) — superseded by [`kubestellar/kubestellar-mcp`](https://github.com/kubestellar/kubestellar-mcp)
+
+When a repository is archived, its successor inherits the counting: contributions to the archived repository before its archival date remain in a member's totals, and contributions after that date count only if made to an active repository.
 
 ---
 
@@ -159,4 +162,4 @@ If you're interested in becoming an intern or nominating someone, please attend 
 
 ---
 
-*Maintained by the KubeStellar team. Last updated: May 2026.*
+*Maintained by the KubeStellar team. Last updated: December 2026.*

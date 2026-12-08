@@ -1,0 +1,168 @@
+# Runbook: A gh-aw Lock Workflow Fails in Its `detection` Job After a `gh-aw-actions/setup` Bump
+
+## Scope
+
+Applies to the `gh-aw`-generated workflows whose manifest records
+`threat_detection: enabled` (confirmed for
+`.github/workflows/typo-checker.lock.yml`,
+`.github/workflows/maintainer-metrics.lock.yml`,
+`.github/workflows/technical-doc-writer.lock.yml`,
+`.github/workflows/daily-team-status.lock.yml`, and
+`.github/workflows/devstats.lock.yml`, all compiled by gh-aw compiler
+`v1.0.1`):
+the run turns red in the `detection` job, while `activation`, `agent`, and
+`conclusion` all stay green. The scan itself completed; only the threat
+detection plumbing failed.
+
+This is a **cross-component contract break**, not a repository bug: a
+dependabot PR bumped only the `uses: github/gh-aw-actions/setup@` lines
+inside the compiled lock files (which dependabot can do, because an action
+pin inside a `.lock.yml` looks like any other action dependency), and the
+new setup action no longer honors the script-call contract the old compiler
+emitted. The lock files are the consumer of that contract, so the repo, not
+the action, is what turns red. Tracked in
+[#7829](https://github.com/kubestellar/docs/issues/7829).
+
+## The failure signature (measured on run 47999287263)
+
+The 2026-12-08 06:05Z nightly Typo Checker run failed with exactly this
+shape, one day after
+[#7798](https://github.com/kubestellar/docs/pull/7798) (dependabot, "bump
+github/gh-aw-actions/setup from 1.4.0 to 1.4.6", merged 2026-12-07T21:38Z)
+edited the `uses:` lines of six workflows:
+
+- `activation` green, `agent` green (it scanned 396 files and reported
+  "no actionable typos" via `noop`), `conclusion` green, `detection` **red**.
+- The `Prepare threat detection files` step in the `detection` job failed
+  with exit 1 and the message
+  `prepare_threat_detection_files.sh: line 8: 1: Expected an isolated
+  activation artifact directory or --no-activation`. The setup action's
+  script changed its argument contract in v1.4.3: argument 1 must now be an
+  isolated activation artifact directory or `--no-activation`, and the
+  lock's compiled call passes no arguments.
+- The `Install threat-detect binary` step then logged
+  `bash: /home/runner/work/_temp/gh-aw/actions/install_threat_detect_binary.sh:
+  No such file or directory` (exit 127). That script was dropped from the
+  setup action in v1.4.1 and absent through v1.4.6; the locks still call it
+  with the v0.5.3 pin. The step carries `continue-on-error: true`, so the
+  run log shows it as a warning, not a second red step.
+- The prior night's run
+  [47761280508](https://github.com/kubestellar/docs/actions/runs/47761280508)
+  (2026-12-07 06:07Z, setup v1.4.0) was green with the same agent output
+  and logged `THREAT_DETECTION_STATUS: reason=result_recorded exit=0`.
+
+Which workflows are exposed: the five with threat detection enabled above.
+`link-checker.lock.yml` and `agentics-maintenance.yml` were also touched by
+#7798 but call neither script (the Link Checker disables threat detection
+because its all-domains egress cannot run inside the AWF sandbox; see
+[`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)),
+so they are unaffected. Exposure is about *when the workflow next runs*, not
+when the bump merged: `daily-team-status.lock.yml` and `devstats.lock.yml`
+are currently `disabled_manually` at the Actions level (see
+[`gh-aw-workflow-disabled-monitoring.md`](gh-aw-workflow-disabled-monitoring.md)),
+`maintainer-metrics.lock.yml` runs weekly via dispatch from
+`run-all-maintainer-audits.yml` (its Dec-7 dispatches failed on an unrelated
+`send_email` Postmark 401, with `detection` green), and
+`technical-doc-writer.lock.yml`'s runs stay `skipped` while its detection
+guard is false - the break fires the first time each workflow's `detection`
+job actually executes after the bump.
+
+## What the red run costs
+
+The `detection` job is a security control, not the scan: it is the threat
+detection pass over the agent's outputs. A red `detection` job does not
+undo the agent's work (the `noop` scan result was recorded), but it means
+the run cannot be treated as clean: the detection pass never produced a
+verdict, the run's `detection_success` output is false, and the nightly
+leg is the only scheduled spell-check the docs tree has. The failure is
+deterministic - every scheduled run after the bump fails identically until
+the contract is fixed, so the signal degrades to "red X in the Actions tab"
+with no issue filed (the Typo Checker sets `report-failure-as-issue: false`,
+the same suppression the Link Checker runbook records).
+
+## Detecting the break manually
+
+1. Check the newest scheduled run of any affected workflow:
+
+   ```bash
+   gh run list --repo kubestellar/docs --workflow typo-checker.lock.yml --limit 5 \
+     --json conclusion,createdAt --jq '.[] | [.conclusion, .createdAt] | @tsv'
+   ```
+
+   A red row whose failure is isolated to the `detection` job (check with
+   `gh run view <id> --json jobs --jq '.jobs[] | {name, conclusion}'`) is
+   this class. The agent and conclusion jobs staying green distinguishes
+   it from the engine-quota and driver-crash classes in
+   [`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md),
+   where the `agent` job itself fails.
+
+2. Confirm the two script names in the run log: the
+   `Expected an isolated activation artifact directory or
+   --no-activation` message and the
+   `install_threat_detect_binary.sh: No such file or directory` line, both
+   in the `detection` job's log (`gh run view <id> --log-failed`).
+
+3. Confirm the pin drift that caused it: compare the `uses:
+   github/gh-aw-actions/setup@` lines in the lock file against the
+   compiler version in the same file's `# gh-aw-metadata` line. A lock
+   with `"compiler_version":"v1.0.1"` was compiled against the old
+   detection contract; a setup action at v1.4.1+ no longer ships the
+   scripts that version calls. `node scripts/check-aw-lock-drift.mjs`
+   stays **green** here - it verifies the source-to-lock frontmatter and
+   body hashes, not the action pins inside the lock - so a green
+   lock-drift check does not rule this class out.
+
+4. Find the bump that triggered it: `git log --oneline --
+   .github/workflows/<name>.lock.yml` and look for a dependabot
+   `chore(deps): bump github/gh-aw-actions/setup` commit between the last
+   green run and the first red one.
+
+## Recovery
+
+Both fixes are `.github/workflows/**` changes, which an agent token at the
+`contributor` tier cannot push - they need a maintainer or an
+`ISSUES_PRS_MERGE` agent to land (the same constraint every other runbook
+in this directory records for its workflow-file half). The options and
+their exact replacement text are in
+[#7829](https://github.com/kubestellar/docs/issues/7829):
+
+1. **Proper fix (Option A in #7829):** recompile all five lock files with
+   a gh-aw compiler version that emits the new detection contract
+   (`prepare_detection_inputs.sh` with an isolated activation artifact
+   directory, and no `install_threat_detect_binary.sh` call). This also
+   refreshes the `frontmatter_hash`/`body_hash` headers, so
+   `scripts/check-aw-lock-drift.mjs` stays green. When recompiling
+   `typo-checker.lock.yml`, re-check the threat-detect binary pin
+   requirement recorded in `.github/workflows/typo-checker.md`'s
+   maintenance note (#7162/#7178) against whatever the new contract calls
+   for.
+2. **Immediate mitigation (Option B in #7829):** revert the setup pin in
+   the five affected lock files to the v1.4.0 SHA
+   `b907753c079ddd7d6829a0d8c24e02e818b4b45f` (replacing
+   `a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6`). Byte-exact,
+   additive, immediately revertible, and it restores the green state the
+   pre-bump run showed.
+3. **Prevention:** a dependabot PR that bumps `gh-aw-actions/setup` inside
+   a `*.lock.yml` cannot be verified by the PR-time lock-drift check (it
+   verifies hashes, not pins), so the only pre-merge guard is knowing the
+   pairing: **the setup action version and the lock's compiled script
+   calls are one unit.** When reviewing such a bump, either recompile in
+   the same PR or hold the bump until a recompile can accompany it.
+
+**No rollback risk.** These workflows write issues and PRs only; they never
+touch the production docs site. The cost of a red run is the missed
+detection verdict plus a red Actions tab row, and the remedy after the
+contract fix is a fresh `workflow_dispatch` run (Actions tab -> "Typo
+Checker" -> "Run workflow") to confirm green end to end.
+
+## Until the fix lands
+
+This runbook's manual steps are the only detection path: nothing in the
+repo alerts on the Typo Checker's red runs (`report-failure-as-issue:
+false`, the gap [`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)
+records for both nightly checkers). A drift test
+(`src/__tests__/gh-aw-setup-contract-drift-doc-drift.test.ts`) pins the
+facts this file asserts, so the runbook and the lock files cannot drift
+silently: when the setup pin or the compiled script calls change, the test
+forces this file's exposure list and signature to be updated in the same
+change.
