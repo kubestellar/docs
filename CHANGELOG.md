@@ -54,7 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - None.
 
 ### Removed
-- None.
+- chore(dead-code): remove `src/components/animations/globe/globe-animation.css` and its knip-baseline row — the file the dead-code gate's first run flagged as the 6th instance of the class (never imported, and no class it defines referenced anywhere, since landing in #223) (docs#7792 follow-up).
 
 ### Fixed
 - fix(deps): bump `dompurify` override floor from `^3.4.13` to `^3.4.16` to pull `node_modules/dompurify` out of the `GHSA-p98j-92pf-mc4p` vulnerable range (`>=3.4.13 <=3.4.15`) and clear the single `npm audit` low (#7169).
