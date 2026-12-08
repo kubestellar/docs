@@ -89,6 +89,13 @@ jobs:
             echo "::warning::No dispatched run URLs were captured; cannot verify child conclusions."
             exit 1
           fi
+          # One "run_id conclusion" pair per dispatched child, so the
+          # `Create issue on failure` step below can name the failed
+          # children instead of describing the dispatch-loop failure
+          # class the run did not hit (the 2026-12-07 #7791 filing
+          # said "check the run log for the maintainer it stopped at"
+          # while all 7 dispatches had succeeded).
+          child_summaries=()
           for url in "${run_urls[@]}"; do
             run_id="${url##*/}"
             # Poll until the run completes (they take ~40s when fetch
@@ -100,6 +107,7 @@ jobs:
               sleep 10
             done
             conclusion=$(gh api "repos/${{ github.repository }}/actions/runs/${run_id}" --jq '.conclusion')
+            child_summaries+=("${run_id} ${conclusion}")
             if [ "$conclusion" != "success" ]; then
               echo "::warning::Dispatched audit run ${run_id} concluded ${conclusion} (${url})"
               failed=$((failed+1))
@@ -107,6 +115,14 @@ jobs:
               echo "Dispatched audit run ${run_id} succeeded (${url})"
             fi
           done
+          # Newline-separated for multi-line bodies; GITHUB_ENV keeps
+          # embedded newlines with the heredoc delimiter syntax.
+          {
+            echo "FAILED_CHILD_COUNT=${failed}"
+            echo "CHILD_SUMMARIES<<EOF"
+            printf '%s\n' "${child_summaries[@]}"
+            echo "EOF"
+          } >> "$GITHUB_ENV"
           if [ "$failed" -gt 0 ]; then
             echo "${failed} of ${#run_urls[@]} dispatched audits failed"
             exit 1
@@ -121,6 +137,42 @@ jobs:
           script: |
             const tag = '[maintainer-audit-failure]';
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+
+            // Which failure class this run hit. `FAILED_CHILD_COUNT` is
+            // exported by the `Verify dispatched audits completed
+            // successfully` step (same job) only when it ran; its absence
+            // means the dispatch loop itself died partway through, which
+            // is the only class the original fixed body text described.
+            const failedChildCount = process.env.FAILED_CHILD_COUNT;
+            const childSummaries = (process.env.CHILD_SUMMARIES || '')
+              .split('\n')
+              .map((line) => line.trim())
+              .filter((line) => line.length > 0)
+              .map((line) => {
+                const [runId, conclusion] = line.split(/\s+/);
+                const childUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${runId}`;
+                return { runId, conclusion, childUrl };
+              });
+
+            const failureLine = (failedChildCount !== undefined && failedChildCount !== '')
+              ? `All dispatches were triggered, but ${failedChildCount} dispatched audit run(s) concluded unsuccessfully (see the child runs below).`
+              : 'Run All Maintainer Audits failed while triggering `maintainer-metrics.lock.yml`. Some or all of this week\'s maintainer audits were not started; check the run log for the maintainer it stopped at.';
+
+            const childRunsSection = childSummaries.length > 0
+              ? [
+                  '',
+                  '### Dispatched child runs',
+                  '',
+                  '| Run | Conclusion |',
+                  '| --- | --- |',
+                  ...childSummaries.map(
+                    (child) => `| [${child.runId}](${child.childUrl}) | ${child.conclusion} |`
+                  ),
+                  '',
+                  'For a red child, check which job failed before anything else (runbook step 3): `Fetch GitHub Data` failures file their own `[maintainer-metrics-failure]` issue via the child\'s `fetch-failure-alert` job; `send_email` failures mean the Postmark send step failed and no metrics email went out.',
+                ]
+              : [];
+
             const { data: issues } = await github.rest.issues.listForRepo({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -134,7 +186,12 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: existing.number,
-                body: `Still failing as of ${new Date().toISOString().slice(0, 10)}. [Run](${runUrl})`,
+                body: [
+                  `Still failing as of ${new Date().toISOString().slice(0, 10)}. [Run](${runUrl})`,
+                  '',
+                  failureLine,
+                  ...childRunsSection,
+                ].join('\n'),
               });
               return;
             }
@@ -153,7 +210,8 @@ jobs:
                 `**Run:** [${context.runId}](${runUrl})`,
                 `**Date:** ${new Date().toISOString().slice(0, 10)}`,
                 '',
-                'Run All Maintainer Audits failed while triggering `maintainer-metrics.lock.yml`. Some or all of this week\'s maintainer audits were not started; check the run log for the maintainer it stopped at.',
+                failureLine,
+                ...childRunsSection,
                 '',
                 '### Re-run',
                 '```bash',
