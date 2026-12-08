@@ -39,6 +39,7 @@
     - llm-d Inference Monitoring: llm-d-monitoring.md
     - Drasi Reactive Pipeline Dashboard: drasi-dashboard.md
     - KServe Monitoring Card: kserve-monitoring.md
+    - Flux Status Card: flux-status-card.md
     - Feedback System: feedback.md
 - title: AI Integration
   items:
