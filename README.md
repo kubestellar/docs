@@ -213,10 +213,13 @@ docs live under [`runbooks/`](./runbooks/):
   burst class: every PR-triggered convenience workflow failing before
   any job starts (zero jobs, 404 logs) while the merge gates stay
   green, invisible to every `workflow_run`-based monitor. The
-  startup-failure patrol's script half is landed
-  (`scripts/startup-failure-patrol.mjs`, issue
-  [#7846](https://github.com/kubestellar/docs/issues/7846)); its
-  workflow half is the folded spec on that issue.
+  startup-failure patrol is landed in both halves: the script
+  (`scripts/startup-failure-patrol.mjs`, landed for
+  [#7846](https://github.com/kubestellar/docs/issues/7846)) and the
+  daily workflow (`.github/workflows/startup-failure-patrol.yml`),
+  landed from the folded spec carried on
+  [#7856](https://github.com/kubestellar/docs/issues/7856), the
+  tracker of record it closes on.
 - [`runbooks/contributor-profiles-failure-monitoring.md`](./runbooks/contributor-profiles-failure-monitoring.md) —
   detecting a silently-failed `Generate contributor profiles` step in
   `generate-leaderboard.yml` (masked by `continue-on-error: true`).
