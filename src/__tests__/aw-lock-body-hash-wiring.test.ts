@@ -117,7 +117,7 @@ describe("aw-lock drift gate wiring: body-hash half", () => {
         `{{#runtime-import .github/workflows/${md}}}`
       );
       const authorFile = lockContent.includes(
-        `author_file\":\".github/workflows/${md}`
+        `author_file\\":\\".github/workflows/${md}`
       );
       expect(
         runtimeImport || authorFile,
