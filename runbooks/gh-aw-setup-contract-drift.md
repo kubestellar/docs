@@ -23,9 +23,9 @@ emitted. The lock files are the consumer of that contract, so the repo, not
 the action, is what turns red. Tracked in
 [#7829](https://github.com/kubestellar/docs/issues/7829); the immediate
 mitigation (Option B in that tracker, the v1.4.0 pin revert from
-[#7831](https://github.com/kubestellar/docs/pull/7831)) has landed - see
-"The fix that landed" below for the restored state and what remains open
-under Option A.
+[#7831](https://github.com/kubestellar/docs/pull/7831)) landed first, and
+the proper fix (Option A, the gh-aw v1.4.8 recompile) has since superseded
+it - see "The fix that landed" below for both states.
 
 ## The failure signature (measured on run 47999287263)
 
@@ -165,30 +165,42 @@ Checker" -> "Run workflow") to confirm green end to end.
 ## The fix that landed (and what remains open)
 
 The immediate mitigation (Option B in
-[#7829](https://github.com/kubestellar/docs/issues/7829)) has landed as
+[#7829](https://github.com/kubestellar/docs/issues/7829)) landed first as
 [#7831](https://github.com/kubestellar/docs/pull/7831): it repins all five
 threat-detection-enabled lock files to the v1.4.0 setup action (SHA
 `b907753c079ddd7d6829a0d8c24e02e818b4b45f`), restoring the contract the
 compiler-v1.0.1 script calls expect. The v1.4.0 target was verified against
-the green pre-bump run 47761280508. With the pin and this runbook update in
-one change, the exposure window is closed: every affected workflow's next
-`detection` job runs the scripts its lock still calls. The incident record
-above (the measured runs, the origin PR, the signature) stays as written:
-it is the evidence for the class, and the drift test still anchors it.
+the green pre-bump run 47761280508. The incident record above (the measured
+runs, the origin PR, the signature) stays as written: it is the evidence
+for the class, and the drift test still anchors it.
 
-The drift test's first case asserts this landed state in the same change
-that repins the locks: the five locks pin v1.4.0 and this file presents the
-break as fixed. A future dependabot re-bump fails that case and forces the
-exposure list and framing to flip back, so the runbook cannot drift from
-the locks in either direction.
+The proper fix (Option A in #7829) has now landed too: the same five locks
+are recompiled with gh-aw `v1.4.8`, whose emitted detection contract
+matches the current setup action (`prepare_detection_inputs.sh`, no
+`install_threat_detect_binary.sh` call). The drift test's first case asserts
+whichever state the locks are in matches this file's framing, in both
+directions, so a future dependabot re-bump that moves the pin off the
+compiler-emitted SHA fails that case and forces the exposure list and
+framing to flip back.
 
-Still open under Option A (proper fix): recompiling the five locks with a
-gh-aw compiler that emits the new detection contract (see Recovery). The
-pin revert is deliberately revertible; the recompile supersedes it and
-closes #7829 outright. Until then, a dependabot PR that bumps
-`gh-aw-actions/setup` inside a `*.lock.yml` re-opens this exact break (the
-PR-time lock-drift check cannot catch it - it verifies hashes, not pins),
-so the prevention pairing below stays the review rule.
+Still open under Option A (proper fix): nothing, as of the recompile that
+landed. The five locks were recompiled with gh-aw compiler `v1.4.8`
+(`--action-mode action --action-tag 77d9990c6365a3aec005be071518ac236abafce5`,
+the same pin the console repository's v1.4.8 locks use), which emits the
+new detection contract: `prepare_detection_inputs.sh` with an isolated
+activation artifact directory, and no `install_threat_detect_binary.sh`
+call at all. The pin revert is superseded; the recompile closes #7829
+outright. A dependabot PR that bumps `gh-aw-actions/setup` inside a
+`*.lock.yml` would now move the pin off the compiler-emitted SHA, which
+the PR-time lock-drift check still cannot catch (it verifies hashes, not
+pins), so the prevention pairing below stays the review rule.
+
+The typo-checker maintenance note about the threat-detect binary pin
+(`.github/workflows/typo-checker.md`, from #7162/#7178) is also retired by
+this recompile: the new contract stages the threat-detection runtime via
+`stage_threat_detection_runtime.cjs` and no longer installs a separate
+`threat-detect` binary, so the `install_threat_detect_binary.sh` pin the
+note guarded no longer exists to drift.
 
 This runbook's manual steps remain the only detection path for a
 re-occurrence: nothing in the repo alerts on the Typo Checker's red runs

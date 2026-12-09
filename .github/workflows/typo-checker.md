@@ -1,14 +1,16 @@
 ---
-# MAINTENANCE NOTE (kubestellar/docs#7162, #7178): the compiled
-# typo-checker.lock.yml pins the threat-detect binary to v0.5.2 (with
-# SHA256 digests) because the gh-aw-actions default of v0.5.1 is missing
-# from PATH on some runners, which makes the "detection" job fail with
-# "threat-detect binary not found on PATH" (exit code 127). This
-# frontmatter has no setting to control that binary version, so if this
-# workflow is recompiled with `gh aw compile`, do not merge the generated
-# typo-checker.lock.yml unless its install_threat_detect_binary.sh call
-# still requests >= v0.5.2 with pinned SHA256 digests; reapply the pin
-# manually if the compiler regenerates v0.5.1.
+# MAINTENANCE NOTE (kubestellar/docs#7162, #7178; retired by the gh-aw
+# v1.4.8 recompile in #7829's Option A): the compiled
+# typo-checker.lock.yml used to pin the threat-detect binary to v0.5.2
+# (with SHA256 digests) because the gh-aw-actions default of v0.5.1 was
+# missing from PATH on some runners, which made the "detection" job fail
+# with "threat-detect binary not found on PATH" (exit code 127). The
+# v1.4.8-compiled lock no longer installs a separate threat-detect binary
+# at all: the detection runtime is staged by
+# stage_threat_detection_runtime.cjs inside the setup action's new
+# contract, so the pin this note guarded no longer exists. If the
+# contract ever reintroduces a binary install step, re-check its version
+# against this history before merging a recompile.
 description: |
   AI-powered typo checker that runs nightly. Scans all documentation files,
   understands domain-specific terminology (KubeStellar, KubeFlex, OCM, etc.),
