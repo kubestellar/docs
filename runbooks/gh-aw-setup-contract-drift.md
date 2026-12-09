@@ -23,6 +23,8 @@ emitted. The lock files are the consumer of that contract, so the repo, not
 the action, is what turns red. Tracked in
 [#7829](https://github.com/kubestellar/docs/issues/7829); the immediate
 mitigation (Option B in that tracker, the v1.4.0 pin revert from
+[#7863](https://github.com/kubestellar/docs/pull/7863), which carried the
+reviewed lock-pin change originally opened as
 [#7831](https://github.com/kubestellar/docs/pull/7831)) landed first, and
 the proper fix (Option A, the gh-aw v1.4.8 recompile) has since superseded
 it - see "The fix that landed" below for both states.
@@ -70,7 +72,7 @@ were `disabled_manually` at the Actions level (see
 `technical-doc-writer.lock.yml`'s runs stay `skipped` while its detection
 guard is false - the break fired the first time each workflow's `detection`
 job actually executed after the bump. The exposure window closed when
-[#7831](https://github.com/kubestellar/docs/pull/7831) landed: all five locks
+[#7863](https://github.com/kubestellar/docs/pull/7863) landed: all five locks
 on `main` now pin v1.4.0 again, so each workflow's next `detection` job
 runs against the contract its compiled script calls expect.
 
@@ -166,6 +168,8 @@ Checker" -> "Run workflow") to confirm green end to end.
 
 The immediate mitigation (Option B in
 [#7829](https://github.com/kubestellar/docs/issues/7829)) landed first as
+[#7863](https://github.com/kubestellar/docs/pull/7863), which carried the
+reviewed lock-pin change originally opened as
 [#7831](https://github.com/kubestellar/docs/pull/7831): it repins all five
 threat-detection-enabled lock files to the v1.4.0 setup action (SHA
 `b907753c079ddd7d6829a0d8c24e02e818b4b45f`), restoring the contract the

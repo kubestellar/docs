@@ -6,9 +6,11 @@
  * verified only the frontmatter_hash recorded in each lock's
  * `# gh-aw-metadata` line, while every compiled lock ALSO records a
  * body_hash over the source `.md`'s prompt body — the exact text the
- * lock's agent job runtime-imports at run time
- * (`GH_AW_PROMPT_CONTENT_0005: "{{#runtime-import ...}}"`). A body-only
- * edit therefore changed what the scheduled agent executes while every
+ * lock's agent job ships to the agent at run time. Compilers emit two
+ * embed shapes: v1.0.1's runtime-import directive
+ * (`GH_AW_PROMPT_CONTENT_0005: "{{#runtime-import ...}}"`) and v1.4.8's
+ * `author_file` entry of `GH_AW_PROMPT_CONFIG`. A body-only edit
+ * therefore changed what the scheduled agent executes while every
  * hash the gate checked stayed unchanged, and gh-aw's own runtime check
  * only enforces the body hash when GH_AW_STALE_CHECK_FULL=true (set by
  * none of this repo's six locks). These tests pin the wiring so a future
