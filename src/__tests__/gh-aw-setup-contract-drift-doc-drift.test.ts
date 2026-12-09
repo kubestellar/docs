@@ -14,18 +14,20 @@
  *
  *   1. The runbook's resolution framing matches the on-disk state of
  *      the five threat-detection-enabled lock files, in both
- *      directions. The Option B revert (PR #7831) has landed, so the
- *      locks pin the v1.4.0 setup action and still call
- *      `prepare_threat_detection_files.sh` with no arguments and
- *      `install_threat_detect_binary.sh` - the calls the v1.4.0
- *      action ships - and the runbook must present the break as fixed
- *      (the "fix that landed" framing). A future dependabot re-bump to
- *      v1.4.1+ fails this case and forces the runbook's exposure list
- *      and framing to flip back in the same change.
+ *      directions. Option A (the gh-aw v1.4.8 recompile) has landed, so
+ *      the locks record compiler v1.4.8, pin the compiler-emitted setup
+ *      SHA, and call the new detection contract
+ *      (`prepare_detection_inputs.sh` with an isolated activation
+ *      directory, no `install_threat_detect_binary.sh` call) - and the
+ *      runbook must present the break as fixed (the "fix that landed"
+ *      framing). A future dependabot bump that moves the pin off the
+ *      compiler-emitted SHA fails this case and forces the runbook's
+ *      exposure list and framing to flip back in the same change.
  *   2. The unaffected claim stays anchored to the manifest facts: the
  *      Link Checker and agentics-maintenance workflows pin the same
  *      action but call neither script (threat detection disabled), and
- *      every affected lock's metadata still records compiler v1.0.1.
+ *      every affected lock's metadata records the recompiled compiler
+ *      v1.4.8.
  *   3. The measured incident (run 47999287263 failing "Prepare threat
  *      detection files", green predecessor 47761280508, the #7798
  *      origin, the v1.4.0 revert SHA) stays cited, so a future edit
@@ -79,59 +81,62 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
 
   it("the runbook's resolution framing matches the on-disk lock state", () => {
     // Claim 1: the runbook records exactly the state the five
-    // threat-detection-enabled lock files are in. The Option B revert
-    // (PR #7831) is landed, so every lock pins the v1.4.0 setup action
-    // and still calls both scripts that action ships, and the runbook
-    // must present the break as fixed. A future re-bump to v1.4.1+
-    // flips this case back in the same change that updates the runbook.
-    let reverted = true;
+    // threat-detection-enabled lock files are in. Option A (the gh-aw
+    // v1.4.8 recompile) has landed, so every lock records compiler
+    // v1.4.8, pins the compiler-emitted setup SHA, and calls the new
+    // detection contract's scripts. A future dependabot bump that moves
+    // the pin off the compiler-emitted SHA fails this case and forces
+    // the runbook's framing to flip back in the same change.
+    let recompiled = true;
     for (const lock of AFFECTED_LOCKS) {
       const content = read(join(WORKFLOWS_DIR, lock));
-      const pinsV14 =
+      const pinsV148 =
         content.includes(
-          "uses: github/gh-aw-actions/setup@b907753c079ddd7d6829a0d8c24e02e818b4b45f # v1.4.0"
+          "uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5"
         );
       const pinsV146 =
         content.includes(
           "uses: github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6"
         );
       expect(
-        pinsV14 || pinsV146,
-        `${lock} pins neither the v1.4.0 revert SHA nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
+        pinsV148 || pinsV146,
+        `${lock} pins neither the v1.4.8 compiler-emitted SHA nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
       ).toBe(true);
-      if (pinsV146) reverted = false;
-      // Both script calls survive in every state: the v1.4.0 action
-      // ships them and the compiler-v1.0.1 lock emits them.
-      expect(
-        content,
-        `${lock} should still call prepare_threat_detection_files.sh with no arguments`
-      ).toContain(
-        'bash "${RUNNER_TEMP}/gh-aw/actions/prepare_threat_detection_files.sh"'
-      );
-      expect(
-        content,
-        `${lock} should still call install_threat_detect_binary.sh`
-      ).toContain(
-        'bash "${RUNNER_TEMP}/gh-aw/actions/install_threat_detect_binary.sh"'
-      );
+      if (pinsV146) recompiled = false;
+      if (recompiled) {
+        // The new contract: prepare_detection_inputs.sh with the
+        // isolated activation directory, and no
+        // install_threat_detect_binary.sh call at all.
+        expect(
+          content,
+          `${lock} should call prepare_detection_inputs.sh with the isolated activation directory`
+        ).toContain(
+          'bash "${RUNNER_TEMP}/gh-aw/actions/prepare_detection_inputs.sh" "${RUNNER_TEMP}/gh-aw-detection-activation" "/tmp/gh-aw"'
+        );
+        expect(
+          content,
+          `${lock} should no longer call install_threat_detect_binary.sh`
+        ).not.toContain("install_threat_detect_binary.sh");
+      }
     }
-    if (!reverted) {
+    if (!recompiled) {
       // Break still live on disk: the runbook must present it that way.
       expect(runbook).toMatch(/## The fix in flight/);
       expect(runbook).toContain("#7831");
       expect(runbook).toMatch(/not yet merged/);
     } else {
-      // #7831 landed: the runbook must present the resolved state.
+      // Both fixes landed: the runbook must present the resolved state.
       expect(runbook).toMatch(/## The fix that landed/);
+      expect(runbook).toContain("v1.4.8");
     }
-    // Either way the Option A recompile stays named as the open half.
+    // Either way the Option A recompile stays named.
     expect(runbook).toMatch(/Option A/);
   });
 
   it("the unaffected claim matches the manifest facts", () => {
     // Claim 2: the two unaffected workflows pin the same action but
-    // call neither script, and every affected lock's metadata still
-    // records compiler v1.0.1.
+    // call neither script, and every affected lock's metadata records
+    // the recompiled compiler v1.4.8.
     for (const file of UNAFFECTED_FILES) {
       const content = read(join(WORKFLOWS_DIR, file));
       expect(content).toContain(
@@ -142,7 +147,7 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     }
     for (const lock of AFFECTED_LOCKS) {
       const content = read(join(WORKFLOWS_DIR, lock));
-      expect(content).toContain('"compiler_version":"v1.0.1"');
+      expect(content).toContain('"compiler_version":"v1.4.8"');
     }
     // The runbook names all five affected workflows and the two
     // unaffected ones.
