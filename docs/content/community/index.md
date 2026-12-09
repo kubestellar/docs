@@ -19,6 +19,8 @@
 - [Developer mailing list](https://groups.google.com/g/kubestellar-dev): Discuss development issues around the project
 - You can find out how to contribute to KubeStellar in our [Contribution Guidelines](../contributing/documentation/contributing-inc.md)
 
+Already evaluating KubeStellar? The [From Evaluator to Contributor guide](./evaluator-to-contributor.md) walks the path from a forked PoC to production adoption and your first contribution. Maintainers responding to contributor PRs will find ready-to-use response templates and the stale-PR triage process in the [Contributor Communication Guide](./contributor-communication.md), and the [Ecosystem Directory Submissions](./directory-submissions.md) page tracks where KubeStellar is being submitted for listing across the wider ecosystem.
+
 
 ### Community Meetings
 
