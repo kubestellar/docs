@@ -1,30 +1,29 @@
 /**
  * Documentation-drift invariants for
- * runbooks/version-branch-rollback.md's "Known gap: version branches
- * freeze at creation time" section, the runbooks/README.md index row
- * pointing at it, and the `Ensure console version branches exist` step in
- * .github/workflows/sync-console-release-versions.yml that the section
- * describes.
+ * runbooks/version-branch-rollback.md's "Fixed: version branches
+ * fast-forward to `main` on every sync" section, the runbooks/README.md
+ * index row pointing at it, and the `Ensure console version branches exist`
+ * step in .github/workflows/sync-console-release-versions.yml that the
+ * section describes.
  *
- * The runbook's Known-gap section (added with this test) makes verifiable
- * claims about the workflow file on disk. Without a guard, the workflow
+ * The runbook's formerly-Known-gap section (added with this test) makes
+ * verifiable claims about the workflow file on disk. Without a guard, the workflow
  * can change under the runbook and it goes back to misleading an on-call
  * reader in either direction:
  *
- *   1. The gap is REAL on disk today: the step's exists-branch arm prints
- *      `✅ Branch $branch already exists` and `continue`s - there is no
- *      `git push` inside it, no `merge-base --is-ancestor` divergence
- *      check, no fast-forward. The freeze of docs/console/0.4.0 behind 29
- *      commits of main (tracked in #7730, fix carried by #7734) is what
- *      this assertion pins. When #7734 lands, this assertion goes red on
- *      purpose: flip the runbook's Known-gap framing (gap closed, step now
- *      fast-forwards, diverged branches warned-not-rewritten) and delete
- *      the "Repairing a frozen version branch (pre-#7734)" section in the
- *      SAME change.
+ *   1. The gap is FIXED on disk: the step's exists-branch arm checks
+ *      `git merge-base --is-ancestor` (diverged branches get a `::warning::`
+ *      and are left as-is) and fast-forwards ancestor branches to `main`
+ *      with `git push`, printing `✅ Fast-forwarded`. The runbook must
+ *      present the gap as closed. The freeze of docs/console/0.4.0 behind
+ *      29 commits of main (tracked in #7730, fix carried by #7734) is what
+ *      the section records as history. If the workflow ever drops the
+ *      fast-forward, this assertion goes red on purpose and the runbook's
+ *      framing must flip back in the SAME change.
  *   2. The runbook and the README index row both point at the live
  *      tracker #7730 for the freeze and cite the fix PR #7734, and the
  *      measured facts they carry (0.4.0 is the isDefault "Latest" branch,
- *      the v0.3.18 banner, the create-only signature) stay attached to
+ *      the v0.3.18 banner, the fast-forward fix) stay attached to
  *      those citations. If the tracker is collateral-closed the way #7377
  *      and #7699 were, both surfaces move together.
  *   3. The version config on main really does point `latest` at
@@ -94,23 +93,26 @@ describe("version-branch-freeze runbook drift", () => {
     expect(runbook).toContain("sync-console-release-versions.yml");
   });
 
-  it("runbook's 'create-only step' claim matches the workflow (no fast-forward on disk)", () => {
-    // Claim 1: the gap is real. The exists-branch arm of the loop prints
-    // the exists line and continues; it does not push, does not check
-    // ancestry, does not fast-forward. If this assertion fails because a
-    // fast-forward landed (#7734), the runbook's Known-gap framing and
-    // its pre-#7734 repair section must be flipped/removed in the same
+  it("workflow fast-forwards existing branches and the runbook says so", () => {
+    // Claim 1: the gap is fixed (#7734 landed). The exists-branch arm of
+    // the loop checks ancestry, warns on a diverged branch, and
+    // fast-forwards an ancestor branch to main with a plain git push -
+    // never a rewrite. If this assertion fails because the fast-forward
+    // was removed, the runbook's framing must flip back in the same
     // change - that pairing is the point of this test.
     const step = ensureBranchesStep(workflow);
-    expect(step).toContain("already exists");
-    expect(step).toContain("continue");
-    expect(step).not.toContain("merge-base --is-ancestor");
-    expect(step).not.toContain("Fast-forwarded");
-    // And the runbook must still be the one saying the gap is open.
+    expect(step).toContain("merge-base --is-ancestor");
+    expect(step).toContain("Fast-forwarded");
+    expect(step).toContain("::warning::");
+    expect(step).toContain("never rewrite history");
+    expect(step).not.toContain("already exists");
+    // And the runbook must be the one saying the gap is closed.
     expect(runbook).toContain(
+      "Fixed: version branches fast-forward to `main` on every sync"
+    );
+    expect(runbook).not.toContain(
       "Known gap: version branches freeze at creation time"
     );
-    expect(runbook).toContain("create-only");
   });
 
   it("runbook and README index both point at tracker #7730 and fix PR #7734", () => {
@@ -122,7 +124,7 @@ describe("version-branch-freeze runbook drift", () => {
     );
     expect(runbook).toContain("https://github.com/kubestellar/docs/pull/7734");
     expect(index).toContain("https://github.com/kubestellar/docs/issues/7730");
-    expect(index).toMatch(/#7734[^|]*lands|lands[^|]*#7734/);
+    expect(index).toMatch(/#7734[^|]*land(?:s|ed)|land(?:s|ed)[^|]*#7734/);
     expect(index).toContain("frozen behind `main`");
   });
 

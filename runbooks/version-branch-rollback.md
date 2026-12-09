@@ -29,19 +29,32 @@ that config points at. It is distinct from
 content, and `runbooks/slo.md`, which covers readiness of the currently
 deployed instance.
 
-## Known gap: version branches freeze at creation time
+## Fixed: version branches fast-forward to `main` on every sync
 
-Until the workflow half of
-[#7730](https://github.com/kubestellar/docs/issues/7730) lands, the daily
-sync's `Ensure console version branches exist` step is **create-only**: it
-checks `git ls-remote` for each released version's `docs/console/<version>`
-branch, prints `✅ Branch <branch> already exists`, and moves on. It never
-fast-forwards or otherwise updates an existing branch, so **each version
-branch is frozen forever at whatever `main` looked like when the branch was
-first pushed**.
+The workflow half of
+[#7730](https://github.com/kubestellar/docs/issues/7730) landed as
+[#7734](https://github.com/kubestellar/docs/pull/7734). The daily sync's
+`Ensure console version branches exist` step no longer stops at the
+existence check: for each released version's `docs/console/<version>`
+branch it verifies with `git merge-base --is-ancestor` that the branch tip
+is an ancestor of `main`, then pushes the branch up to `main`'s tip
+(`✅ Fast-forwarded <branch> to main`). A branch that is already at `main`
+is left alone (`✅ Branch <branch> already at main`), and a branch that has
+**diverged** from `main` is left untouched with a `::warning::` rather than
+rewritten - fast-forward-only was the explicit decision in #7730, because
+rewriting a published version branch can break reader bookmarks and any
+branch-local hotfixes.
 
-This is not a race that occasionally bites - it is the design. The
-consequence, measured 2026-12-06: `docs/console/0.4.0`, the branch the
+Before that fix the step was create-only: it checked `git ls-remote` for
+each released version's branch, printed that the branch already existed,
+and moved on, so each version branch froze at whatever `main` looked like
+when it was first pushed. That is the history this section records, and
+why the detection steps below still matter - a frozen branch only heals on
+the next successful daily run, and never if the sync is failing or
+disabled.
+
+The worst case, measured 2026-12-06 before the fix: `docs/console/0.4.0`,
+the branch the
 version config on `main` serves as `v0.4.0 (Latest)` (`isDefault: true`),
 was cut at commit `0669ee5` (2026-12-05 03:00 UTC), three and a half hours
 **before** the v0.4.0 release-announcement content merged to `main`
@@ -56,28 +69,25 @@ generic `[context.branch-deploy]` in `netlify.toml`) shows:
 - 28 content/source files drifted from `main`, including
   `docs/content/console/architecture.md` and `installation.md`.
 
-The same freeze affects older branches (the `docs/console/0.3.43` tip is
+The same freeze affected older branches (the `docs/console/0.3.43` tip was
 dated 2026-11-09 and 2,399 commits behind `main`), but 0.4.0 is the one
-that matters: the version selector marks it "Latest", so a reader picking
+that mattered: the version selector marks it "Latest", so a reader picking
 it gets docs that contradict the release they just read about. Every daily
-run of the sync workflow concludes `success` throughout - the freeze
-produces **no red check and no issue**, which is why the section below
-("Detecting a frozen version branch") is needed at all.
+run of the sync workflow concluded `success` throughout - the freeze
+produced **no red check and no issue**, which is why the section below
+("Detecting a frozen version branch") still exists: the daily fast-forward
+heals a frozen branch silently, and a failing or disabled sync still does
+not.
 
 The fix is specified in
-[#7730](https://github.com/kubestellar/docs/issues/7730) and carried by
-[#7734](https://github.com/kubestellar/docs/pull/7734): the step becomes
-fast-forward-when-possible (a branch whose tip is an ancestor of `main`
-gets pushed up to `main`'s tip), and a branch that has **diverged** from
+[#7730](https://github.com/kubestellar/docs/issues/7730) and landed as
+[#7734](https://github.com/kubestellar/docs/pull/7734). The step is now
+fast-forward-when-possible: a branch whose tip is an ancestor of `main`
+gets pushed up to `main`'s tip, and a branch that has **diverged** from
 `main` (someone committed to it directly) is left untouched with a
-`::warning::` rather than rewritten - fast-forward-only was the explicit
-decision there, because rewriting a published version branch can break
-reader bookmarks and any branch-local hotfixes. That change lives under
-`.github/workflows/`, so it needs the workflows lane or a maintainer; this
-runbook records the manual detection and repair until it lands, and the
-doc-drift test
-(`src/__tests__/version-branch-freeze-doc-drift.test.ts`) forces this
-section's framing to flip in the same change that lands the workflow fix.
+`::warning::` rather than rewritten. The doc-drift test
+(`src/__tests__/version-branch-freeze-doc-drift.test.ts`) pins the state
+that landed, so the workflow and this section cannot drift silently.
 
 ## Why this needs its own runbook
 
@@ -166,7 +176,9 @@ The freeze produces no failed run and no issue (every daily sync ends
    then compare tips:
    `git rev-list --count origin/docs/console/<version>..origin/main`.
    Zero means the branch is current; a growing count with green daily runs
-   means the create-only freeze is in effect.
+   means the fast-forward has not reached that branch yet (check the run
+   logs for the `::warning::` that marks a diverged branch, or for a sync
+   that is failing or disabled).
 2. Confirm the symptom on the branch's Netlify deploy
    (`https://docs-console-<version-dashed>--kubestellar-docs.netlify.app`,
    served by the generic `[context.branch-deploy]` in `netlify.toml`; most
@@ -196,12 +208,13 @@ The freeze produces no failed run and no issue (every daily sync ends
    `GET /api/healthz` on that branch's preview deploy returns
    `200 {"status":"ok"}` (see `runbooks/deploy-rollback.md`).
 
-## Repairing a frozen version branch (pre-#7734)
+## Repairing a frozen version branch
 
-Until the fast-forward step from
-[#7734](https://github.com/kubestellar/docs/pull/7734) lands, the workflow
-will not heal a frozen branch on its own - the repair is one manual
-fast-forward:
+The fast-forward step from
+[#7734](https://github.com/kubestellar/docs/pull/7734) heals a frozen
+branch on the next successful daily run. If the sync is failing or
+disabled, or a branch needs to be current before that run, the repair is
+one manual fast-forward:
 
 ```bash
 git fetch origin
@@ -215,10 +228,10 @@ a fast-forward, which is the same never-rewrite guarantee #7734 builds
 into the workflow). Once the push lands, Netlify rebuilds the branch
 deploy from the new tip; the stale banner and missing announcement go away
 with no content changes, because everything the branch lacks is already on
-`main`. This is a one-time repair per branch: once #7734 merges, the next
-daily 05:17 UTC run performs the same fast-forward for every released
-version automatically, and this section should be removed together with
-the Known-gap section above (the doc-drift test enforces the pairing).
+`main`. With #7734 landed, the daily 05:17 UTC run performs the same
+fast-forward for every released version automatically, so this section is
+the fallback for when that run cannot do it; the doc-drift test keeps the
+workflow's fast-forward and this section's never-rewrite guarantee paired.
 
 Do **not** repair a diverged branch this way. If detection step 3 said the
 branch tip is not an ancestor of `main`, a fast-forward push is rejected -
