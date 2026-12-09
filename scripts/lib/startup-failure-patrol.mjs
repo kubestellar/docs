@@ -589,10 +589,11 @@ export function stripPageMarkers(pageTsv) {
  * The extraction also closes a gap the inline copies leave open: they
  * reduce to the oldest match but emit no multi-match warning, and a
  * failed jq/gh read can surface as empty `EXISTING` — read as
- * no-open-issue — rather than a failure. The mode keeps the local
- * `--arg t "$TITLE"` hardening (equivalent to console's
- * `env.SEARCH_TITLE` form: the title never reaches a shell string) and
- * adds the missing arms.
+ * no-open-issue — rather than a failure. The mode keeps the title out
+ * of every shell string via `env.TITLE` (the form console's landed
+ * #25601 uses for the same query: gh's embedded jq reads it from the
+ * gh process environment, and a title carrying quotes or backticks
+ * cannot break out) and adds the missing arms.
  */
 
 /**
@@ -605,11 +606,17 @@ export function stripPageMarkers(pageTsv) {
  * `[number, warning]` pair whose warning names every match; a single
  * match emits `[number]`; no match emits `[]`.
  *
- * The title rides a jq `--arg` (the workflow's own local hardening,
- * preserved): `gh` passes it as a jq variable, never through a shell
- * string, so a title carrying quotes or backticks cannot break out.
+ * The title rides the environment (`env.TITLE`, not inline
+ * interpolation and not a jq `--arg` flag): gh's `--jq` runs the
+ * program inside gh itself, which (unlike the standalone jq binary
+ * the inline block piped to) rejects `--arg` outright, so the ONLY
+ * variable-binding forms its embedded jq accepts are `env.VAR` reads
+ * from the gh process environment - the shape console's landed #25601
+ * proved live. The CLI exports TITLE to the child for exactly this
+ * read, so a title carrying quotes or backticks never reaches a shell
+ * string.
  */
-export const SELECT_JQ = `[.[] | select(.title == $t) | .number]
+export const SELECT_JQ = `[.[] | select(.title == env.TITLE) | .number]
   | if length > 1 then [
       (sort | .[0]),
       ("::warning::title dedup matched " + (length | tostring)
@@ -665,11 +672,12 @@ export function parseSelectResult(output) {
 
 /**
  * Builds the `gh issue list` argv for the dedup-selection query (the
- * exact shape the two workflow sites pasted inline, so the port is
- * behavior-preserving on the query itself). The argv is returned
- * unexecuted because the CLI owns process spawning (and its GH
- * override for tests); the title is passed as the `--arg t` pair the
- * SELECT_JQ program reads.
+ * exact shape the two workflow sites pasted inline, minus the jq
+ * `--arg` pair the inline block's external jq accepted but gh's
+ * embedded `--jq` filter does not - the title reaches the program
+ * through `env.TITLE` instead, which the caller must export to the
+ * child). The argv is returned unexecuted because the CLI owns
+ * process spawning (and its GH override for tests).
  * @param {string} repository - e.g. "kubestellar/docs"
  * @param {string} title - the exact issue title to dedup against
  * @returns {string[]} the gh argv, excluding argv[0]
@@ -682,6 +690,5 @@ export function buildSelectArgv(repository, title) {
     '--search', `in:title "${title}"`,
     '--json', 'number,title',
     '--jq', SELECT_JQ,
-    '--arg', 't', title,
   ]
 }

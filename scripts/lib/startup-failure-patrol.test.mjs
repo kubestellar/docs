@@ -656,10 +656,11 @@ import {
 
 describe("select-tracker query shape", () => {
   it("SELECT_JQ reduces exact-title matches to the oldest with a multi-match warning", () => {
-    // The jq program's shape: exact --arg compare (the local
-    // injection hardening, preserved from the inline form),
-    // oldest-only reduce, and the warning naming every match.
-    expect(SELECT_JQ).toContain("select(.title == $t)");
+    // The jq program's shape: exact env.TITLE compare (gh's embedded
+    // --jq reads the title from the process environment, the landed
+    // console #25601 form - the external jq's --arg flag is rejected
+    // by gh), oldest-only reduce, and the warning naming every match.
+    expect(SELECT_JQ).toContain("select(.title == env.TITLE)");
     expect(SELECT_JQ).toContain("sort | .[0]");
     expect(SELECT_JQ).toContain("title dedup matched");
     expect(SELECT_JQ).toContain("acting on the oldest only");
@@ -670,7 +671,8 @@ describe("select-tracker query shape", () => {
     // not raw JSON), so a jq syntax error would pass every stubbed
     // case and die only inside a real workflow run - the same lesson
     // the RUNS_JQ validity case records. Execute with the real jq
-    // when present.
+    // when present, binding TITLE the way gh's embedded filter reads
+    // it (an exported env var, not a --arg flag).
     let jqBin;
     try {
       jqBin = realpathSync("/usr/bin/jq");
@@ -700,9 +702,10 @@ describe("select-tracker query shape", () => {
       },
     ];
     for (const { input, expect: expected } of cases) {
-      const res = spawnSync(jqBin, ["-c", "--arg", "t", "T", SELECT_JQ], {
+      const res = spawnSync(jqBin, ["-c", SELECT_JQ], {
         encoding: "utf8",
         input,
+        env: { ...process.env, TITLE: "T" },
       });
       if (res.error) return;
       expect(res.status).toBe(0);
@@ -726,7 +729,11 @@ describe("select-tracker query shape", () => {
     expect(parseSelectResult('["only-a-string"]')).toEqual({ number: null, warning: null });
   });
 
-  it("buildSelectArgv: the exact inline-block query shape with the --arg pair", () => {
+  it("buildSelectArgv: the exact inline-block query shape, no jq --arg flag", () => {
+    // gh's --jq filter rejects the external jq's --arg flag (verified
+    // live, gh 2.106.1: "unknown flag: --arg"), so the argv must NOT
+    // carry it; the title reaches the program through env.TITLE, which
+    // the CLI exports to the gh child.
     const argv = buildSelectArgv("kubestellar/docs", "T");
     expect(argv).toEqual([
       "issue", "list",
@@ -735,17 +742,19 @@ describe("select-tracker query shape", () => {
       "--search", 'in:title "T"',
       "--json", "number,title",
       "--jq", SELECT_JQ,
-      "--arg", "t", "T",
     ]);
+    expect(argv).not.toContain("--arg");
   });
 });
 
 // A fake gh that answers ONLY a `gh issue list` invocation, printing the
 // jq's OUTPUT (gh applies --jq before stdout, so the fixture pins the
 // reduce-to-one result rather than re-implementing gh's filter
-// application). argv recorded to <dir>/gh.argv so the query shape is
-// assertable; anything else fails the stub so a mode regression that
-// switches subcommands is caught.
+// application). argv recorded to <dir>/gh.argv and the child's TITLE env
+// recorded to <dir>/gh.env so both the query shape and the env.TITLE
+// binding (the form gh's embedded jq actually reads; it rejects the
+// external jq's --arg flag) are assertable; anything else fails the stub
+// so a mode regression that switches subcommands is caught.
 function makeFakeIssueGh(dir, output, exitCode = 0) {
   const gh = join(dir, "gh");
   const quoted = JSON.stringify(output).replaceAll("'", "'\\''");
@@ -754,6 +763,7 @@ function makeFakeIssueGh(dir, output, exitCode = 0) {
     [
       "#!/bin/bash",
       'printf \'%s\\n\' "$*" > "' + join(dir, "gh.argv") + '"',
+      'printf \'%s\\n\' "$TITLE" > "' + join(dir, "gh.env") + '"',
       'if [ "$1" != "issue" ] || [ "$2" != "list" ]; then',
       '  echo "unexpected gh invocation: $*" >&2',
       "  exit 99",
@@ -794,16 +804,20 @@ describe("CLI select-tracker", () => {
       expect((res.stdout || "").trim()).toBe("1192");
       expect(res.stderr || "").toMatch(/title dedup matched 2 open issues \(1192, 1238\)/);
       expect(res.stderr || "").toMatch(/acting on the oldest only/);
-      // the query shape: the exact inline-block argv plus the --arg pair
+      // the query shape: the exact inline-block argv with no jq --arg
+      // flag (gh's --jq rejects it), and the title riding the child
+      // env so the embedded filter's env.TITLE read resolves
       const argv = readFileSync(join(dir, "gh.argv"), "utf8");
       expect(argv).toContain("issue list");
       expect(argv).toContain("--repo kubestellar/docs");
       expect(argv).toContain("--state open");
       expect(argv).toContain("in:title");
       expect(argv).toContain("--json number,title");
-      expect(argv).toContain("select(.title == $t)");
+      expect(argv).toContain("select(.title == env.TITLE)");
       expect(argv).toContain("sort | .[0]");
-      expect(argv).toContain("--arg t");
+      expect(argv).not.toContain("--arg");
+      const ghEnv = readFileSync(join(dir, "gh.env"), "utf8");
+      expect(ghEnv.trim()).toBe("Workflow failure: pull_request_target startup_failure burst");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -4,15 +4,19 @@
 Issue #7860 (the accepted console-marketplace#1245 class, this
 repository's instance): the same shell/jq logic pasted inline at
 multiple ``.github/workflows/*.yml`` sites drifts silently, because no
-existing gate can see the copies — ``.jscpd.json`` covers only ``pkg``
-and ``cmd`` with ``format: ["go"]`` (no YAML, no ``.github/``), and the
-mjs suites pin one copy's *behavior* from a fixture, not the *identity*
-of the copies. The live instance here is the search-then-reduce dedup
-selection pasted at two sites (the ``workflow-failure-issue.yml:82``,
-``main-broken.yml:176``, ``scheduled-workflow-liveness.yml:104``,
-``startup-failure-patrol.yml:120`` and ``:216``) — byte-identical at
-filing time, but the sibling repos already lived the failure mode:
-console-marketplace's four copies drifted between the two commits of
+existing gate can see the copies — ``.jscpd.json`` covers only ``src``
+and ``scripts`` with typescript/tsx/javascript formats (no YAML, no
+``.github/``), and the mjs suites pin one copy's *behavior* from a
+fixture, not the *identity* of the copies. The live instance here is
+the search-then-reduce dedup selection pasted at two sites
+(``startup-failure-patrol.yml``, the ``Check for existing open burst
+issue`` and ``Comment clean window on open burst issue`` steps, landed
+with the workflow half #7857) — byte-identical at filing time, but
+the sibling repos already lived the failure mode: console-marketplace's
+four copies (``workflow-failure-issue.yml:82``, ``main-broken.yml:176``,
+``scheduled-workflow-liveness.yml:104``,
+``startup-failure-patrol.yml:120`` and ``:216`` - console's file list,
+kept here for the class's record) drifted between the two commits of
 the same PR (#1244), which is what prompted the #1245 ruling this
 port applies, and the fix there (the ``select-tracker`` mode this
 PR's other half lands) with a copy-identity gate beside it.
@@ -74,7 +78,7 @@ WORKFLOW_DIR = ".github/workflows"
 MIN_STATEMENT_TOKENS = 12
 
 # Warning-only first landing (the owner's #1200 ruling shape: one
-# release window of visibility, then the enforcement flip). The 53
+# release window of visibility, then the enforcement flip). The 6
 # pairs the calibrated gate reports on today's tree print as
 # ::warning:: and exit 0; flip to False to enforce.
 WARNING_ONLY = True
@@ -98,9 +102,9 @@ _ASSIGN_RE = re.compile(r"^([A-Za-z_]\w*)=(.*)$", re.DOTALL)
 _VAR_RE = re.compile(r"\$\{?[A-Za-z_]\w*\}?")
 
 # Output vocabulary, dropped: a long echo/printf line is a message,
-# not logic, and 125 of the 178 raw pairs the marketplace shape
-# reports on this tree are exactly that family (measured 2026-12-09;
-# the nil-safety.yml echo list alone contributes most of them). The
+# not logic, and most of the raw pairs the uncalibrated shape reports
+# are exactly that family (the console-tree calibration measured 125
+# of 178 raw pairs there, most from one workflow's echo list). The
 # founding class is pasted COMMANDS; comparing messages would make
 # the gate noise everyone ignores.
 _OUTPUT_VOCAB_RE = re.compile(r"^(?:echo|printf)\s")

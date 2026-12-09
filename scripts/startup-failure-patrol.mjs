@@ -73,10 +73,12 @@
  *                     "clean_window", "skipped"); defaults to
  *                     "unknown"
  *   TITLE           - select-tracker only: the exact issue title to
- *                     dedup against (required; passed to jq as the
- *                     --arg t variable, never through a shell string,
- *                     the same injection hardening the inline block's
- *                     `jq -r --arg t "$TITLE"` established)
+ *                     dedup against (required; exported to the gh
+ *                     child so the embedded --jq filter reads it via
+ *                     env.TITLE - never through a shell string or a
+ *                     jq --arg flag, which gh's --jq does not accept;
+ *                     the same injection hardening console's landed
+ *                     #25601 uses for this query)
  *   GH              - override the gh binary (used by tests)
  *
  * Exit status: list-runs 0 on a successful query (an empty window is a
@@ -357,12 +359,19 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       const title = requireEnv('TITLE', env)
       const ghBin = env.GH || 'gh'
       const argv = buildSelectArgv(repository, title)
+      // SELECT_JQ binds the title through env.TITLE (gh's embedded jq
+      // rejects the external jq's --arg flag), so the title must ride
+      // the gh child's environment - the shape console's landed #25601
+      // proved live. A copy of env, not process.env mutation: the mode
+      // may run under a test's env override.
+      const envWithTitle = { ...env, TITLE: title }
       let result
       try {
         result = execFileSync(ghBin, argv, {
           encoding: 'utf8',
           maxBuffer: MAX_BUFFER_BYTES,
           stdio: ['ignore', 'pipe', 'ignore'],
+          env: envWithTitle,
         })
       } catch (err) {
         process.stderr.write(
@@ -378,6 +387,11 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         process.exit(1)
       }
       if (warning !== null) {
+        // The ::warning:: prefix is stripped before the stderr write,
+        // the deliberate landed shape console's #25601 chose (the
+        // message renders as plain step-log text rather than a
+        // workflow annotation); keep the sibling form byte-for-byte
+        // so the two ports cannot drift.
         process.stderr.write(`${warning.replace(/^::warning::/, '')}\n`)
       }
       if (number !== '') {
