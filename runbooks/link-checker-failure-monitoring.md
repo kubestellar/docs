@@ -144,11 +144,14 @@ the run history rather than assumed:
    Read the `report_incomplete` reason in the conclusion job log - the
    Dec 5 instance was a sandbox-allowlist denial (#7728), not a link
    problem.
-6. Confirm how stale the last real scan is: the newest
-   `broken-links`-labeled issue or its closed predecessors name the run
-   that produced them (`🔗 Broken Links Detected - Run <id>`). If the
-   newest issue predates a streak of red runs, everything merged since
-   that run's checkout is unverified.
+6. Confirm how stale the last real scan is: the single open
+   `broken-links` tracker (`🔗 Broken Links Detected`, found by its
+   `<!-- hive:broken-links-tracker -->` marker) carries the run in its
+   body and comments (`## Link Check Results — <run_id>`), and its
+   closed predecessors keep the run id in their titles
+   (`🔗 Broken Links Detected — Run <id>`). If the newest run recorded
+   there predates a streak of red runs, everything merged since that
+   run's checkout is unverified.
 
 ## Recovery
 
