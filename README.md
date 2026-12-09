@@ -70,8 +70,13 @@ This documentation site is built with [Nextra](https://nextra.site/) — a Next.
 
 ### Prerequisites
 
-- **Node.js** v18.0.0 or higher ([Download](https://nodejs.org/))
-- **npm** or **yarn** package manager
+- **Node.js** v22.12.0 or higher ([Download](https://nodejs.org/)) — the
+  toolchain requires it: CI and Netlify build on Node 22
+  (`node-version: "22"` in the GitHub workflows, `NODE_VERSION = "22"` in
+  `netlify.toml`), and dependencies such as ESLint 10 need
+  `^20.19.0 || ^22.13.0 || >=24`. See [CONTRIBUTING.md](./CONTRIBUTING.md)
+  for the full local-verification workflow.
+- **npm** package manager
 
 Verify your Node.js installation:
 
@@ -92,16 +97,12 @@ node --version
 
    ```bash
    npm install
-   # or
-   yarn install
    ```
 
 3. **Start the development server:**
 
    ```bash
    npm run dev
-   # or
-   yarn dev
    ```
 
    The site will be available at `http://localhost:3000` with hot-reload enabled for instant feedback.
@@ -110,16 +111,12 @@ node --version
 
    ```bash
    npm run build
-   # or
-   yarn build
    ```
 
 5. **Preview the production build:**
 
    ```bash
    npm start
-   # or
-   yarn start
    ```
 
 ## Community & Support
