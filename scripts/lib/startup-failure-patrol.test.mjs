@@ -1,0 +1,638 @@
+/**
+ * Unit tests for scripts/lib/startup-failure-patrol.mjs and the thin
+ * CLI in scripts/startup-failure-patrol.mjs — the script half of the
+ * docs-side startup-failure patrol (issue #7846; the workflow half is
+ * the folded spec on that issue, waiting for a workflows-capable lane).
+ *
+ * The patrol is the only viable detector for the correlated
+ * `pull_request_target` `startup_failure` burst class: a
+ * `workflow_run`-triggered arm can never observe a source run that
+ * concluded `startup_failure` (GitHub never starts the downstream run
+ * — proven in kubestellar/console-kb#3980), so no workflow_run-based
+ * monitor can be extended to cover the class. What a regression here
+ * would hide: the query shape (status/window/pagination), the event
+ * and lookback filters, the clean-window vs failed-query exit contract
+ * (a dead patrol must fail the job instead of reporting a false
+ * all-clear), the page-cap contract (a capped walk is fatal, never
+ * silently truncated), and the markdown-escaping of the body's
+ * workflow-name and branch cells (`head_branch` for
+ * `pull_request_target` is the attacker-chosen source branch of any
+ * outside PR).
+ *
+ * The same patrol shape runs in all five sibling repositories
+ * (kubestellar/console #25554, console-kb, homebrew-tap,
+ * console-marketplace, kubestellar-mcp); this suite pins this
+ * repository's port.
+ *
+ * Runner: Vitest, alongside every other scripts/lib suite (the
+ * `scripts/**` coverage scope includes this module; the CLI main is
+ * exercised through child-process spawning with a stubbed `gh` binary,
+ * the same fixture discipline console's suite established).
+ */
+import { describe, it, expect } from "vitest";
+import { spawnSync } from "node:child_process";
+import {
+  mkdtempSync,
+  writeFileSync,
+  rmSync,
+  readFileSync,
+  chmodSync,
+  realpathSync,
+  existsSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  buildRunsUrl,
+  lookbackCutoff,
+  filterRunsToWindow,
+  stripPageMarkers,
+  renderRunTsv,
+  parseRunTsv,
+  mdEscapeField,
+  renderPatrolBody,
+  renderCleanWindowBody,
+  buildPatrolSummaryRecord,
+  patrolStatus,
+  hasMorePages,
+  pageRunCount,
+  pageWindowTotal,
+  RUNS_JQ,
+  MAX_BUFFER_BYTES,
+  PER_PAGE,
+  DEFAULT_LOOKBACK_HOURS,
+  PAGE_RUNS_PREFIX,
+  RUNBOOK_INCIDENT_URL,
+} from "./startup-failure-patrol.mjs";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = join(__dirname, "..", "..");
+const CLI = join(REPO_ROOT, "scripts", "startup-failure-patrol.mjs");
+const WORKFLOW = join(REPO_ROOT, ".github", "workflows", "startup-failure-patrol.yml");
+const RUNBOOK = join(REPO_ROOT, "runbooks", "pr-target-startup-failure.md");
+
+const NOW = new Date("2026-12-08T12:00:00Z");
+
+function runCli(args, env, stdin = "") {
+  const res = spawnSync("node", [CLI, ...args], {
+    encoding: "utf8",
+    input: stdin,
+    env: { ...process.env, ...env },
+  });
+  return { code: res.status, out: (res.stdout || "") + (res.stderr || "") };
+}
+
+// ── 1. Query shape: URL, window, projection ─────────────────────────────────
+
+describe("query shape", () => {
+  it("buildRunsUrl applies the status, server-side window, page size and page", () => {
+    expect(buildRunsUrl("kubestellar/docs", "2026-12-07T10:00:00Z")).toBe(
+      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-12-07T10:00:00Z..*&per_page=100",
+    );
+    expect(buildRunsUrl("kubestellar/docs", "2026-12-07T10:00:00Z", 3)).toBe(
+      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-12-07T10:00:00Z..*&per_page=100&page=3",
+    );
+  });
+
+  it("lookbackCutoff is an exact instant with a trailing Z", () => {
+    expect(lookbackCutoff(26, NOW)).toBe("2026-12-07T10:00:00Z");
+    expect(lookbackCutoff(1, NOW)).toBe("2026-12-08T11:00:00Z");
+  });
+
+  it("RUNS_JQ projects to the marker line plus pull_request_target TSV rows only", () => {
+    expect(RUNS_JQ).toContain('"# page_runs "');
+    expect(RUNS_JQ).toContain('select(.event == "pull_request_target")');
+    expect(RUNS_JQ).toContain("@tsv");
+    // the window-total marker rides the same projection (tap #905's
+    // shape): emitted only when the response carries total_count
+    expect(RUNS_JQ).toContain('"# window_total "');
+    expect(RUNS_JQ).toContain("if .total_count then");
+  });
+
+  it("constants: PER_PAGE 100, default lookback 26h, page-run marker prefix", () => {
+    expect(PER_PAGE).toBe(100);
+    expect(DEFAULT_LOOKBACK_HOURS).toBe(26);
+    expect(PAGE_RUNS_PREFIX).toBe("# page_runs ");
+    expect(MAX_BUFFER_BYTES).toBeGreaterThan(1024 * 1024);
+  });
+
+  it("RUNS_JQ is a valid jq program with the marker semantics the walk depends on", () => {
+    // The CLI stubs never run jq (the fake gh serves pre-projected
+    // TSV), so a jq-precedence break in RUNS_JQ — e.g. the comma in a
+    // multi-arm projection binding looser than a `|`, which makes the
+    // window-total string feed the runs pipeline and fails with
+    // "Cannot iterate over string" — would otherwise pass every
+    // stubbed test and die only inside the real patrol run. Execute
+    // the program with the real jq when the binary is present (CI
+    // images carry it; a local checkout without jq skips this arm
+    // rather than failing).
+    let jqBin;
+    try {
+      jqBin = realpathSync("/usr/bin/jq");
+    } catch {
+      return;
+    }
+    const sample = JSON.stringify({
+      total_count: 1247,
+      workflow_runs: [
+        { id: 1, event: "pull_request_target", name: "PR Verifier", created_at: "2026-12-08T11:00:00Z", head_branch: "br-a" },
+        { id: 2, event: "push", name: "Other", created_at: "2026-12-08T11:00:00Z", head_branch: "br-b" },
+      ],
+    });
+    const res = spawnSync(jqBin, ["-r", "-c", RUNS_JQ], { encoding: "utf8", input: sample });
+    if (res.error) return;
+    expect(res.status, `jq rejected RUNS_JQ: ${res.stderr}`).toBe(0);
+    const lines = (res.stdout || "").split("\n").filter((l) => l !== "");
+    expect(lines).toEqual([
+      "# window_total 1247",
+      "# page_runs 2",
+      "1\tPR Verifier\t2026-12-08T11:00:00Z\tbr-a",
+    ]);
+    // a response without total_count emits no window-total marker
+    const noTotal = JSON.stringify({ workflow_runs: [] });
+    const res2 = spawnSync(jqBin, ["-r", "-c", RUNS_JQ], { encoding: "utf8", input: noTotal });
+    expect(res2.status, `jq rejected RUNS_JQ: ${res2.stderr}`).toBe(0);
+    expect((res2.stdout || "").split("\n").filter((l) => l !== "")).toEqual(["# page_runs 0"]);
+  });
+});
+
+// ── 2. Window filter and pagination markers ─────────────────────────────────
+
+describe("window filter and pagination markers", () => {
+  it("filterRunsToWindow keeps in-window runs, drops old ones, passes markers", () => {
+    const inWindow = `111\tPR Verifier\t${NOW.toISOString()}\tscanner/fix-x`;
+    const older = `222\tGreetings\t${new Date(NOW.getTime() - 30 * 3600 * 1000).toISOString()}\told/branch`;
+    const marker = "# page_runs 2";
+    const tsv = [marker, inWindow, older].join("\n") + "\n";
+    const out = filterRunsToWindow(tsv, 26, NOW);
+    expect(out).toContain(inWindow);
+    expect(out).not.toContain("222");
+    // marker lines pass through: the CLI strips them separately
+    expect(out).toContain(marker);
+  });
+
+  it("filterRunsToWindow: malformed created_at is skipped, not fatal", () => {
+    const tsv = "333\tWeird\t\tnot-a-date\n";
+    expect(filterRunsToWindow(tsv, 26, NOW)).toBe("");
+  });
+
+  it("stripPageMarkers removes marker lines and keeps the TSV contract", () => {
+    const tsv = "# page_runs 2\n111\tPV\t2026-12-08T01:00:00Z\tb1\n222\tPV\t2026-12-08T02:00:00Z\tb2\n";
+    expect(stripPageMarkers(tsv)).toBe("111\tPV\t2026-12-08T01:00:00Z\tb1\n222\tPV\t2026-12-08T02:00:00Z\tb2\n");
+    expect(stripPageMarkers("# page_runs 0\n")).toBe("");
+    expect(stripPageMarkers("")).toBe("");
+  });
+
+  it("pageRunCount reads the raw page count; hasMorePages compares raw count to PER_PAGE", () => {
+    expect(pageRunCount("# page_runs 100\n111\tPV\tx\tb\n")).toBe(100);
+    expect(pageRunCount("no marker")).toBe(0);
+    expect(pageRunCount("# page_runs not-a-number")).toBe(0);
+    expect(hasMorePages(100)).toBe(true);
+    expect(hasMorePages(37)).toBe(false);
+  });
+
+  it("pageWindowTotal reads the total when present and null when absent or malformed", () => {
+    expect(pageWindowTotal("# window_total 1247\n# page_runs 100\n")).toBe(1247);
+    expect(pageWindowTotal("# page_runs 100\n")).toBeNull();
+    expect(pageWindowTotal("# window_total not-a-number\n")).toBeNull();
+    // the marker may sit behind the page_runs marker (RUNS_JQ emits it first)
+    expect(pageWindowTotal("# page_runs 100\n# window_total 5\n")).toBe(5);
+  });
+});
+
+// ── 3. TSV round-trip ───────────────────────────────────────────────────────
+
+describe("TSV round-trip", () => {
+  it("renderRunTsv/parseRunTsv round-trip; null name and branch render empty", () => {
+    const runs = [
+      { id: 48018929376, name: "PR Verifier", created_at: "2026-12-08T01:00:00Z", head_branch: "telemetry/patrol-script-half-7846" },
+      { id: 48018929377, name: null, created_at: "2026-12-08T01:01:00Z", head_branch: null },
+    ];
+    const tsv = renderRunTsv(runs);
+    expect(tsv).toBe("48018929376\tPR Verifier\t2026-12-08T01:00:00Z\ttelemetry/patrol-script-half-7846\n48018929377\t\t2026-12-08T01:01:00Z\t\n");
+    const back = parseRunTsv(tsv);
+    expect(back.length).toBe(2);
+    expect(back[0].name).toBe("PR Verifier");
+    expect(back[1].name).toBe("");
+    expect(back[1].head_branch).toBe("");
+  });
+});
+
+// ── 4. Markdown escaping (attacker-chosen branch names) ─────────────────────
+
+describe("markdown escaping", () => {
+  it("mdEscapeField neutralizes markdown metacharacters in table cells", () => {
+    expect(mdEscapeField("ev`il|[b](https://evil.example/x)<b>&")).toBe(
+      "ev&#96;il\\|&#91;b&#93;(https://evil.example/x)&lt;b&gt;&amp;",
+    );
+    expect(mdEscapeField("plain-branch_name")).toBe("plain-branch_name");
+    expect(mdEscapeField(undefined)).toBe("");
+  });
+});
+
+// ── 5. patrol-body rendering ────────────────────────────────────────────────
+
+describe("patrol-body rendering", () => {
+  it("header table, run table with escaped cells, runbook link", () => {
+    const tsv = renderRunTsv([
+      { id: 47946926805, name: "PR Verifier", created_at: "2026-12-08T04:53:36Z", head_branch: "ev`il|[b](https://evil.example/x)" },
+      { id: 47946926806, name: "Greetings", created_at: "2026-12-08T04:53:37Z", head_branch: "other" },
+    ]);
+    const body = renderPatrolBody({
+      repository: "kubestellar/docs",
+      tsv,
+      lookbackHours: 26,
+      now: "2026-12-08 12:00 UTC",
+      patrolRunUrl: "https://github.com/kubestellar/docs/actions/runs/48100000000",
+    });
+    expect(body).toMatch(/## pull_request_target startup_failure burst/);
+    expect(body).toMatch(/in the last 26 hours/);
+    expect(body).toMatch(/\| \*\*Repository\*\* \| `kubestellar\/docs` \|/);
+    expect(body).toMatch(/\| \*\*Patrol run\*\* \| https:\/\/github.com\/kubestellar\/docs\/actions\/runs\/48100000000 \|/);
+    expect(body).toMatch(/\| Run \| Workflow \| Created \| Branch \|/);
+    // the attacker-chosen branch is escaped, and the link is dead
+    expect(body).toContain("`ev&#96;il\\|&#91;b&#93;(https://evil.example/x)`");
+    expect(body).not.toContain("[b](https://evil.example/x)");
+    expect(body).toMatch(/\*\*2 run\(s\) across 2 branch\(es\).\*\*/);
+    expect(body).toContain(RUNBOOK_INCIDENT_URL);
+    // two runs on one branch collapse to one branch in the summary
+    const one = renderPatrolBody({
+      repository: "kubestellar/docs",
+      tsv: renderRunTsv([
+        { id: 1, name: "A", created_at: "2026-12-08T01:00:00Z", head_branch: "same" },
+        { id: 2, name: "B", created_at: "2026-12-08T02:00:00Z", head_branch: "same" },
+      ]),
+    });
+    expect(one).toMatch(/\*\*2 run\(s\) across 1 branch\(es\).\*\*/);
+  });
+
+  it("empty TSV still renders the header (no run table)", () => {
+    const body = renderPatrolBody({ repository: "kubestellar/docs", tsv: "" });
+    expect(body).toMatch(/## pull_request_target startup_failure burst/);
+    expect(body).not.toContain("| Run | Workflow |");
+  });
+
+  it("links this repository's own runbook, not a sibling's", () => {
+    expect(RUNBOOK_INCIDENT_URL).toBe(
+      "https://github.com/kubestellar/docs/blob/main/runbooks/pr-target-startup-failure.md",
+    );
+  });
+});
+
+// ── 6. clean-window-body rendering ──────────────────────────────────────────
+
+describe("clean-window-body rendering", () => {
+  it("names the close condition and the runbook", () => {
+    const body = renderCleanWindowBody({
+      repository: "kubestellar/docs",
+      lookbackHours: 26,
+      now: "2026-12-08 12:00 UTC",
+      patrolRunUrl: "https://github.com/kubestellar/docs/actions/runs/48100000001",
+    });
+    expect(body).toMatch(/## Clean window: pull_request_target startup_failure burst/);
+    expect(body).toMatch(/\*\*zero\*\* `pull_request_target` workflow runs/);
+    expect(body).toMatch(/close condition this issue was waiting on/);
+    expect(body).toMatch(/deliberately does not close it itself/);
+    expect(body).toMatch(/26-hour lookback/);
+  });
+});
+
+// ── 7. patrol-summary vocabulary and record ─────────────────────────────────
+
+describe("patrol-summary vocabulary and record", () => {
+  it("patrolStatus: only a well-formed 0 reads as pass; unknown never does", () => {
+    expect(patrolStatus(0)).toBe("pass");
+    expect(patrolStatus("0")).toBe("pass");
+    expect(patrolStatus(87)).toBe("burst");
+    expect(patrolStatus("87")).toBe("burst");
+    expect(patrolStatus("unknown")).toBe("query_error");
+    expect(patrolStatus("")).toBe("query_error");
+    expect(patrolStatus(undefined)).toBe("query_error");
+  });
+
+  it("buildPatrolSummaryRecord: bounded keys, run_count stays a string", () => {
+    const r = buildPatrolSummaryRecord({ status: "burst", runCount: "87", lookbackHours: 26, action: "comment" });
+    expect(r).toEqual({
+      level: "info",
+      status: "burst",
+      run_count: "87",
+      lookback_hours: 26,
+      action: "comment",
+    });
+    const e = buildPatrolSummaryRecord({ status: "query_error", runCount: "unknown" });
+    expect(e.level).toBe("error");
+    expect(e.run_count).toBe("unknown");
+  });
+});
+
+// ── 8. CLI modes (stubbed gh, fixed clock) ──────────────────────────────────
+
+function makeFakeGh(dir, pages) {
+  const gh = join(dir, "gh");
+  // The fake gh answers one URL per call, choosing the scripted page
+  // from the URL's own &page=N parameter (each execFileSync call is a
+  // fresh process, so an in-script counter cannot persist across
+  // calls). A request beyond the scripted pages fails so a
+  // query-shape change in the CLI is caught as a failed query, not
+  // silently satisfied.
+  for (let i = 0; i < pages.length; i++) {
+    writeFileSync(join(dir, "page-" + i), pages[i]);
+  }
+  const arms = pages
+    .map((_, i) => "        " + (i + 1) + ') cat "' + join(dir, "page-" + i) + '"; exit 0;;')
+    .join("\n");
+  writeFileSync(
+    gh,
+    [
+      "#!/bin/bash",
+      "set -u",
+      'for arg in "$@"; do',
+      '  case "$arg" in',
+      "    repos/*/actions/runs*)",
+      "      page=1",
+      '      case "$arg" in',
+      '        *"&page="*) page="${arg##*&page=}"; page="${page%%&*}";;',
+      "      esac",
+      '      case "$page" in',
+      arms,
+      "      esac",
+      '      echo "fake gh: unexpected page request (page=$page)" >&2',
+      "      exit 1",
+      "      ;;",
+      "  esac",
+      "done",
+      'echo "fake gh: unexpected invocation: $*" >&2',
+      "exit 1",
+      "",
+    ].join("\n"),
+  );
+  chmodSync(gh, 0o755);
+  return { gh };
+}
+
+describe("CLI list-runs", () => {
+  it("two mixed-event pages walk to the partial page and filter", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-cli-"));
+    try {
+      const page1 = [
+        "# page_runs 100",
+        ...Array.from(
+          { length: 99 },
+          (_, i) =>
+            [1000 + i, "Wf " + i, new Date(NOW.getTime() - i * 60000).toISOString(), "br" + i].join("\t"),
+        ),
+        "1099\tPR Verifier\t2026-12-08T11:00:00Z\ttelemetry/patrol-script-half-7846",
+      ].join("\n") + "\n";
+      const page2 = "# page_runs 3\n2000\tGreetings\t2026-12-08T10:00:00Z\tb\n2001\tGreetings\t2026-12-08T09:00:00Z\tb\n";
+      const { gh } = makeFakeGh(dir, [page1, page2]);
+      const r = runCli(["list-runs"], {
+        REPOSITORY: "kubestellar/docs",
+        GH: gh,
+        NOW: NOW.toISOString(),
+      });
+      // 100 runs on page 1 + 2 on the partial page 2 (marker stripped,
+      // window filter applied against NOW). env must not carry GH_TOKEN
+      // from this process (the real gh would try to use it).
+      expect(r.code, "list-runs failed: " + r.out).toBe(0);
+      const lines = r.out.trim().split("\n");
+      expect(lines.length).toBe(102);
+      expect(lines).toContain("1099\tPR Verifier\t2026-12-08T11:00:00Z\ttelemetry/patrol-script-half-7846");
+      expect(lines).toContain("2000\tGreetings\t2026-12-08T10:00:00Z\tb");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a cap-exhausted walk with a larger window total exits 1 naming both numbers", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-cli-cap-"));
+    try {
+      // 10 full pages fetched (1000 runs) but the API's total_count for
+      // the same window query is 1247: the cap truncated the window and
+      // the mode must fail loudly with both totals instead of reporting
+      // the newest 1000 runs as the whole burst (tap #905's
+      // capped-and-truncated arm).
+      const { gh } = makeFakeGh(dir, tenFullPages(1247));
+      const r = runCli(["list-runs"], {
+        REPOSITORY: "kubestellar/docs",
+        GH: gh,
+        NOW: NOW.toISOString(),
+      });
+      expect(r.code).toBe(1);
+      expect(r.out).toMatch(/page cap truncated the window/);
+      expect(r.out).toMatch(/the API reports 1247/);
+      expect(r.out).toMatch(/fetched only 1000/);
+      expect(r.out).toMatch(/raise MAX_PAGES/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the exact boundary (window total 1000) reports in full and exits 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-cli-boundary-"));
+    try {
+      // The cap-exhausted walk fetched exactly the whole window: 10
+      // full pages and total_count 1000. The guard must not
+      // false-alarm on the boundary (tap #905's capped-and-complete
+      // arm).
+      const { gh } = makeFakeGh(dir, tenFullPages(1000));
+      const r = runCli(["list-runs"], {
+        REPOSITORY: "kubestellar/docs",
+        GH: gh,
+        NOW: NOW.toISOString(),
+      });
+      expect(r.code).toBe(0);
+      const lines = r.out.trim().split("\n");
+      expect(lines.length).toBe(1000);
+      // the OLDEST run of the LAST fetched page survives: it is
+      // exactly the run a silent cap would drop first
+      const oldestId = 100000 + 9 * PER_PAGE + PER_PAGE - 1;
+      const oldestCreated = new Date(
+        NOW.getTime() - (PER_PAGE - 1) * 1000 - 9 * 1000,
+      ).toISOString();
+      expect(lines).toContain(`${oldestId}\tPR Verifier\t${oldestCreated}\tbr-9-${PER_PAGE - 1}`);
+      expect(r.out).not.toMatch(/# window_total|# page_runs/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a capped walk with no total_count to verify against fails as unverified", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-cli-unverified-"));
+    try {
+      // A stub or API variant that omits total_count cannot be checked
+      // against the fetched total: the walk is reported unverified
+      // rather than assumed complete, so no silent path remains
+      // either way (tap #905's unverified-capped arm).
+      const { gh } = makeFakeGh(dir, tenFullPages(undefined));
+      const r = runCli(["list-runs"], {
+        REPOSITORY: "kubestellar/docs",
+        GH: gh,
+        NOW: NOW.toISOString(),
+      });
+      expect(r.code).toBe(1);
+      expect(r.out).toMatch(/page cap reached/);
+      expect(r.out).toMatch(/no window total to verify against/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a clean window (empty pages) prints nothing and exits 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-cli-"));
+    try {
+      const { gh } = makeFakeGh(dir, ["# page_runs 0\n"]);
+      const r = runCli(["list-runs"], {
+        REPOSITORY: "kubestellar/docs",
+        GH: gh,
+        NOW: NOW.toISOString(),
+      });
+      expect(r.code).toBe(0);
+      expect(r.out.trim()).toBe("");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed query exits 1 with the failure on stderr", () => {
+    const r = runCli(["list-runs"], { REPOSITORY: "kubestellar/docs", GH: "/nonexistent/gh" });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/gh api failed/);
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const r = runCli(["list-runs"], {});
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/missing required env var REPOSITORY/);
+  });
+
+  it("invalid LOOKBACK_HOURS exits 1 rather than widening the window", () => {
+    const r = runCli(["list-runs"], { REPOSITORY: "kubestellar/docs", LOOKBACK_HOURS: "NaN" });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/invalid LOOKBACK_HOURS/);
+  });
+});
+
+// Builders for the page-cap contract cases (homebrew-tap #905's shape):
+// each full page carries PER_PAGE in-window runs plus the raw-count
+// marker, and the first page additionally carries the API's
+// server-computed window total.
+function fullPage(pageIndex, windowTotal) {
+  const lines = [];
+  if (windowTotal !== undefined) {
+    lines.push(`# window_total ${windowTotal}`);
+  }
+  lines.push(`# page_runs ${PER_PAGE}`);
+  for (let i = 0; i < PER_PAGE; i++) {
+    const runId = 100000 + pageIndex * PER_PAGE + i;
+    const created = new Date(NOW.getTime() - i * 1000 - pageIndex * 1000).toISOString();
+    lines.push([runId, "PR Verifier", created, `br-${pageIndex}-${i}`].join("\t"));
+  }
+  return lines.join("\n") + "\n";
+}
+
+function tenFullPages(windowTotal) {
+  return Array.from({ length: 10 }, (_, i) =>
+    fullPage(i, i === 0 ? windowTotal : undefined),
+  );
+}
+
+describe("CLI body and summary modes", () => {
+  it("patrol-body renders the issue body from stdin TSV", () => {
+    const r = runCli(
+      ["patrol-body"],
+      { REPOSITORY: "kubestellar/docs", NOW: NOW.toISOString() },
+      "111\tPR Verifier\t2026-12-08T04:53:36Z\ttelemetry/patrol-script-half-7846\n",
+    );
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/## pull_request_target startup_failure burst/);
+    expect(r.out).toMatch(/PR Verifier/);
+    expect(r.out).toMatch(/1 run\(s\) across 1 branch\(es\)/);
+  });
+
+  it("clean-window-body renders the resolution body", () => {
+    const r = runCli(["clean-window-body"], { REPOSITORY: "kubestellar/docs", NOW: NOW.toISOString() });
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/## Clean window: pull_request_target startup_failure burst/);
+  });
+
+  it("patrol-summary: pass and burst exit 0, query_error exits 1 after emitting the record", () => {
+    const ok = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+    });
+    expect(ok.code).toBe(0);
+    expect(ok.out).toMatch(/PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","lookback_hours":26,"action":"unknown"\}/);
+
+    const burst = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "burst",
+      RUN_COUNT: "87",
+      PATROL_ACTION: "comment",
+    });
+    expect(burst.code).toBe(0);
+    expect(burst.out).toMatch(/"status":"burst"/);
+    expect(burst.out).toMatch(/"run_count":"87"/);
+
+    const err = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "query_error",
+      RUN_COUNT: "unknown",
+    });
+    expect(err.code).toBe(1);
+    expect(err.out).toMatch(/"status":"query_error"/);
+    expect(err.out).toMatch(/"run_count":"unknown"/);
+  });
+
+  it("patrol-summary: an unknown status value is rejected, not emitted", () => {
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "green",
+      RUN_COUNT: "0",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/invalid PATROL_STATUS 'green'/);
+  });
+
+  it("unknown mode exits 1", () => {
+    const r = runCli(["nonsense"], { REPOSITORY: "kubestellar/docs" });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/unknown mode 'nonsense'/);
+  });
+});
+
+// ── 9. Workflow wiring (drift pins, both directions) ────────────────────────
+
+describe("workflow-half drift pins", () => {
+  // While the workflow is absent, the runbook must keep saying so; the
+  // moment it lands, these pins flip in the same PR so the runbook
+  // cannot keep describing a gap that is closed (the doc-drift test
+  // pattern this repository already uses — see
+  // src/__tests__/actionlint-failure-doc-drift.test.ts).
+  const workflowExists = existsSync(WORKFLOW);
+  const runbookText = readFileSync(RUNBOOK, "utf8");
+
+  it("the runbook exists and names the patrol script and its issue", () => {
+    expect(runbookText).toMatch(/startup-failure-patrol\.mjs/);
+    expect(runbookText).toMatch(/#7846/);
+  });
+
+  it("while the workflow is unlanded, the runbook carries the not-yet-wired caveat naming the folded spec", () => {
+    if (workflowExists) return; // flips when the workflow lands
+    expect(runbookText).toMatch(/not\s+yet\s+wired|unlanded|folded spec/i);
+  });
+
+  it("when the workflow lands, it wires the tested modes and the stable title", () => {
+    if (!workflowExists) return; // pins only once the workflow exists
+    const wf = readFileSync(WORKFLOW, "utf8");
+    expect(wf).toMatch(/startup-failure-patrol\.mjs list-runs/);
+    expect(wf).toMatch(/startup-failure-patrol\.mjs patrol-body/);
+    expect(wf).toMatch(/startup-failure-patrol\.mjs clean-window-body/);
+    expect(wf).toMatch(/startup-failure-patrol\.mjs patrol-summary/);
+    expect(wf).toMatch(/Workflow failure: pull_request_target startup_failure burst/);
+    // the burst-class scope: no if: gate on a failure conclusion (a
+    // gate would reintroduce the blindness the patrol exists to fix)
+    expect(wf).not.toMatch(/if:[^\n]*conclusion == 'failure'/);
+  });
+});

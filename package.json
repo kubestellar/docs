@@ -28,6 +28,7 @@
     "test:e2e": "playwright test",
     "audit": "npm audit --audit-level=moderate",
     "update-deps": "npm update && npm audit fix",
+    "patrol:startup-failures": "node scripts/startup-failure-patrol.mjs",
     "duplication-check": "node scripts/jscpd-ratchet.mjs"
   },
   "dependencies": {
