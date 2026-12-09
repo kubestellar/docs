@@ -21,7 +21,11 @@ pin inside a `.lock.yml` looks like any other action dependency), and the
 new setup action no longer honors the script-call contract the old compiler
 emitted. The lock files are the consumer of that contract, so the repo, not
 the action, is what turns red. Tracked in
-[#7829](https://github.com/kubestellar/docs/issues/7829).
+[#7829](https://github.com/kubestellar/docs/issues/7829); the immediate
+mitigation (Option B in that tracker, the v1.4.0 pin revert from
+[#7831](https://github.com/kubestellar/docs/pull/7831)) has landed - see
+"The fix that landed" below for the restored state and what remains open
+under Option A.
 
 ## The failure signature (measured on run 47999287263)
 
@@ -51,21 +55,24 @@ edited the `uses:` lines of six workflows:
   (2026-12-07 06:07Z, setup v1.4.0) was green with the same agent output
   and logged `THREAT_DETECTION_STATUS: reason=result_recorded exit=0`.
 
-Which workflows are exposed: the five with threat detection enabled above.
+Which workflows were exposed: the five with threat detection enabled above.
 `link-checker.lock.yml` and `agentics-maintenance.yml` were also touched by
 #7798 but call neither script (the Link Checker disables threat detection
 because its all-domains egress cannot run inside the AWF sandbox; see
 [`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)),
-so they are unaffected. Exposure is about *when the workflow next runs*, not
+so they are unaffected. Exposure was about *when the workflow next ran*, not
 when the bump merged: `daily-team-status.lock.yml` and `devstats.lock.yml`
-are currently `disabled_manually` at the Actions level (see
+were `disabled_manually` at the Actions level (see
 [`gh-aw-workflow-disabled-monitoring.md`](gh-aw-workflow-disabled-monitoring.md)),
 `maintainer-metrics.lock.yml` runs weekly via dispatch from
 `run-all-maintainer-audits.yml` (its Dec-7 dispatches failed on an unrelated
 `send_email` Postmark 401, with `detection` green), and
 `technical-doc-writer.lock.yml`'s runs stay `skipped` while its detection
-guard is false - the break fires the first time each workflow's `detection`
-job actually executes after the bump.
+guard is false - the break fired the first time each workflow's `detection`
+job actually executed after the bump. The exposure window closed when
+[#7831](https://github.com/kubestellar/docs/pull/7831) landed: all five locks
+on `main` now pin v1.4.0 again, so each workflow's next `detection` job
+runs against the contract its compiled script calls expect.
 
 ## What the red run costs
 
@@ -155,14 +162,40 @@ detection verdict plus a red Actions tab row, and the remedy after the
 contract fix is a fresh `workflow_dispatch` run (Actions tab -> "Typo
 Checker" -> "Run workflow") to confirm green end to end.
 
-## Until the fix lands
+## The fix that landed (and what remains open)
 
-This runbook's manual steps are the only detection path: nothing in the
-repo alerts on the Typo Checker's red runs (`report-failure-as-issue:
-false`, the gap [`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)
+The immediate mitigation (Option B in
+[#7829](https://github.com/kubestellar/docs/issues/7829)) has landed as
+[#7831](https://github.com/kubestellar/docs/pull/7831): it repins all five
+threat-detection-enabled lock files to the v1.4.0 setup action (SHA
+`b907753c079ddd7d6829a0d8c24e02e818b4b45f`), restoring the contract the
+compiler-v1.0.1 script calls expect. The v1.4.0 target was verified against
+the green pre-bump run 47761280508. With the pin and this runbook update in
+one change, the exposure window is closed: every affected workflow's next
+`detection` job runs the scripts its lock still calls. The incident record
+above (the measured runs, the origin PR, the signature) stays as written:
+it is the evidence for the class, and the drift test still anchors it.
+
+The drift test's first case asserts this landed state in the same change
+that repins the locks: the five locks pin v1.4.0 and this file presents the
+break as fixed. A future dependabot re-bump fails that case and forces the
+exposure list and framing to flip back, so the runbook cannot drift from
+the locks in either direction.
+
+Still open under Option A (proper fix): recompiling the five locks with a
+gh-aw compiler that emits the new detection contract (see Recovery). The
+pin revert is deliberately revertible; the recompile supersedes it and
+closes #7829 outright. Until then, a dependabot PR that bumps
+`gh-aw-actions/setup` inside a `*.lock.yml` re-opens this exact break (the
+PR-time lock-drift check cannot catch it - it verifies hashes, not pins),
+so the prevention pairing below stays the review rule.
+
+This runbook's manual steps remain the only detection path for a
+re-occurrence: nothing in the repo alerts on the Typo Checker's red runs
+(`report-failure-as-issue: false`, the gap
+[`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)
 records for both nightly checkers). A drift test
 (`src/__tests__/gh-aw-setup-contract-drift-doc-drift.test.ts`) pins the
 facts this file asserts, so the runbook and the lock files cannot drift
-silently: when the setup pin or the compiled script calls change, the test
-forces this file's exposure list and signature to be updated in the same
-change.
+silently: its first case asserts whichever state the locks are in matches
+what this file records, in both directions.

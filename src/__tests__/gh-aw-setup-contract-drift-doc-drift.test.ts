@@ -12,13 +12,16 @@
  * night after dependabot PR #7798 bumped the pin to v1.4.6). Without a
  * guard, any of these claims can rot silently:
  *
- *   1. The break is real on disk: the five threat-detection-enabled
- *      lock files still pin the v1.4.6 setup action and still call
+ *   1. The runbook's resolution framing matches the on-disk state of
+ *      the five threat-detection-enabled lock files, in both
+ *      directions. The Option B revert (PR #7831) has landed, so the
+ *      locks pin the v1.4.0 setup action and still call
  *      `prepare_threat_detection_files.sh` with no arguments and
- *      `install_threat_detect_binary.sh`. When the fix lands (recompile
- *      or pin revert), these assertions fail and force the runbook's
- *      exposure list and "Until the fix lands" framing to flip in the
- *      same change.
+ *      `install_threat_detect_binary.sh` - the calls the v1.4.0
+ *      action ships - and the runbook must present the break as fixed
+ *      (the "fix that landed" framing). A future dependabot re-bump to
+ *      v1.4.1+ fails this case and forces the runbook's exposure list
+ *      and framing to flip back in the same change.
  *   2. The unaffected claim stays anchored to the manifest facts: the
  *      Link Checker and agentics-maintenance workflows pin the same
  *      action but call neither script (threat detection disabled), and
@@ -74,19 +77,31 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
   const runbook = read(RUNBOOK);
   const index = read(RUNBOOKS_INDEX);
 
-  it("the break is real on disk while the runbook describes it", () => {
-    // Claim 1: every affected lock pins the v1.4.6 setup action and
-    // calls both scripts the new action no longer ships. If these
-    // assertions fail, the fix landed: update the runbook's exposure
-    // list and "Until the fix lands" section in the same change.
+  it("the runbook's resolution framing matches the on-disk lock state", () => {
+    // Claim 1: the runbook records exactly the state the five
+    // threat-detection-enabled lock files are in. The Option B revert
+    // (PR #7831) is landed, so every lock pins the v1.4.0 setup action
+    // and still calls both scripts that action ships, and the runbook
+    // must present the break as fixed. A future re-bump to v1.4.1+
+    // flips this case back in the same change that updates the runbook.
+    let reverted = true;
     for (const lock of AFFECTED_LOCKS) {
       const content = read(join(WORKFLOWS_DIR, lock));
+      const pinsV14 =
+        content.includes(
+          "uses: github/gh-aw-actions/setup@b907753c079ddd7d6829a0d8c24e02e818b4b45f # v1.4.0"
+        );
+      const pinsV146 =
+        content.includes(
+          "uses: github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6"
+        );
       expect(
-        content,
-        `${lock} should still pin the v1.4.6 setup action`
-      ).toContain(
-        "uses: github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6"
-      );
+        pinsV14 || pinsV146,
+        `${lock} pins neither the v1.4.0 revert SHA nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
+      ).toBe(true);
+      if (pinsV146) reverted = false;
+      // Both script calls survive in every state: the v1.4.0 action
+      // ships them and the compiler-v1.0.1 lock emits them.
       expect(
         content,
         `${lock} should still call prepare_threat_detection_files.sh with no arguments`
@@ -100,8 +115,17 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
         'bash "${RUNNER_TEMP}/gh-aw/actions/install_threat_detect_binary.sh"'
       );
     }
-    // And the runbook must still present this as an open break.
-    expect(runbook).toMatch(/## Until the fix lands/);
+    if (!reverted) {
+      // Break still live on disk: the runbook must present it that way.
+      expect(runbook).toMatch(/## The fix in flight/);
+      expect(runbook).toContain("#7831");
+      expect(runbook).toMatch(/not yet merged/);
+    } else {
+      // #7831 landed: the runbook must present the resolved state.
+      expect(runbook).toMatch(/## The fix that landed/);
+    }
+    // Either way the Option A recompile stays named as the open half.
+    expect(runbook).toMatch(/Option A/);
   });
 
   it("the unaffected claim matches the manifest facts", () => {
