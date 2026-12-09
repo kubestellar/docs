@@ -87,7 +87,18 @@ function parseSummary(res: { stdout: string }): Record<string, unknown> | null {
   return JSON.parse(line.replace(/^LEADERBOARD_REGRESSION_SUMMARY /, ""));
 }
 
-describe("check-leaderboard-regression.mjs", () => {
+// Each test's fixture repo spawns five processes (git init/config/add/commit,
+// then node itself) before the script's own `git show HEAD:...` runs, so
+// isolated runtime is ~70ms but full-suite runtime is seconds: this repo runs
+// vitest with isolate mode (215 workers for this suite), and under that spawn
+// contention the file has burned 2.3s of the 5s default in a green run and
+// timed out in a red one (run 48242711755: the "fails when a top-3 contributor
+// drops more than 10%" test hit the default at 7.4s while every assertion
+// passed on the same code minutes earlier). Same class as #6923 — worker-spawn
+// contention, not test logic — so the fix there applies here too: lift the
+// whole describe past the default rather than the one test that happened to
+// trip, since any of the 13 can be the one squeezed by a cold runner.
+describe("check-leaderboard-regression.mjs", { timeout: 30_000 }, () => {
   const tempDirs: string[] = [];
   const track = (d: string) => { tempDirs.push(d); return d; };
   afterAll(() => {
