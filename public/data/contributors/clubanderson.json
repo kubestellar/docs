@@ -1,20 +1,20 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-09T14:17:55.708Z",
+  "generated_at": "2026-12-09T18:18:34.455Z",
   "total_issues_opened": 4526,
-  "total_prs_opened": 9044,
+  "total_prs_opened": 9047,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6378650,
+  "total_points": 6380750,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 42.2,
-    "avg_per_day": 28.17,
+    "avg_per_week": 42.3,
+    "avg_per_day": 28.15,
     "by_day_of_week": [
       1441,
       1963,
-      2555,
+      2558,
       2595,
       2228,
       1563,
@@ -37,8 +37,8 @@
       655,
       698,
       662,
-      467,
-      531,
+      469,
+      532,
       668,
       963,
       801,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 49,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-09T07:29:05.000Z"
+    "last_issue_at": "2026-12-09T17:44:11.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 207,
+      "issue_count": 206,
       "recent_issue": {
         "title": "[Auto-QA] Large components missing lazy loading",
         "url": "https://github.com/kubestellar/console/issues/25590",
@@ -65,7 +65,7 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 1,
+      "open_count": 0,
       "closed_count": 206,
       "pool_size": 300
     },
@@ -95,13 +95,13 @@
       "repos": [
         "docs"
       ],
-      "open_count": 1,
-      "closed_count": 18,
+      "open_count": 0,
+      "closed_count": 19,
       "pool_size": 300
     },
     {
-      "name": "generation, platform, leaderboard",
-      "issue_count": 10,
+      "name": "generation, leaderboard, platform",
+      "issue_count": 8,
       "recent_issue": {
         "title": "[contributor-profiles-failure] Contributor profile generation step failing",
         "url": "https://github.com/kubestellar/docs/issues/7755",
@@ -112,7 +112,7 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 10,
+      "closed_count": 8,
       "pool_size": 300
     },
     {
@@ -163,6 +163,21 @@
       "pool_size": 300
     },
     {
+      "name": "v1, lock, runbook",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "fix(ci): fast-forward existing console version branches, with the runbook/test flip in one change",
+        "url": "https://github.com/kubestellar/docs/pull/7866",
+        "created_at": "2026-12-09T16:50:07Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 3,
+      "pool_size": 300
+    },
+    {
       "name": "maintainer, metrics, tracker",
       "issue_count": 2,
       "recent_issue": {
@@ -191,6 +206,21 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "suppose, night, workspace",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(ci): link-checker maintains one marked broken-links tracker (Fixes #7711)",
+        "url": "https://github.com/kubestellar/docs/pull/7867",
+        "created_at": "2026-12-09T17:44:11Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -284,21 +314,6 @@
       "pool_size": 300
     },
     {
-      "name": "lock, approved, frontmatter",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "🐛 ci: allow python3 in Link Checker bash allowlist",
-        "url": "https://github.com/kubestellar/docs/pull/7502",
-        "created_at": "2026-10-26T00:20:51Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 300
-    },
-    {
       "name": "trust, alpine, can",
       "issue_count": 1,
       "recent_issue": {
@@ -315,20 +330,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "fix(ci): fast-forward existing console version branches, never rewrite them",
-        "url": "https://github.com/kubestellar/docs/pull/7734",
-        "repo": "docs",
-        "topic_match": "release, v0, branch"
-      },
-      {
-        "title": "fix(ci): run TS unit tests when the checkout-console-pin action changes",
-        "url": "https://github.com/kubestellar/console-marketplace/pull/1152",
-        "repo": "console-marketplace",
-        "topic_match": "checkout, ci, filter"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
@@ -409,7 +411,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 31
+      "issue_count": 34
     }
   ],
   "repo_breakdown": [
@@ -434,8 +436,8 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 192,
-      "prs_opened": 647,
-      "prs_merged": 599
+      "prs_opened": 650,
+      "prs_merged": 602
     },
     {
       "repo": "console-marketplace",
