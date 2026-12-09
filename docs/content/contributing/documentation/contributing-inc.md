@@ -8,7 +8,7 @@ Thank you for your interest in contributing to our documentation repository! We 
 
 Before contributing, ensure you have:
 
-- [Node.js](https://nodejs.org/) (version 18 or higher) installed
+- [Node.js](https://nodejs.org/) (version 22.12 or higher) installed — CI and Netlify build on Node 22, and some dependencies (ESLint 10 among them) require `^22.13.0` or newer
 - [npm](https://www.npmjs.com/) installed
 - A GitHub account
 - Basic knowledge of Markdown and Git
