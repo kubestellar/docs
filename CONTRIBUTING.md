@@ -50,7 +50,9 @@ Use a local clone when you need to:
 
 Before contributing, ensure you have:
 
-- [Node.js](https://nodejs.org/) 20.x (recommended to match CI)
+- [Node.js](https://nodejs.org/) 22.x (22.12 or higher, to match CI and
+  Netlify, which build on Node 22; some dependencies need `^22.13.0` or
+  newer)
 - [npm](https://www.npmjs.com/)
 - A GitHub account
 - Basic familiarity with Markdown, Git, and pull requests
