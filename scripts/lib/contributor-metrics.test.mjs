@@ -51,6 +51,60 @@ describe("computeCadence", () => {
     const cadence = computeCadence(["2020-01-01T00:00:00Z"]);
     expect(cadence.trend).toBe("inactive");
   });
+
+  // Trend is recentCount (last TREND_WEEKS=4) vs priorCount (the 4 weeks
+  // before that): ramping_up needs recent > prior * TREND_RAMP_UP_RATIO(1.5).
+  // Dates are relative to Date.now() inside computeCadence, so the fixtures
+  // below place 3 issues inside the recent window and 1 in the prior window
+  // (3 > 1 * 1.5) — the only arm that can mint a ramping_up badge.
+  it("classifies a contributor whose recent window beats the prior window as ramping_up", () => {
+    const now = Date.now();
+    const msPerDay = 24 * 60 * 60 * 1000;
+    const recent = [
+      now - 7 * msPerDay,
+      now - 10 * msPerDay,
+      now - 12 * msPerDay,
+    ];
+    const prior = [now - 40 * msPerDay]; // inside the prior 4-week window
+    const cadence = computeCadence(
+      [...recent, ...prior].map((t) => new Date(t).toISOString())
+    );
+    expect(cadence.trend).toBe("ramping_up");
+  });
+
+  // slowing_down needs recent < prior * TREND_SLOW_DOWN_RATIO(0.5): 1 recent
+  // vs 4 prior satisfies it (1 < 4 * 0.5). This is the arm that renders the
+  // yellow "Slowing Down" badge the profile page shows.
+  it("classifies a contributor whose recent window falls under half the prior window as slowing_down", () => {
+    const now = Date.now();
+    const msPerDay = 24 * 60 * 60 * 1000;
+    const recent = [now - 7 * msPerDay];
+    const prior = [
+      now - 40 * msPerDay,
+      now - 41 * msPerDay,
+      now - 42 * msPerDay,
+      now - 43 * msPerDay,
+    ];
+    const cadence = computeCadence(
+      [...recent, ...prior].map((t) => new Date(t).toISOString())
+    );
+    expect(cadence.trend).toBe("slowing_down");
+  });
+
+  // Between the two thresholds the trend stays steady: recentCount (2) is
+  // neither > priorCount * 1.5 (2.25) nor < priorCount * 0.5 (0.75).
+  it("keeps a contributor within both trend thresholds steady", () => {
+    const now = Date.now();
+    const msPerDay = 24 * 60 * 60 * 1000;
+    const cadence = computeCadence([
+      new Date(now - 7 * msPerDay).toISOString(),
+      new Date(now - 12 * msPerDay).toISOString(),
+      new Date(now - 40 * msPerDay).toISOString(),
+      new Date(now - 41 * msPerDay).toISOString(),
+      new Date(now - 42 * msPerDay).toISOString(),
+    ]);
+    expect(cadence.trend).toBe("steady");
+  });
 });
 
 describe("computeTimeline", () => {
