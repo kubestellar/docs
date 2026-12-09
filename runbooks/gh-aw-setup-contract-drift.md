@@ -22,10 +22,10 @@ new setup action no longer honors the script-call contract the old compiler
 emitted. The lock files are the consumer of that contract, so the repo, not
 the action, is what turns red. Tracked in
 [#7829](https://github.com/kubestellar/docs/issues/7829); the immediate
-mitigation (Option B in that tracker, the v1.4.0 pin revert) has landed as
-[#7831](https://github.com/kubestellar/docs/pull/7831), so this runbook now
-records a resolved incident - see "The fix that landed" below for what is
-still open under Option A.
+mitigation (Option B in that tracker, the v1.4.0 pin revert) is open as
+[#7831](https://github.com/kubestellar/docs/pull/7831), reviewed and
+green-pending its companion, but not yet merged - see "The fix in flight"
+below for the landing state and what remains open under Option A.
 
 ## The failure signature (measured on run 47999287263)
 
@@ -69,10 +69,10 @@ were `disabled_manually` at the Actions level (see
 `send_email` Postmark 401, with `detection` green), and
 `technical-doc-writer.lock.yml`'s runs stay `skipped` while its detection
 guard is false - the break fired the first time each workflow's `detection`
-job actually executed after the bump. All five locks carried the v1.4.0 pin
-again once #7831 landed, so the exposure window is closed (the
-detection-job execution each workflow owed after the bump now runs against
-the contract its compiled calls expect).
+job actually executed after the bump. All five locks still carry the v1.4.6
+pin on `main` until #7831 merges, so the exposure window is still open: the
+detection-job execution each workflow owes after the bump keeps failing
+until the revert lands.
 
 ## What the red run costs
 
@@ -162,17 +162,28 @@ detection verdict plus a red Actions tab row, and the remedy after the
 contract fix is a fresh `workflow_dispatch` run (Actions tab -> "Typo
 Checker" -> "Run workflow") to confirm green end to end.
 
-## The fix that landed (and what remains open)
+## The fix in flight (and what remains open)
 
 The immediate mitigation (Option B in
-[#7829](https://github.com/kubestellar/docs/issues/7829)) landed as
-[#7831](https://github.com/kubestellar/docs/pull/7831): all five
-threat-detection-enabled lock files pin the v1.4.0 setup action again
-(SHA `b907753c079ddd7d6829a0d8c24e02e818b4b45f`), restoring the contract
-the compiler-v1.0.1 script calls expect, so every workflow's `detection`
-job can produce a verdict again. The incident record above (the measured
+[#7829](https://github.com/kubestellar/docs/issues/7829)) is open as
+[#7831](https://github.com/kubestellar/docs/pull/7831): it repins all five
+threat-detection-enabled lock files to the v1.4.0 setup action (SHA
+`b907753c079ddd7d6829a0d8c24e02e818b4b45f`), restoring the contract the
+compiler-v1.0.1 script calls expect. The PR is maintainer-reviewed (the
+v1.4.0 target verified against the green pre-bump run 47761280508) and
+mergeable; it has not merged yet, so the five locks on `main` still pin
+v1.4.6 and every affected workflow's `detection` job still fails
+deterministically until it lands. The incident record above (the measured
 runs, the origin PR, the signature) stays as written: it is the evidence
 for the class, and the drift test still anchors it.
+
+This PR is that mitigation's documentation half: it records the revert as
+prepared rather than landed, and its drift test asserts the on-disk truth
+either way. When #7831 merges, the runbook's exposure window closes and
+the test's first case flips to the landed state in the same change
+(see the flip note in the drift test's header). Until then, the test
+asserts the break is still real on disk - the five locks pin v1.4.6 - so
+a premature "landed" claim cannot ship silently.
 
 Still open under Option A (proper fix): recompiling the five locks with a
 gh-aw compiler that emits the new detection contract (see Recovery). The
@@ -189,6 +200,5 @@ re-occurrence: nothing in the repo alerts on the Typo Checker's red runs
 records for both nightly checkers). A drift test
 (`src/__tests__/gh-aw-setup-contract-drift-doc-drift.test.ts`) pins the
 facts this file asserts, so the runbook and the lock files cannot drift
-silently: the test's resolved-state case now asserts the five locks pin
-v1.4.0 (a re-bump fails it and forces this file's exposure list and
-framing to flip back in the same change).
+silently: its first case asserts whichever state the locks are in matches
+what this file records, in both directions.
