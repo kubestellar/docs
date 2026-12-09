@@ -208,6 +208,15 @@ docs live under [`runbooks/`](./runbooks/):
 - [`runbooks/gh-aw-uncompiled-source-monitoring.md`](./runbooks/gh-aw-uncompiled-source-monitoring.md) —
   detecting a `gh-aw` workflow source (`.github/workflows/*.md`) with no
   compiled sibling `.lock.yml`, so GitHub Actions never registered it.
+- [`runbooks/pr-target-startup-failure.md`](./runbooks/pr-target-startup-failure.md) —
+  detecting the correlated `pull_request_target` `startup_failure`
+  burst class: every PR-triggered convenience workflow failing before
+  any job starts (zero jobs, 404 logs) while the merge gates stay
+  green, invisible to every `workflow_run`-based monitor. The
+  startup-failure patrol's script half is landed
+  (`scripts/startup-failure-patrol.mjs`, issue
+  [#7846](https://github.com/kubestellar/docs/issues/7846)); its
+  workflow half is the folded spec on that issue.
 - [`runbooks/contributor-profiles-failure-monitoring.md`](./runbooks/contributor-profiles-failure-monitoring.md) —
   detecting a silently-failed `Generate contributor profiles` step in
   `generate-leaderboard.yml` (masked by `continue-on-error: true`).
