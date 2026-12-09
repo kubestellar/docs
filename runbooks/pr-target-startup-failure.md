@@ -19,29 +19,51 @@ CI triage, not this class.
 
 ## Current Status
 
-**Ongoing incident (as of the 2026-12-09 verification, 5+ days in).** The last
-`pull_request_target` success in this repository was the Labeler at
-2026-12-01T23:07:23Z (run
+**Ongoing incident (as of the 2026-12-09 08:20 UTC verification, 5+ days
+in).** The last `pull_request_target` success in this repository was the
+Labeler at 2026-12-01T23:07:23Z (run
 [46766683791](https://github.com/kubestellar/docs/actions/runs/46766683791),
 branch `fix/contributor-profiles-7654`). After a quiet window (no in-class
 runs at all from Dec 2 through Dec 4 03:30 UTC), the org-wide burst reached
 this repository at 2026-12-04T03:30:02Z and every in-class run since has
-concluded `startup_failure`: **573 of 573 runs, zero successes** (per-day:
-107 on Dec 4, 97 on Dec 5, 81 on Dec 6, 167 on Dec 7, 121 on Dec 8, and the
-first runs of Dec 9). Newest verified at the 2026-12-09 02:00 UTC check: run
-[48195513475](https://github.com/kubestellar/docs/actions/runs/48195513475)
-(Labeler, `outreach/gh-aw-runbook-option-b-record`, 00:23:02Z) — zero jobs,
-404 logs.
+concluded `startup_failure`: **612 of 612 runs, zero successes** (per-day:
+100 on Dec 4, 97 on Dec 5, 81 on Dec 6, 167 on Dec 7, 121 on Dec 8, and 46
+on Dec 9 through the 08:20 UTC check). Newest verified at that check: run
+[48248784074](https://github.com/kubestellar/docs/actions/runs/48248784074)
+(Copilot PR Automation, `guide/docs-pr-testing-7851`, 07:03:44Z) — zero
+jobs (`total_count: 0` from the jobs API), 404 logs. The 26-hour window at
+the same check held 135 in-class runs (PR Verifier 39, Labeler 31, Copilot
+PR Automation 30, AI Fix with Copilot 18, Greetings 17).
 
 The same condition is live org-wide in every sibling repository (verified
-2026-12-09: newest in-class `startup_failure` in console at 02:04:33Z,
-console-kb 01:37:33Z, homebrew-tap 01:14:04Z, kubestellar-mcp 23:49:58Z of
-Dec 8, console-marketplace 01:40:11Z), each repo's last `pull_request_target`
-success predating 2026-12-02. The root-cause investigation is owner-side and
-parked on
+2026-12-09 08:20 UTC, in-class counts over the same 26-hour window: console
+1000+ page-capped, console-kb 134, console-marketplace 112, kubestellar-mcp
+82, homebrew-tap 64; newest in-class `startup_failure` per repo: console
+08:14:52Z, console-marketplace 07:49:44Z, homebrew-tap 07:42:26Z,
+kubestellar-mcp 07:38:05Z, console-kb 06:16:39Z), each repo's last
+`pull_request_target` success predating 2026-12-02. The root-cause
+investigation is owner-side and parked on
 [kubestellar/console#25210](https://github.com/kubestellar/console/issues/25210)
 (org-level Actions settings are not readable by repository tokens; nothing in
 any repository's files changed in the onset window).
+
+**The finding issue that landed the script half (the 2026-12-09 half-done
+close):** the original patrol finding
+([#7846](https://github.com/kubestellar/docs/issues/7846), script half landed
+by PR [#7847](https://github.com/kubestellar/docs/pull/7847) at
+2026-12-09T06:18:12Z)
+was closed one second later (2026-12-09T06:18:13Z, `state_reason:
+completed`) by the
+relay's closing-keyword rewrite of the PR body — the submitted closing line
+said "Refs" and no closing keyword, and the rewritten body carried the
+closing marker instead, the same collateral-close class the sibling
+repositories' burst trackers hit (console-kb #4095, kubestellar-mcp #1502,
+homebrew-tap #906, console-marketplace #1207). The workflow half had not
+landed and still has not: the tracker of record for it is
+[#7856](https://github.com/kubestellar/docs/issues/7856), which carries the
+folded workflow spec forward. **That tracker ends only when the workflow
+lands and its first run reports** — never on a merged PR that merely
+touches this runbook's text.
 
 While the class is live here, PR authors on this repository get no
 PR-verifier check run, no greeting, no automatic label, and no Copilot
@@ -109,7 +131,7 @@ strongest signal that the cause is not repo-local.
 
 **The patrol (script half landed, workflow half not yet wired):** the
 regression-tested detector for this class is
-`scripts/startup-failure-patrol.mjs` (issue
+`scripts/startup-failure-patrol.mjs` (landed for
 [#7846](https://github.com/kubestellar/docs/issues/7846), pinned by
 `scripts/lib/startup-failure-patrol.test.mjs` in the Vitest suite) — the
 port of the patrol all five sibling repositories already run (console
@@ -120,9 +142,11 @@ kubestellar-mcp). Its `list-runs` mode queries the Actions API over a
 resolution comment a burst tracker waits on; `patrol-summary` emits the
 bounded `PATROL_SUMMARY` outcome record. **The workflow that runs it daily
 (`.github/workflows/startup-failure-patrol.yml`) is not yet wired**: the
-exact YAML is the folded spec on
-[#7846](https://github.com/kubestellar/docs/issues/7846), waiting for a
-workflows-capable lane — a `contributor`-tier token cannot push workflow
+exact YAML is the folded spec carried on
+[#7856](https://github.com/kubestellar/docs/issues/7856) (the workflow
+half's tracker of record, handed to a workflows-capable lane — the original
+#7846 was collateral-closed one second after the script-half PR merged; see
+Current Status), and a `contributor`-tier token cannot push workflow
 files. Until it lands, run the patrol by hand between events:
 
 ```bash
@@ -200,7 +224,7 @@ The only viable detector demonstrated is a scheduled Actions-API patrol (a
 cron workflow that lists recent `pull_request_target` runs and files an
 issue when it sees a streak of `startup_failure` with zero jobs), landed in
 every sibling repository and specified for this one in
-[#7846](https://github.com/kubestellar/docs/issues/7846)'s folded workflow
+[#7856](https://github.com/kubestellar/docs/issues/7856)'s folded workflow
 half.
 
 ## Escalation
