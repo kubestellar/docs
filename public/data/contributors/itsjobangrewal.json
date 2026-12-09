@@ -1,20 +1,20 @@
 {
   "login": "itsjobangrewal",
-  "generated_at": "2026-12-09T14:18:40.955Z",
+  "generated_at": "2026-12-09T18:19:25.221Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 1,
+  "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/78139917?v=4",
-  "total_points": 200,
-  "level": "Observer",
-  "level_rank": 1,
-  "rank": 159,
+  "total_points": 900,
+  "level": "Explorer",
+  "level_rank": 2,
+  "rank": 90,
   "cadence": {
-    "avg_per_week": 0.1,
-    "avg_per_day": 1,
+    "avg_per_week": 0.2,
+    "avg_per_day": 2,
     "by_day_of_week": [
       0,
       0,
-      1,
+      2,
       0,
       0,
       0,
@@ -37,7 +37,7 @@
       0,
       0,
       0,
-      0,
+      1,
       0,
       0,
       0,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-09T08:48:20.000Z",
-    "last_issue_at": "2026-12-09T08:48:20.000Z"
+    "last_issue_at": "2026-12-09T16:40:48.000Z"
   },
   "topics": [],
   "suggestions": {
@@ -104,7 +104,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 1
+      "issue_count": 2
     }
   ],
   "repo_breakdown": [
@@ -113,8 +113,8 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 1,
-      "prs_merged": 0
+      "prs_opened": 2,
+      "prs_merged": 1
     }
   ]
 }

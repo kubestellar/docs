@@ -636,3 +636,292 @@ describe("workflow-half drift pins", () => {
     expect(wf).not.toMatch(/if:[^\n]*conclusion == 'failure'/);
   });
 });
+
+// ── select-tracker (issue #7860, the accepted console-marketplace#1245
+// class, this repository's instance) ──────────────────────────────────────
+//
+// The extracted dedup selection: the patrol workflow pasted the same
+// search-then-reduce block inline at two sites (both landed 2026-12-09
+// with the workflow half), and nothing bound the copies together
+// (.jscpd.json covers src/scripts only, formats exclude YAML). These
+// cases pin the mode's contract the way the inline sites' behavior was
+// pinned by their own use, plus the stdout/stderr split and the
+// dead-query exit the inline copies could not guarantee.
+
+import {
+  parseSelectResult,
+  buildSelectArgv,
+  SELECT_JQ,
+} from "./startup-failure-patrol.mjs";
+
+describe("select-tracker query shape", () => {
+  it("SELECT_JQ reduces exact-title matches to the oldest with a multi-match warning", () => {
+    // The jq program's shape: exact env.TITLE compare (gh's embedded
+    // --jq reads the title from the process environment, the landed
+    // console #25601 form - the external jq's --arg flag is rejected
+    // by gh), oldest-only reduce, and the warning naming every match.
+    expect(SELECT_JQ).toContain("select(.title == env.TITLE)");
+    expect(SELECT_JQ).toContain("sort | .[0]");
+    expect(SELECT_JQ).toContain("title dedup matched");
+    expect(SELECT_JQ).toContain("acting on the oldest only");
+  });
+
+  it("SELECT_JQ is a valid jq program with the reduce semantics the mode depends on", () => {
+    // The CLI stubs never run jq (the fake gh serves the jq's OUTPUT,
+    // not raw JSON), so a jq syntax error would pass every stubbed
+    // case and die only inside a real workflow run - the same lesson
+    // the RUNS_JQ validity case records. Execute with the real jq
+    // when present, binding TITLE the way gh's embedded filter reads
+    // it (an exported env var, not a --arg flag).
+    let jqBin;
+    try {
+      jqBin = realpathSync("/usr/bin/jq");
+    } catch {
+      return; // jq not present: skip rather than fail
+    }
+    const cases = [
+      {
+        input: JSON.stringify([
+          { number: 1192, title: "T" },
+          { number: 1238, title: "T" },
+        ]),
+        expect: [
+          '[1192,"::warning::title dedup matched 2 open issues (1192, 1238); acting on the oldest only"]',
+        ],
+      },
+      {
+        input: JSON.stringify([
+          { number: 41, title: "T" },
+          { number: 90, title: "different" },
+        ]),
+        expect: ["[41]"],
+      },
+      {
+        input: JSON.stringify([{ number: 90, title: "different" }]),
+        expect: ["[]"],
+      },
+    ];
+    for (const { input, expect: expected } of cases) {
+      const res = spawnSync(jqBin, ["-c", SELECT_JQ], {
+        encoding: "utf8",
+        input,
+        env: { ...process.env, TITLE: "T" },
+      });
+      if (res.error) return;
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").split("\n").filter((l) => l !== "")).toEqual(expected);
+    }
+  });
+
+  it("parseSelectResult: pair, single, empty, and the unparseable shapes", () => {
+    expect(parseSelectResult('[1192,"::warning::matched 2"]')).toEqual({
+      number: "1192",
+      warning: "::warning::matched 2",
+    });
+    expect(parseSelectResult("[41]")).toEqual({ number: "41", warning: null });
+    // no match: empty array is a KNOWN shape (no open tracker), not an
+    // error - empty stdout, exit 0
+    expect(parseSelectResult("[]")).toEqual({ number: "", warning: null });
+    // unparseable / wrong-shaped output: nulls so the CLI fails loudly
+    expect(parseSelectResult("not json")).toEqual({ number: null, warning: null });
+    expect(parseSelectResult('{"number": 7}')).toEqual({ number: null, warning: null });
+    expect(parseSelectResult("[1,2,3]")).toEqual({ number: null, warning: null });
+    expect(parseSelectResult('["only-a-string"]')).toEqual({ number: null, warning: null });
+  });
+
+  it("buildSelectArgv: the exact inline-block query shape, no jq --arg flag", () => {
+    // gh's --jq filter rejects the external jq's --arg flag (verified
+    // live, gh 2.106.1: "unknown flag: --arg"), so the argv must NOT
+    // carry it; the title reaches the program through env.TITLE, which
+    // the CLI exports to the gh child.
+    const argv = buildSelectArgv("kubestellar/docs", "T");
+    expect(argv).toEqual([
+      "issue", "list",
+      "--repo", "kubestellar/docs",
+      "--state", "open",
+      "--search", 'in:title "T"',
+      "--json", "number,title",
+      "--jq", SELECT_JQ,
+    ]);
+    expect(argv).not.toContain("--arg");
+  });
+});
+
+// A fake gh that answers ONLY a `gh issue list` invocation, printing the
+// jq's OUTPUT (gh applies --jq before stdout, so the fixture pins the
+// reduce-to-one result rather than re-implementing gh's filter
+// application). argv recorded to <dir>/gh.argv and the child's TITLE env
+// recorded to <dir>/gh.env so both the query shape and the env.TITLE
+// binding (the form gh's embedded jq actually reads; it rejects the
+// external jq's --arg flag) are assertable; anything else fails the stub
+// so a mode regression that switches subcommands is caught.
+function makeFakeIssueGh(dir, output, exitCode = 0) {
+  const gh = join(dir, "gh");
+  const quoted = JSON.stringify(output).replaceAll("'", "'\\''");
+  writeFileSync(
+    gh,
+    [
+      "#!/bin/bash",
+      'printf \'%s\\n\' "$*" > "' + join(dir, "gh.argv") + '"',
+      'printf \'%s\\n\' "$TITLE" > "' + join(dir, "gh.env") + '"',
+      'if [ "$1" != "issue" ] || [ "$2" != "list" ]; then',
+      '  echo "unexpected gh invocation: $*" >&2',
+      "  exit 99",
+      "fi",
+      "printf '%s' " + quoted,
+      "exit " + exitCode,
+      "",
+    ].join("\n"),
+  );
+  chmodSync(gh, 0o755);
+  return gh;
+}
+
+// spawn separated from runCli (which merges stderr into out) so the
+// stdout/stderr split itself is under assertion: the warning must
+// never ride stdout, because a caller capturing stdout as its issue
+// number would break on it.
+function runSelectCli(gh, env) {
+  return spawnSync("node", [CLI, "select-tracker"], {
+    encoding: "utf8",
+    env: { ...process.env, GH: gh, ...env },
+  });
+}
+
+describe("CLI select-tracker", () => {
+  it("multi-match reduces to the oldest, warning on stderr only", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-select-multi-"));
+    try {
+      const gh = makeFakeIssueGh(
+        dir,
+        '[1192,"::warning::title dedup matched 2 open issues (1192, 1238); acting on the oldest only"]',
+      );
+      const res = runSelectCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        TITLE: "Workflow failure: pull_request_target startup_failure burst",
+      });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim()).toBe("1192");
+      expect(res.stderr || "").toMatch(/title dedup matched 2 open issues \(1192, 1238\)/);
+      expect(res.stderr || "").toMatch(/acting on the oldest only/);
+      // the query shape: the exact inline-block argv with no jq --arg
+      // flag (gh's --jq rejects it), and the title riding the child
+      // env so the embedded filter's env.TITLE read resolves
+      const argv = readFileSync(join(dir, "gh.argv"), "utf8");
+      expect(argv).toContain("issue list");
+      expect(argv).toContain("--repo kubestellar/docs");
+      expect(argv).toContain("--state open");
+      expect(argv).toContain("in:title");
+      expect(argv).toContain("--json number,title");
+      expect(argv).toContain("select(.title == env.TITLE)");
+      expect(argv).toContain("sort | .[0]");
+      expect(argv).not.toContain("--arg");
+      const ghEnv = readFileSync(join(dir, "gh.env"), "utf8");
+      expect(ghEnv.trim()).toBe("Workflow failure: pull_request_target startup_failure burst");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("single match prints the number, no warning anywhere", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-select-single-"));
+    try {
+      const gh = makeFakeIssueGh(dir, "[41]");
+      const res = runSelectCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        TITLE: "Workflow failure: pull_request_target startup_failure burst",
+      });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim()).toBe("41");
+      expect(res.stderr || "").toBe("");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("no open tracker prints nothing and exits 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-select-none-"));
+    try {
+      const gh = makeFakeIssueGh(dir, "[]");
+      const res = runSelectCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        TITLE: "No such title",
+      });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim()).toBe("");
+      expect(res.stderr || "").toBe("");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed query exits 1 naming repo and title", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-select-dead-"));
+    try {
+      const gh = makeFakeIssueGh(dir, "gh: HTTP 403", 1);
+      const res = runSelectCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        TITLE: "Workflow failure: pull_request_target startup_failure burst",
+      });
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(/gh issue list failed for repo=kubestellar\/docs/);
+      expect(res.stderr || "").toMatch(/title="Workflow failure: pull_request_target startup_failure burst"/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an unparseable result exits 1 (a corrupt dedup never reads as no-open-issue)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-select-corrupt-"));
+    try {
+      const gh = makeFakeIssueGh(dir, "total nonsense");
+      const res = runSelectCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        TITLE: "T",
+      });
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(/unparseable gh issue list result/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("missing TITLE exits 1 before any query", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-select-noenv-"));
+    try {
+      const gh = makeFakeIssueGh(dir, "[1]");
+      const res = spawnSync("node", [CLI, "select-tracker"], {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          REPOSITORY: "kubestellar/docs",
+          // TITLE deliberately absent
+          GH: gh,
+        },
+      });
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(/missing required env var TITLE/);
+      // the guard must fire before any gh call: no argv recorded
+      expect(existsSync(join(dir, "gh.argv"))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("select-tracker extraction drift pins", () => {
+  it("the two inline workflow sites remain byte-identical while unwired", () => {
+    // While the rewiring (the workflow-file half, specced on #7860 for
+    // a workflows-capable lane) is outstanding, the two inline copies
+    // must at least stay identical to each other: this pin fails the
+    // moment one site is edited without the other, which is the exact
+    // drift the class produced in console-marketplace (#1244).
+    const wf = readFileSync(WORKFLOW, "utf8");
+    const blocks = wf.match(
+      /EXISTING=\$\(gh issue list[^\n]*\n(?:[^\n]*\n)*?[^\n]*\/\/ empty'\)/g,
+    );
+    expect(blocks).not.toBeNull();
+    expect(blocks.length).toBe(2);
+    expect(blocks[0]).toBe(blocks[1]);
+  });
+});
