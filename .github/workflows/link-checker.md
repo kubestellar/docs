@@ -142,10 +142,11 @@ Group results into categories:
 
 #### Step 4: Report
 
-First, write the issue body to a temp file (this avoids JSON escaping issues):
+First, write the issue body to a temp file (this avoids JSON escaping issues). The first line is a hidden marker that identifies the single rolling tracker; keep it verbatim, because it is how the next run finds this issue again:
 
 ```bash
 cat > /tmp/link-report.md << 'LINK_REPORT_EOF'
+<!-- hive:broken-links-tracker -->
 ## Link Check Results — ${{ github.run_id }}
 
 Last run: [Workflow Run](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
@@ -167,35 +168,49 @@ Last run: [Workflow Run](https://github.com/${{ github.repository }}/actions/run
 LINK_REPORT_EOF
 ```
 
-Search for an existing open issue with the label `broken-links` in the repository:
+Find the one open tracker. Look it up through the REST API against `$GITHUB_REPOSITORY`, not `gh issue list`: inside the safe-outputs harness a bare-workspace `gh issue list` resolved no repository and returned empty, so this workflow fell through to `gh issue create` every night and filed a new duplicate instead of updating the open one (kubestellar/docs#7711).
 
 ```bash
-ISSUE_NUMBER=$(gh issue list --label broken-links --state open --limit 1 --json number --jq '.[0].number')
-# ISSUE_NUMBER will be empty if no open broken-links issue exists
+ISSUE_NUMBER=$(gh api "repos/${GITHUB_REPOSITORY:-kubestellar/docs}/issues?state=open&labels=broken-links&per_page=100" \
+  --jq '([.[] | select((.body // "") | contains("<!-- hive:broken-links-tracker -->")) | .number] + [.[].number])[0] // empty')
 ```
 
-If broken or possibly transient links are found:
+The jq expression returns the marker-matching issue first and falls back to any other open `broken-links` issue (adopting a legacy tracker that predates the marker). `ISSUE_NUMBER` is empty only when no open tracker exists.
 
-- If an issue already exists (`ISSUE_NUMBER` is non-empty), update its body using `--body-file`:
+Now branch on what the scan classified. Only an entry in **Broken Links (action required)** needs the tracker to stay open. Bot-blocked 403 domains and flaky hosts listed under **Possibly Transient** never keep it open — otherwise the issue can never reach the all-clear state no matter how many fixable links are repaired (#7711).
+
+**If the "Broken Links (action required)" table is non-empty:**
+
+- If `ISSUE_NUMBER` is non-empty, refresh its body with this run, then add a comment:
   ```bash
   gh issue edit "$ISSUE_NUMBER" --body-file /tmp/link-report.md
+  gh issue comment "$ISSUE_NUMBER" --body "❌ Run [${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}): actionable broken links found — the body above is the current list."
   ```
-- If no issue exists (`ISSUE_NUMBER` is empty), create a new one using `--body-file` (never construct JSON manually):
+- If `ISSUE_NUMBER` is empty, create the single tracker. Title is stable (no run id) so it stays the same tracker forever; the body carries the marker:
   ```bash
   gh issue create \
-    --title "🔗 Broken Links Detected — Run ${{ github.run_id }}" \
+    --title "🔗 Broken Links Detected" \
     --label broken-links \
     --body-file /tmp/link-report.md
   ```
 
-If all links are OK and an existing `broken-links` issue is open, close it:
+**If only "Possibly Transient" links were found (no actionable entries):**
+
+Do not create an issue or leave one open. If `ISSUE_NUMBER` is non-empty, post one comment for the run and close it; otherwise call `noop`:
 
 ```bash
-gh issue comment "$ISSUE_NUMBER" --body "✅ All links are now valid as of run [${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}). Closing this issue."
+gh issue comment "$ISSUE_NUMBER" --body "Run [${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}): only possibly-transient links (bot-blocked or flaky hosts), nothing actionable. Closing this tracker; the next actionable run will reopen it."
 gh issue close "$ISSUE_NUMBER"
 ```
 
-If all links are OK and no issue exists, call the `noop` safe-output tool with a brief message explaining that the scan found no broken links.
+**If all links are OK:**
+
+If `ISSUE_NUMBER` is non-empty, post the clean-run comment and close it; otherwise call `noop` with a brief message explaining that the scan found no broken links:
+
+```bash
+gh issue comment "$ISSUE_NUMBER" --body "✅ All links are valid as of run [${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}). Closing this tracker."
+gh issue close "$ISSUE_NUMBER"
+```
 
 ### Domain-Specific Knowledge
 
@@ -212,15 +227,16 @@ These domains are known to have intermittent availability or require authenticat
 ### Important Rules
 
 1. Scan ALL markdown files in the repo — this is a nightly full scan
-2. Create or update at most ONE issue (with `broken-links` label)
+2. Maintain at most ONE open issue with the `broken-links` label. Never open a second: if the marker lookup finds an open tracker, update it instead (kubestellar/docs#7711)
 3. Do not fail the workflow — use issues for feedback
 4. Be concise — developers should be able to fix issues quickly from the report
-5. Close the issue if all links are valid
+5. Close the issue when all links are valid, or when only possibly-transient links remain
 6. **Always write the report body to `link-report.md` in the workspace (current working directory) first**, then use `--body-file link-report.md` with `gh issue create` or `gh issue edit` — never construct JSON manually or use `printf`/`python3` to build API payloads, and never run `mkdir` or compound commands (this avoids JSON-escaping failures caused by special characters in URLs, markdown tables, and emoji)
-7. Always finish by invoking a safe-output tool: `create_issue` or close/update the existing issue when broken links are found, `close_issue` when all links are fixed, or `noop` when the scan finds nothing actionable
+7. Always finish by invoking a safe-output tool: create, update, comment on, or close the single `broken-links` tracker as described in Step 4, or `noop` when the scan finds nothing actionable
 
 ### Exit Conditions
 
 - Exit if no markdown files found
-- If broken or possibly transient links are found: create or update the `broken-links` issue, then exit
-- If all links are valid: close any existing `broken-links` issue; otherwise call `noop` so the workflow records an explicit no-action result
+- If actionable broken links are found: create or update the one `broken-links` tracker and exit
+- If only possibly-transient links are found: comment once and close the open tracker if present, then exit
+- If all links are valid: comment on and close any existing `broken-links` tracker; otherwise call `noop` so the workflow records an explicit no-action result
