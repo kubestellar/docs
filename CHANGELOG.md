@@ -56,6 +56,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 - chore(dead-code): remove `src/components/animations/globe/globe-animation.css` and its knip-baseline row — the file the dead-code gate's first run flagged as the 6th instance of the class (never imported, and no class it defines referenced anywhere, since landing in #223) (docs#7792 follow-up).
 - chore(deps): remove the dead `mermaid` / `@theguild/remark-mermaid` / `dotenv` direct dependencies and their knip-baseline rows — the mermaid pair has had no importer since `src/lib/Mermaid.tsx` was removed (#7064; the site renders Mermaid through `nextra/components`, which carries its own `@theguild/remark-mermaid` + nested `mermaid@11`), and `dotenv` never had one; production build verified green with the mermaid pipeline intact through nextra's transitive copy (docs#7792 follow-up).
+- Removed the dead "Sync Hive docs" step and its two path-filter entries from the Internal Links workflow: the sync script and npm entry were deleted with the Hive docs removal (PR #6832), so every run since has swallowed a "Missing script" error behind its own fallback message. Closes #7850
 
 ### Fixed
 - fix(deps): bump `dompurify` override floor from `^3.4.13` to `^3.4.16` to pull `node_modules/dompurify` out of the `GHSA-p98j-92pf-mc4p` vulnerable range (`>=3.4.13 <=3.4.15`) and clear the single `npm audit` low (#7169).
