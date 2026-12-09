@@ -14,7 +14,6 @@ on:
       - "docs/content/**"
       - "scripts/check-mdx-compile.ts"
       - "scripts/check-mdx-compile-helpers.ts"
-      - "scripts/sync-hive-docs.ts"
       - "scripts/check-internal-links.ts"
       - "scripts/check-internal-links-helpers.ts"
       - "scripts/check-news-twins.mjs"
@@ -28,7 +27,6 @@ on:
       - "docs/content/**"
       - "scripts/check-mdx-compile.ts"
       - "scripts/check-mdx-compile-helpers.ts"
-      - "scripts/sync-hive-docs.ts"
       - "scripts/check-internal-links.ts"
       - "scripts/check-internal-links-helpers.ts"
       - "scripts/check-news-twins.mjs"
@@ -58,12 +56,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      # Regenerate the synced Hive docs so a link regression introduced by the
-      # sync (e.g. a hive layout change on a new branch) is caught here too.
-      # Non-fatal if offline in a fork: fall back to the committed content.
-      - name: Sync Hive docs
-        run: npm run sync-hive-docs || echo "sync skipped (network unavailable); checking committed content"
 
       - name: Check internal links
         run: npm run check-links

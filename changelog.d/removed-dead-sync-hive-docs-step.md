@@ -1,0 +1,1 @@
+- Removed the dead "Sync Hive docs" step and its two path-filter entries from the Internal Links workflow: the sync script and npm entry were deleted with the Hive docs removal (PR #6832), so every run since has swallowed a "Missing script" error behind its own fallback message. Closes #7850
