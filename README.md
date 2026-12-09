@@ -214,9 +214,11 @@ docs live under [`runbooks/`](./runbooks/):
   any job starts (zero jobs, 404 logs) while the merge gates stay
   green, invisible to every `workflow_run`-based monitor. The
   startup-failure patrol's script half is landed
-  (`scripts/startup-failure-patrol.mjs`, issue
+  (`scripts/startup-failure-patrol.mjs`, landed for
   [#7846](https://github.com/kubestellar/docs/issues/7846)); its
-  workflow half is the folded spec on that issue.
+  workflow half is the folded spec on
+  [#7856](https://github.com/kubestellar/docs/issues/7856), the
+  tracker of record the workflows lane applies.
 - [`runbooks/contributor-profiles-failure-monitoring.md`](./runbooks/contributor-profiles-failure-monitoring.md) —
   detecting a silently-failed `Generate contributor profiles` step in
   `generate-leaderboard.yml` (masked by `continue-on-error: true`).

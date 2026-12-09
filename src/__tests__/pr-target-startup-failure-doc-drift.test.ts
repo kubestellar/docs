@@ -44,7 +44,20 @@
  *      discoverable from both indexes (the root README entry is also
  *      enforced by readme-operational-readiness-drift.test.ts's
  *      catalog-membership rule; this suite pins the entry's headline
- *      fact).
+ *      fact), and both name the workflow half's tracker of record
+ *      (#7856) as where the folded spec lives after the original
+ *      finding (#7846) was collateral-closed one second after its
+ *      script-half PR merged.
+ *   7. The 2026-12-09 collateral close stays recorded with its
+ *      timestamp, its vector (the relay's closing-keyword rewrite of a
+ *      body whose own line said no closing keyword), the merged PR's
+ *      number, and the successor issue, so the incident's history
+ *      cannot be silently softened.
+ *   8. The collateral-close guard sentence stays present: the workflow
+ *      half's tracker ends only when the workflow lands and its first
+ *      run reports, never on a merged PR that merely touches this
+ *      runbook's text - the discipline that would have kept the
+ *      original open.
  *
  * All claims are about files on disk; pure filesystem reads, no
  * network and no GitHub API calls.
@@ -104,8 +117,8 @@ describe("pr-target-startup-failure runbook drift", () => {
     expect(runbook).toContain("2026-12-01T23:07:23Z");
     expect(runbook).toContain("46766683791");
     expect(runbook).toContain("2026-12-04T03:30:02Z");
-    expect(runbook).toContain("573 of 573");
-    expect(runbook).toContain("48195513475");
+    expect(runbook).toContain("612 of 612");
+    expect(runbook).toContain("48248784074");
   });
 
   it("records the two provably-dead remedies with the console-kb citation", () => {
@@ -122,10 +135,33 @@ describe("pr-target-startup-failure runbook drift", () => {
     expect(runbook).toMatch(/Do not edit any workflow file in response to the burst/);
   });
 
-  it("names the patrol script, its test suite and its issue", () => {
+  it("names the patrol script, its test suite and the issue that landed it", () => {
     expect(runbook).toContain("scripts/startup-failure-patrol.mjs");
     expect(runbook).toContain("scripts/lib/startup-failure-patrol.test.mjs");
     expect(runbook).toContain("#7846");
+  });
+
+  it("records the 2026-12-09 collateral close with its timestamp, vector and successor", () => {
+    // The half-done close is part of the incident record: the original
+    // finding was shut one second after its script-half PR merged, via
+    // the relay's closing-keyword rewrite of a body whose own line said
+    // no closing keyword, while the class was live. A future edit must
+    // not soften the vector or lose the successor tracker.
+    expect(runbook).toContain("2026-12-09T06:18:13Z");
+    expect(runbook).toContain("06:18:12Z");
+    expect(runbook).toContain("closing-keyword rewrite");
+    expect(runbook).toContain("#7847");
+    expect(runbook).toContain("#7856");
+  });
+
+  it("the collateral-close guard states the tracker's real close condition", () => {
+    // The successor tracker ends only when the workflow lands and its
+    // first run reports - never on a merged PR that merely touches this
+    // runbook's text. Without the pin, a runbook-only record PR whose
+    // body carries a closing keyword can shut the tracker the way the
+    // original was shut.
+    expect(runbook).toMatch(/tracker ends only when the workflow\s*\nlands and its first run reports/);
+    expect(runbook).toMatch(/never on a merged PR that merely\s*\ntouches this runbook/);
   });
 
   it("workflow-half state pin: the caveat and the workflow agree", () => {
@@ -152,6 +188,10 @@ describe("pr-target-startup-failure runbook drift", () => {
   it("the runbooks/README.md index carries a row for this runbook", () => {
     expect(index).toContain("pr-target-startup-failure.md");
     expect(index).toMatch(/pull_request_target startup_failure/);
+    // the row must name the workflow half's tracker of record, not the
+    // collateral-closed original, as where the folded spec lives now
+    expect(index).toMatch(/folded spec on #7856/);
+    expect(index).toContain("612/612");
   });
 
   it("the root README's Operational Readiness section carries the entry", () => {
@@ -161,5 +201,8 @@ describe("pr-target-startup-failure runbook drift", () => {
     const next = body.slice(1).match(/^## /m);
     const sectionText = next ? body.slice(0, next.index! + 1) : body;
     expect(sectionText).toContain("pr-target-startup-failure.md");
+    // the entry names the workflow half's live tracker of record, not
+    // only the collateral-closed original
+    expect(sectionText).toContain("#7856");
   });
 });
