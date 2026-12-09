@@ -35,6 +35,21 @@
  *     its class, so its own outcome record is the one place a
  *     silently skipped or failing patrol would otherwise leave nothing
  *     grep-able behind.
+ *   node scripts/startup-failure-patrol.mjs select-tracker
+ *     The dedup-selection leg (issue #7860, the accepted
+ *     console-marketplace#1245 class, this repository's instance):
+ *     the search-then-reduce block the patrol workflow pasted inline
+ *     at two sites (its burst-check step and its clean-window step),
+ *     extracted once so the copies cannot drift again - the class
+ *     already fired in three sibling repositories. Reads TITLE
+ *     (required) and REPOSITORY, runs the gh issue list query with
+ *     the reduce-to-one jq (a multi-match reduces to the OLDEST open
+ *     tracker and warns on stderr naming every match), and prints
+ *     ONLY the selected issue number on stdout - empty stdout with
+ *     exit 0 when no open issue carries the title, so every caller
+ *     collapses to one invocation plus its own exists/issue_number
+ *     handling. A failed or unparseable query is fatal (exit 1): a
+ *     dead dedup must never read as no-open-issue.
  *
  * Required env vars (mirroring the alert workflow's context):
  *   REPOSITORY      - e.g. "kubestellar/docs"
@@ -57,6 +72,11 @@
  *                     about the window ("none", "issue", "comment",
  *                     "clean_window", "skipped"); defaults to
  *                     "unknown"
+ *   TITLE           - select-tracker only: the exact issue title to
+ *                     dedup against (required; passed to jq as the
+ *                     --arg t variable, never through a shell string,
+ *                     the same injection hardening the inline block's
+ *                     `jq -r --arg t "$TITLE"` established)
  *   GH              - override the gh binary (used by tests)
  *
  * Exit status: list-runs 0 on a successful query (an empty window is a
@@ -65,7 +85,10 @@
  * patrol-summary 0 when PATROL_STATUS is "pass" or "burst" and 1 on
  * "query_error" or any other value, so a step wired with
  * `if: always()` still surfaces the query failure through the job
- * conclusion.
+ * conclusion; select-tracker 0 on a successful query whether or not
+ * an open tracker matched (no-open-issue is an output, printed as
+ * empty stdout, not a failure) and 1 on a failed or unparseable
+ * query, so a dead dedup never reads as no-open-issue.
  *
  * Stdout-only structured output: no exporter, metrics backend, or
  * off-box data flow is added. The query uses `gh api` with the
@@ -90,6 +113,8 @@ import {
   pageWindowTotal,
   renderRunTsv,
   parseRunTsv,
+  parseSelectResult,
+  buildSelectArgv,
   RUNS_JQ,
   MAX_BUFFER_BYTES,
   DEFAULT_LOOKBACK_HOURS,
@@ -319,9 +344,50 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       if (status !== 'pass' && status !== 'burst') return 1
       return 0
     }
+    case 'select-tracker': {
+      // The extracted dedup selection (issue #7860, the accepted
+      // console-marketplace#1245 class, this repository's instance):
+      // the two patrol-workflow sites each pasted the same
+      // search-then-reduce block inline; this mode is that block,
+      // once. Number on stdout, the multi-match warning on stderr,
+      // exit 1 on a dead or unparseable query so a broken dedup never
+      // reads as no-open-issue. The two sites collapse to one
+      // invocation each plus their own exists/issue_number handling.
+      const repository = requireEnv('REPOSITORY', env)
+      const title = requireEnv('TITLE', env)
+      const ghBin = env.GH || 'gh'
+      const argv = buildSelectArgv(repository, title)
+      let result
+      try {
+        result = execFileSync(ghBin, argv, {
+          encoding: 'utf8',
+          maxBuffer: MAX_BUFFER_BYTES,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        })
+      } catch (err) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: select-tracker: gh issue list failed for repo=${repository} title="${title}": ${err.message}\n`,
+        )
+        process.exit(1)
+      }
+      const { number, warning } = parseSelectResult(result)
+      if (number === null) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: select-tracker: unparseable gh issue list result for repo=${repository} title="${title}": ${JSON.stringify(result)}\n`,
+        )
+        process.exit(1)
+      }
+      if (warning !== null) {
+        process.stderr.write(`${warning.replace(/^::warning::/, '')}\n`)
+      }
+      if (number !== '') {
+        stdout.write(`${number}\n`)
+      }
+      return 0
+    }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker)\n`,
       )
       process.exit(1)
   }

@@ -571,3 +571,117 @@ export function stripPageMarkers(pageTsv) {
     )
   return kept.length === 0 ? '' : kept.join('\n') + '\n'
 }
+
+/**
+ * The `select-tracker` mode (issue #7860, the accepted
+ * console-marketplace#1245 class, this repository's instance): the
+ * search-then-reduce dedup selection the startup-failure-patrol
+ * workflow pastes inline at two sites (the `Check for existing open
+ * burst issue` step and the `Comment clean window on open burst issue`
+ * step, both landed 2026-12-09 with the workflow half #7857) —
+ * extracted once so the copies cannot drift again. The class has fired
+ * in three sibling repositories (homebrew-tap's #577/#912 lineage,
+ * console-marketplace #1244: four copies drifted between the two
+ * commits of one PR, which prompted the #1245 ruling this port
+ * applies; console #25598: five copies across four workflows, the
+ * mode + gate landed there as #25601).
+ *
+ * The extraction also closes a gap the inline copies leave open: they
+ * reduce to the oldest match but emit no multi-match warning, and a
+ * failed jq/gh read can surface as empty `EXISTING` — read as
+ * no-open-issue — rather than a failure. The mode keeps the local
+ * `--arg t "$TITLE"` hardening (equivalent to console's
+ * `env.SEARCH_TITLE` form: the title never reaches a shell string) and
+ * adds the missing arms.
+ */
+
+/**
+ * The `--jq` projection for the dedup-selection query: reduces the
+ * exact-title matches to ONE number — the lowest, i.e. the oldest open
+ * tracker — because a same-titled pair reaching a comment/close step
+ * breaks that step's single-issue assumption (the sibling-repo flap
+ * lesson, console-marketplace #1192/#1238). A multi-match is an
+ * observable state, not a dedup error, so the jq emits a
+ * `[number, warning]` pair whose warning names every match; a single
+ * match emits `[number]`; no match emits `[]`.
+ *
+ * The title rides a jq `--arg` (the workflow's own local hardening,
+ * preserved): `gh` passes it as a jq variable, never through a shell
+ * string, so a title carrying quotes or backticks cannot break out.
+ */
+export const SELECT_JQ = `[.[] | select(.title == $t) | .number]
+  | if length > 1 then [
+      (sort | .[0]),
+      ("::warning::title dedup matched " + (length | tostring)
+        + " open issues (" + (sort | map(tostring) | join(", "))
+        + "); acting on the oldest only")
+    ]
+  elif length == 1 then [ .[0] ]
+  else []
+  end`
+
+/**
+ * Parses the SELECT_JQ result into the selected number and the
+ * multi-match warning.
+ *
+ * The gh CLI applies the --jq filter before stdout reaches the mode,
+ * so what arrives here is the jq's OUTPUT: a JSON array —
+ * `[number]`, `[number, "warning text"]`, or `[]` — printed by gh as
+ * compact JSON. Only numbers are accepted as the selected element
+ * (SELECT_JQ maps `.number`, which the API always returns as a JSON
+ * number); any other shape reads as unparseable so the CLI can fail
+ * the mode loudly — a corrupt dedup must never read as
+ * no-open-issue, the same contract a failed query carries.
+ * @param {string} output - gh's stdout after applying SELECT_JQ
+ * @returns {{number: string|null, warning: string|null}}
+ */
+export function parseSelectResult(output) {
+  let parsed
+  try {
+    parsed = JSON.parse(output)
+  } catch {
+    return { number: null, warning: null }
+  }
+  if (!Array.isArray(parsed)) {
+    return { number: null, warning: null }
+  }
+  if (parsed.length === 0) {
+    // `[]` is the SELECT_JQ no-match shape: a KNOWN result (no open
+    // tracker), not an error - empty stdout, exit 0.
+    return { number: '', warning: null }
+  }
+  if (parsed.length === 1 && typeof parsed[0] === 'number') {
+    return { number: String(parsed[0]), warning: null }
+  }
+  if (
+    parsed.length === 2 &&
+    typeof parsed[0] === 'number' &&
+    typeof parsed[1] === 'string'
+  ) {
+    return { number: String(parsed[0]), warning: parsed[1] }
+  }
+  return { number: null, warning: null }
+}
+
+/**
+ * Builds the `gh issue list` argv for the dedup-selection query (the
+ * exact shape the two workflow sites pasted inline, so the port is
+ * behavior-preserving on the query itself). The argv is returned
+ * unexecuted because the CLI owns process spawning (and its GH
+ * override for tests); the title is passed as the `--arg t` pair the
+ * SELECT_JQ program reads.
+ * @param {string} repository - e.g. "kubestellar/docs"
+ * @param {string} title - the exact issue title to dedup against
+ * @returns {string[]} the gh argv, excluding argv[0]
+ */
+export function buildSelectArgv(repository, title) {
+  return [
+    'issue', 'list',
+    '--repo', repository,
+    '--state', 'open',
+    '--search', `in:title "${title}"`,
+    '--json', 'number,title',
+    '--jq', SELECT_JQ,
+    '--arg', 't', title,
+  ]
+}
