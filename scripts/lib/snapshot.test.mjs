@@ -106,6 +106,38 @@ describe("scoreItemsIntoMap", () => {
     expect(alice.totalPoints).toBe(300);
   });
 
+  it("scores a feature-labeled issue into feature_issues (POINTS_FEATURE_ISSUE)", () => {
+    const contributors = new Map();
+    const ids = new Set();
+    const scored = scoreItemsIntoMap(
+      [issue({ id: 1, labels: [{ name: "enhancement" }] })],
+      "2026-01-01T00:00:00Z",
+      contributors,
+      ids
+    );
+    expect(scored).toBe(1);
+    const alice = contributors.get("alice");
+    expect(alice.breakdown.feature_issues).toBe(1);
+    expect(alice.breakdown.bug_issues).toBe(0);
+    expect(alice.totalPoints).toBe(100);
+  });
+
+  it("scores an unlabeled issue into other_issues (POINTS_OTHER_ISSUE)", () => {
+    const contributors = new Map();
+    const ids = new Set();
+    const scored = scoreItemsIntoMap(
+      [issue({ id: 1, labels: [] })],
+      "2026-01-01T00:00:00Z",
+      contributors,
+      ids
+    );
+    expect(scored).toBe(1);
+    const alice = contributors.get("alice");
+    expect(alice.breakdown.other_issues).toBe(1);
+    expect(alice.breakdown.feature_issues).toBe(0);
+    expect(alice.totalPoints).toBe(50);
+  });
+
   it("scores an opened PR and a separately-merged PR", () => {
     const contributors = new Map();
     const ids = new Set();
@@ -146,6 +178,19 @@ describe("addItemsToWeeklyActivity", () => {
       [
         issue({ login: "dependabot[bot]" }),
         issue({ createdAt: "2020-01-01T00:00:00Z" }),
+      ],
+      "2026-01-01T00:00:00Z",
+      weekly
+    );
+    expect(weekly.size).toBe(0);
+  });
+
+  it("ignores items with no user or a non-User actor type (bot accounts)", () => {
+    const weekly = new Map();
+    addItemsToWeeklyActivity(
+      [
+        { id: 1, created_at: "2026-03-01T00:00:00Z", labels: [] },
+        issue({ login: "some-bot", type: "Bot" }),
       ],
       "2026-01-01T00:00:00Z",
       weekly
