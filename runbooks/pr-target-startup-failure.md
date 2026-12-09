@@ -59,11 +59,12 @@ said "Refs" and no closing keyword, and the rewritten body carried the
 closing marker instead, the same collateral-close class the sibling
 repositories' burst trackers hit (console-kb #4095, kubestellar-mcp #1502,
 homebrew-tap #906, console-marketplace #1207). The workflow half had not
-landed and still has not: the tracker of record for it is
-[#7856](https://github.com/kubestellar/docs/issues/7856), which carries the
-folded workflow spec forward. **That tracker ends only when the workflow
+landed at that close; it has now, from the folded spec carried on
+[#7856](https://github.com/kubestellar/docs/issues/7856) (the tracker of
+record for it). **That tracker ends only when the workflow
 lands and its first run reports** — never on a merged PR that merely
-touches this runbook's text.
+touches this runbook's text; with this PR the first half of that condition
+is met, and the tracker waits on the patrol's first run reporting.
 
 While the class is live here, PR authors on this repository get no
 PR-verifier check run, no greeting, no automatic label, and no Copilot
@@ -129,9 +130,8 @@ worse, across sibling repositories) is this incident class. Cross-check at
 least one sibling before escalating, since the org-wide correlation is the
 strongest signal that the cause is not repo-local.
 
-**The patrol (script half landed, workflow half not yet wired):** the
-regression-tested detector for this class is
-`scripts/startup-failure-patrol.mjs` (landed for
+**The patrol (both halves landed):** the regression-tested detector for
+this class is `scripts/startup-failure-patrol.mjs` (landed for
 [#7846](https://github.com/kubestellar/docs/issues/7846), pinned by
 `scripts/lib/startup-failure-patrol.test.mjs` in the Vitest suite) — the
 port of the patrol all five sibling repositories already run (console
@@ -140,24 +140,28 @@ kubestellar-mcp). Its `list-runs` mode queries the Actions API over a
 26-hour lookback, filters to this class, and prints one TSV line per run;
 `patrol-body` renders the burst issue body; `clean-window-body` renders the
 resolution comment a burst tracker waits on; `patrol-summary` emits the
-bounded `PATROL_SUMMARY` outcome record. **The workflow that runs it daily
-(`.github/workflows/startup-failure-patrol.yml`) is not yet wired**: the
-exact YAML is the folded spec carried on
-[#7856](https://github.com/kubestellar/docs/issues/7856) (the workflow
-half's tracker of record, handed to a workflows-capable lane — the original
-#7846 was collateral-closed one second after the script-half PR merged; see
-Current Status), and a `contributor`-tier token cannot push workflow
-files. Until it lands, run the patrol by hand between events:
+bounded `PATROL_SUMMARY` outcome record. The workflow that runs it daily is
+`.github/workflows/startup-failure-patrol.yml`, landed from the folded spec
+carried on [#7856](https://github.com/kubestellar/docs/issues/7856) (the
+workflow half's tracker of record): a daily cron slot at 08:13 UTC plus
+`workflow_dispatch`, `permissions: read-all` at the top with
+actions-read/issues-write/contents-read scoped to the patrol job, and
+orchestration delegated to the tested modes — dedup by title search against
+the stable title `Workflow failure: pull_request_target startup_failure
+burst`, comment on the open tracker or file a new one, and a clean-window
+step that posts the all-clear on a zero-run window. A failed query reds the
+job (list-runs exits 1) instead of reporting a false all-clear. To run the
+patrol between events:
 
 ```bash
 REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs list-runs | head
 ```
 
-The same test suite pins the not-yet-wired state in both directions: when
-the workflow lands, the drift pins in
-`scripts/lib/startup-failure-patrol.test.mjs` flip to require the workflow's
-wiring in the same PR, so this section cannot keep describing an unlanded
-detector as pending.
+The same test suite pins the landed state in both directions: the drift
+pins in `scripts/lib/startup-failure-patrol.test.mjs` and
+`src/__tests__/pr-target-startup-failure-doc-drift.test.ts` require the
+workflow's wiring to stay in sync with this section, so the runbook cannot
+drift back to describing the patrol as unlanded.
 
 A cap-exhausted walk (the 10-page x 100-run pagination cap cannot cover the
 whole window) is fatal, never silent: the script compares the fetched total
@@ -223,9 +227,10 @@ new evidence:
 The only viable detector demonstrated is a scheduled Actions-API patrol (a
 cron workflow that lists recent `pull_request_target` runs and files an
 issue when it sees a streak of `startup_failure` with zero jobs), landed in
-every sibling repository and specified for this one in
-[#7856](https://github.com/kubestellar/docs/issues/7856)'s folded workflow
-half.
+every sibling repository and now in this one as
+`.github/workflows/startup-failure-patrol.yml` (the folded workflow spec
+carried on [#7856](https://github.com/kubestellar/docs/issues/7856), landed
+by that tracker's workflows-capable lane).
 
 ## Escalation
 
