@@ -70,6 +70,17 @@
  *      zero runs) stays recorded with its timestamp, its vector, and
  *      the audit issue (#7869) that observes the class, so the second
  *      collateral close of the chain cannot be silently softened.
+ *  11. The first scheduled run's filing (2026-12-10 08:26Z, run
+ *      48504599102, 26 in-class runs across three branches) and the
+ *      owner's same-day detector-replay close of the filed tracker
+ *      (14:34:58Z, not_planned, ahead of any clean window) stay
+ *      recorded with their anchors, the audit's VIOLATION line for
+ *      that close stays taught as the expected human-close reading
+ *      (not a reopen trigger), and the expected shape of the next
+ *      slot (clean pass, no action) stays stated - so the settled
+ *      first-run outcome cannot drift back into an open prediction
+ *      and an owner disposition cannot be mistaken for a contract
+ *      breach.
  *
  * All claims are about files on disk; pure filesystem reads, no
  * network and no GitHub API calls.
@@ -277,6 +288,71 @@ describe("pr-target-startup-failure runbook drift", () => {
     expect(runbook).toContain("zero runs");
   });
 
+  it("records the first run's filing with its run, summary and boundary anchors", () => {
+    // The patrol's first scheduled run fired 2026-12-10 08:26Z and
+    // filed the burst tracker exactly as the Detection section's
+    // first-run expectation said it would: 26 in-class runs, three
+    // branches, the last row the recorded recovery boundary. Without
+    // these pins the filing can rot into "the patrol ran clean" or
+    // lose its anchors to the boundary it held.
+    expect(runbook).toMatch(
+      /### The first run's filing and the owner's replay close/
+    );
+    expect(runbook).toContain("48504599102");
+    expect(runbook).toContain("2026-12-10T08:26:18Z");
+    expect(runbook).toContain('"run_count":"26","action":"issue"');
+    expect(runbook).toContain("08:26:31Z");
+    expect(runbook).toContain("ops/7856-patrol-workflow-half-record");
+    expect(runbook).toContain("outreach/gh-aw-runbook-option-b-record");
+    expect(runbook).toContain("guide/docs-pr-testing-7851");
+    // the last row of the filed window is the recorded recovery
+    // boundary run, so the filing anchors to it rather than an
+    // unrelated count
+    expect(runbook).toContain("48330232642");
+    // the run's own audit step printed a zero-readers checkout race,
+    // recorded as such so it cannot be misread as a script regression
+    expect(runbook).toContain("ea683ff6");
+  });
+
+  it("records the owner's replay close with its timestamp, ruling and state reason", () => {
+    // The tracker the first run filed was shut at 2026-12-10T14:34:58Z
+    // by the owner with a detector-replay evidence comment, ahead of
+    // any clean window (the earliest possible all-clear was the
+    // 2026-12-11 08:13 UTC slot). Without these pins the close can be
+    // silently softened into the clean-window path the runbook
+    // predicts, or the owner's disposition read as a contract breach.
+    expect(runbook).toContain("2026-12-10T14:34:58Z");
+    expect(runbook).toContain("14:34:57Z");
+    expect(runbook).toContain("not_planned");
+    expect(runbook).toContain("**detector replay**");
+    expect(runbook).toContain("28095");
+    // the close arrived before the earliest possible all-clear, and
+    // the record says so relative to the 2026-12-11 slot
+    expect(runbook).toContain("2026-12-11 08:13 UTC");
+    // the detector gap the owner names is tracked owner-side; the
+    // record must keep saying no repository-side issue re-files it
+    expect(runbook).toMatch(/no repository-side issue should re-file that gap/);
+  });
+
+  it("records how to read the audit's VIOLATION line for the owner close", () => {
+    // The close audit reports the owner's evidence-backed close as a
+    // VIOLATION (its only evidence vocabulary is the clean-window
+    // all-clear), and the runbook must teach the reading: expected
+    // under the human-close ruling class, recorded fact, not a reopen
+    // trigger. Without the pin, a future responder treats the audit
+    // line as the collateral-close class and re-opens an owner
+    // disposition.
+    expect(runbook).toMatch(/a \*\*human close on remedy evidence\*\*/);
+    expect(runbook).toContain("detector replay");
+    expect(runbook).toMatch(
+      /recorded fact \(the audit\s+exits 0 on it\), not as a reopen trigger/
+    );
+    // the expected next-slot shape stays stated so a clean pass is
+    // read as the expected outcome, not a dead patrol
+    expect(runbook).toContain('"run_count":"0","action":"none"');
+    expect(runbook).toContain("2026-12-10T06:13:00Z");
+  });
+
   it("the index and root README carry the recovered state, not the live-burst framing", () => {
     // Both index surfaces described the burst as "live org-wide since
     // 2026-12-04" with the 612/612 in-window count; after the
@@ -289,7 +365,10 @@ describe("pr-target-startup-failure runbook drift", () => {
     expect(index).toContain("fold-and-sweep");
     expect(index).not.toContain("live org-wide since 2026-12-04");
     const section = rootReadme.match(/^## Operational Readiness$/m);
-    expect(section, "the root README keeps the Operational Readiness section").not.toBeNull();
+    expect(
+      section,
+      "the root README keeps the Operational Readiness section"
+    ).not.toBeNull();
     const body = rootReadme.slice(section!.index!);
     const next = body.slice(1).match(/^## /m);
     const readmeSection = next ? body.slice(0, next.index! + 1) : body;
@@ -328,6 +407,12 @@ describe("pr-target-startup-failure runbook drift", () => {
     // the row must name the workflow half's tracker of record, not the
     // collateral-closed original, as where the folded spec lives now
     expect(index).toMatch(/folded spec on #7856/);
+    // the row carries the settled state of the first run and the
+    // owner's close, so an index-only reader does not believe the
+    // tracker is still waiting on a clean-window comment
+    expect(index).toMatch(
+      /first run's 2026-12-10 filing and the owner's same-day replay close/
+    );
   });
 
   it("the root README's Operational Readiness section carries the entry", () => {
@@ -343,5 +428,10 @@ describe("pr-target-startup-failure runbook drift", () => {
     // the entry names the workflow half's live tracker of record, not
     // only the collateral-closed original
     expect(sectionText).toContain("#7856");
+    // the entry carries the settled first-run state too: the filing
+    // happened as predicted and the owner closed the tracker on a
+    // detector-replay ruling ahead of any clean window
+    expect(sectionText).toMatch(/filed the burst tracker as predicted/);
+    expect(sectionText).toMatch(/detector-replay/);
   });
 });
