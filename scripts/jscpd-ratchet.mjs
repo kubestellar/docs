@@ -21,6 +21,18 @@ import {
   renderSummaryMarkdown,
 } from "./jscpd-ratchet-helpers.mjs";
 
+// Exact-version pin (kubestellar/console#25319 ruling, the docs instance):
+// `npx --yes jscpd` resolves whatever the registry serves as `latest` at run
+// time and executes it inside the PR duplication-check gate, and jscpd is
+// absent from package-lock.json, so nothing else constrains the version.
+// Pinning keeps both the supply chain and the clone-count verdict
+// reproducible against the committed jscpd-baseline.json (14 clones). The
+// same pin already landed on the siblings: console Makefile
+// JSCPD_VERSION := 5.4.3 (#25375), console-marketplace 5.4.3 (#1085),
+// homebrew-tap 5.4.2. Bump deliberately, re-checking the baseline in the
+// same PR. The pin test in scripts/jscpd-ratchet.test.mjs holds this form.
+export const JSCPD_VERSION = "5.4.3";
+
 const baselinePath = "jscpd-baseline.json";
 const baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
 const outDir = mkdtempSync(join(tmpdir(), "jscpd-"));
@@ -41,7 +53,7 @@ try {
     "npx",
     [
       "--yes",
-      "jscpd",
+      `jscpd@${JSCPD_VERSION}`,
       "--config",
       ".jscpd.json",
       "--reporters",
