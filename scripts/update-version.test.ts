@@ -144,9 +144,31 @@ function makeFixtureDir(): string {
   return dir;
 }
 
+// Minimal src/__tests__/version-branch-freeze-doc-drift.test.ts fixture:
+// the latest-pair pin's regex literal plus a plain runbook-assertion line,
+// the two shapes update-version.js's --set-latest pin-rewrite arm
+// (docs#7880) must distinguish between — the escaped pair inside the pin
+// moves with the repoint, the plain historical pair does not. The pair
+// matches the kubestellar fixture above (v0.30.0 / docs/0.30.0).
+function fixtureDriftTestTs(): string {
+  return `import { describe, it, expect } from "vitest";
+
+describe("version-branch-freeze runbook drift", () => {
+  it("runbook's 0.30.0 example matches the version config's default branch", () => {
+    expect(versions).toMatch(
+      /label:\\s*"v0\\.30\\.0 \\(Latest\\)"[\\s\\S]*?branch:\\s*"docs\\/0\\.30\\.0"[\\s\\S]*?isDefault:\\s*true/
+    );
+    expect(runbook).toContain("\`docs/0.30.0\`");
+  });
+});
+`;
+}
+
 const dataTsPath = (dir: string, project: string) =>
   join(dir, "src", "config", "versions", "data", `${project}.ts`);
 const lookupTsPath = (dir: string) => join(dir, "src", "config", "versions", "lookup.ts");
+const driftTestPath = (dir: string) =>
+  join(dir, "src", "__tests__", "version-branch-freeze-doc-drift.test.ts");
 
 type RunResult = {
   status: number | null;
@@ -325,6 +347,101 @@ describe("update-version.js — --set-latest promotes and preserves previous lat
   });
 });
 
+describe("update-version.js — --set-latest rewrites the drift test's latest-pair pin (docs#7880)", () => {
+  // The sync-console-release-versions workflow commits only the version
+  // config and shared.json, but the doc-drift test pins the config's
+  // `latest` entry to a literal branch/banner pair — so before docs#7880
+  // every --set-latest sync PR was permanently red on "Run unit tests"
+  // until a human bumped the pin by hand (fired live on the 0.4.1 sync,
+  // #7877). The pin must travel with the repoint, inside this script.
+
+  test("rewrites the pin's escaped label and branch pair to the new pair, leaving the plain runbook assertions alone", () => {
+    const dir = makeFixtureDir();
+    try {
+      mkdirSync(join(dir, "src", "__tests__"), { recursive: true });
+      writeFileSync(driftTestPath(dir), fixtureDriftTestTs());
+
+      const res = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+        "--set-latest",
+      ]);
+      expect(res.status).toBe(0);
+      expect(res.stdout).toContain("Updated drift test's latest-pair pin label to v0.31.0");
+      expect(res.stdout).toContain("Updated drift test's latest-pair pin branch to docs/0.31.0");
+
+      const driftTest = readFileSync(driftTestPath(dir), "utf8");
+      // The pin now names the NEW pair, regex-escaped the way the real
+      // pin's literal is written.
+      expect(driftTest).toContain(`v0\\.31\\.0 \\(Latest\\)`);
+      expect(driftTest).toContain(`"docs\\/0\\.31\\.0"`);
+      // The old pair is gone from the pin...
+      expect(driftTest).not.toContain(`v0\\.30\\.0 \\(Latest\\)`);
+      expect(driftTest).not.toContain(`"docs\\/0\\.30\\.0"`);
+      // ...while the plain runbook assertion (deliberately historical
+      // facts, unescaped) is untouched.
+      expect(driftTest).toContain("`docs/0.30.0`");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("a tree without the drift test file still exits 0, warning rather than failing the sync", () => {
+    const dir = makeFixtureDir();
+    try {
+      // No src/__tests__/ fixture written at all.
+      const res = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+        "--set-latest",
+      ]);
+      expect(res.status).toBe(0);
+      // Warn-and-continue (console.warn lands on stderr, matching the
+      // script's other regex arms): a missing pin must not fail the
+      // sync; the drift test stays the gate.
+      expect(res.stderr).toContain("skipping drift-test pin update");
+      // The config repoint itself still happened.
+      expect(res.dataTs).toContain(`label: "v0.31.0 (Latest)"`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("is idempotent — a re-run against the already-repointed tree leaves the drift test byte-for-byte unchanged", () => {
+    const dir = makeFixtureDir();
+    try {
+      mkdirSync(join(dir, "src", "__tests__"), { recursive: true });
+      writeFileSync(driftTestPath(dir), fixtureDriftTestTs());
+
+      const first = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+        "--set-latest",
+      ]);
+      expect(first.status).toBe(0);
+      const afterFirst = readFileSync(driftTestPath(dir), "utf8");
+      expect(afterFirst).toContain(`v0\\.31\\.0 \\(Latest\\)`);
+
+      // Same invocation again: the previous latest is now 0.31.0 itself,
+      // so the pin forms already match and nothing may move — otherwise
+      // the daily sync opens a pin-churn PR.
+      const second = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+        "--set-latest",
+      ]);
+      expect(second.status).toBe(0);
+      expect(readFileSync(driftTestPath(dir), "utf8")).toBe(afterFirst);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("update-version.js — shared.json is kept in sync", () => {
   test("non-latest release adds a versions entry without changing latest or currentVersion", () => {
     const dir = makeFixtureDir();
@@ -383,6 +500,11 @@ describe("update-version.js — shared.json is kept in sync", () => {
     const dir = makeFixtureDir();
     try {
       const sharedPath = join(dir, "public", "config", "shared.json");
+      // The drift test's pin-rewrite arm (docs#7880) must obey the same
+      // no-op stability rule: present, already re-pinned, still unchanged.
+      mkdirSync(join(dir, "src", "__tests__"), { recursive: true });
+      const driftPath = driftTestPath(dir);
+      writeFileSync(driftPath, fixtureDriftTestTs());
       const first = runScript(dir, [
         "--project", "kubestellar",
         "--version", "0.31.0",
@@ -391,7 +513,9 @@ describe("update-version.js — shared.json is kept in sync", () => {
       ]);
       expect(first.status).toBe(0);
       const afterFirst = readFileSync(sharedPath, "utf8");
+      const driftAfterFirst = readFileSync(driftPath, "utf8");
       expect(JSON.parse(afterFirst).updatedAt).not.toBe("2020-01-01T00:00:00.000Z");
+      expect(driftAfterFirst).toContain(`v0\\.31\\.0 \\(Latest\\)`);
 
       // Same invocation again: nothing to add, so the generated timestamp must
       // not move either — otherwise the daily sync opens a timestamp-only PR.
@@ -404,8 +528,10 @@ describe("update-version.js — shared.json is kept in sync", () => {
       expect(second.status).toBe(0);
       expect(second.stdout).toContain("No changes needed for");
       expect(readFileSync(sharedPath, "utf8")).toBe(afterFirst);
+      expect(readFileSync(driftPath, "utf8")).toBe(driftAfterFirst);
 
-      // A different project whose latest already matches is also a no-op.
+      // A different project whose latest already matches is also a no-op
+      // (and does not touch kubestellar's pin).
       const third = runScript(dir, [
         "--project", "a2a",
         "--version", "0.1.0",
@@ -414,6 +540,7 @@ describe("update-version.js — shared.json is kept in sync", () => {
       ], "a2a");
       expect(third.status).toBe(0);
       expect(readFileSync(sharedPath, "utf8")).toBe(afterFirst);
+      expect(readFileSync(driftPath, "utf8")).toBe(driftAfterFirst);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
