@@ -19,10 +19,22 @@
  * under a tempdir; the real-repo arm runs the gate against this
  * repository's own workflows (warning-only on landing, per the
  * console-marketplace#1200 owner-ruling shape).
+ *
+ * One PR-surface caveat (#7883, the folded finding on the telemetry
+ * tracker): this suite is the gate's only CI surface, and the Vitest
+ * workflow's path filter carries no `.github/workflows/**` entry - so
+ * a workflow-file-only PR (the exact guarded class) skips the suite
+ * and never runs the gate, even as a warning (merged #7707/#7684/
+ * #7708, each editing netlify-error-reporter.yml, ran zero vitest).
+ * The gate reaches such a PR only once the actionlint workflow (whose
+ * paths do cover `.github/workflows/**`) carries the gate step
+ * specced on the folded finding, or the vitest filter widens. The
+ * both-directions pin at the end of this file holds this docstring
+ * and the CHANGELOG entry to that truth.
  */
 import { describe, it, expect } from "vitest";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -152,5 +164,75 @@ describe("check_workflow_inline_drift (issue #7860)", () => {
     expect(res.stdout).not.toMatch(
       /drifted inline copy: startup-failure-patrol\.yml[^\n]*startup-failure-patrol\.yml/,
     );
+  });
+});
+
+// ── PR-surface drift pins (the folded #7883 finding, both directions) ────
+//
+// The gate's only CI surface is this suite, and the Vitest workflow's
+// path filter carries no `.github/workflows/**` entry - so the PR
+// class the gate judges (a workflow-file-only diff) never runs it.
+// While that is true, this suite's docstring and the CHANGELOG's
+// #7860 entry must carry the caveat; the moment either surface widens
+// (the actionlint step lands, or the vitest filter covers workflow
+// files), the caveat must come out in the same PR. The detection
+// reads what the workflows actually list and invoke, not step names
+// or prose (the wiring-state family's convention).
+
+const VITEST_WORKFLOW = join(REPO_ROOT, ".github", "workflows", "vitest.yml");
+const ACTIONLINT_WORKFLOW = join(REPO_ROOT, ".github", "workflows", "actionlint.yml");
+const CHANGELOG = join(REPO_ROOT, "CHANGELOG.md");
+const GATE_INVOCATION = "check_workflow_inline_drift.py";
+
+/** True when some workflow runs the gate on a workflow-file-only PR. */
+function gateReachesWorkflowOnlyPRs(): boolean {
+  // The actionlint workflow's paths cover .github/workflows/**, so an
+  // inline gate step there reaches the guarded class.
+  if (existsSync(ACTIONLINT_WORKFLOW)) {
+    if (readFileSync(ACTIONLINT_WORKFLOW, "utf8").includes(GATE_INVOCATION)) {
+      return true;
+    }
+  }
+  // The vitest workflow runs this suite; it reaches the class only if
+  // its path filter matches a workflow-file-only diff (the catch-all
+  // glob, not the workflow's own file).
+  if (existsSync(VITEST_WORKFLOW)) {
+    const wf = readFileSync(VITEST_WORKFLOW, "utf8");
+    const pathsMatch = wf.match(/pull_request:[\s\S]*?paths:\n((?:\s*-\s*[^\n]+\n)+)/);
+    if (pathsMatch) {
+      const entries = Array.from(pathsMatch[1].matchAll(/-\s*"?([^"\n]+)"?/g), (m) => m[1].trim());
+      if (entries.some((e) => e === ".github/workflows/**")) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+describe("PR-surface drift pins (folded #7883)", () => {
+  const covered = gateReachesWorkflowOnlyPRs();
+  const suiteDocstring = readFileSync(
+    join(REPO_ROOT, "src", "__tests__", "check-workflow-inline-drift.test.ts"),
+    "utf8",
+  );
+  const changelog = readFileSync(CHANGELOG, "utf8");
+
+  it("the suite docstring and the CHANGELOG entry carry the caveat exactly while the gate cannot reach a workflow-only PR", () => {
+    const caveat = /PR-surface caveat.*#7883/s;
+    if (covered) return; // flips when a surface widens
+    expect(
+      suiteDocstring,
+      "this suite is the gate's only CI surface and the Vitest workflow's path filter omits .github/workflows/**, so the docstring must carry the #7883 PR-surface caveat naming where the gate actually runs"
+    ).toMatch(caveat);
+    expect(
+      changelog,
+      "the CHANGELOG's #7860 entry describes the gate's landing; while a workflow-file-only PR cannot run it, the entry must carry the #7883 PR-surface caveat"
+    ).toMatch(/PR-surface caveat[\s\S]*?#7883/);
+  });
+
+  it("the caveat comes out once a surface covers workflow-only PRs", () => {
+    if (!covered) return; // pins only after a surface widens
+    expect(suiteDocstring).not.toMatch(/PR-surface caveat.*#7883/s);
+    expect(changelog).not.toMatch(/PR-surface caveat[\s\S]*?#7883/);
   });
 });
