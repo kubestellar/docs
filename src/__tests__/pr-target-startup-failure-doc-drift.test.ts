@@ -82,10 +82,13 @@ function read(p: string): string {
 /** Every workflow file that declares a pull_request_target trigger. */
 function listPullRequestTargetWorkflows(): string[] {
   return readdirSync(WORKFLOWS_DIR)
-    .filter((f) => f.endsWith(".yml") || f.endsWith(".yaml"))
-    .filter((f) => {
+    .filter(f => f.endsWith(".yml") || f.endsWith(".yaml"))
+    .filter(f => {
       const text = read(join(WORKFLOWS_DIR, f));
-      return /^on:.*pull_request_target/m.test(text) || /^\s+pull_request_target:/m.test(text);
+      return (
+        /^on:.*pull_request_target/m.test(text) ||
+        /^\s+pull_request_target:/m.test(text)
+      );
     })
     .sort();
 }
@@ -98,9 +101,15 @@ describe("pr-target-startup-failure runbook drift", () => {
 
   it("runbook's Applies-to covers every pull_request_target workflow file", () => {
     const covered = listPullRequestTargetWorkflows();
-    expect(covered.length, "the repository declares pull_request_target workflows").toBeGreaterThan(0);
+    expect(
+      covered.length,
+      "the repository declares pull_request_target workflows"
+    ).toBeGreaterThan(0);
     for (const wf of covered) {
-      expect(runbook, `${wf} triggers on pull_request_target and needs the runbook's Applies-to`).toContain(wf);
+      expect(
+        runbook,
+        `${wf} triggers on pull_request_target and needs the runbook's Applies-to`
+      ).toContain(wf);
     }
     // the five known workflows are the current set (a new one fails the
     // loop above; this pin keeps the count honest in the prose too)
@@ -131,8 +140,12 @@ describe("pr-target-startup-failure runbook drift", () => {
   it("keeps the signature and the do-not-edit triage rule", () => {
     expect(runbook).toMatch(/total_count: 0/);
     expect(runbook).toMatch(/returns 404/);
-    expect(runbook).toMatch(/green \(pull_request\)|`pull_request`-triggered workflows concluding\s*\n?\s*`success`/);
-    expect(runbook).toMatch(/Do not edit any workflow file in response to the burst/);
+    expect(runbook).toMatch(
+      /green \(pull_request\)|`pull_request`-triggered workflows concluding\s*\n?\s*`success`/
+    );
+    expect(runbook).toMatch(
+      /Do not edit any workflow file in response to the burst/
+    );
   });
 
   it("names the patrol script, its test suite and the issue that landed it", () => {
@@ -160,8 +173,63 @@ describe("pr-target-startup-failure runbook drift", () => {
     // runbook's text. Without the pin, a runbook-only record PR whose
     // body carries a closing keyword can shut the tracker the way the
     // original was shut.
-    expect(runbook).toMatch(/tracker ends only when the workflow\s*\nlands and its first run reports/);
-    expect(runbook).toMatch(/never on a merged PR that merely\s*\ntouches this runbook/);
+    expect(runbook).toMatch(
+      /tracker ends only when the workflow\s*\nlands and its first run reports/
+    );
+    expect(runbook).toMatch(
+      /never on a merged PR that merely\s*\ntouches this runbook/
+    );
+  });
+
+  it("the close audit's Closing-the-loop section names the observer, its contract and the by-hand command", () => {
+    // The audit is the only observer of the collateral-close class
+    // that shut #7846; if this section or its command silently
+    // disappeared, the by-hand path would be untaught and the
+    // workflow half unlandable (the console-kb doc-drift shape
+    // applied to this repository's own audit port, #7869).
+    expect(runbook).toMatch(/### Closing the loop: the close audit/);
+    expect(runbook).toContain("scripts/check-burst-tracker-closes.mjs");
+    expect(runbook).toContain("#7869");
+    expect(runbook).toContain(
+      "node scripts/check-burst-tracker-closes.mjs --audit kubestellar/docs"
+    );
+    // the per-close-event contract, stated
+    expect(runbook).toContain("one verdict per\nclose event");
+    // the search-based discovery and why, stated - with the wall's
+    // real mechanism: the 422 fires at the API's 10,000-item
+    // dataset-size threshold, not at a page mark, and below that
+    // threshold the oversize listing serves empty pages, so a
+    // listing walk stops short without ever seeing an error
+    expect(runbook).toContain("~79 pages");
+    expect(runbook).toContain("10,000-item threshold");
+    expect(runbook).toMatch(
+      /Pagination with the page parameter is\s+not supported for large datasets/
+    );
+    expect(runbook).toContain("return empty arrays, not errors");
+    expect(runbook).toContain("incomplete_results");
+    // the truncation refusals and the dead-query polarity, stated
+    expect(runbook).toContain("refused loudly rather than judged");
+    expect(runbook).toMatch(/a dead query\s+exits 1/);
+  });
+
+  it("the close-audit mode stays defined in the script the runbook cites", () => {
+    // The citation cannot rot: the script the runbook names must
+    // exist and carry the mode and the all-clear heading the
+    // classification keys on (the same existence pin the patrol's
+    // own doc-drift cases hold for its modes).
+    const script = read(
+      join(REPO_ROOT, "scripts", "check-burst-tracker-closes.mjs")
+    );
+    expect(script).toContain("--audit");
+    expect(script).toContain("--selftest");
+    const lib = read(
+      join(REPO_ROOT, "scripts", "lib", "burst-tracker-close-audit.mjs")
+    );
+    // The heading literal (not the assignment's formatting): the
+    // cross-mode pin holds whatever prettier does to the line breaks.
+    expect(lib).toContain(
+      "## Clean window: pull_request_target startup_failure burst"
+    );
   });
 
   it("workflow-half state pin: the caveat and the workflow agree", () => {
@@ -172,7 +240,9 @@ describe("pr-target-startup-failure runbook drift", () => {
       // section to the landed state in the same change.
       expect(runbook).toMatch(/not yet wired/i);
       expect(runbook).toMatch(/folded spec/i);
-      expect(runbook).not.toMatch(/startup-failure-patrol\.yml (runs|is scheduled)/i);
+      expect(runbook).not.toMatch(
+        /startup-failure-patrol\.yml (runs|is scheduled)/i
+      );
     } else {
       // Landed: the caveat must be gone and the Detection section must
       // describe the workflow's real wiring (cron, dedup title, modes).
@@ -180,7 +250,9 @@ describe("pr-target-startup-failure runbook drift", () => {
       expect(runbook).not.toMatch(/not yet wired/i);
       expect(wf).toMatch(/startup-failure-patrol\.mjs list-runs/);
       expect(wf).toMatch(/startup-failure-patrol\.mjs patrol-summary/);
-      expect(wf).toMatch(/Workflow failure: pull_request_target startup_failure burst/);
+      expect(wf).toMatch(
+        /Workflow failure: pull_request_target startup_failure burst/
+      );
       expect(runbook).toMatch(/startup-failure-patrol\.yml/);
     }
   });
@@ -196,7 +268,10 @@ describe("pr-target-startup-failure runbook drift", () => {
 
   it("the root README's Operational Readiness section carries the entry", () => {
     const section = rootReadme.match(/^## Operational Readiness$/m);
-    expect(section, "the root README keeps the Operational Readiness section").not.toBeNull();
+    expect(
+      section,
+      "the root README keeps the Operational Readiness section"
+    ).not.toBeNull();
     const body = rootReadme.slice(section!.index!);
     const next = body.slice(1).match(/^## /m);
     const sectionText = next ? body.slice(0, next.index! + 1) : body;

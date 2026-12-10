@@ -171,6 +171,66 @@ narrower `LOOKBACK_HOURS` or raise `MAX_PAGES` after triage — while the cap
 is left as-is, treat the burst as real and likely larger than the count
 says.
 
+### Closing the loop: the close audit
+
+The burst tracker's close condition — the burst clears **and** a patrol
+window reports a clean pass, with the patrol's clean-window all-clear
+comment as the evidence and the close itself a human act — is written
+policy, and the class that violates it has already fired in this
+repository: the patrol's own finding [#7846](https://github.com/kubestellar/docs/issues/7846)
+was closed one second after its half-done PR #7847 merged
+(2026-12-09T06:18:13Z), by the relay's closing-keyword rewrite of a body
+whose submitted line said "Refs" and no closing keyword. The written
+Refs-not-Closes rule cannot observe a close that arrives through a
+rewritten body, a Development-side connection, or the association sweep —
+the same vectors that shut the sibling repositories' trackers
+(console-kb #4095, kubestellar-mcp #1502, homebrew-tap #906,
+console-marketplace #1207). The close audit is that observer:
+`scripts/check-burst-tracker-closes.mjs` (issue
+[#7869](https://github.com/kubestellar/docs/issues/7869), the port of the
+console-kb reference implementation all five siblings carry) re-derives the
+contract from the tracker's own timeline — whatever closed it, a close with
+no clean-window all-clear on the timeline is a violation, one verdict per
+close event, so a collateral-closed-then-reopened tracker keeps its past
+violations instead of vanishing from a closed-only read.
+
+The by-hand form, between patrol runs:
+
+```bash
+node scripts/check-burst-tracker-closes.mjs --audit kubestellar/docs
+```
+
+Its contract, each half learned the hard way in a sibling repository: a
+close is compliant only when a comment on the tracker's timeline starts
+with the exact heading the `clean-window-body` mode renders (prose
+describing the close condition does not count); the verdict is per close
+_event_, so reopens do not erase the record; tracker discovery goes through
+the exact-title search in both states at once — this repository's closed
+issue listing is ~79 pages of 100 (7,919 issues and PRs), already past the
+10,000-item threshold where the GitHub REST API refuses page-based
+pagination on large datasets (a 422 "Pagination with the page parameter is
+not supported for large datasets"; below that threshold the oversize pages
+return empty arrays, not errors, so a listing walk here would silently stop
+short at its own page cap on reads that look exhausted), so the search
+(with its own completeness verification: `incomplete_results` false and a
+total under the API's 1000-result addressability ceiling) is the only read
+that can reach every tracker; a comment page that comes back exactly full,
+an events history still full at its cap, or a search whose meta cannot verify
+completeness is refused loudly rather than judged; and a dead query exits 1
+so a failed audit can never read as a clean one. Historical violations are
+reported and exit 0 — recorded facts, not gate regressions; the audit
+observes the collateral-close war, it does not block the patrol on it.
+
+The workflow half — an "Audit closed burst trackers" step in
+`.github/workflows/startup-failure-patrol.yml` after the patrol-summary
+step, guarded on the list step's success — is wired: the step runs the
+by-hand command above on every patrol run (burst and clean window alike),
+reusing the job's existing permissions, with the same exit polarity the
+CLI carries (historical violations recorded and exit 0, a failed query
+reds the job). The by-hand command still works from any checkout between
+patrol runs, exactly as the siblings' audits did before their wiring
+landed.
+
 ## Triage
 
 1. **Do not edit any workflow file in response to the burst.** The affected
