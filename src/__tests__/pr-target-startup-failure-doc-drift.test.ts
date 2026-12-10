@@ -58,6 +58,18 @@
  *      run reports, never on a merged PR that merely touches this
  *      runbook's text - the discipline that would have kept the
  *      original open.
+ *   9. The burst's recovery stays recorded with its boundary runs and
+ *      totals (the 2026-12-09T15:33:26Z first-success timestamp, the
+ *      boundary run ids, the 637 outage-window total, the
+ *      2026-12-01T23:07:23Z last-success-before), so the outage window
+ *      cannot be silently rewidened or renarrowed, and the Current
+ *      Status section cannot drift back to describing the burst as
+ *      ongoing.
+ *  10. The fold-carrier close of the successor tracker (#7856, closed
+ *      2026-12-09T19:14:27Z by the fold-and-sweep while the patrol had
+ *      zero runs) stays recorded with its timestamp, its vector, and
+ *      the audit issue (#7869) that observes the class, so the second
+ *      collateral close of the chain cannot be silently softened.
  *
  * All claims are about files on disk; pure filesystem reads, no
  * network and no GitHub API calls.
@@ -126,8 +138,25 @@ describe("pr-target-startup-failure runbook drift", () => {
     expect(runbook).toContain("2026-12-01T23:07:23Z");
     expect(runbook).toContain("46766683791");
     expect(runbook).toContain("2026-12-04T03:30:02Z");
-    expect(runbook).toContain("612 of 612");
+    // the 08:20 UTC Dec-9 check's 612-of-612 anchor is carried into the
+    // recovery record as the mid-incident measurement it was
+    expect(runbook).toContain("612-of-612");
     expect(runbook).toContain("48248784074");
+  });
+
+  it("records the 2026-12-09 recovery with its boundary runs and totals", () => {
+    // The outage window is a bounded fact: onset 2026-12-04T03:30:02Z,
+    // last startup_failure 14:57:30Z Dec 9 (run 48330232642, zero
+    // jobs), first successes 15:33:26Z Dec 9 (run 48337810085 with
+    // jobs). Without these pins a future edit could re-present the
+    // recovered burst as ongoing, or soften the totals.
+    expect(runbook).toContain("**Recovered");
+    expect(runbook).toContain("2026-12-09T15:33:26Z");
+    expect(runbook).toContain("48337810085");
+    expect(runbook).toContain("48330232642");
+    expect(runbook).toContain("14:57:30Z");
+    expect(runbook).toContain("637");
+    expect(runbook).not.toContain("**Ongoing incident");
   });
 
   it("records the two provably-dead remedies with the console-kb citation", () => {
@@ -232,6 +261,42 @@ describe("pr-target-startup-failure runbook drift", () => {
     );
   });
 
+  it("records the fold-carrier close of the successor tracker with its vector and the audit", () => {
+    // The successor tracker itself was closed 2026-12-09T19:14:27Z by
+    // the fold-and-sweep (telemetry's #7869 folded in at 19:06:01Z,
+    // carrier closed eight minutes later) while the patrol still had
+    // zero runs - the same collateral-close class in its fold-carrier
+    // shape. The record names the audit issue that observes the class,
+    // so the second close of the chain cannot be silently softened.
+    expect(runbook).toContain("2026-12-09T19:14:27Z");
+    expect(runbook).toContain("19:06:01Z");
+    expect(runbook).toContain("fold-and-sweep");
+    expect(runbook).toContain("#7857");
+    expect(runbook).toContain("15:47:39Z");
+    expect(runbook).toContain("#7869");
+    expect(runbook).toContain("zero runs");
+  });
+
+  it("the index and root README carry the recovered state, not the live-burst framing", () => {
+    // Both index surfaces described the burst as "live org-wide since
+    // 2026-12-04" with the 612/612 in-window count; after the
+    // 2026-12-09 recovery they must state the bounded window and both
+    // collateral closes, so a reader scanning either index sees the
+    // recovered state.
+    expect(index).toContain("2026-12-04 to 2026-12-09");
+    expect(index).toContain("637");
+    expect(index).toContain("2026-12-09T15:33:26Z");
+    expect(index).toContain("fold-and-sweep");
+    expect(index).not.toContain("live org-wide since 2026-12-04");
+    const section = rootReadme.match(/^## Operational Readiness$/m);
+    expect(section, "the root README keeps the Operational Readiness section").not.toBeNull();
+    const body = rootReadme.slice(section!.index!);
+    const next = body.slice(1).match(/^## /m);
+    const readmeSection = next ? body.slice(0, next.index! + 1) : body;
+    expect(readmeSection).toContain("2026-12-09T15:33:26Z");
+    expect(readmeSection).toContain("#7856");
+  });
+
   it("workflow-half state pin: the caveat and the workflow agree", () => {
     if (!patrolLanded) {
       // While the workflow is absent, the runbook must keep saying the
@@ -263,7 +328,6 @@ describe("pr-target-startup-failure runbook drift", () => {
     // the row must name the workflow half's tracker of record, not the
     // collateral-closed original, as where the folded spec lives now
     expect(index).toMatch(/folded spec on #7856/);
-    expect(index).toContain("612/612");
   });
 
   it("the root README's Operational Readiness section carries the entry", () => {

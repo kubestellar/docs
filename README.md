@@ -218,8 +218,11 @@ docs live under [`runbooks/`](./runbooks/):
   [#7846](https://github.com/kubestellar/docs/issues/7846)) and the
   daily workflow (`.github/workflows/startup-failure-patrol.yml`),
   landed from the folded spec carried on
-  [#7856](https://github.com/kubestellar/docs/issues/7856), the
-  tracker of record it closes on.
+  [#7856](https://github.com/kubestellar/docs/issues/7856); the burst
+  that ran 2026-12-04 to 2026-12-09 recovered at 2026-12-09T15:33:26Z,
+  and the runbook records both collateral closes of the finding chain
+  (#7846 by the relay's closing-keyword rewrite, #7856 by the
+  fold-and-sweep before the patrol's first run).
 - [`runbooks/contributor-profiles-failure-monitoring.md`](./runbooks/contributor-profiles-failure-monitoring.md) —
   detecting a silently-failed `Generate contributor profiles` step in
   `generate-leaderboard.yml` (masked by `continue-on-error: true`).
