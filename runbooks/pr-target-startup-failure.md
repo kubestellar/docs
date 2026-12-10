@@ -19,33 +19,45 @@ CI triage, not this class.
 
 ## Current Status
 
-**Ongoing incident (as of the 2026-12-09 08:20 UTC verification, 5+ days
-in).** The last `pull_request_target` success in this repository was the
-Labeler at 2026-12-01T23:07:23Z (run
+**Recovered (as of the 2026-12-09 ~21:50 UTC verification).** The burst
+that began 2026-12-04T03:30:02Z ended in this repository at
+**2026-12-09T15:33:26Z**, the timestamp of the first `pull_request_target`
+successes since the Labeler at 2026-12-01T23:07:23Z (run
 [46766683791](https://github.com/kubestellar/docs/actions/runs/46766683791),
-branch `fix/contributor-profiles-7654`). After a quiet window (no in-class
-runs at all from Dec 2 through Dec 4 03:30 UTC), the org-wide burst reached
-this repository at 2026-12-04T03:30:02Z and every in-class run since has
-concluded `startup_failure`: **612 of 612 runs, zero successes** (per-day:
-100 on Dec 4, 97 on Dec 5, 81 on Dec 6, 167 on Dec 7, 121 on Dec 8, and 46
-on Dec 9 through the 08:20 UTC check). Newest verified at that check: run
-[48248784074](https://github.com/kubestellar/docs/actions/runs/48248784074)
-(Copilot PR Automation, `guide/docs-pr-testing-7851`, 07:03:44Z) — zero
-jobs (`total_count: 0` from the jobs API), 404 logs. The 26-hour window at
-the same check held 135 in-class runs (PR Verifier 39, Labeler 31, Copilot
-PR Automation 30, AI Fix with Copilot 18, Greetings 17).
+branch `fix/contributor-profiles-7654`): PR Verifier run
+[48337810085](https://github.com/kubestellar/docs/actions/runs/48337810085)
+and its same-second siblings (Labeler 48337809962, Greetings 48337811098,
+Copilot PR Automation 48337811102) all concluded `success` with jobs
+(`total_count: 1` from the jobs API on 48337810085). The last in-class
+`startup_failure` before them was the Labeler run
+[48330232642](https://github.com/kubestellar/docs/actions/runs/48330232642)
+at 14:57:30Z — zero jobs (`total_count: 0` from the jobs API), the class's
+signature to the end. Every in-class run from onset to that boundary
+concluded `startup_failure`: **637 runs over the outage window, zero
+successes before the 15:33:26Z recovery batch** (per-day, event-filtered:
+100 on Dec 4 from the 03:30:02Z onset, 97 on Dec 5, 81 on Dec 6, 167 on
+Dec 7, 121 on Dec 8, and 71 on Dec 9 through 15:33:26Z; the 612-of-612
+anchor the 08:20 UTC check recorded — its newest verified run was
+[48248784074](https://github.com/kubestellar/docs/actions/runs/48248784074),
+Copilot PR Automation at 07:03:44Z, zero jobs — plus the 25 in-class runs
+between that check and recovery, 23 of them `startup_failure`). Zero
+`startup_failure` in-class runs exist after 14:57:30Z (verified over every
+run to the ~21:50 UTC check), and the five privileged-trigger conveniences
+(PR verifier check run, greeting, automatic label, Copilot automation) are
+back: 82 in-class runs after recovery, all with jobs.
 
-The same condition is live org-wide in every sibling repository (verified
-2026-12-09 08:20 UTC, in-class counts over the same 26-hour window: console
-1000+ page-capped, console-kb 134, console-marketplace 112, kubestellar-mcp
-82, homebrew-tap 64; newest in-class `startup_failure` per repo: console
-08:14:52Z, console-marketplace 07:49:44Z, homebrew-tap 07:42:26Z,
-kubestellar-mcp 07:38:05Z, console-kb 06:16:39Z), each repo's last
-`pull_request_target` success predating 2026-12-02. The root-cause
-investigation is owner-side and parked on
+The sibling repositories recovered ahead of this one (last in-class
+`startup_failure` per repo, all on Dec 8: console 23:56:32Z, console-kb
+23:53:58Z, kubestellar-mcp 23:49:58Z, homebrew-tap 21:36:21Z,
+console-marketplace 21:16:16Z; zero in-class `startup_failure` in any of
+them on Dec 9 UTC), so this repository held the class ~15 hours past the
+org's clear — the reason its patrol, landing 15:47Z Dec 9, has yet to see
+a live window. The root-cause investigation stays owner-side and parked on
 [kubestellar/console#25210](https://github.com/kubestellar/console/issues/25210)
-(org-level Actions settings are not readable by repository tokens; nothing in
-any repository's files changed in the onset window).
+(org-level Actions settings are not readable by repository tokens; nothing
+in any repository's files changed in the onset window; the recovery
+arrived through the same owner-side policy change the sibling close
+records describe, not through any repository edit).
 
 **The finding issue that landed the script half (the 2026-12-09 half-done
 close):** the original patrol finding
@@ -59,18 +71,33 @@ said "Refs" and no closing keyword, and the rewritten body carried the
 closing marker instead, the same collateral-close class the sibling
 repositories' burst trackers hit (console-kb #4095, kubestellar-mcp #1502,
 homebrew-tap #906, console-marketplace #1207). The workflow half had not
-landed at that close; it has now, from the folded spec carried on
+landed at that close; it landed from the folded spec carried on
 [#7856](https://github.com/kubestellar/docs/issues/7856) (the tracker of
-record for it). **That tracker ends only when the workflow
+record for it, PR [#7857](https://github.com/kubestellar/docs/pull/7857)
+merged 15:47:39Z). **That tracker ends only when the workflow
 lands and its first run reports** — never on a merged PR that merely
-touches this runbook's text; with this PR the first half of that condition
-is met, and the tracker waits on the patrol's first run reporting.
+touches this runbook's text. Both halves of that condition were met in
+substance by the end of Dec 9 (the workflow landed; the burst it was
+filed to watch recovered at 15:33:26Z), but the tracker itself was closed
+at 2026-12-09T19:14:27Z by the hive's fold-and-sweep — telemetry's
+close-audit finding
+([#7869](https://github.com/kubestellar/docs/issues/7869)) was folded into
+it at 19:06:01Z and the sweep closed the carrier eight minutes later —
+while the patrol still had zero runs (its first cron slot is 2026-12-10
+08:13 UTC), so the "first run reports" evidence the close condition names
+never existed at close time. This is the same collateral-close class, in
+its fold-carrier shape: the close read as work-consolidation on a tracker
+whose own Done-when line (the patrol's first run) was still pending. The
+audit on #7869 is the observer for exactly this class, and the by-hand
+check below re-derives it; the patrol's first run remains the reporting
+event that closes the question the tracker held open.
 
-While the class is live here, PR authors on this repository get no
+While the class was live here, PR authors on this repository got no
 PR-verifier check run, no greeting, no automatic label, and no Copilot
-automation — the five privileged-trigger conveniences are dark — while every
-`pull_request`-triggered gate (Vitest, markdownlint, link checks) runs and
-passes on the same heads.
+automation — the five privileged-trigger conveniences were dark — while every
+`pull_request`-triggered gate (Vitest, markdownlint, link checks) ran and
+passed on the same heads. Since the 15:33:26Z recovery both halves run on
+every PR again.
 
 ## Why This Class Is Dangerous
 
@@ -113,7 +140,7 @@ trigger-side infrastructure is not.
 
 ## Detection
 
-**Manual (the only detection until the patrol's workflow half lands):**
+**Manual (independent of the patrol; always available between runs):**
 
 ```bash
 # Every pull_request_target run of the last day, newest first
@@ -143,14 +170,22 @@ resolution comment a burst tracker waits on; `patrol-summary` emits the
 bounded `PATROL_SUMMARY` outcome record. The workflow that runs it daily is
 `.github/workflows/startup-failure-patrol.yml`, landed from the folded spec
 carried on [#7856](https://github.com/kubestellar/docs/issues/7856) (the
-workflow half's tracker of record): a daily cron slot at 08:13 UTC plus
+workflow half's tracker of record; that tracker was itself closed by the
+fold-and-sweep at 19:14:27Z Dec 9 before the patrol's first run — the
+Current Status record above): a daily cron slot at 08:13 UTC plus
 `workflow_dispatch`, `permissions: read-all` at the top with
 actions-read/issues-write/contents-read scoped to the patrol job, and
 orchestration delegated to the tested modes — dedup by title search against
 the stable title `Workflow failure: pull_request_target startup_failure
 burst`, comment on the open tracker or file a new one, and a clean-window
 step that posts the all-clear on a zero-run window. A failed query reds the
-job (list-runs exits 1) instead of reporting a false all-clear. To run the
+job (list-runs exits 1) instead of reporting a false all-clear. The
+workflow landed 15:47Z Dec 9, after that day's cron slot, so its first
+scheduled run is 2026-12-10 08:13 UTC; its 26-hour lookback will still see
+the pre-recovery `startup_failure` runs (everything before 14:57:30Z Dec
+9), so the first run is expected to FILE the burst tracker as a record of
+the recovered burst, not to report a clean window — the tracker it files
+then closes on the following day's clean-window comment. To run the
 patrol between events:
 
 ```bash
@@ -252,8 +287,10 @@ landed.
 
 This class has historically self-recovered (the 2026-11-09 and early
 2026-12-04 bursts in sibling repositories did; this one passed the 5-day
-mark on 2026-12-09, so "wait it out" is not a strategy — the Dec-4 30-hour
-precedent is not an upper bound). When runs start creating jobs again:
+mark on 2026-12-09 and recovered the same day at 15:33:26Z, through the
+owner-side policy change rather than any repository edit — the Current
+Status record above carries the boundary runs). For the next occurrence,
+when runs start creating jobs again:
 
 1. Verify the next `pull_request_target` run on a real PR concludes with
    jobs (any conclusion with `total_count > 0` means the class is over).
@@ -261,7 +298,10 @@ precedent is not an upper bound). When runs start creating jobs again:
    that merged with no label applied (the Labeler was dark), PRs that
    never got a PR-verifier check (the merge gates ran anyway, so none were
    blocked, but the record of what was verified is thinner), and any
-   issue-labeled `ai-fix` dispatch that never ran.
+   issue-labeled `ai-fix` dispatch that never ran. For the 2026-12-04 to
+   2026-12-09 window this audit is owed as a postmortem: 637 in-class runs
+   with the five conveniences dark, every one of them PRs that merged on
+   green `pull_request` gates alone.
 3. Record the clear time (first green `pull_request_target` run) in this
    runbook's Current Status, so the outage window is bounded in the record.
    If the patrol's workflow half has landed by then, its clean-window
@@ -302,12 +342,19 @@ by that tracker's workflows-capable lane).
 - The burst tracker (once the patrol files one) is labeled
   `workflow-failure,kind/bug,lifecycle/frozen` so `stale.yml` cannot
   auto-close it mid-burst; it closes on the patrol's clean-window comment,
-  never automatically.
+  never automatically. The 2026-12-09 record adds the fold-carrier vector
+  to that guard: a tracker can also be closed by an automated
+  fold-and-sweep (a finding folded into it for consolidation, then the
+  carrier closed), which no label discipline stops — the close audit
+  (issue [#7869](https://github.com/kubestellar/docs/issues/7869)) is the
+  post-hoc observer for that class; run it before treating any tracker
+  close as the close condition having been met.
 
 ## Recording the Incident
 
 Use the [Incident Postmortem issue
 template](https://github.com/kubestellar/docs/blob/main/.github/ISSUE_TEMPLATE/incident_postmortem.yaml)
-once the burst clears: onset and clear times, per-workflow run counts, the
-sibling correlation table, and which PRs merged with the privileged-trigger
-conveniences dark.
+for the 2026-12-04 to 2026-12-09 burst now that it has cleared: onset and
+clear times (2026-12-04T03:30:02Z to 2026-12-09T15:33:26Z), per-workflow
+run counts, the sibling correlation table, and which PRs merged with the
+privileged-trigger conveniences dark.
