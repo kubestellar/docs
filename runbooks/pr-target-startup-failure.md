@@ -414,7 +414,7 @@ lane); its shape mirrors the landed sibling canary steps (console-kb
     if [ "$COUNT" -gt 0 ]; then
       exit 0
     fi
-    TITLE="Workflow failure: pull_request_target startup_failure burst"
+    export TITLE="Workflow failure: pull_request_target startup_failure burst"
     EXISTING=$(node scripts/startup-failure-patrol.mjs select-tracker)
     BODY_FILE="$(mktemp)"
     node scripts/startup-failure-patrol.mjs patrol-liveness-body > "$BODY_FILE"
@@ -437,7 +437,16 @@ the count line only (the mode also prints a `status=` line; a plain
 break it). The dedup goes through the tested `select-tracker` mode
 (the #7860 extraction) rather than an inline search, and the alarm
 dedups onto the patrol's own burst-tracker title so a dead patrol and
-a detected burst share one open tracker instead of two. The drift
+a detected burst share one open tracker instead of two. The `export`
+on the TITLE line is load-bearing, not stylistic: `select-tracker`
+reads the title from its own environment (`requireEnv('TITLE')`,
+feeding the same `env.TITLE` binding the gh child's embedded jq
+filter uses), and a plain shell assignment never reaches the node
+child — under the step's `set -euo pipefail` the mode would exit 1
+with `missing required env var TITLE` before any issue is filed or
+commented, so the canary would red daily with a misleading env-var
+error while the liveness alarm itself never fires (moving TITLE into
+the step's `env:` mapping works equally well). The drift
 pins in `scripts/lib/startup-failure-patrol.test.mjs`
 (`patrol-liveness wiring drift pins`) hold this section to the wiring
 state in both directions: while no workflow invokes the mode, the

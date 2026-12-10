@@ -1271,9 +1271,38 @@ describe("patrol-liveness wiring drift pins", () => {
       // just log (the sibling canary steps all exit 1 on the detected
       // state)
       expect(text).toMatch(/exit 1/);
+      // the dedup leg must deliver TITLE to the select-tracker child's
+      // environment: the mode reads it via requireEnv('TITLE') from
+      // process.env, so a plain (unexported) shell assignment before the
+      // select-tracker invocation exits 1 with "missing required env var
+      // TITLE" under set -euo pipefail - before any issue is filed or
+      // commented, re-blinding the liveness alarm this step exists to
+      // fire. export (or the step's env: mapping) is load-bearing.
+      expect(text).toMatch(
+        /export TITLE="Workflow failure: pull_request_target startup_failure burst"/
+      );
       // and the runbook's caveat must be gone in the same PR that
       // lands the step
       expect(runbookText).not.toMatch(/not\s+yet\s+invoked\s+by\s+any\s+workflow/i);
     }
+  });
+
+  it("the runbook's step spec exports TITLE for the select-tracker child", () => {
+    // The spec block is the deliverable this PR hands the workflows
+    // lane; it must be runnable verbatim. select-tracker reads TITLE
+    // from its own environment (requireEnv, the same env.TITLE binding
+    // the gh child's embedded jq filter needs), and an unexported
+    // shell assignment never crosses the node child's boundary: the
+    // mode exits 1 before the alarm fires. This pin holds the export
+    // on the spec's TITLE line while it lives only in the runbook
+    // (it overlaps the landed-workflow pin above once a workflow
+    // carries the step).
+    expect(runbookText).toMatch(
+      /export TITLE="Workflow failure: pull_request_target startup_failure burst"/
+    );
+    // and no unexported sibling line survives anywhere in the runbook
+    expect(runbookText).not.toMatch(
+      /^    TITLE="Workflow failure: pull_request_target startup_failure burst"/m
+    );
   });
 });
