@@ -882,7 +882,16 @@ describe("CLI wiring", () => {
 
 // ── 7. Spawned CLI (end-to-end wiring) ────────────────────────────────────
 
-describe("spawned CLI", () => {
+// Every test here spawns a real node process through spawnSync, and the
+// cap-walking cases (the search cap, the comment-cap boundary, the
+// events cap) each pay several sequential child-process spawns plus a
+// stubbed gh per page. Under prow's slower runner (node 20, shared
+// CPU) that stack measured past vitest's 5s default on exactly the
+// events-cap case (job 2130812791051784192: TestTimeoutError at
+// 5000ms, the same tree green on the GitHub-hosted runner and in
+// local runs), so the block carries an explicit timeout well above
+// the slowest observed run rather than a per-test sprinkle.
+describe("spawned CLI", { timeout: 30_000 }, () => {
   it("exits 0 with the pass record on a clean repository (real process)", () => {
     const dir = mkdtempSync(join(tmpdir(), "audit-cli-clean-"));
     try {
