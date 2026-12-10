@@ -1,6 +1,6 @@
 {
   "login": "thisisobate",
-  "generated_at": "2026-12-09T22:17:33.794Z",
+  "generated_at": "2026-12-10T02:22:45.737Z",
   "total_issues_opened": 1,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/29557702?v=4",
@@ -46,7 +46,7 @@
       0,
       0
     ],
-    "current_streak_weeks": 1,
+    "current_streak_weeks": 0,
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-01T16:57:05.000Z",

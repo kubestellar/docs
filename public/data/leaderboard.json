@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T22:08:46.793Z",
-  "git_hash": "5681837",
+  "generated_at": "2026-12-10T02:14:32.108Z",
+  "git_hash": "291bb89",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-21",
@@ -34,18 +34,18 @@
       "weekly_activity": [
         136,
         95,
-        90,
+        91,
         49,
         65,
         122,
         61,
-        161,
-        190,
-        34,
-        21,
+        171,
+        206,
+        39,
+        25,
         18
       ],
-      "recent_activity_score": 316.69,
+      "recent_activity_score": 335.11,
       "rank": 1
     },
     {
@@ -370,13 +370,13 @@
         9,
         56,
         206,
-        251,
-        170,
-        39,
-        11,
+        260,
+        179,
+        42,
+        14,
         0
       ],
-      "recent_activity_score": 331.65,
+      "recent_activity_score": 344,
       "rank": 12
     },
     {
@@ -912,11 +912,11 @@
         7,
         0,
         0,
-        6,
+        7,
         0,
         0
       ],
-      "recent_activity_score": 17.48,
+      "recent_activity_score": 18.11,
       "rank": 30
     },
     {
@@ -3073,10 +3073,10 @@
         0,
         0,
         0,
-        4,
+        6,
         0
       ],
-      "recent_activity_score": 3.17,
+      "recent_activity_score": 4.76,
       "rank": 102
     },
     {
@@ -4481,12 +4481,12 @@
         0,
         0,
         0,
-        17,
+        19,
         0,
         0,
         0
       ],
-      "recent_activity_score": 8.5,
+      "recent_activity_score": 9.5,
       "rank": 149
     },
     {
@@ -5202,11 +5202,11 @@
         0,
         0,
         0,
-        8,
+        9,
         0,
         0
       ],
-      "recent_activity_score": 5.04,
+      "recent_activity_score": 5.67,
       "rank": 173
     },
     {
@@ -5261,12 +5261,12 @@
         0,
         0,
         0,
-        14,
+        15,
         0,
         0,
         0
       ],
-      "recent_activity_score": 7,
+      "recent_activity_score": 7.5,
       "rank": 175
     },
     {
@@ -5382,11 +5382,11 @@
         0,
         0,
         0,
-        14,
+        15,
         0,
         0
       ],
-      "recent_activity_score": 8.82,
+      "recent_activity_score": 9.45,
       "rank": 179
     },
     {
