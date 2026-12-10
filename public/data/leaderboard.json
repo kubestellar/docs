@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T18:10:29.770Z",
-  "git_hash": "dab12ca",
+  "generated_at": "2026-12-09T22:08:46.793Z",
+  "git_hash": "5681837",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-21",
@@ -20,12 +20,12 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6380750,
+      "total_points": 6380850,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
         "bug_issues": 748,
-        "feature_issues": 1572,
+        "feature_issues": 1573,
         "other_issues": 2194,
         "prs_opened": 9012,
         "prs_merged": 8174
@@ -43,9 +43,9 @@
         190,
         34,
         21,
-        17
+        18
       ],
-      "recent_activity_score": 315.69,
+      "recent_activity_score": 316.69,
       "rank": 1
     },
     {
@@ -2330,6 +2330,36 @@
       "rank": 77
     },
     {
+      "login": "itsjobangrewal",
+      "avatar_url": "https://avatars.githubusercontent.com/u/78139917?v=4",
+      "total_points": 1400,
+      "level": "Explorer",
+      "level_rank": 2,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 2,
+        "prs_merged": 2
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "recent_activity_score": 2,
+      "rank": 78
+    },
+    {
       "login": "jeevan6996",
       "avatar_url": "https://avatars.githubusercontent.com/u/35501212?v=4",
       "total_points": 1400,
@@ -2357,7 +2387,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 78
+      "rank": 79
     },
     {
       "login": "JHON12091986",
@@ -2387,7 +2417,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 79
+      "rank": 80
     },
     {
       "login": "kavix",
@@ -2417,7 +2447,7 @@
         0
       ],
       "recent_activity_score": 0.2,
-      "rank": 80
+      "rank": 81
     },
     {
       "login": "mjb-it",
@@ -2447,7 +2477,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 81
+      "rank": 82
     },
     {
       "login": "onkar717",
@@ -2477,7 +2507,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 82
+      "rank": 83
     },
     {
       "login": "Solarthis",
@@ -2507,7 +2537,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 83
+      "rank": 84
     },
     {
       "login": "suhaani-agarwal",
@@ -2537,7 +2567,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 84
+      "rank": 85
     },
     {
       "login": "zyzzmohit",
@@ -2567,7 +2597,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 85
+      "rank": 86
     },
     {
       "login": "jakharmonika364",
@@ -2597,7 +2627,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 86
+      "rank": 87
     },
     {
       "login": "lb1192176991-lab",
@@ -2627,7 +2657,7 @@
         2
       ],
       "recent_activity_score": 5.08,
-      "rank": 87
+      "rank": 88
     },
     {
       "login": "5tjrtddt4k-cloud",
@@ -2657,7 +2687,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 88
+      "rank": 89
     },
     {
       "login": "antedotee",
@@ -2687,36 +2717,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 89
-    },
-    {
-      "login": "itsjobangrewal",
-      "avatar_url": "https://avatars.githubusercontent.com/u/78139917?v=4",
-      "total_points": 900,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 2,
-        "prs_merged": 1
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2
-      ],
-      "recent_activity_score": 2,
       "rank": 90
     },
     {

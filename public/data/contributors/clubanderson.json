@@ -1,20 +1,20 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-09T18:18:34.455Z",
-  "total_issues_opened": 4526,
+  "generated_at": "2026-12-09T22:16:25.823Z",
+  "total_issues_opened": 4527,
   "total_prs_opened": 9047,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6380750,
+  "total_points": 6380850,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 42.3,
+    "avg_per_week": 42.4,
     "avg_per_day": 28.15,
     "by_day_of_week": [
       1441,
       1963,
-      2558,
+      2559,
       2595,
       2228,
       1563,
@@ -40,7 +40,7 @@
       469,
       532,
       668,
-      963,
+      964,
       801,
       442,
       415,
@@ -50,16 +50,16 @@
     "longest_streak_weeks": 49,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-09T17:44:11.000Z"
+    "last_issue_at": "2026-12-09T19:22:03.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 206,
       "recent_issue": {
-        "title": "[Auto-QA] Large components missing lazy loading",
-        "url": "https://github.com/kubestellar/console/issues/25590",
-        "created_at": "2026-12-09T07:29:05Z"
+        "title": "[Auto-QA] Keyboard navigation gaps",
+        "url": "https://github.com/kubestellar/console/issues/25614",
+        "created_at": "2026-12-09T19:22:03Z"
       },
       "repos": [
         "console",
@@ -411,14 +411,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 34
+      "issue_count": 35
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 604,
-      "feature_issues": 1553,
+      "feature_issues": 1554,
       "other_issues": 1718,
       "prs_opened": 6169,
       "prs_merged": 5728
