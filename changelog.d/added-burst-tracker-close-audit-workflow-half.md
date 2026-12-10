@@ -1,0 +1,1 @@
+- Wired the burst-tracker close audit into the startup-failure patrol workflow: an "Audit closed burst trackers" step runs `scripts/check-burst-tracker-closes.mjs --audit` on every patrol run (burst and clean window alike), guarded on the list step's success, so the tracker's close contract has an automated observer between by-hand runs.

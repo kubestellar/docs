@@ -169,3 +169,25 @@ jobs:
         # otherwise leave nothing greppable behind). query_error exits 1
         # so an if: always() step still reds the job.
         run: node scripts/startup-failure-patrol.mjs patrol-summary
+
+      - name: Audit closed burst trackers
+        # The post-hoc observer of the tracker's close contract (the
+        # workflow half of issue #7869, wired the way the kubestellar-mcp
+        # patrol wires its audit step and the console-kb spec 9 before
+        # it): a closed burst-tracking issue is compliant only when its
+        # timeline carries the clean-window all-clear, judged per close
+        # event so a collateral-closed-then-reopened tracker keeps its
+        # past violations. The close it audits may have landed hours
+        # before, between runs, so the step observes on every run (burst
+        # and clean window alike), guarded on the list step's success so
+        # a dead patrol query does not also kill the audit's read.
+        # Historical violations are reported and exit 0 (recorded facts,
+        # not gate regressions); only a failed query reds the job (a
+        # dead query must never read as a clean audit). The job's
+        # existing permissions already cover the audit's read-only
+        # `gh api` issue reads.
+        if: always() && steps.list.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: node scripts/check-burst-tracker-closes.mjs --audit "$REPOSITORY"

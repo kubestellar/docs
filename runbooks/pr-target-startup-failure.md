@@ -223,10 +223,12 @@ observes the collateral-close war, it does not block the patrol on it.
 
 The workflow half — an "Audit closed burst trackers" step in
 `.github/workflows/startup-failure-patrol.yml` after the patrol-summary
-step, guarded on the list step's success — is specified for a
-workflows-capable lane; this lane's token cannot push workflow files. The
-script half is self-sufficient without it: the by-hand command above works
-from any checkout, exactly as the siblings' audits did before their wiring
+step, guarded on the list step's success — is wired: the step runs the
+by-hand command above on every patrol run (burst and clean window alike),
+reusing the job's existing permissions, with the same exit polarity the
+CLI carries (historical violations recorded and exit 0, a failed query
+reds the job). The by-hand command still works from any checkout between
+patrol runs, exactly as the siblings' audits did before their wiring
 landed.
 
 ## Triage
