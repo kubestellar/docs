@@ -54,9 +54,10 @@ the next successful daily run, and never if the sync is failing or
 disabled.
 
 The worst case, measured 2026-12-06 before the fix: `docs/console/0.4.0`,
-the branch the
-version config on `main` serves as `v0.4.0 (Latest)` (`isDefault: true`),
-was cut at commit `0669ee5` (2026-12-05 03:00 UTC), three and a half hours
+the branch the version config on `main` served at incident time as
+`v0.4.0 (Latest)` (`isDefault: true`) - 0.4.0 is now a non-default entry,
+since v0.4.1 shipped and took over as `latest` - was cut at commit
+`0669ee5` (2026-12-05 03:00 UTC), three and a half hours
 **before** the v0.4.0 release-announcement content merged to `main`
 ([#7725](https://github.com/kubestellar/docs/pull/7725), 06:34 UTC). The
 branch therefore stands 29 commits behind `main` and its Netlify deploy
@@ -70,9 +71,11 @@ generic `[context.branch-deploy]` in `netlify.toml`) shows:
   `docs/content/console/architecture.md` and `installation.md`.
 
 The same freeze affected older branches (the `docs/console/0.3.43` tip was
-dated 2026-11-09 and 2,399 commits behind `main`), but 0.4.0 is the one
-that mattered: the version selector marks it "Latest", so a reader picking
-it gets docs that contradict the release they just read about. Every daily
+dated 2026-11-09 and 2,399 commits behind `main`), but 0.4.0 was the one
+that mattered: the version selector marked it "Latest" at the time, so a
+reader picking it got docs that contradicted the release they just read
+about. (0.4.1 has since taken over as `latest`, with 0.4.0 kept as a
+non-default entry.) Every daily
 run of the sync workflow concluded `success` throughout - the freeze
 produced **no red check and no issue**, which is why the section below
 ("Detecting a frozen version branch") still exists: the daily fast-forward
