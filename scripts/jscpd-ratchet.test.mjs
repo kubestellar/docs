@@ -30,6 +30,17 @@ import os from "node:os";
 import path from "node:path";
 
 const RUNNER = fileURLToPath(new URL("./jscpd-ratchet.mjs", import.meta.url));
+// The runner is fully top-level side-effecting (baseline read, mkdtemp,
+// jscpd spawn), so it cannot be imported for its constants; the pin is
+// read from the source text instead, which is exactly what the spawn
+// template interpolates.
+const RUNNER_SOURCE = readFileSync(
+  fileURLToPath(new URL("./jscpd-ratchet.mjs", import.meta.url)),
+  "utf8"
+);
+const JSCPD_VERSION = RUNNER_SOURCE.match(
+  /export const JSCPD_VERSION = "(\d+\.\d+\.\d+)";/
+)?.[1];
 
 /** jscpd JSON-report shape the runner reads (report.statistics.total.clones). */
 function makeReport(clones) {
@@ -173,5 +184,51 @@ describe("scripts/jscpd-ratchet.mjs runner", () => {
     // The stdout JSON line is still emitted (log-based observability
     // works without CI).
     expect(result.stdout).toContain("JSCPD_RATCHET_SUMMARY ");
+  });
+
+  it("fetches jscpd at an exact pinned version, never a mutable package name", () => {
+    // kubestellar/console#25319 ruling (the docs instance): the runner's
+    // npx fetch must name an exact version, because `--yes jscpd`
+    // resolves registry `latest` at run time inside the PR
+    // duplication-check gate and jscpd is absent from package-lock.json.
+    // This test fails if the version suffix is dropped or the constant
+    // stops matching an exact x.y.z. The stub records the argv it was
+    // handed, so the assertion pins the real spawn spec.
+    expect(JSCPD_VERSION, "JSCPD_VERSION must be an exact x.y.z pin").toMatch(
+      /^\d+\.\d+\.\d+$/
+    );
+    const stub = path.join(binDir, "npx");
+    writeFileSync(stub, [
+      "#!/usr/bin/env node",
+      "const fs = require('node:fs');",
+      "const path = require('node:path');",
+      "fs.appendFileSync(process.env.PIN_TEST_ARGV, JSON.stringify(process.argv.slice(2)) + '\\n');",
+      "const outDir = process.argv[process.argv.length - 1];",
+      `fs.writeFileSync(path.join(outDir, 'jscpd-report.json'),`,
+      `  JSON.stringify({ statistics: { total: { clones: 14 } } }));`,
+    ].join("\n"));
+    chmodSync(stub, 0o755);
+    const argvLog = path.join(tmp, "npx-argv.log");
+    writeFileSync(argvLog, "");
+
+    const result = spawnSync(process.execPath, [RUNNER], {
+      cwd: tmp,
+      env: {
+        ...process.env,
+        PATH: `${binDir}${path.delimiter}${process.env.PATH}`,
+        GITHUB_STEP_SUMMARY: "",
+        PIN_TEST_ARGV: argvLog,
+      },
+      encoding: "utf8",
+    });
+
+    expect(result.status).toBe(0);
+    const callsMade = readFileSync(argvLog, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map(l => JSON.parse(l));
+    expect(callsMade.length).toBe(1);
+    expect(callsMade[0][1]).toBe(`jscpd@${JSCPD_VERSION}`);
+    expect(callsMade[0][1]).toMatch(/^jscpd@\d+\.\d+\.\d+$/);
   });
 });
