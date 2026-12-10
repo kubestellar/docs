@@ -179,6 +179,67 @@ if (setLatest) {
   } else {
     console.warn(`  Warning: Could not find currentVersion for ${project}`);
   }
+
+  // Keep the doc-drift test's latest-pair pin travelling with the repoint
+  // (docs#7880). src/__tests__/version-branch-freeze-doc-drift.test.ts
+  // pins the version config's `latest` entry to a literal label/branch
+  // pair so the runbook's frozen-branch example cannot drift from the
+  // config (docs#7730). A --set-latest run repoints the config, so without
+  // this arm the very next sync PR is permanently red on "Run unit tests"
+  // until a human bumps the pin by hand — the shape that fired live on the
+  // 0.4.1 sync (#7877) and that #7776 had already proved for this script's
+  // shared.json arm. Warn-and-continue on every miss (never fail the
+  // sync): the drift test stays the gate; this arm only keeps the pin's
+  // literal in step with the repoint it just made.
+  const driftTestPath = path.join(
+    __dirname,
+    '../src/__tests__/version-branch-freeze-doc-drift.test.ts'
+  );
+  if (!fs.existsSync(driftTestPath)) {
+    console.warn(`  Warning: ${driftTestPath} not found, skipping drift-test pin update`);
+  } else if (!previousLatestVersion) {
+    // First release (previous latest pointed at main) or unreadable
+    // previous latest: nothing to rewrite the pin from.
+    console.log('  No previous latest to re-pin the drift test against');
+  } else {
+    let driftTestContent = fs.readFileSync(driftTestPath, 'utf8');
+    const driftTestOriginal = driftTestContent;
+    // Inside the pin's regex literal the pair is written regex-escaped
+    // (v0\.4\.0, docs\/console\/0\.4\.0); the runbook assertions in the
+    // same test case use the plain pair and pin deliberately historical
+    // facts, so only the escaped forms move. Matching against the
+    // PREVIOUS latest pair (captured above) makes a re-run against an
+    // already-repointed tree a no-op. Plain split/join, not regex: the
+    // forms themselves contain regex metacharacters.
+    const escapeRegexLiteralForm = (s) => s.split('.').join('\\.').split('/').join('\\/');
+    const oldLabelForm = `v${escapeRegexLiteralForm(previousLatestVersion)} \\(Latest\\)`;
+    const newLabelForm = `v${escapeRegexLiteralForm(version)} \\(Latest\\)`;
+    const oldBranchForm = `"${escapeRegexLiteralForm(previousLatestBranch || '')}"`;
+    const newBranchForm = `"${escapeRegexLiteralForm(branch)}"`;
+
+    if (driftTestContent.includes(oldLabelForm)) {
+      driftTestContent = driftTestContent.split(oldLabelForm).join(newLabelForm);
+      console.log(`  Updated drift test's latest-pair pin label to v${version}`);
+    } else {
+      console.warn(
+        `  Warning: Could not find the drift test's latest-pair pin label for v${previousLatestVersion} (skipping)`
+      );
+    }
+    if (driftTestContent.includes(oldBranchForm)) {
+      driftTestContent = driftTestContent.split(oldBranchForm).join(newBranchForm);
+      console.log(`  Updated drift test's latest-pair pin branch to ${branch}`);
+    } else {
+      console.warn(
+        `  Warning: Could not find the drift test's latest-pair pin branch for ${previousLatestBranch} (skipping)`
+      );
+    }
+    if (driftTestContent !== driftTestOriginal) {
+      fs.writeFileSync(driftTestPath, driftTestContent);
+      console.log(`  ✅ Updated ${driftTestPath}`);
+    } else {
+      console.log(`  No changes needed for ${driftTestPath}`);
+    }
+  }
 }
 
 // Add version entry for previous latest (when setting new latest) or for non-latest versions

@@ -133,6 +133,15 @@ jobs:
             --set-latest
 
           git add src/config/versions/ public/config/shared.json
+          # The --set-latest run above also rewrites the drift test's
+          # latest-pair pin (docs#7880) so this PR stays green on
+          # "Run unit tests". Stage it only when the rewrite made a
+          # change, so a no-op run stays byte-for-byte clean (docs#7776).
+          if git diff --quiet -- src/__tests__/version-branch-freeze-doc-drift.test.ts; then
+            echo "drift test pin unchanged"
+          else
+            git add src/__tests__/version-branch-freeze-doc-drift.test.ts
+          fi
           if git diff --cached --quiet; then
             echo "updated=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -148,7 +157,7 @@ jobs:
         run: |
           PR_TITLE="📖 Sync console docs versions"
           PR_BODY=$(cat <<'EOF'
-          Fixes #1833
+          Refs #1833 (closed 2026-05-07; this sync is routine automation and closes no issue)
 
           ## Summary
           - sync released console versions into the docs version config
