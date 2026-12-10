@@ -22,16 +22,17 @@
  *      framing must flip back in the SAME change.
  *   2. The runbook and the README index row both point at the live
  *      tracker #7730 for the freeze and cite the fix PR #7734, and the
- *      measured facts they carry (0.4.0 is the isDefault "Latest" branch,
- *      the v0.3.18 banner, the fast-forward fix) stay attached to
- *      those citations. If the tracker is collateral-closed the way #7377
- *      and #7699 were, both surfaces move together.
- *   3. The version config on main really does point `latest` at
- *      `docs/console/0.4.0` with `isDefault: true` - the fact that makes
- *      the freeze a user-impact defect rather than a curiosity. If the
- *      config repoints (new release shipped, `--set-latest` ran), the
- *      runbook's 0.4.0 example is stale: update the example to the new
- *      frozen pair in the same change.
+ *      measured facts they carry (0.4.0 was the isDefault "Latest" branch
+ *      at incident time, the v0.3.18 banner, the fast-forward fix) stay
+ *      attached to those citations. If the tracker is collateral-closed
+ *      the way #7377 and #7699 were, both surfaces move together.
+ *   3. The version config on main now points `latest` at
+ *      `docs/console/0.4.1` with `isDefault: true` (v0.4.1 shipped and took
+ *      over from 0.4.0, which is now a non-default entry) - the pair that
+ *      replaced the frozen example. If the config repoints again (new
+ *      release shipped, `--set-latest` ran), the runbook's historical 0.4.0
+ *      example stays historical but this default pair must be updated in
+ *      the same change.
  *
  * All claims are about files on disk; pure filesystem reads, no network
  * and no GitHub API calls. Mirrors the doc-drift test pattern used by
@@ -128,14 +129,14 @@ describe("version-branch-freeze runbook drift", () => {
     expect(index).toContain("frozen behind `main`");
   });
 
-  it("runbook's 0.4.0 example matches the version config's default branch", () => {
-    // Claim 3: the config on main really serves docs/console/0.4.0 as
-    // latest/isDefault - the fact that turns the freeze into user impact.
-    // If the config repoints at a newer release, the runbook's example
-    // branch/banner pair is stale: update it in the same change.
+  it("runbook's historical 0.4.0 example and the config's current default agree", () => {
+    // Claim 3: the config on main now serves docs/console/0.4.1 as
+    // latest/isDefault; 0.4.0 is the historical frozen branch the runbook
+    // records. If the config repoints at another release, update this
+    // default pair in the same change (the runbook's 0.4.0 history stays).
     expect(consoleVersions).toContain("latest: {");
     expect(consoleVersions).toMatch(
-      /label:\s*"v0\.4\.0 \(Latest\)"[\s\S]*?branch:\s*"docs\/console\/0\.4\.0"[\s\S]*?isDefault:\s*true/
+      /label:\s*"v0\.4\.1 \(Latest\)"[\s\S]*?branch:\s*"docs\/console\/0\.4\.1"[\s\S]*?isDefault:\s*true/
     );
     expect(runbook).toContain("`docs/console/0.4.0`");
     expect(runbook).toContain("v0.3.18");
