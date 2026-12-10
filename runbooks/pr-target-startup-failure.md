@@ -266,6 +266,99 @@ reds the job). The by-hand command still works from any checkout between
 patrol runs, exactly as the siblings' audits did before their wiring
 landed.
 
+### The patrol's own liveness
+
+Every detector above — the patrol's modes, the close audit the patrol
+workflow itself runs — executes only when the patrol runs, so none of
+them can observe the patrol's **absence**. A patrol that stops
+triggering entirely (GitHub's 60-day scheduled-workflow inactivity
+auto-disable, a `schedule:` block dropped in a refactor, a manual
+disable in the Actions UI, a renamed workflow file leaving the pinned
+`startup-failure-patrol.yml` path dead) produces zero runs, zero
+`workflow_run` events, and zero signal anywhere, while re-opening the
+exact blindness this runbook exists to close: the burst class would
+run unwatched for as long as the patrol stays dark, and nothing green
+would turn red (issue
+[#7883](https://github.com/kubestellar/docs/issues/7883); all five
+sibling repositories cover this leg — console and console-marketplace
+via the liveness row in their scheduled-workflow watch tables,
+console-kb #4136 and kubestellar-mcp #1536 via a canary step, and
+homebrew-tap's script half PR #872 with its step parked on tap #837).
+
+The tested script half is landed: the `patrol-liveness-count` mode of
+`scripts/startup-failure-patrol.mjs` counts the patrol workflow's OWN
+runs over a server-side 24h window (`created=<since>..*&per_page=1`
+against the patrol's own runs endpoint, reading the Actions API's
+server-computed `total_count`, so a fetched-page cap can never
+undercount it), prints one `run_count=<N>` line plus the status
+vocabulary line (`pass` / `stale` / `query_error`), exits 0 on a
+well-formed zero (the detected state — the alarm branch belongs to the
+canary caller, not the mode), and exits 1 on a failed or unparsable
+query so a dead query can never read as a clean or a stale window. The
+watched file is pinned as a lib constant
+(`PATROL_WORKFLOW_FILE` in `scripts/lib/startup-failure-patrol.mjs`),
+so a renamed patrol file fails the query loudly rather than silently
+counting some other workflow's runs. The by-hand form, between canary
+runs:
+
+```bash
+REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs patrol-liveness-count
+```
+
+The `patrol-liveness-body` mode renders the alarm text for that state
+(the unwatched-class statement, the failure modes a schedule-triggered
+workflow dies of, and this runbook's link). The workflow half — a
+`Check startup-failure patrol ran in last 24h` step in a
+canary-shaped workflow — **is not yet invoked by any workflow**: no
+`.github/workflows/` file calls `patrol-liveness-count` yet, so a
+patrol that never runs still files no alarm until the step lands. The
+step needs `.github/workflows/` write access (a workflows-capable
+lane); its shape mirrors the landed sibling canary steps (console-kb
+`.github/workflows/alert-canary.yml`, kubestellar-mcp
+`.github/workflows/alert-canary.yml`):
+
+```yaml
+- name: Check startup-failure patrol ran in last 24h
+  env:
+    GH_TOKEN: ${{ github.token }}
+    REPOSITORY: ${{ github.repository }}
+  run: |
+    set -euo pipefail
+    COUNT=$(node scripts/startup-failure-patrol.mjs patrol-liveness-count | sed -n 's/^run_count=//p')
+    echo "Startup-failure patrol runs in the last 24h: $COUNT"
+    if [ "$COUNT" -gt 0 ]; then
+      exit 0
+    fi
+    TITLE="Workflow failure: pull_request_target startup_failure burst"
+    EXISTING=$(node scripts/startup-failure-patrol.mjs select-tracker)
+    BODY_FILE="$(mktemp)"
+    node scripts/startup-failure-patrol.mjs patrol-liveness-body > "$BODY_FILE"
+    if [ -n "$EXISTING" ]; then
+      gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE"
+    else
+      gh label create "workflow-failure" --repo "$REPOSITORY" \
+        --description "Automated: a workflow-failure class the alert gates cannot see" \
+        --color "d93f0b" 2>/dev/null || true
+      gh issue create --repo "$REPOSITORY" --title "$TITLE" \
+        --label "workflow-failure,kind/bug,lifecycle/frozen" --body-file "$BODY_FILE"
+    fi
+    rm -f "$BODY_FILE"
+    exit 1
+```
+
+Note for the applying lane: the `sed -n 's/^run_count=//p'` pipe reads
+the count line only (the mode also prints a `status=` line; a plain
+`$(...)` capture would carry both lines into the `-gt 0` guard and
+break it). The dedup goes through the tested `select-tracker` mode
+(the #7860 extraction) rather than an inline search, and the alarm
+dedups onto the patrol's own burst-tracker title so a dead patrol and
+a detected burst share one open tracker instead of two. The drift
+pins in `scripts/lib/startup-failure-patrol.test.mjs`
+(`patrol-liveness wiring drift pins`) hold this section to the wiring
+state in both directions: while no workflow invokes the mode, the
+not-yet-wired caveat above must stay; the PR that lands the step must
+remove it in the same change.
+
 ## Triage
 
 1. **Do not edit any workflow file in response to the burst.** The affected
