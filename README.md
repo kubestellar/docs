@@ -222,7 +222,10 @@ docs live under [`runbooks/`](./runbooks/):
   that ran 2026-12-04 to 2026-12-09 recovered at 2026-12-09T15:33:26Z,
   and the runbook records both collateral closes of the finding chain
   (#7846 by the relay's closing-keyword rewrite, #7856 by the
-  fold-and-sweep before the patrol's first run).
+  fold-and-sweep before the patrol's first run), plus the patrol's
+  2026-12-10 first run (which filed the burst tracker as predicted)
+  and the owner's same-day close of that tracker on a detector-replay
+  ruling, ahead of any clean window.
 - [`runbooks/contributor-profiles-failure-monitoring.md`](./runbooks/contributor-profiles-failure-monitoring.md) —
   detecting a silently-failed `Generate contributor profiles` step in
   `generate-leaderboard.yml` (masked by `continue-on-error: true`).
