@@ -185,7 +185,10 @@ scheduled run is 2026-12-10 08:13 UTC; its 26-hour lookback will still see
 the pre-recovery `startup_failure` runs (everything before 14:57:30Z Dec
 9), so the first run is expected to FILE the burst tracker as a record of
 the recovered burst, not to report a clean window — the tracker it files
-then closes on the following day's clean-window comment. To run the
+then closes on the following day's clean-window comment. (Both halves of
+that prediction have since been settled by events: the filing arrived as
+predicted, and the owner shut the tracker ahead of any clean window — the
+subsection immediately below is the record.) To run the
 patrol between events:
 
 ```bash
@@ -205,6 +208,74 @@ naming both numbers (homebrew-tap #905's contract), so re-run with a
 narrower `LOOKBACK_HOURS` or raise `MAX_PAGES` after triage — while the cap
 is left as-is, treat the burst as real and likely larger than the count
 says.
+
+### The first run's filing and the owner's replay close (2026-12-10)
+
+The first scheduled slot ran as the paragraph above predicted, and then
+the owner disposed of the tracker ahead of any clean window — both
+halves are settled fact now, recorded here so the prediction above
+cannot be mistaken for an open expectation:
+
+- **The filing (08:26Z).** Run
+  [48504599102](https://github.com/kubestellar/docs/actions/runs/48504599102)
+  created 2026-12-10T08:26:18Z (the 08:13 cron slot plus the queue
+  delay every sibling patrol shows), `PATROL_SUMMARY
+{"status":"burst","run_count":"26","action":"issue"}`: 26 in-class
+  `startup_failure` runs across three branches
+  (`ops/7856-patrol-workflow-half-record` with 21, from 08:28Z through
+  14:57:30Z Dec 9; `outreach/gh-aw-runbook-option-b-record` with 3;
+  `guide/docs-pr-testing-7851` with 3) — every one pre-recovery, the
+  last being the Labeler run 48330232642 at 14:57:30Z, the recorded
+  boundary. The dedup step found no open same-titled tracker (the
+  workflow half's own tracker of record had been fold-carrier-closed
+  the evening before), so the "Open new burst issue" step fired: the
+  tracker was created 08:26:31Z with the stable title, labeled
+  `workflow-failure,kind/bug,lifecycle/frozen`. The run's own audit
+  step printed `trackers:0, closes:0, violations:0` — it checked out
+  main at ea683ff6 (08:26Z), which predates the tracker it had just
+  filed, so the zero is a checkout race, not a miss.
+- **The owner's close (14:34:58Z).** The tracker's only close arrived
+  ~6 hours after the filing and ~18 hours before the earliest possible
+  clean-window comment (the 2026-12-11 08:13 UTC slot): the owner shut
+  it at 2026-12-10T14:34:58Z, `state_reason: not_planned`, with a
+  14:34:57Z evidence comment ruling the filing **detector replay** —
+  the event gate is already open (each of the six repos carries a
+  repository policy allowing `pull_request_target` for exactly its
+  five convenience workflows; docs is policy 28095), current runs in
+  the repo are healthy, and the detector's 26-hour lookback still held
+  pre-policy runs, so the patrol re-files the already-resolved root
+  cause once per day it keeps seeing them. The same comment tracks the
+  detector gap separately owner-side ("ignore runs older than the
+  policy's activation, dedupe against an existing open burst issue per
+  repo"); no repository-side issue should re-file that gap.
+- **What the close means for the close audit below.** The by-hand
+  audit (and the patrol's own audit step, from any checkout that can
+  see the closed tracker) reports this tracker as `VIOLATION - closed
+2026-12-10T14:34:58Z with no clean-window all-clear comment on its
+timeline` (summary `trackers:1, closes:1, violations:1`). That line
+  is technically exact and materially expected: an owner's
+  evidence-backed close of a replay-filed tracker is a deliberate
+  non-standard close, the same ruling class the homebrew-tap runbook's
+  fifth-day record established for its owner-shut trackers. The audit
+  reports it because the audit's job is to observe every
+  non-all-clear close, not to adjudicate it; the disposition lives in
+  the close comment and in this record, not in the audit's verdict
+  vocabulary. Treat the VIOLATION line as recorded fact (the audit
+  exits 0 on it), not as a reopen trigger.
+- **The expected shape from here.** The 2026-12-11 08:13 UTC slot is
+  the first whose 26-hour lookback starts (2026-12-10T06:13:00Z)
+  fully past the last in-class failure, so the expected
+  `PATROL_SUMMARY` is
+  `{"status":"pass","run_count":"0","action":"none"}` — a clean
+  window with no open tracker to comment on (the
+  clean-window step's dedup search finds nothing), green and silent,
+  and the audit step reading the one historical violation with exit 0.
+  If the patrol instead FILES a fresh same-titled tracker on a window
+  that only holds pre-policy runs, that filing is detector replay per
+  the owner's own 14:34Z ruling: the response is a comment on the
+  fresh tracker citing the ruling (the filing's run table is the
+  window evidence; verify its newest row predates 2026-12-10T06:13Z),
+  not a new finding and not a repo-side detector change.
 
 ### Closing the loop: the close audit
 
@@ -255,6 +326,20 @@ completeness is refused loudly rather than judged; and a dead query exits 1
 so a failed audit can never read as a clean one. Historical violations are
 reported and exit 0 — recorded facts, not gate regressions; the audit
 observes the collateral-close war, it does not block the patrol on it.
+
+One verdict class within that output needs its reading stated outright:
+a **human close on remedy evidence** — an owner shutting a tracker with
+an evidence comment that dispositions the finding, as the 2026-12-10
+owner close of the first-run filing did (the "detector replay" ruling
+recorded in the subsection above) — reports as a VIOLATION line all
+the same, because the audit's only evidence vocabulary is the
+clean-window all-clear. The violation is expected under that ruling
+class, the disposition lives in the close comment itself, and the
+response is to read the comment, not to reopen the tracker or file a
+new finding against the close. The collateral-close class this section
+was built to observe (a close with no disposition behind it, arriving
+through a rewritten body or a fold-and-sweep) is the class where the
+reopen rule applies.
 
 The workflow half — an "Audit closed burst trackers" step in
 `.github/workflows/startup-failure-patrol.yml` after the patrol-summary
@@ -348,7 +433,12 @@ by that tracker's workflows-capable lane).
   carrier closed), which no label discipline stops — the close audit
   (issue [#7869](https://github.com/kubestellar/docs/issues/7869)) is the
   post-hoc observer for that class; run it before treating any tracker
-  close as the close condition having been met.
+  close as the close condition having been met. The 2026-12-10 record adds
+  the third vector: the owner can also shut a tracker directly on remedy
+  evidence (the first-run filing's "detector replay" close, recorded in
+  the Detection section's filing subsection) — a legitimate disposition
+  that the audit still reports as a violation line; read the close
+  comment before judging.
 
 ## Recording the Incident
 
