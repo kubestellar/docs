@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-10T10:17:15.480Z",
+  "generated_at": "2026-12-10T14:20:07.669Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -390,6 +390,12 @@
       {
         "title": "docs: document EPP Routing card",
         "url": "https://github.com/kubestellar/console/pull/25338",
+        "repo": "console",
+        "topic_match": "link, doc, changes"
+      },
+      {
+        "title": "docs(components): reference the Pareto Frontier card",
+        "url": "https://github.com/kubestellar/console/pull/25667",
         "repo": "console",
         "topic_match": "link, doc, changes"
       }
