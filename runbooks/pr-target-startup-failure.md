@@ -392,15 +392,16 @@ REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs patrol-liven
 
 The `patrol-liveness-body` mode renders the alarm text for that state
 (the unwatched-class statement, the failure modes a schedule-triggered
-workflow dies of, and this runbook's link). The workflow half — a
-`Check startup-failure patrol ran in last 24h` step in a
-canary-shaped workflow — **is not yet invoked by any workflow**: no
-`.github/workflows/` file calls `patrol-liveness-count` yet, so a
-patrol that never runs still files no alarm until the step lands. The
-step needs `.github/workflows/` write access (a workflows-capable
-lane); its shape mirrors the landed sibling canary steps (console-kb
+workflow dies of, and this runbook's link). The workflow half is wired:
+`.github/workflows/alert-canary.yml` (daily, 09:05 UTC) carries the
+`Check startup-failure patrol ran in last 24h` step that calls
+`patrol-liveness-count`, so a patrol that never runs now files an
+alarm instead of re-opening the blindness silently. Its shape mirrors
+the landed sibling canary steps (console-kb
 `.github/workflows/alert-canary.yml`, kubestellar-mcp
-`.github/workflows/alert-canary.yml`):
+`.github/workflows/alert-canary.yml`); the step's invocation contract is
+the block below (kept as its reference shape), held to the workflow
+by the drift pins.
 
 ```yaml
 - name: Check startup-failure patrol ran in last 24h
@@ -431,13 +432,16 @@ lane); its shape mirrors the landed sibling canary steps (console-kb
     exit 1
 ```
 
-Note for the applying lane: the `sed -n 's/^run_count=//p'` pipe reads
-the count line only (the mode also prints a `status=` line; a plain
-`$(...)` capture would carry both lines into the `-gt 0` guard and
-break it). The dedup goes through the tested `select-tracker` mode
-(the #7860 extraction) rather than an inline search, and the alarm
-dedups onto the patrol's own burst-tracker title so a dead patrol and
-a detected burst share one open tracker instead of two. The `export`
+The block above is the landed step's contract (`.github/workflows/
+alert-canary.yml` applies it verbatim), kept here as the reference
+shape for the by-hand form and for any future canary leg. The
+`sed -n 's/^run_count=//p'` pipe reads the count line only (the mode
+also prints a `status=` line; a plain `$(...)` capture would carry
+both lines into the `-gt 0` guard and break it). The dedup goes
+through the tested `select-tracker` mode (the #7860 extraction)
+rather than an inline search, and the alarm dedups onto the patrol's
+own burst-tracker title so a dead patrol and a detected burst share
+one open tracker instead of two. The `export`
 on the TITLE line is load-bearing, not stylistic: `select-tracker`
 reads the title from its own environment (`requireEnv('TITLE')`,
 feeding the same `env.TITLE` binding the gh child's embedded jq
@@ -446,12 +450,15 @@ child — under the step's `set -euo pipefail` the mode would exit 1
 with `missing required env var TITLE` before any issue is filed or
 commented, so the canary would red daily with a misleading env-var
 error while the liveness alarm itself never fires (moving TITLE into
-the step's `env:` mapping works equally well). The drift
+the step's `env:` mapping works equally well).
+
+The drift
 pins in `scripts/lib/startup-failure-patrol.test.mjs`
 (`patrol-liveness wiring drift pins`) hold this section to the wiring
-state in both directions: while no workflow invokes the mode, the
-not-yet-wired caveat above must stay; the PR that lands the step must
-remove it in the same change.
+state in both directions: the workflow that invokes the mode must keep
+the alarm branch (a zero count reds the canary job, not just logs),
+and the not-yet-wired caveat cannot come back unless the invocation
+goes away.
 
 ## Triage
 

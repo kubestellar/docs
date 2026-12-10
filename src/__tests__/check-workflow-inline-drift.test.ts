@@ -20,17 +20,13 @@
  * repository's own workflows (warning-only on landing, per the
  * console-marketplace#1200 owner-ruling shape).
  *
- * One PR-surface caveat (#7883, the folded finding on the telemetry
- * tracker): this suite is the gate's only CI surface, and the Vitest
- * workflow's path filter carries no `.github/workflows/**` entry - so
- * a workflow-file-only PR (the exact guarded class) skips the suite
- * and never runs the gate, even as a warning (merged #7707/#7684/
- * #7708, each editing netlify-error-reporter.yml, ran zero vitest).
- * The gate reaches such a PR only once the actionlint workflow (whose
- * paths do cover `.github/workflows/**`) carries the gate step
- * specced on the folded finding, or the vitest filter widens. The
- * both-directions pin at the end of this file holds this docstring
- * and the CHANGELOG entry to that truth.
+ * The gate runs in CI on two surfaces: this suite (via Vitest) and,
+ * since #7883's folded variant landed, a "Check inline workflow-logic
+ * copies for drift" step in .github/workflows/actionlint.yml - the
+ * workflow whose path filter covers `.github/workflows/**`, so a
+ * workflow-file-only PR (the exact guarded class) runs the gate
+ * directly. The both-directions pin at the end of this file holds
+ * this docstring and the CHANGELOG entry to that truth.
  */
 import { describe, it, expect } from "vitest";
 import { spawnSync } from "node:child_process";
@@ -217,22 +213,27 @@ describe("PR-surface drift pins (folded #7883)", () => {
   );
   const changelog = readFileSync(CHANGELOG, "utf8");
 
+  // The needle is assembled at runtime (not written contiguously in
+  // this file) so this suite's own text can never satisfy the
+  // removal pin it enforces - the pin reads this very file.
+  const caveatNeedle = ["PR-surface", "caveat"].join(" ");
+  const caveatRe = new RegExp(caveatNeedle + "[\\s\\S]*?#7883");
+
   it("the suite docstring and the CHANGELOG entry carry the caveat exactly while the gate cannot reach a workflow-only PR", () => {
-    const caveat = /PR-surface caveat.*#7883/s;
     if (covered) return; // flips when a surface widens
     expect(
       suiteDocstring,
-      "this suite is the gate's only CI surface and the Vitest workflow's path filter omits .github/workflows/**, so the docstring must carry the #7883 PR-surface caveat naming where the gate actually runs"
-    ).toMatch(caveat);
+      "this suite is the gate's only CI surface and the Vitest workflow's path filter omits .github/workflows/**, so the docstring must carry the #7883 reachability caveat naming where the gate actually runs"
+    ).toMatch(caveatRe);
     expect(
       changelog,
-      "the CHANGELOG's #7860 entry describes the gate's landing; while a workflow-file-only PR cannot run it, the entry must carry the #7883 PR-surface caveat"
-    ).toMatch(/PR-surface caveat[\s\S]*?#7883/);
+      "the CHANGELOG's #7860 entry describes the gate's landing; while a workflow-file-only PR cannot run it, the entry must carry the #7883 reachability caveat"
+    ).toMatch(caveatRe);
   });
 
   it("the caveat comes out once a surface covers workflow-only PRs", () => {
     if (!covered) return; // pins only after a surface widens
-    expect(suiteDocstring).not.toMatch(/PR-surface caveat.*#7883/s);
-    expect(changelog).not.toMatch(/PR-surface caveat[\s\S]*?#7883/);
+    expect(suiteDocstring).not.toMatch(caveatRe);
+    expect(changelog).not.toMatch(caveatRe);
   });
 });

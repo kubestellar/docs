@@ -1,0 +1,111 @@
+# Liveness canary for the startup-failure patrol
+# (runbooks/pr-target-startup-failure.md, "The patrol's own liveness", the
+# workflow half of issue #7883).
+#
+# The patrol is the ONLY detector for the correlated `pull_request_target`
+# `startup_failure` burst class, and every mode it has runs only when the
+# patrol runs - so a patrol that never runs again (GitHub's 60-day
+# scheduled-workflow inactivity auto-disable, a dropped or renamed
+# `schedule:` block, a manual disable in the Actions UI, a renamed file
+# leaving the pinned workflow path dead) re-opens the exact blindness the
+# patrol was created to close, silently: zero runs, zero `workflow_run`
+# events, zero signal anywhere, nothing green turning red. This canary is
+# the one leg that observes the patrol's ABSENCE instead of its output.
+#
+# All five sibling repositories cover this leg (console and
+# console-marketplace via liveness rows in their scheduled-workflow watch
+# tables, console-kb #4136 and kubestellar-mcp #1536 via landed
+# alert-canary.yml steps, homebrew-tap's script half #872 with its step
+# parked on #837); this is the docs instance, in the mcp/console-kb shape.
+name: Alert Workflow Canary
+
+on:
+  schedule:
+    # Daily at 09:05 UTC, offset from the patrol's own 08:13 slot so the
+    # canary observes a full patrol slot (plus schedule-jitter slack)
+    # rather than racing it, and off the 06:00-08:00 runner batch
+    # (devstats 06:00, patrol 08:13) so it does not contend for runners.
+    - cron: '5 9 * * *'
+  workflow_dispatch:
+
+permissions: read-all  # default read; writes scoped to the job below
+
+jobs:
+  canary:
+    if: github.repository == 'kubestellar/docs'
+    permissions:
+      actions: read   # needed: the liveness mode queries this repo's runs
+      issues: write   # needed: comment on / open the liveness tracker
+      contents: read  # needed: checkout for the patrol script
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check startup-failure patrol ran in last 24h
+        # The liveness leg for the patrol itself (#7883): the patrol is
+        # the only detector for the correlated `pull_request_target`
+        # `startup_failure` burst class, and every mode it has only runs
+        # when the patrol runs - so a patrol that never runs again leaves
+        # the class unwatched forever while this canary stays green. The
+        # run count comes from the regression-tested patrol-liveness-count
+        # mode of scripts/startup-failure-patrol.mjs (run in Vitest),
+        # reading the Actions API's server-computed total_count over the
+        # patrol's own runs endpoint with a server-side 24h window (the
+        # patrol is daily, so 24h is one full slot plus schedule-jitter
+        # slack); the mode exits 1 on a failed or unparsable query, and
+        # under this step's set -euo pipefail that status propagates
+        # through the pipeline so a dead query reds the canary job
+        # instead of reading as a clean window. The sed pipe reads the
+        # count line only (the mode also prints a `status=` line; a
+        # plain $(...) capture would carry both lines into the -gt 0
+        # guard and break it).
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          COUNT=$(node scripts/startup-failure-patrol.mjs patrol-liveness-count | sed -n 's/^run_count=//p')
+          echo "Startup-failure patrol runs in the last 24h: $COUNT"
+          if [ "$COUNT" -gt 0 ]; then
+            exit 0
+          fi
+          # Dedup onto the patrol's own tracker line: the same title the
+          # patrol workflow's burst issue uses, so a dead patrol and a
+          # detected burst share one open tracker instead of two. The
+          # selection is the script's select-tracker mode (the #7860
+          # extraction): reads TITLE from the environment, prints the
+          # selected issue number on stdout, exits 1 on a dead query so a
+          # broken dedup never reads as no-open-issue. The export is
+          # load-bearing (not stylistic): select-tracker reads TITLE via
+          # requireEnv from its own environment, so a plain unexported
+          # assignment never reaches the node child.
+          export TITLE="Workflow failure: pull_request_target startup_failure burst"
+          EXISTING=$(node scripts/startup-failure-patrol.mjs select-tracker)
+          BODY_FILE="$(mktemp)"
+          export CANARY_RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          node scripts/startup-failure-patrol.mjs patrol-liveness-body > "$BODY_FILE"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE"
+          else
+            gh label create "workflow-failure" --repo "$REPOSITORY" \
+              --description "Automated: a workflow-failure class the alert gates cannot see" \
+              --color "d93f0b" 2>/dev/null || true
+            gh issue create --repo "$REPOSITORY" --title "$TITLE" \
+              --label "workflow-failure,kind/bug,lifecycle/frozen" --body-file "$BODY_FILE"
+          fi
+          rm -f "$BODY_FILE"
+          exit 1
+
+      - name: Emit canary summary
+        if: always()
+        env:
+          REPOSITORY: ${{ github.repository }}
+        # One greppable line on every exit path (the canary is the only
+        # detector for a dark patrol, so its own outcome must not be
+        # silent either): run_count as observed, and the action taken.
+        run: |
+          echo "PATROL_CANARY_SUMMARY repo=$REPOSITORY window=24h result=observed (see the liveness step's log for the count and action)"
