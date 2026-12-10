@@ -1,21 +1,21 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-10T14:19:05.592Z",
-  "total_issues_opened": 4527,
-  "total_prs_opened": 9049,
+  "generated_at": "2026-12-10T18:17:28.372Z",
+  "total_issues_opened": 4528,
+  "total_prs_opened": 9052,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6381750,
+  "total_points": 6383900,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 42.3,
-    "avg_per_day": 28.13,
+    "avg_per_week": 42.4,
+    "avg_per_day": 28.11,
     "by_day_of_week": [
       1441,
       1963,
       2559,
-      2597,
+      2601,
       2228,
       1563,
       1225
@@ -35,11 +35,11 @@
       294,
       307,
       655,
-      698,
-      662,
+      699,
+      663,
       469,
       532,
-      668,
+      670,
       964,
       801,
       442,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-10T05:28:29.000Z"
+    "last_issue_at": "2026-12-10T18:01:48.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 206,
+      "issue_count": 203,
       "recent_issue": {
         "title": "[Auto-QA] Keyboard navigation gaps",
         "url": "https://github.com/kubestellar/console/issues/25614",
@@ -66,12 +66,12 @@
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 206,
+      "closed_count": 203,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 36,
+      "issue_count": 35,
       "recent_issue": {
         "title": "🌱 k3s: AppArmor signal DENIED for SIGURG on kernel 6.17 with profile stacking",
         "url": "https://github.com/kubestellar/console-kb/pull/4091",
@@ -81,22 +81,22 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 36,
+      "closed_count": 35,
       "pool_size": 300
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 21,
+      "issue_count": 27,
       "recent_issue": {
-        "title": "📖 Sync console docs versions",
-        "url": "https://github.com/kubestellar/docs/pull/7877",
-        "created_at": "2026-12-10T05:28:29Z"
+        "title": "📖 Sync console docs versions: v0.4.1 latest with drift-test and runbook companions",
+        "url": "https://github.com/kubestellar/docs/pull/7890",
+        "created_at": "2026-12-10T18:01:48Z"
       },
       "repos": [
         "docs"
       ],
-      "open_count": 1,
-      "closed_count": 20,
+      "open_count": 0,
+      "closed_count": 27,
       "pool_size": 300
     },
     {
@@ -163,21 +163,6 @@
       "pool_size": 300
     },
     {
-      "name": "v1, lock, runbook",
-      "issue_count": 3,
-      "recent_issue": {
-        "title": "fix(ci): fast-forward existing console version branches, with the runbook/test flip in one change",
-        "url": "https://github.com/kubestellar/docs/pull/7866",
-        "created_at": "2026-12-09T16:50:07Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 3,
-      "pool_size": 300
-    },
-    {
       "name": "maintainer, metrics, tracker",
       "issue_count": 2,
       "recent_issue": {
@@ -206,6 +191,21 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "patrol, burst, policy",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(patrol): cutoff startup_failure bursts at the policy activation instant",
+        "url": "https://github.com/kubestellar/console/pull/25668",
+        "created_at": "2026-12-10T14:42:38Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -345,22 +345,22 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       },
       {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
       },
       {
         "name": "Marketplace & Operators",
         "path": "web/src/components/marketplace/, web/src/components/operators/",
         "description": "Plugin marketplace, operator management, extensions",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
-      },
-      {
-        "name": "GPU & AI/ML",
-        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
-        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       }
     ]
   },
@@ -411,7 +411,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 37
+      "issue_count": 41
     }
   ],
   "repo_breakdown": [
@@ -420,8 +420,8 @@
       "bug_issues": 604,
       "feature_issues": 1554,
       "other_issues": 1718,
-      "prs_opened": 6169,
-      "prs_merged": 5728
+      "prs_opened": 6170,
+      "prs_merged": 5729
     },
     {
       "repo": "console-kb",
@@ -435,9 +435,9 @@
       "repo": "docs",
       "bug_issues": 133,
       "feature_issues": 0,
-      "other_issues": 192,
-      "prs_opened": 652,
-      "prs_merged": 603
+      "other_issues": 193,
+      "prs_opened": 654,
+      "prs_merged": 605
     },
     {
       "repo": "console-marketplace",
