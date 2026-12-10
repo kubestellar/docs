@@ -33,7 +33,7 @@ export const PROJECTS: Record<ProjectId, ProjectConfig> = {
     id: "kubeflex",
     name: "KubeFlex",
     basePath: "kubeflex",
-    currentVersion: "0.9.7",
+    currentVersion: "0.9.8",
     contentPath: "docs/content/kubeflex",
     navPath: "docs/content/kubeflex/nav.yaml",
     versions: KUBEFLEX_VERSIONS,
