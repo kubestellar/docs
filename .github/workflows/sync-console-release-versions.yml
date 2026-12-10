@@ -157,7 +157,7 @@ jobs:
         run: |
           PR_TITLE="📖 Sync console docs versions"
           PR_BODY=$(cat <<'EOF'
-          Fixes #1833
+          Refs #1833 (closed 2026-05-07; this sync is routine automation and closes no issue)
 
           ## Summary
           - sync released console versions into the docs version config
