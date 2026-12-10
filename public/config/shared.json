@@ -120,8 +120,8 @@
     },
     "kubeflex": {
       "latest": {
-        "label": "v0.9.7 (Latest)",
-        "branch": "docs/kubeflex/0.9.7",
+        "label": "v0.9.8 (Latest)",
+        "branch": "docs/kubeflex/0.9.8",
         "isDefault": true
       },
       "main": {
@@ -129,6 +129,11 @@
         "branch": "main",
         "isDefault": false,
         "isDev": true
+      },
+      "0.9.7": {
+        "label": "v0.9.7",
+        "branch": "docs/kubeflex/0.9.7",
+        "isDefault": false
       },
       "0.9.6": {
         "label": "v0.9.6",
@@ -555,7 +560,7 @@
     "kubeflex": {
       "name": "KubeFlex",
       "basePath": "kubeflex",
-      "currentVersion": "0.9.7"
+      "currentVersion": "0.9.8"
     },
     "multi-plugin": {
       "name": "Multi Plugin",
@@ -617,5 +622,5 @@
     "multi-plugin": "https://github.com/kubestellar/docs/edit/main/docs/content/multi-plugin",
     "kubestellar-mcp": "https://github.com/kubestellar/kubestellar-mcp/edit/main/docs"
   },
-  "updatedAt": "2026-12-06T05:13:11.459Z"
+  "updatedAt": "2026-12-10T04:32:57.085Z"
 }
