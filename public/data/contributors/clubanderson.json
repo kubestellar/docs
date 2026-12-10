@@ -1,21 +1,21 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-10T02:21:44.949Z",
+  "generated_at": "2026-12-10T06:23:08.363Z",
   "total_issues_opened": 4527,
-  "total_prs_opened": 9047,
+  "total_prs_opened": 9049,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6380850,
+  "total_points": 6381750,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 42.3,
-    "avg_per_day": 28.15,
+    "avg_per_day": 28.13,
     "by_day_of_week": [
       1441,
       1963,
       2559,
-      2595,
+      2597,
       2228,
       1563,
       1225
@@ -25,8 +25,8 @@
       669,
       726,
       380,
-      352,
-      366,
+      353,
+      367,
       1789,
       601,
       407,
@@ -46,11 +46,11 @@
       415,
       364
     ],
-    "current_streak_weeks": 49,
-    "longest_streak_weeks": 49,
+    "current_streak_weeks": 50,
+    "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-09T19:22:03.000Z"
+    "last_issue_at": "2026-12-10T05:28:29.000Z"
   },
   "topics": [
     {
@@ -86,33 +86,17 @@
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 19,
+      "issue_count": 21,
       "recent_issue": {
         "title": "📖 Sync console docs versions",
-        "url": "https://github.com/kubestellar/docs/pull/7779",
-        "created_at": "2026-12-07T05:24:35Z"
+        "url": "https://github.com/kubestellar/docs/pull/7877",
+        "created_at": "2026-12-10T05:28:29Z"
       },
       "repos": [
         "docs"
       ],
-      "open_count": 0,
-      "closed_count": 19,
-      "pool_size": 300
-    },
-    {
-      "name": "generation, leaderboard, platform",
-      "issue_count": 8,
-      "recent_issue": {
-        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
-        "url": "https://github.com/kubestellar/docs/issues/7755",
-        "created_at": "2026-12-06T02:13:08Z"
-      },
-      "repos": [
-        "docs",
-        "console-kb"
-      ],
-      "open_count": 0,
-      "closed_count": 8,
+      "open_count": 1,
+      "closed_count": 20,
       "pool_size": 300
     },
     {
@@ -128,6 +112,22 @@
       ],
       "open_count": 0,
       "closed_count": 7,
+      "pool_size": 300
+    },
+    {
+      "name": "leaderboard, generation, score",
+      "issue_count": 6,
+      "recent_issue": {
+        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
+        "url": "https://github.com/kubestellar/docs/issues/7755",
+        "created_at": "2026-12-06T02:13:08Z"
+      },
+      "repos": [
+        "docs",
+        "console-kb"
+      ],
+      "open_count": 0,
+      "closed_count": 6,
       "pool_size": 300
     },
     {
@@ -411,7 +411,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 35
+      "issue_count": 37
     }
   ],
   "repo_breakdown": [
@@ -436,8 +436,8 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 192,
-      "prs_opened": 650,
-      "prs_merged": 602
+      "prs_opened": 652,
+      "prs_merged": 603
     },
     {
       "repo": "console-marketplace",
