@@ -28,8 +28,11 @@
  * port, including its one deliberate adaptation: tracker discovery
  * goes through the exact-title search (both states in one query)
  * rather than the state-filtered issue listing, because this
- * repository's closed listing is ~79 pages of 100, past where the
- * GitHub REST API refuses page-based pagination on large datasets.
+ * repository's closed listing is ~79 pages of 100 (7,919 items),
+ * within reach of the GitHub REST API's 10,000-item "large dataset"
+ * threshold, past which the API refuses page-based pagination
+ * outright - and below which an oversize listing reads as exhausted
+ * on empty pages, so a listing walk stops short without an error.
  *
  * Runner: Vitest, alongside every other scripts/lib suite. The CLI is
  * exercised in-process through the runCli seam (an injectable gh

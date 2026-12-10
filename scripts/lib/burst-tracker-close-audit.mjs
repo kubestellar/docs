@@ -265,13 +265,16 @@ export const MAX_BUFFER_BYTES = 16 * 1024 * 1024;
  *
  * Search rather than the `repos/{repo}/issues?state=...` listing the
  * sibling audits walk: this repository's closed listing is ~79 pages
- * of 100 (issues AND PRs), past the point where the GitHub REST API
- * refuses page-based pagination outright on large datasets (a 422
- * "Pagination with the page parameter is not supported for large
- * datasets" from page ~80 on), so a listing walk cannot reach the end
- * it must reach to be complete - the sibling repos' listings sit at
- * 10-42 pages, below both their caps and the API's wall. The search
- * endpoint carries no such wall for an exact-title candidate set:
+ * of 100 (issues AND PRs, 7,919 items), within reach of the GitHub
+ * REST API's 10,000-item "large dataset" threshold - past it the API
+ * refuses page-based pagination outright (a 422 "Pagination with the
+ * page parameter is not supported for large datasets"), while below
+ * it the same oversize listing serves pages past the dataset's end as
+ * EMPTY arrays rather than errors, so a listing walk here stops short
+ * on reads that look exhausted without ever seeing the wall - the
+ * sibling repos' listings sit at 10-42 pages, below both their caps
+ * and the threshold, so their walk shape cannot be imported whole.
+ * The search endpoint carries no such wall for an exact-title candidate set:
  * it returns every issue whose title matches, in BOTH states at once
  * (so the reopened-tracker walk needs no second query), ordered by
  * creation ascending for a deterministic verdict order.

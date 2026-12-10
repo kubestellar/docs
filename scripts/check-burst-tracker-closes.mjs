@@ -20,7 +20,10 @@
  *     page cap and the search's own completeness verification, so a
  *     truncated read can never read as a clean audit - search rather
  *     than the issue listing because this repository's closed listing
- *     is past the GitHub REST API's page-pagination wall), reads each
+ *     sits at the GitHub REST API's 10,000-item page-pagination wall,
+ *     and below it the oversize listing reads as exhausted on empty
+ *     pages, so a listing walk stops short without ever seeing an
+ *     error), reads each
  *     tracker's comment timeline and close-event history, and prints
  *     one verdict line per close event:
  *     `burst-tracker close audit: #<n> closed <at>: OK|VIOLATION - <reason>`.
@@ -118,10 +121,15 @@ function ghApi(ghBin, path, jq) {
  * search, walking the result set to its end.
  *
  * Why search rather than the state-filtered issue listing the sibling
- * audits walk: this repository's closed listing is ~79 pages of 100,
- * past where the GitHub REST API refuses page-based pagination on
- * large datasets (a 422 from page ~80), so a listing walk cannot
- * reach the end it must reach to be complete. The search endpoint
+ * audits walk: this repository's closed listing is ~79 pages of 100
+ * (7,919 issues and PRs), close enough to the GitHub REST API's
+ * 10,000-item "large dataset" threshold (a 422 "Pagination with the
+ * page parameter is not supported for large datasets" once the dataset
+ * passes it; below it, pages past the dataset's end return empty
+ * arrays, not errors) that a listing walk here cannot be trusted to
+ * reach the end it must reach to be complete: the oversize listing
+ * reads as exhausted on empty pages long before any error, so the walk
+ * stops short without ever seeing the wall. The search endpoint
  * carries no such wall for an exact-title candidate set, returns BOTH
  * states in one query (so the reopened-tracker half of the contract
  * needs no second walk), and verifies its own completeness through

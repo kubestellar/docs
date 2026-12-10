@@ -195,12 +195,21 @@ describe("pr-target-startup-failure runbook drift", () => {
     );
     // the per-close-event contract, stated
     expect(runbook).toContain("one verdict per\nclose event");
-    // the search-based discovery and why, stated
+    // the search-based discovery and why, stated - with the wall's
+    // real mechanism: the 422 fires at the API's 10,000-item
+    // dataset-size threshold, not at a page mark, and below that
+    // threshold the oversize listing serves empty pages, so a
+    // listing walk stops short without ever seeing an error
     expect(runbook).toContain("~79 pages");
+    expect(runbook).toContain("10,000-item threshold");
+    expect(runbook).toMatch(
+      /Pagination with the page parameter is\s+not supported for large datasets/
+    );
+    expect(runbook).toContain("return empty arrays, not errors");
     expect(runbook).toContain("incomplete_results");
     // the truncation refusals and the dead-query polarity, stated
     expect(runbook).toContain("refused loudly rather than judged");
-    expect(runbook).toContain("dead query exits 1");
+    expect(runbook).toMatch(/a dead query\s+exits 1/);
   });
 
   it("the close-audit mode stays defined in the script the runbook cites", () => {

@@ -206,12 +206,16 @@ with the exact heading the `clean-window-body` mode renders (prose
 describing the close condition does not count); the verdict is per close
 _event_, so reopens do not erase the record; tracker discovery goes through
 the exact-title search in both states at once — this repository's closed
-issue listing is ~79 pages of 100, past where the GitHub REST API refuses
-page-based pagination on large datasets, so the search (with its own
-completeness verification: `incomplete_results` false and a total under the
-API's 1000-result addressability ceiling) is the only read that can reach
-every tracker; a comment page that comes back exactly full, an events
-history still full at its cap, or a search whose meta cannot verify
+issue listing is ~79 pages of 100 (7,919 issues and PRs), already past the
+10,000-item threshold where the GitHub REST API refuses page-based
+pagination on large datasets (a 422 "Pagination with the page parameter is
+not supported for large datasets"; below that threshold the oversize pages
+return empty arrays, not errors, so a listing walk here would silently stop
+short at its own page cap on reads that look exhausted), so the search
+(with its own completeness verification: `incomplete_results` false and a
+total under the API's 1000-result addressability ceiling) is the only read
+that can reach every tracker; a comment page that comes back exactly full,
+an events history still full at its cap, or a search whose meta cannot verify
 completeness is refused loudly rather than judged; and a dead query exits 1
 so a failed audit can never read as a clean one. Historical violations are
 reported and exit 0 — recorded facts, not gate regressions; the audit
