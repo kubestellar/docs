@@ -911,19 +911,58 @@ describe("CLI select-tracker", () => {
 });
 
 describe("select-tracker extraction drift pins", () => {
-  it("the two inline workflow sites remain byte-identical while unwired", () => {
-    // While the rewiring (the workflow-file half, specced on #7860 for
-    // a workflows-capable lane) is outstanding, the two inline copies
-    // must at least stay identical to each other: this pin fails the
-    // moment one site is edited without the other, which is the exact
-    // drift the class produced in console-marketplace (#1244).
-    const wf = readFileSync(WORKFLOW, "utf8");
+  // Both-directions pin (the repo's workflow-half convention): while
+  // the two workflow sites still paste the inline dedup block, the
+  // placeholder contract holds them byte-identical to each other (the
+  // exact drift the class produced in console-marketplace, #1244);
+  // the moment the rewiring lands (#7891's two-site edit), the wired
+  // contract takes over in the same PR and the inline paste can never
+  // come back. The mode this pins is the #7860 extraction, landed as
+  // #7861's script half.
+  const wf = readFileSync(WORKFLOW, "utf8");
+  const rewired = /startup-failure-patrol\.mjs select-tracker/.test(wf);
+
+  it("while unwired, the two inline workflow sites remain byte-identical", () => {
+    if (rewired) return; // flips when the rewiring lands
     const blocks = wf.match(
       /EXISTING=\$\(gh issue list[^\n]*\n(?:[^\n]*\n)*?[^\n]*\/\/ empty'\)/g,
     );
     expect(blocks).not.toBeNull();
     expect(blocks.length).toBe(2);
     expect(blocks[0]).toBe(blocks[1]);
+  });
+
+  it("both workflow sites invoke select-tracker; no inline dedup paste survives", () => {
+    // The workflow-file half of #7891, once landed: both sites call
+    // the tested mode. The pin fails if an inline `gh issue list ...
+    // jq` dedup paste comes back or if a site stops invoking the mode
+    // and silently regresses to a private copy.
+    if (!rewired) return; // pins only once the rewiring lands
+    const invocations = wf.match(
+      /startup-failure-patrol\.mjs select-tracker/g,
+    ) || [];
+    expect(invocations.length, "both sites must invoke the mode").toBe(2);
+    expect(
+      wf,
+      "the pre-extraction inline dedup query must not come back",
+    ).not.toMatch(/EXISTING=\$\(gh issue list/);
+  });
+
+  it("the sites export TITLE: select-tracker reads the title from its environment", () => {
+    // The mode binds the title through requireEnv('TITLE') feeding the
+    // gh child's env.TITLE; an unexported shell assignment never
+    // reaches the node child (the review-fixed #7886 spec lesson):
+    // under set -euo pipefail the step would abort with "missing
+    // required env var TITLE" exactly when it needs to run. Both
+    // dedup sites must carry the export (the Open-new-burst-issue
+    // step's plain TITLE= is the gh issue create title argument, not
+    // the mode's binding, and is not counted).
+    if (!rewired) return; // pins only once the rewiring lands
+    const exported = wf.match(/^\s*export TITLE=/gm) || [];
+    expect(
+      exported.length,
+      "each select-tracker site exports its TITLE",
+    ).toBe(2);
   });
 });
 
