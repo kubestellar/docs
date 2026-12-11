@@ -911,13 +911,33 @@ describe("CLI select-tracker", () => {
 });
 
 describe("select-tracker extraction drift pins", () => {
+  // Both-directions pin (the repo's workflow-half convention): while
+  // the two workflow sites still paste the inline dedup block, the
+  // placeholder contract holds them byte-identical to each other (the
+  // exact drift the class produced in console-marketplace, #1244);
+  // the moment the rewiring lands (#7891's two-site edit), the wired
+  // contract takes over in the same PR and the inline paste can never
+  // come back. The mode this pins is the #7860 extraction, landed as
+  // #7861's script half.
+  const wf = readFileSync(WORKFLOW, "utf8");
+  const rewired = /startup-failure-patrol\.mjs select-tracker/.test(wf);
+
+  it("while unwired, the two inline workflow sites remain byte-identical", () => {
+    if (rewired) return; // flips when the rewiring lands
+    const blocks = wf.match(
+      /EXISTING=\$\(gh issue list[^\n]*\n(?:[^\n]*\n)*?[^\n]*\/\/ empty'\)/g,
+    );
+    expect(blocks).not.toBeNull();
+    expect(blocks.length).toBe(2);
+    expect(blocks[0]).toBe(blocks[1]);
+  });
+
   it("both workflow sites invoke select-tracker; no inline dedup paste survives", () => {
-    // The workflow-file half of #7860, landed: both sites now call the
-    // tested mode. The pin fails if an inline `gh issue list ... jq`
-    // dedup paste comes back (the exact drift the class produced in
-    // console-marketplace, #1244) or if a site stops invoking the
-    // mode and silently regresses to a private copy.
-    const wf = readFileSync(WORKFLOW, "utf8");
+    // The workflow-file half of #7891, once landed: both sites call
+    // the tested mode. The pin fails if an inline `gh issue list ...
+    // jq` dedup paste comes back or if a site stops invoking the mode
+    // and silently regresses to a private copy.
+    if (!rewired) return; // pins only once the rewiring lands
     const invocations = wf.match(
       /startup-failure-patrol\.mjs select-tracker/g,
     ) || [];
@@ -937,7 +957,7 @@ describe("select-tracker extraction drift pins", () => {
     // dedup sites must carry the export (the Open-new-burst-issue
     // step's plain TITLE= is the gh issue create title argument, not
     // the mode's binding, and is not counted).
-    const wf = readFileSync(WORKFLOW, "utf8");
+    if (!rewired) return; // pins only once the rewiring lands
     const exported = wf.match(/^\s*export TITLE=/gm) || [];
     expect(
       exported.length,
