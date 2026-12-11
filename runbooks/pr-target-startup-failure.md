@@ -503,6 +503,63 @@ the alarm branch (a zero count reds the canary job, not just logs),
 and the not-yet-wired caveat cannot come back unless the invocation
 goes away.
 
+### A run that never starts (stuck `queued`)
+
+Every detector above reads a signal a run that enters `queued` and
+never starts cannot produce: the patrol reads runs that *concluded*
+`startup_failure`, the liveness modes count the patrol's own runs, and
+every alert-style notify fires on a failure conclusion — a run with no
+conclusion, no jobs and no events matches none of them. This happened
+at scale here: 27 runs sat `queued` with zero jobs ever created (issue
+[#7904](https://github.com/kubestellar/docs/issues/7904); six from a
+2026-12-07 event burst, one scheduled run from 2026-10-07, and twenty
+from a 2026-05-15 burst, the oldest a CodeQL run from 2026-05-12 —
+this repository's queue latency is ~0s, `run_started_at ==
+created_at` on every recent completed run, so a run still `queued`
+hours after creation is stuck, not delayed). The class matters most
+for a PR-gating workflow: a check stuck `queued` shows no failure to
+alert on while silently blocking the merge — the 2026-12-07 batch
+included Vitest, Copilot DCO and Duplication Check runs, and only
+luck (their PR's later heads re-ran them) kept nothing blocked.
+
+The tested script half is landed: the `stuck-queued-count` mode of
+`scripts/startup-failure-patrol.mjs` (the port of kubestellar-mcp's
+[#1552](https://github.com/kubestellar/kubestellar-mcp/pull/1552))
+counts the repository's runs still `queued` older than
+`STUCK_THRESHOLD_HOURS` (default 6h) over a server-side
+`created=*..<before>` window — reading the Actions API's
+server-computed `total_count` so a fetched-page cap can never
+undercount it — prints one `run_count=<N>` line plus the status
+vocabulary line (`clean` / `stuck` / `query_error`), exits 0 whether
+the count is zero or non-zero (a non-zero count is the detected state
+— the alarm branch belongs to the caller), and exits 1 on a failed or
+unparsable query or a malformed threshold so a dead query can never
+read as a clean window. No workflow invokes the mode yet, so the
+manual backstop is the by-hand count:
+
+```bash
+REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs stuck-queued-count
+```
+
+A non-zero count is the alarm — cancel the named stuck run from the
+Actions UI or
+`gh api -X POST repos/kubestellar/docs/actions/runs/<run-id>/cancel`
+(a maintainer step; agents' tokens are denied the Actions write
+endpoints). The full backlog (all 27, all long-dead residue) can be
+cleared in one pass:
+
+```bash
+gh api "repos/kubestellar/docs/actions/runs?status=queued&per_page=100" \
+  --jq '.workflow_runs[].id' \
+  | xargs -I{} gh api -X POST repos/kubestellar/docs/actions/runs/{}/cancel
+```
+
+Wiring the mode into a scheduled canary step belongs to a
+workflows-capable lane; until then this section and the mode are the
+coverage. The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
+(`stuck-queued wiring drift pins`) hold this section to the wiring
+state in both directions, the same way the liveness pins hold theirs.
+
 ## Triage
 
 1. **Do not edit any workflow file in response to the burst.** The affected

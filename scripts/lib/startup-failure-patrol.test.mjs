@@ -1494,12 +1494,18 @@ function makeFakeLivenessGh(dir, total, exitCode = 0) {
 // spawn separated from runCli (which merges stderr into out) so the
 // stdout/stderr split itself is under assertion: a failed query must
 // emit NO count line on stdout, because a caller parsing run_count
-// would break on a partial line.
-function runLivenessCli(gh, env) {
-  return spawnSync("node", [CLI, "patrol-liveness-count"], {
+// would break on a partial line. The mode is a parameter so the
+// stuck-queued twin can share the spawn shape without restating it
+// (the jscpd ratchet counts a restated copy as a new clone).
+function runLivenessCliWithMode(mode, gh, env) {
+  return spawnSync("node", [CLI, mode], {
     encoding: "utf8",
     env: { ...process.env, GH: gh, ...env },
   });
+}
+
+function runLivenessCli(gh, env) {
+  return runLivenessCliWithMode("patrol-liveness-count", gh, env);
 }
 
 describe("patrol-liveness query shape", () => {
@@ -1822,5 +1828,298 @@ describe("patrol-liveness wiring drift pins", () => {
     expect(runbookText).not.toMatch(
       /^    TITLE="Workflow failure: pull_request_target startup_failure burst"/m
     );
+  });
+});
+
+// ── stuck-queued-count (issue #7904, the run-that-never-starts class,
+// the port of kubestellar-mcp's stuck-queued-count #1552) ───────────────
+//
+// A run that enters `queued` and never starts has no conclusion, no
+// jobs and no events, so no existing detector can see it: the canary
+// counts the patrol's own runs, list-runs queries runs that CONCLUDED
+// `startup_failure`, and every notify-style alert fires on a failure
+// conclusion. This repository carries 27 such runs (oldest
+// 2026-05-12, all zero jobs). The worst case is a PR-gating workflow
+// stuck this way: a pending check no gate can red silently blocking
+// the merge. These cases pin the mode's contract: the query shape
+// (the repository-wide runs endpoint, status=queued, server-side
+// upper-bound window, total_count as the count), the exit polarity (a
+// non-zero count is the DETECTED state and still exits 0 - the alarm
+// branch is the caller's; a failed or unparsable query exits 1 with
+// no count line, so a dead query can never read as a clean window),
+// the threshold guard (malformed STUCK_THRESHOLD_HOURS fails loudly),
+// and the status vocabulary.
+import {
+  buildStuckQueuedUrl,
+  DEFAULT_STUCK_THRESHOLD_HOURS,
+} from "./startup-failure-patrol.mjs";
+import { stuckQueuedStatus } from "../startup-failure-patrol.mjs";
+
+// A fake gh that answers ONLY the stuck-queued `gh api` invocation.
+// argv recorded to <dir>/gh.argv so the query shape (the
+// repository-wide runs endpoint, status=queued, the server-side
+// upper-bound window, per_page=1, the .total_count projection) is
+// assertable; anything else fails the stub so a mode regression that
+// switches endpoints is caught. The stub body is the liveness stub's
+// body (both modes drive the same `gh api <url> --jq .total_count`
+// shape), so this delegates rather than restating it - the jscpd
+// ratchet counts a restated copy as a new clone.
+const makeFakeStuckGh = makeFakeLivenessGh;
+
+// The stuck-queued twin of runLivenessCli: the same spawn shape (GH
+// override, stdout/stderr split under assertion) with the mode as the
+// one varying part, delegated so the spawn block exists once.
+function runStuckCli(gh, env) {
+  return runLivenessCliWithMode("stuck-queued-count", gh, env);
+}
+
+describe("stuck-queued query shape", () => {
+  it("buildStuckQueuedUrl targets the repository-wide runs endpoint, status=queued, upper-bound window, per_page=1", () => {
+    expect(
+      buildStuckQueuedUrl("kubestellar/docs", "2026-12-11T06:00:00Z"),
+    ).toBe(
+      "repos/kubestellar/docs/actions/runs?status=queued&created=*..2026-12-11T06:00:00Z&per_page=1",
+    );
+  });
+
+  it("no workflow filter: the class spans every workflow in the repository", () => {
+    // Pinning one workflow (the liveness URL's shape) would read as a
+    // clean window while a zombie sat on every other workflow: this
+    // repository's 27 live instances cover Label Helper, Vitest,
+    // CodeQL, netlify-error-reporter and more. The URL must carry the
+    // repository-wide runs path with no workflow segment.
+    expect(buildStuckQueuedUrl("kubestellar/docs", "2026-12-11T06:00:00Z"))
+      .toContain("repos/kubestellar/docs/actions/runs?");
+    expect(buildStuckQueuedUrl("kubestellar/docs", "2026-12-11T06:00:00Z"))
+      .not.toContain("/actions/workflows/");
+  });
+
+  it("the default threshold is 6h, independent of the liveness and lookback windows", () => {
+    expect(DEFAULT_STUCK_THRESHOLD_HOURS).toBe(6);
+    expect(DEFAULT_STUCK_THRESHOLD_HOURS).not.toBe(DEFAULT_LOOKBACK_HOURS);
+    expect(DEFAULT_STUCK_THRESHOLD_HOURS).not.toBe(24);
+  });
+});
+
+describe("stuck-queued status vocabulary", () => {
+  it("only a well-formed 0 reads as clean; a positive count reads as stuck; unknown never reads as a window", () => {
+    expect(stuckQueuedStatus(0)).toBe("clean");
+    expect(stuckQueuedStatus("0")).toBe("clean");
+    expect(stuckQueuedStatus(1)).toBe("stuck");
+    expect(stuckQueuedStatus("27")).toBe("stuck");
+    expect(stuckQueuedStatus("unknown")).toBe("query_error");
+    expect(stuckQueuedStatus("")).toBe("query_error");
+    expect(stuckQueuedStatus(undefined)).toBe("query_error");
+    expect(stuckQueuedStatus("NaN")).toBe("query_error");
+    expect(stuckQueuedStatus(-1)).toBe("query_error");
+  });
+
+  it("stuckQueuedStatus is exported from the CLI module (the caller's classification seam)", () => {
+    // The liveness status lives in the lib; the stuck-queued status is
+    // exported from the CLI module so callers importing the CLI get
+    // the same vocabulary the mode prints.
+    expect(typeof stuckQueuedStatus).toBe("function");
+    expect(stuckQueuedStatus(0)).toBe("clean");
+    expect(stuckQueuedStatus("27")).toBe("stuck");
+  });
+});
+
+describe("CLI stuck-queued-count", () => {
+  it("a stuck window prints run_count, status, and exits 0 (the alarm branch is the caller's)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-count-"));
+    try {
+      const gh = makeFakeStuckGh(dir, 27);
+      const res = runStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "run_count=27",
+        "status=stuck",
+      ]);
+      // the query shape: the repository-wide runs endpoint, status=
+      // queued, the server-side upper-bound window, per_page=1, and
+      // the total_count projection
+      const argv = readFileSync(join(dir, "gh.argv"), "utf8");
+      expect(argv).toContain("api");
+      expect(argv).toContain("repos/kubestellar/docs/actions/runs");
+      expect(argv).toMatch(/status=queued/);
+      expect(argv).toMatch(/created=\*\.\.\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
+      expect(argv).toContain("per_page=1");
+      expect(argv).toContain("--jq .total_count");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a clean window (zero stuck runs) prints run_count=0, status=clean, exits 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-clean-"));
+    try {
+      const gh = makeFakeStuckGh(dir, 0);
+      const res = runStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "run_count=0",
+        "status=clean",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed query exits 1 with NO count line on stdout", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-dead-"));
+    try {
+      const gh = makeFakeStuckGh(dir, "", 1);
+      const res = runStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      // no count line: a caller parsing run_count must break on a dead
+      // query, never read a partial or stale value as a window
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(/stuck-queued-count: gh api failed/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an unparsable response exits 1 rather than printing as a count", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-bad-"));
+    try {
+      // total_count is a JSON number; anything non-numeric is a
+      // corrupt or stub-drifted response and fails loudly rather than
+      // reading as a clean window. The diagnostic must name the mode
+      // and its query context (status=queued), so an operator reading
+      // the failure knows which detector died.
+      const gh = makeFakeStuckGh(dir, "not-a-number");
+      const res = runStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(
+        /stuck-queued-count: gh api failed for repo=kubestellar\/docs status=queued/,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a missing gh binary exits 1 (the dead-query path a missing binary takes)", () => {
+    const res = runStuckCli("/nonexistent/gh", { REPOSITORY: "kubestellar/docs" });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(
+      /stuck-queued-count: gh api failed for repo=kubestellar\/docs status=queued/,
+    );
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const res = runStuckCli("gh", {});
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/missing required env var REPOSITORY/);
+    // the mode-scoped diagnostic must not have been reached: the env
+    // guard fires before any query, so the stuck-queued context line
+    // cannot appear
+    expect(res.stderr || "").not.toMatch(/status=queued/);
+  });
+
+  it("invalid STUCK_THRESHOLD_HOURS exits 1 rather than widening or narrowing the window", () => {
+    const res = runStuckCli("gh", {
+      REPOSITORY: "kubestellar/docs",
+      STUCK_THRESHOLD_HOURS: "abc",
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/invalid STUCK_THRESHOLD_HOURS 'abc'/);
+  });
+
+  it("NOW overrides the window clock so the server-side upper bound is testable", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-now-"));
+    try {
+      const gh = makeFakeStuckGh(dir, 3);
+      const res = runStuckCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        NOW: NOW.toISOString(),
+      });
+      expect(res.status).toBe(0);
+      const argv = readFileSync(join(dir, "gh.argv"), "utf8");
+      // 6h before the pinned clock (2026-12-08T12:00:00Z): the
+      // upper-bound window boundary is derived from the same env clock
+      // every other mode reads, so the mode cannot drift onto a
+      // different clock shape
+      expect(argv).toContain("created=*..2026-12-08T06:00:00Z");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a custom STUCK_THRESHOLD_HOURS moves the window boundary", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-custom-"));
+    try {
+      const gh = makeFakeStuckGh(dir, 3);
+      const res = runStuckCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        NOW: NOW.toISOString(),
+        STUCK_THRESHOLD_HOURS: "48",
+      });
+      expect(res.status).toBe(0);
+      const argv = readFileSync(join(dir, "gh.argv"), "utf8");
+      expect(argv).toContain("created=*..2026-12-06T12:00:00Z");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the unknown-mode message lists stuck-queued-count", () => {
+    const res = spawnSync("node", [CLI, "no-such-mode"], {
+      encoding: "utf8",
+      env: { ...process.env },
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toContain("stuck-queued-count");
+  });
+});
+
+describe("stuck-queued wiring drift pins", () => {
+  // While no workflow invokes the stuck-queued mode, the runbook must
+  // keep naming the by-hand backstop (the same both-direction pin the
+  // liveness wiring pins use); the moment a canary step lands, the
+  // runbook's manual-only caveat must flip in the same PR.
+  const wfDir = join(REPO_ROOT, ".github", "workflows");
+  const runbookText = readFileSync(RUNBOOK, "utf8");
+
+  /** Every workflow that invokes the stuck-queued mode (normally zero). */
+  function listStuckInvokees() {
+    if (!existsSync(wfDir)) return [];
+    return readdirSync(wfDir)
+      .filter(f => f.endsWith(".yml") || f.endsWith(".yaml"))
+      .filter(f => {
+        const text = readFileSync(join(wfDir, f), "utf8");
+        return /stuck-queued-count/.test(text);
+      })
+      .sort();
+  }
+
+  it("the runbook's detection section names the class, the mode, and its issue", () => {
+    expect(runbookText).toMatch(/stuck-queued-count/);
+    expect(runbookText).toMatch(/#7904/);
+  });
+
+  it("while the canary step is unlanded, the runbook carries the by-hand backstop", () => {
+    const invokees = listStuckInvokees();
+    if (invokees.length > 0) return; // flips when the step lands
+    // the manual command must be runnable verbatim from any checkout
+    expect(runbookText).toMatch(
+      /REPOSITORY=kubestellar\/docs node scripts\/startup-failure-patrol\.mjs stuck-queued-count/,
+    );
+  });
+
+  it("when a canary step lands, it invokes the tested mode with the alarm branch", () => {
+    const invokees = listStuckInvokees();
+    if (invokees.length === 0) return; // pins only once the step exists
+    for (const wf of invokees) {
+      const text = readFileSync(join(wfDir, wf), "utf8");
+      expect(
+        text,
+        `${wf} invokes the stuck-queued mode`
+      ).toMatch(/stuck-queued-count/);
+      // the alarm branch: a stuck count must red the canary job, not
+      // just log
+      expect(text).toMatch(/exit 1/);
+    }
   });
 });
