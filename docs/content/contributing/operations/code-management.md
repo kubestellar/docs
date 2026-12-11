@@ -115,7 +115,7 @@ Note: if using the git push -u origin `<branch-name>` command, the -u only needs
 ## Run Actions (automated workflow tests) manually in your personal GitHub repository
 
 1. Select the "Actions" tab toward the upper left of your GitHub personal web page. This will cause a list of Actions to show.
-2. Select the action you wish to execute from the list of Actions. For example you might chose "docs-ecutable - example1".
+2. Select the action you wish to execute from the list of Actions. For example you might choose "docs-ecutable - example1".
 Note: docs-ecutable should be described in a separate section. But in a nutshell it's a Continuous Integration automation technique of embedding scripts and data within the body of documentation, and then parsing and executing those scripts which in turn interpret and execute source code from a branch that you designate. It's somewhat similar to Travis. So the Action "docs-ecutable - example1" executes scripts and data embedded within the documentation for the Example 1 scenario, described in the KubeStellar documents. Those scripts will run using the source code pointed to by the next step, step 3.
 3. Select the source code branch you wish to exercise by following the next 3 steps:
   1. select the black and white "Run Workflow" on the right side of your GitHub web page. This will open a dialog box.
