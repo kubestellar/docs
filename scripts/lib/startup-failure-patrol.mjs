@@ -79,6 +79,18 @@ export const PATROL_WORKFLOW_FILE = 'startup-failure-patrol.yml'
 export const DEFAULT_LIVENESS_WINDOW_HOURS = 24
 
 /**
+ * The default stuck-run threshold for `stuck-queued-count`, in hours:
+ * how old a run still in `queued` must be before it counts as stuck
+ * (issue #7904, the port of kubestellar-mcp's stuck-queued-count
+ * #1552). This repository's queue latency is ~0s (`run_started_at ==
+ * created_at` on every recent completed run), so 6h is far above any
+ * legitimate delay while still catching a same-day zombie. The
+ * threshold is deliberately independent of the liveness and lookback
+ * windows, the same separation the sibling modes keep.
+ */
+export const DEFAULT_STUCK_THRESHOLD_HOURS = 6
+
+/**
  * The burst class the patrol scopes to: only `pull_request_target`
  * runs. Ordinary scheduled or push startup failures are the alert
  * workflow's own (live) coverage question, not this patrol's.
@@ -342,6 +354,39 @@ export function lookbackCutoff(lookbackHours, now = new Date()) {
  */
 export function buildPatrolLivenessUrl(repository, sinceIso) {
   return `repos/${repository}/actions/workflows/${PATROL_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`
+}
+
+/**
+ * Builds the Actions API endpoint whose `.total_count` is the
+ * repository's count of runs still `queued` older than the threshold
+ * (the `stuck-queued-count` mode, issue #7904, the port of
+ * kubestellar-mcp's stuck-queued-count #1552 - the run-that-never-starts
+ * class).
+ *
+ * Why `per_page=1` and a `created=*..<before>` range: the count must
+ * be the API's own server-computed `total_count` for the window, not
+ * a count of the runs a client happens to fetch (the same
+ * exact-total mechanism buildPatrolLivenessUrl uses). The window
+ * upper bound is stated once, server-side, in the `created` parameter
+ * - every run created before it and still `queued` counts, so
+ * legitimately-queued young runs are excluded by the API itself, not
+ * by a client-side filter that could disagree with the server's
+ * boundary.
+ *
+ * Unlike buildPatrolLivenessUrl there is no workflow filter: the
+ * stuck-run class spans every workflow in the repository (this
+ * repository's 27 live instances cover Label Helper, Vitest, CodeQL,
+ * netlify-error-reporter and more), and pinning one workflow would
+ * read as a clean window while a zombie sat on every other workflow.
+ *
+ * @param {string} repository - e.g. "kubestellar/docs"
+ * @param {string} beforeIso - the window's upper bound (now minus the
+ *   stuck threshold), an ISO-8601 UTC instant at second precision
+ *   (lookbackCutoff's output)
+ * @returns {string} the `gh api` path+query
+ */
+export function buildStuckQueuedUrl(repository, beforeIso) {
+  return `repos/${repository}/actions/runs?status=queued&created=*..${beforeIso}&per_page=1`
 }
 
 /**
