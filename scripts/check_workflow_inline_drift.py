@@ -39,22 +39,54 @@ measured on this repository's workflows:
    a green window turns them into failures (the ratchet only
    tightens).
 
+Three calibrations added after the landing-day warning set was
+audited (the pairs were real, but half of them named the wrong sites,
+and the count hid a double-scanned artifact family):
+
+3. **Site attribution must not skip the terminator line.** The
+   original loop advanced past the line that ended a run block, so
+   the next step's ``- name:`` was never matched and every statement
+   after the first run block in a workflow was attributed to the
+   first step's name (measured on this tree: netlify-error-reporter's
+   ``Fetch Netlify deploy error`` statements reported as ``Find PR
+   for this commit``; healthz-monitor's ``Open or update outage
+   issue`` statements reported as ``Query /api/healthz``). A warning
+   that names the wrong step sends the maintainer to the wrong
+   place, and the founding-class value of the gate is the site names.
+4. **A step cannot drift against itself.** Two same-shaped statements
+   inside ONE run block (healthz-monitor's ``site-outage`` +
+   ``kind/incident`` label pair) are sibling commands of one step,
+   not copies at two sites; the drift class is copies at DIFFERENT
+   sites, so same-site pairs are skipped.
+5. **``*.lock.yml`` files are out of scope.** They are gh-aw COMPILED
+   artifacts ("DO NOT EDIT", regenerated from their ``<name>.md``
+   sources and pinned by ``scripts/check-aw-lock-drift.mjs`` against
+   the source hashes): a divergence between two locks is a
+   compiler-version or source difference, never hand drift, and
+   reporting it sends a maintainer to edit a file the header forbids
+   editing. The landing-day glob also double-scanned them (``*.yml``
+   already matches ``*.lock.yml``; the second ``glob("*.lock.yml")``
+   re-read each), so the dedup-family count carried the artifact
+   twice over.
+
 What this gate checks
 ---------------------
-Every ``run:`` block in every workflow is split into ``run``
-statements (the same line-based split shell uses), each statement is
-normalized (assignments to ``run``-local variables like
-``SEARCH_TITLE`` are dropped, surrounding whitespace collapsed,
-``echo``/``printf`` output vocabulary dropped), and statements of at
-least ``MIN_STATEMENT_TOKENS`` shell tokens are fingerprinted. When
-the same fingerprint appears at two or more sites, the copies must be
+Every ``run:`` block in every hand-authored workflow (``*.yml``,
+excluding ``*.lock.yml``) is split into ``run`` statements (the same
+line-based split shell uses), each statement is normalized
+(assignments to ``run``-local variables like ``SEARCH_TITLE`` are
+dropped, surrounding whitespace collapsed, ``echo``/``printf``
+output vocabulary dropped), and statements of at least
+``MIN_STATEMENT_TOKENS`` shell tokens are fingerprinted. When the
+same fingerprint appears at two or more sites, the copies must be
 **byte-identical after normalization**; the gate reports both sites
 when they diverge. Identical copies pass — the two dedup sites today
 are byte-identical, which is the ratchet holding, not a miss.
 
 Deliberately out of scope: ``uses:``/``with:`` blocks, ``env:`` maps,
-comment lines, ``echo``/``printf`` statements, and statements below
-the token floor (a two-token line is not a copy, it is the language).
+comment lines, ``echo``/``printf`` statements, statements below
+the token floor (a two-token line is not a copy, it is the language),
+same-site statement pairs, and compiled ``*.lock.yml`` artifacts.
 The gate compares only shell statements inside ``run:`` blocks, which
 is where the pasted-logic class lives.
 
@@ -219,6 +251,7 @@ def _iter_run_blocks(workflow: Path):
                 break
             site = f"{workflow.name}: {step_name or f'run #{run_index}'}"
             yield site, "\n".join(body)
+            continue
         i += 1
 
 
@@ -228,7 +261,16 @@ def collect_copies(root: Path) -> dict[str, list[tuple[str, str]]]:
     copies: dict[str, list[tuple[str, str]]] = defaultdict(list)
     if not workflow_dir.is_dir():
         return copies
-    for workflow in sorted(workflow_dir.glob("*.yml")) + sorted(workflow_dir.glob("*.lock.yml")):
+    # ``*.lock.yml`` files are gh-aw COMPILED artifacts ("DO NOT
+    # EDIT", regenerated from their ``<name>.md`` sources and pinned
+    # by scripts/check-aw-lock-drift.mjs against the source hashes):
+    # a divergence between two locks is a compiler-version or source
+    # difference, never hand drift, and reporting it sends a
+    # maintainer to edit a file the header forbids editing. The
+    # founding class lives in hand-authored workflows only.
+    for workflow in sorted(
+        p for p in workflow_dir.glob("*.yml") if not p.name.endswith(".lock.yml")
+    ):
         for site, body in _iter_run_blocks(workflow):
             for statement in _split_statements(body):
                 normalized = _normalize(statement)
@@ -275,6 +317,14 @@ def check_all(root: Path) -> list[tuple[str, str, str, str]]:
         variants = sorted(texts.items())
         first_text, first_sites = variants[0]
         for other_text, other_sites in variants[1:]:
+            # A step cannot drift against itself: two same-shaped
+            # statements inside ONE run block are sibling commands of
+            # one step (healthz-monitor's site-outage + kind/incident
+            # label pair), not copies at two sites. The drift class is
+            # copies at DIFFERENT sites; a same-site pair is the
+            # workflow author writing two label creates side by side.
+            if first_sites[0] == other_sites[0]:
+                continue
             violations.append(
                 (first_sites[0], other_sites[0], first_text, other_text)
             )
@@ -306,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"OK (warning-only): {len(violations)} drifted inline-copy "
                 f"pairs reported as warnings (flip WARNING_ONLY to enforce; "
                 f"statements >= {MIN_STATEMENT_TOKENS} tokens compared "
-                f"across {WORKFLOW_DIR}/*.yml and *.lock.yml run blocks)"
+                f"across {WORKFLOW_DIR}/*.yml run blocks)"
             )
             return 0
         return 1
