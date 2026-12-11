@@ -41,6 +41,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout repository
+        id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -98,6 +99,62 @@ jobs:
               --label "workflow-failure,kind/bug,lifecycle/frozen" --body-file "$BODY_FILE"
           fi
           rm -f "$BODY_FILE"
+          exit 1
+
+      - name: Check for stuck queued runs
+        # The run-that-never-starts leg (issue #7910, the workflow half
+        # of #7904's mode): a run that enters `queued` and never starts
+        # has no conclusion, no jobs and no events, so every other
+        # detector is blind to it - the liveness leg above counts the
+        # patrol's own runs, and list-runs queries runs that CONCLUDED
+        # startup_failure, while a zombie queued run never concludes.
+        # The count comes from the regression-tested stuck-queued-count
+        # mode of scripts/startup-failure-patrol.mjs (#7904/#7905): the
+        # server-side created=*.. window (STUCK_THRESHOLD_HOURS,
+        # default 6) excludes legitimately-queued young runs, and the
+        # exit contract mirrors the liveness mode - 0 on a successful
+        # query whether the count is zero or non-zero (the alarm branch
+        # belongs to this step), 1 on a failed or unparsable query or a
+        # malformed threshold, which under set -euo pipefail reds the
+        # canary job instead of reading as a clean window. The sed pipe
+        # reads the count line only (the mode also prints a `status=`
+        # line; a plain $(...) capture would carry both lines into the
+        # -eq 0 guard and break it).
+        if: always() && steps.checkout.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PATROL_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # select-tracker reads TITLE via requireEnv (the #7860
+          # extraction): the value must sit in this step's env: map,
+          # never only in an inline export the run block could drop.
+          # This step's stable title is the stuck-queued tracker's
+          # own, not the liveness tracker's - a different class, a
+          # different issue.
+          TITLE: "Workflow failure: run stuck in queued and never started"
+        run: |
+          set -euo pipefail
+          COUNT=$(node scripts/startup-failure-patrol.mjs stuck-queued-count | sed -n 's/^run_count=//p')
+          echo "Runs stuck queued older than the threshold: $COUNT"
+          if [ "$COUNT" -eq 0 ]; then
+            exit 0
+          fi
+          # Dedup onto one stable title so a multi-day zombie comments
+          # one issue instead of filing one per day. The selection uses
+          # the canary's own tested select-tracker mode (#7860) with
+          # the default workflow-failure label, the same label the
+          # else-branch below creates.
+          EXISTING="$(node scripts/startup-failure-patrol.mjs select-tracker)"
+          BODY="A workflow run has been \`queued\` with zero jobs for longer than the stuck threshold (${COUNT} run(s) currently match). A run that never starts has no conclusion, so no failure-based alert can see it; on a PR-gating workflow this silently blocks the merge. Find and cancel the run(s): \`gh api \"repos/$REPOSITORY/actions/runs?status=queued&per_page=100\" --jq '.workflow_runs[] | [.id, .name, .created_at] | @tsv'\`, then \`gh api -X POST repos/$REPOSITORY/actions/runs/RUN-ID/cancel\` (a maintainer step; agents' tokens are denied the Actions write endpoints). See runbooks/pr-target-startup-failure.md, 'A run that never starts (stuck queued)'. Canary run: ${PATROL_RUN_URL}."
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body "$BODY"
+          else
+            gh label create "workflow-failure" --repo "$REPOSITORY" \
+              --description "Automated: a workflow-failure class the alert gates cannot see" \
+              --color "d93f0b" 2>/dev/null || true
+            gh issue create --repo "$REPOSITORY" --title "$TITLE" \
+              --label "workflow-failure,kind/bug,lifecycle/frozen" --body "$BODY"
+          fi
           exit 1
 
       - name: Emit canary summary
