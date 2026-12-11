@@ -80,10 +80,16 @@ jobs:
         # day. Same-titled pairs resolve to the oldest open tracker with
         # a logged warning (the #1244-class single-select contract).
         run: |
-          TITLE="Workflow failure: pull_request_target startup_failure burst"
-          EXISTING=$(gh issue list --repo "$REPOSITORY" --state open \
-            --search "in:title \"$TITLE\"" --json number,title \
-            | jq -r --arg t "$TITLE" '[.[] | select(.title == $t)] | sort_by(.number) | .[0].number // empty')
+          # Dedup through the tested select-tracker mode (the #7860
+          # extraction, wired by #7891) rather than an inline gh issue
+          # list jq paste: a same-titled pair resolves to the oldest
+          # tracker with a logged warning, and a dead query reds this
+          # step instead of reading as no-open-issue. The export is
+          # load-bearing (not stylistic): select-tracker reads TITLE
+          # via requireEnv from its own environment, so a plain
+          # unexported assignment never reaches the node child.
+          export TITLE="Workflow failure: pull_request_target startup_failure burst"
+          EXISTING=$(node scripts/startup-failure-patrol.mjs select-tracker)
           if [ -n "$EXISTING" ]; then
             printf 'exists=true\nissue_number=%s\n' "$EXISTING" >> "$GITHUB_OUTPUT"
             echo "Found existing issue #$EXISTING"
@@ -145,10 +151,16 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           PATROL_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          TITLE="Workflow failure: pull_request_target startup_failure burst"
-          EXISTING=$(gh issue list --repo "$REPOSITORY" --state open \
-            --search "in:title \"$TITLE\"" --json number,title \
-            | jq -r --arg t "$TITLE" '[.[] | select(.title == $t)] | sort_by(.number) | .[0].number // empty')
+          # Dedup through the tested select-tracker mode (the #7860
+          # extraction, wired by #7891) rather than an inline gh issue
+          # list jq paste: a same-titled pair resolves to the oldest
+          # tracker with a logged warning, and a dead query reds this
+          # step instead of reading as no-open-issue. The export is
+          # load-bearing (not stylistic): select-tracker reads TITLE
+          # via requireEnv from its own environment, so a plain
+          # unexported assignment never reaches the node child.
+          export TITLE="Workflow failure: pull_request_target startup_failure burst"
+          EXISTING=$(node scripts/startup-failure-patrol.mjs select-tracker)
           if [ -n "$EXISTING" ]; then
             BODY_FILE="$GITHUB_WORKSPACE/startup-failure-patrol-clean.md"
             node scripts/startup-failure-patrol.mjs clean-window-body > "$BODY_FILE"
