@@ -911,19 +911,38 @@ describe("CLI select-tracker", () => {
 });
 
 describe("select-tracker extraction drift pins", () => {
-  it("the two inline workflow sites remain byte-identical while unwired", () => {
-    // While the rewiring (the workflow-file half, specced on #7860 for
-    // a workflows-capable lane) is outstanding, the two inline copies
-    // must at least stay identical to each other: this pin fails the
-    // moment one site is edited without the other, which is the exact
-    // drift the class produced in console-marketplace (#1244).
+  it("both workflow sites invoke select-tracker; no inline dedup paste survives", () => {
+    // The workflow-file half of #7860, landed: both sites now call the
+    // tested mode. The pin fails if an inline `gh issue list ... jq`
+    // dedup paste comes back (the exact drift the class produced in
+    // console-marketplace, #1244) or if a site stops invoking the
+    // mode and silently regresses to a private copy.
     const wf = readFileSync(WORKFLOW, "utf8");
-    const blocks = wf.match(
-      /EXISTING=\$\(gh issue list[^\n]*\n(?:[^\n]*\n)*?[^\n]*\/\/ empty'\)/g,
-    );
-    expect(blocks).not.toBeNull();
-    expect(blocks.length).toBe(2);
-    expect(blocks[0]).toBe(blocks[1]);
+    const invocations = wf.match(
+      /startup-failure-patrol\.mjs select-tracker/g,
+    ) || [];
+    expect(invocations.length, "both sites must invoke the mode").toBe(2);
+    expect(
+      wf,
+      "the pre-extraction inline dedup query must not come back",
+    ).not.toMatch(/EXISTING=\$\(gh issue list/);
+  });
+
+  it("the sites export TITLE: select-tracker reads the title from its environment", () => {
+    // The mode binds the title through requireEnv('TITLE') feeding the
+    // gh child's env.TITLE; an unexported shell assignment never
+    // reaches the node child (the review-fixed #7886 spec lesson):
+    // under set -euo pipefail the step would abort with "missing
+    // required env var TITLE" exactly when it needs to run. Both
+    // dedup sites must carry the export (the Open-new-burst-issue
+    // step's plain TITLE= is the gh issue create title argument, not
+    // the mode's binding, and is not counted).
+    const wf = readFileSync(WORKFLOW, "utf8");
+    const exported = wf.match(/^\s*export TITLE=/gm) || [];
+    expect(
+      exported.length,
+      "each select-tracker site exports its TITLE",
+    ).toBe(2);
   });
 });
 

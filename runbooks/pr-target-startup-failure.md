@@ -188,7 +188,12 @@ the recovered burst, not to report a clean window — the tracker it files
 then closes on the following day's clean-window comment. (Both halves of
 that prediction have since been settled by events: the filing arrived as
 predicted, and the owner shut the tracker ahead of any clean window — the
-subsection immediately below is the record.) To run the
+subsection immediately below is the record.) The two dedup sites (the
+existing-issue check and the clean-window step) invoke the patrol's own
+tested `select-tracker` mode (the [#7860](https://github.com/kubestellar/docs/issues/7860)
+extraction) rather than an inline `gh issue list` jq paste, so a
+same-titled pair resolves to the oldest tracker with a logged warning and
+a dead query reds the step instead of reading as no-open-issue. To run the
 patrol between events:
 
 ```bash
