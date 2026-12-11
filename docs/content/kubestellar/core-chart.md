@@ -313,7 +313,7 @@ Note that by default, the `its1` Control Plane of type `external` will look for 
 
 After the initial installation is completed, there are two main ways to install additional control planes (_e.g._, create a second `wds2` WDS):
 
-1. Upgrade the initial chart. This choice requires to relist the existing control planes, which would otherwise be deleted:
+1. Upgrade the initial chart. This choice requires relisting the existing control planes, which would otherwise be deleted:
 
     ```shell
     helm upgrade --install ks-core oci://ghcr.io/kubestellar/kubestellar/core-chart --version $KUBESTELLAR_VERSION \
@@ -321,7 +321,7 @@ After the initial installation is completed, there are two main ways to install 
       --set-json='WDSes=[{"name":"wds1"},{"name":"wds2"}]'
     ```
 
-2. Install a new chart with a different name. This choice does not requires to relist the existing control planes, but requires to disable the reinstallation of KubeFlex and PCHes:
+2. Install a new chart with a different name. This choice does not require relisting the existing control planes, but requires disabling the reinstallation of KubeFlex and PCHes:
 
     ```shell
     helm upgrade --install add-wds2 oci://ghcr.io/kubestellar/kubestellar/core-chart --version $KUBESTELLAR_VERSION \
