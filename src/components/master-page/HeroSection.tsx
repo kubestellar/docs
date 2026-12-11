@@ -6,6 +6,23 @@ import { GridLines, StarField, GlobeAnimation } from "../index";
 import { useTranslations } from "next-intl";
 import { useCounterAnimation } from "@/hooks/useCounterAnimation";
 import FloatingDataParticles from "./FloatingDataParticles";
+import { gtagEvent } from "@/components/GoogleAnalytics";
+
+// The three hero controls the console install funnel starts from, in DOM
+// order. Used only as a bounded action label on the GA4 click event — the
+// fixed three-value set below, never the raw href, clipboard payload, or
+// resolved URL (the docs_source_action_click convention).
+type ConsoleCtaKind = "copy_install_command" | "open_console" | "read_docs";
+
+// Bounded usage signal for the homepage hero's three install-funnel entry
+// controls, mirroring the docs_source_action_click convention: the label is
+// the fixed ConsoleCtaKind set, so the event stream can never grow a label
+// per URL or per user. The event rides the existing gtagEvent() helper,
+// which GoogleAnalytics already gates on isProductionDeploy(), keeping
+// preview/feature-branch traffic out.
+function trackConsoleCtaClick(targetKind: ConsoleCtaKind) {
+  gtagEvent("console_cta_click", { target_kind: targetKind });
+}
 
 export default function HeroSection() {
   const t = useTranslations("heroSection");
@@ -17,6 +34,7 @@ export default function HeroSection() {
     const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
+    trackConsoleCtaClick("copy_install_command");
     try {
       await navigator.clipboard.writeText(installScript);
       setCopied(true);
@@ -164,6 +182,7 @@ export default function HeroSection() {
                 href="https://console.kubestellar.io"
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackConsoleCtaClick("open_console")}
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-purple-400/80 bg-transparent px-4 py-2.5 text-sm sm:text-base font-semibold text-purple-200 transition-all duration-200 hover:border-purple-300 hover:bg-purple-400/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
               >
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -177,6 +196,7 @@ export default function HeroSection() {
               </a>
               <IntlLink
                 href="/docs/console/readme"
+                onClick={() => trackConsoleCtaClick("read_docs")}
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-400/80 bg-transparent px-4 py-2.5 text-sm sm:text-base font-semibold text-sky-200 transition-all duration-200 hover:border-sky-300 hover:bg-sky-400/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
               >
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
