@@ -214,6 +214,42 @@ narrower `LOOKBACK_HOURS` or raise `MAX_PAGES` after triage — while the cap
 is left as-is, treat the burst as real and likely larger than the count
 says.
 
+`list-runs` also drops every run created before the repository Actions
+policy allowing `pull_request_target` was created (the burst cutoff,
+[#7894](https://github.com/kubestellar/docs/issues/7894), the console
+[#25668](https://github.com/kubestellar/console/pull/25668) canonical fix
+ported to this repository's lib-plus-CLI shape): the earliest active
+enabling policy's `created_at` read from
+`repos/<owner>/<repo>/actions/policies` (docs is policy 28095), falling
+back to the `POLICY_CUTOFF` override and then the recorded activation
+instant `2026-12-09T15:27:20Z`, so a resolved burst's pre-fix history can
+never count as current evidence and re-file a settled issue. The
+2026-12-10 08:13 UTC slot's re-filing across five sibling repositories
+(each patrol's 26-hour lookback still held runs created 15:01-15:14Z Dec
+9, before the policies existed at 15:27Z) was pre-policy history counted
+as current failure, exactly the class the cutoff removes - and this
+repository's own first-run filing was the same shape: all 26 of the
+window's in-class runs predated the policy (the newest, the Labeler run
+48330232642 at 14:57:30Z Dec 9, is 30 minutes before the activation), so
+the cutoff reads that window clean and the tracker it filed would never
+have been filed. Verified live 2026-12-11: this repository has zero
+`pull_request_target` runs concluding `startup_failure` after the
+activation instant, so the cutoff drops nothing today - it removes
+exactly the replay risk and nothing else. The policies endpoint is not
+readable by the repository token the patrol runs with (a 403 is the
+expected live shape, verified 2026-12-11), so the fallback is loud on
+stderr, never silent; a malformed `POLICY_CUTOFF` fails the patrol rather
+than widening the window. Because every burst step in the workflow is
+gated on `run_count != '0'`, filtering the runs makes "at least one
+post-policy `startup_failure` before filing" hold by construction: a
+window holding only pre-policy runs reads as a clean window, which
+resolves a tracker instead of re-filing a settled burst. The optional
+workflow half (wiring a `STARTUP_PATROL_POLICY_CUTOFF` repository variable
+into the patrol job's env, the override's live handle) needs a
+workflows-capable lane; the script reads `POLICY_CUTOFF` from its
+environment either way, and the un-wired default (the recorded instant)
+is already correct for this repository.
+
 ### The first run's filing and the owner's replay close (2026-12-10)
 
 The first scheduled slot ran as the paragraph above predicted, and then

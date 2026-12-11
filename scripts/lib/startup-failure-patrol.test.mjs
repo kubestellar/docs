@@ -48,6 +48,7 @@ import {
   buildRunsUrl,
   lookbackCutoff,
   filterRunsToWindow,
+  filterRunsAfterCutoff,
   stripPageMarkers,
   renderRunTsv,
   parseRunTsv,
@@ -59,6 +60,13 @@ import {
   hasMorePages,
   pageRunCount,
   pageWindowTotal,
+  buildPoliciesUrl,
+  buildPolicyUrl,
+  parsePolicyList,
+  policyAllowsEvent,
+  resolvePolicyCutoffMs,
+  DEFAULT_POLICY_CUTOFF_ISO,
+  POLICY_CUTOFF_ENV,
   RUNS_JQ,
   MAX_BUFFER_BYTES,
   PER_PAGE,
@@ -70,7 +78,12 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..", "..");
 const CLI = join(REPO_ROOT, "scripts", "startup-failure-patrol.mjs");
-const WORKFLOW = join(REPO_ROOT, ".github", "workflows", "startup-failure-patrol.yml");
+const WORKFLOW = join(
+  REPO_ROOT,
+  ".github",
+  "workflows",
+  "startup-failure-patrol.yml"
+);
 const RUNBOOK = join(REPO_ROOT, "runbooks", "pr-target-startup-failure.md");
 
 const NOW = new Date("2026-12-08T12:00:00Z");
@@ -89,10 +102,10 @@ function runCli(args, env, stdin = "") {
 describe("query shape", () => {
   it("buildRunsUrl applies the status, server-side window, page size and page", () => {
     expect(buildRunsUrl("kubestellar/docs", "2026-12-07T10:00:00Z")).toBe(
-      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-12-07T10:00:00Z..*&per_page=100",
+      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-12-07T10:00:00Z..*&per_page=100"
     );
     expect(buildRunsUrl("kubestellar/docs", "2026-12-07T10:00:00Z", 3)).toBe(
-      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-12-07T10:00:00Z..*&per_page=100&page=3",
+      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-12-07T10:00:00Z..*&per_page=100&page=3"
     );
   });
 
@@ -137,14 +150,29 @@ describe("query shape", () => {
     const sample = JSON.stringify({
       total_count: 1247,
       workflow_runs: [
-        { id: 1, event: "pull_request_target", name: "PR Verifier", created_at: "2026-12-08T11:00:00Z", head_branch: "br-a" },
-        { id: 2, event: "push", name: "Other", created_at: "2026-12-08T11:00:00Z", head_branch: "br-b" },
+        {
+          id: 1,
+          event: "pull_request_target",
+          name: "PR Verifier",
+          created_at: "2026-12-08T11:00:00Z",
+          head_branch: "br-a",
+        },
+        {
+          id: 2,
+          event: "push",
+          name: "Other",
+          created_at: "2026-12-08T11:00:00Z",
+          head_branch: "br-b",
+        },
       ],
     });
-    const res = spawnSync(jqBin, ["-r", "-c", RUNS_JQ], { encoding: "utf8", input: sample });
+    const res = spawnSync(jqBin, ["-r", "-c", RUNS_JQ], {
+      encoding: "utf8",
+      input: sample,
+    });
     if (res.error) return;
     expect(res.status, `jq rejected RUNS_JQ: ${res.stderr}`).toBe(0);
-    const lines = (res.stdout || "").split("\n").filter((l) => l !== "");
+    const lines = (res.stdout || "").split("\n").filter(l => l !== "");
     expect(lines).toEqual([
       "# window_total 1247",
       "# page_runs 2",
@@ -152,9 +180,14 @@ describe("query shape", () => {
     ]);
     // a response without total_count emits no window-total marker
     const noTotal = JSON.stringify({ workflow_runs: [] });
-    const res2 = spawnSync(jqBin, ["-r", "-c", RUNS_JQ], { encoding: "utf8", input: noTotal });
+    const res2 = spawnSync(jqBin, ["-r", "-c", RUNS_JQ], {
+      encoding: "utf8",
+      input: noTotal,
+    });
     expect(res2.status, `jq rejected RUNS_JQ: ${res2.stderr}`).toBe(0);
-    expect((res2.stdout || "").split("\n").filter((l) => l !== "")).toEqual(["# page_runs 0"]);
+    expect((res2.stdout || "").split("\n").filter(l => l !== "")).toEqual([
+      "# page_runs 0",
+    ]);
   });
 });
 
@@ -179,8 +212,11 @@ describe("window filter and pagination markers", () => {
   });
 
   it("stripPageMarkers removes marker lines and keeps the TSV contract", () => {
-    const tsv = "# page_runs 2\n111\tPV\t2026-12-08T01:00:00Z\tb1\n222\tPV\t2026-12-08T02:00:00Z\tb2\n";
-    expect(stripPageMarkers(tsv)).toBe("111\tPV\t2026-12-08T01:00:00Z\tb1\n222\tPV\t2026-12-08T02:00:00Z\tb2\n");
+    const tsv =
+      "# page_runs 2\n111\tPV\t2026-12-08T01:00:00Z\tb1\n222\tPV\t2026-12-08T02:00:00Z\tb2\n";
+    expect(stripPageMarkers(tsv)).toBe(
+      "111\tPV\t2026-12-08T01:00:00Z\tb1\n222\tPV\t2026-12-08T02:00:00Z\tb2\n"
+    );
     expect(stripPageMarkers("# page_runs 0\n")).toBe("");
     expect(stripPageMarkers("")).toBe("");
   });
@@ -194,7 +230,9 @@ describe("window filter and pagination markers", () => {
   });
 
   it("pageWindowTotal reads the total when present and null when absent or malformed", () => {
-    expect(pageWindowTotal("# window_total 1247\n# page_runs 100\n")).toBe(1247);
+    expect(pageWindowTotal("# window_total 1247\n# page_runs 100\n")).toBe(
+      1247
+    );
     expect(pageWindowTotal("# page_runs 100\n")).toBeNull();
     expect(pageWindowTotal("# window_total not-a-number\n")).toBeNull();
     // the marker may sit behind the page_runs marker (RUNS_JQ emits it first)
@@ -207,11 +245,23 @@ describe("window filter and pagination markers", () => {
 describe("TSV round-trip", () => {
   it("renderRunTsv/parseRunTsv round-trip; null name and branch render empty", () => {
     const runs = [
-      { id: 48018929376, name: "PR Verifier", created_at: "2026-12-08T01:00:00Z", head_branch: "telemetry/patrol-script-half-7846" },
-      { id: 48018929377, name: null, created_at: "2026-12-08T01:01:00Z", head_branch: null },
+      {
+        id: 48018929376,
+        name: "PR Verifier",
+        created_at: "2026-12-08T01:00:00Z",
+        head_branch: "telemetry/patrol-script-half-7846",
+      },
+      {
+        id: 48018929377,
+        name: null,
+        created_at: "2026-12-08T01:01:00Z",
+        head_branch: null,
+      },
     ];
     const tsv = renderRunTsv(runs);
-    expect(tsv).toBe("48018929376\tPR Verifier\t2026-12-08T01:00:00Z\ttelemetry/patrol-script-half-7846\n48018929377\t\t2026-12-08T01:01:00Z\t\n");
+    expect(tsv).toBe(
+      "48018929376\tPR Verifier\t2026-12-08T01:00:00Z\ttelemetry/patrol-script-half-7846\n48018929377\t\t2026-12-08T01:01:00Z\t\n"
+    );
     const back = parseRunTsv(tsv);
     expect(back.length).toBe(2);
     expect(back[0].name).toBe("PR Verifier");
@@ -225,7 +275,7 @@ describe("TSV round-trip", () => {
 describe("markdown escaping", () => {
   it("mdEscapeField neutralizes markdown metacharacters in table cells", () => {
     expect(mdEscapeField("ev`il|[b](https://evil.example/x)<b>&")).toBe(
-      "ev&#96;il\\|&#91;b&#93;(https://evil.example/x)&lt;b&gt;&amp;",
+      "ev&#96;il\\|&#91;b&#93;(https://evil.example/x)&lt;b&gt;&amp;"
     );
     expect(mdEscapeField("plain-branch_name")).toBe("plain-branch_name");
     expect(mdEscapeField(undefined)).toBe("");
@@ -237,20 +287,33 @@ describe("markdown escaping", () => {
 describe("patrol-body rendering", () => {
   it("header table, run table with escaped cells, runbook link", () => {
     const tsv = renderRunTsv([
-      { id: 47946926805, name: "PR Verifier", created_at: "2026-12-08T04:53:36Z", head_branch: "ev`il|[b](https://evil.example/x)" },
-      { id: 47946926806, name: "Greetings", created_at: "2026-12-08T04:53:37Z", head_branch: "other" },
+      {
+        id: 47946926805,
+        name: "PR Verifier",
+        created_at: "2026-12-08T04:53:36Z",
+        head_branch: "ev`il|[b](https://evil.example/x)",
+      },
+      {
+        id: 47946926806,
+        name: "Greetings",
+        created_at: "2026-12-08T04:53:37Z",
+        head_branch: "other",
+      },
     ]);
     const body = renderPatrolBody({
       repository: "kubestellar/docs",
       tsv,
       lookbackHours: 26,
       now: "2026-12-08 12:00 UTC",
-      patrolRunUrl: "https://github.com/kubestellar/docs/actions/runs/48100000000",
+      patrolRunUrl:
+        "https://github.com/kubestellar/docs/actions/runs/48100000000",
     });
     expect(body).toMatch(/## pull_request_target startup_failure burst/);
     expect(body).toMatch(/in the last 26 hours/);
     expect(body).toMatch(/\| \*\*Repository\*\* \| `kubestellar\/docs` \|/);
-    expect(body).toMatch(/\| \*\*Patrol run\*\* \| https:\/\/github.com\/kubestellar\/docs\/actions\/runs\/48100000000 \|/);
+    expect(body).toMatch(
+      /\| \*\*Patrol run\*\* \| https:\/\/github.com\/kubestellar\/docs\/actions\/runs\/48100000000 \|/
+    );
     expect(body).toMatch(/\| Run \| Workflow \| Created \| Branch \|/);
     // the attacker-chosen branch is escaped, and the link is dead
     expect(body).toContain("`ev&#96;il\\|&#91;b&#93;(https://evil.example/x)`");
@@ -261,8 +324,18 @@ describe("patrol-body rendering", () => {
     const one = renderPatrolBody({
       repository: "kubestellar/docs",
       tsv: renderRunTsv([
-        { id: 1, name: "A", created_at: "2026-12-08T01:00:00Z", head_branch: "same" },
-        { id: 2, name: "B", created_at: "2026-12-08T02:00:00Z", head_branch: "same" },
+        {
+          id: 1,
+          name: "A",
+          created_at: "2026-12-08T01:00:00Z",
+          head_branch: "same",
+        },
+        {
+          id: 2,
+          name: "B",
+          created_at: "2026-12-08T02:00:00Z",
+          head_branch: "same",
+        },
       ]),
     });
     expect(one).toMatch(/\*\*2 run\(s\) across 1 branch\(es\).\*\*/);
@@ -276,7 +349,7 @@ describe("patrol-body rendering", () => {
 
   it("links this repository's own runbook, not a sibling's", () => {
     expect(RUNBOOK_INCIDENT_URL).toBe(
-      "https://github.com/kubestellar/docs/blob/main/runbooks/pr-target-startup-failure.md",
+      "https://github.com/kubestellar/docs/blob/main/runbooks/pr-target-startup-failure.md"
     );
   });
 });
@@ -289,9 +362,12 @@ describe("clean-window-body rendering", () => {
       repository: "kubestellar/docs",
       lookbackHours: 26,
       now: "2026-12-08 12:00 UTC",
-      patrolRunUrl: "https://github.com/kubestellar/docs/actions/runs/48100000001",
+      patrolRunUrl:
+        "https://github.com/kubestellar/docs/actions/runs/48100000001",
     });
-    expect(body).toMatch(/## Clean window: pull_request_target startup_failure burst/);
+    expect(body).toMatch(
+      /## Clean window: pull_request_target startup_failure burst/
+    );
     expect(body).toMatch(/\*\*zero\*\* `pull_request_target` workflow runs/);
     expect(body).toMatch(/close condition this issue was waiting on/);
     expect(body).toMatch(/deliberately does not close it itself/);
@@ -313,7 +389,12 @@ describe("patrol-summary vocabulary and record", () => {
   });
 
   it("buildPatrolSummaryRecord: bounded keys, run_count stays a string", () => {
-    const r = buildPatrolSummaryRecord({ status: "burst", runCount: "87", lookbackHours: 26, action: "comment" });
+    const r = buildPatrolSummaryRecord({
+      status: "burst",
+      runCount: "87",
+      lookbackHours: 26,
+      action: "comment",
+    });
     expect(r).toEqual({
       level: "info",
       status: "burst",
@@ -321,7 +402,10 @@ describe("patrol-summary vocabulary and record", () => {
       lookback_hours: 26,
       action: "comment",
     });
-    const e = buildPatrolSummaryRecord({ status: "query_error", runCount: "unknown" });
+    const e = buildPatrolSummaryRecord({
+      status: "query_error",
+      runCount: "unknown",
+    });
     expect(e.level).toBe("error");
     expect(e.run_count).toBe("unknown");
   });
@@ -329,7 +413,7 @@ describe("patrol-summary vocabulary and record", () => {
 
 // ── 8. CLI modes (stubbed gh, fixed clock) ──────────────────────────────────
 
-function makeFakeGh(dir, pages) {
+function makeFakeGh(dir, pages, policy = undefined) {
   const gh = join(dir, "gh");
   // The fake gh answers one URL per call, choosing the scripted page
   // from the URL's own &page=N parameter (each execFileSync call is a
@@ -337,11 +421,83 @@ function makeFakeGh(dir, pages) {
   // calls). A request beyond the scripted pages fails so a
   // query-shape change in the CLI is caught as a failed query, not
   // silently satisfied.
+  //
+  // The Actions-policy endpoints (`.../actions/policies` and
+  // `.../actions/policies/<id>`) are served from `policy` so every
+  // list-runs case exercises the real cutoff lookup rather than a
+  // fallback: the default policy allows pull_request_target from
+  // 2026-01-01, older than every run fixture, so untouched cases keep
+  // their full windows (they pin the lookback and the walk, not the
+  // cutoff). A case that pins an activation instant passes its own
+  // `policy`; `policy: null` makes the lookup fail (the fake gh exits
+  // 1 on the policies path, the 403 shape the repository token gets
+  // live) so the POLICY_CUTOFF / default fallback arms are reachable
+  // (#7894, the console #25668 canonical shape).
   for (let i = 0; i < pages.length; i++) {
     writeFileSync(join(dir, "page-" + i), pages[i]);
   }
+  const policyFixture =
+    policy === null
+      ? null
+      : {
+          created_at: (policy && policy.created_at) || "2026-01-01T00:00:00Z",
+          allow: policy === undefined || policy.allow !== false,
+          enforcement: (policy && policy.enforcement) || "active",
+        };
+  const policyArms = policyFixture
+    ? [
+        "    repos/*/actions/policies/*)",
+        `      cat "${join(dir, "policy-detail")}"; exit 0 ;;`,
+        "    repos/*/actions/policies)",
+        `      cat "${join(dir, "policy-list")}"; exit 0 ;;`,
+      ]
+    : [
+        "    repos/*/actions/policies*)",
+        '      echo "fake gh: policy lookup unavailable" >&2',
+        "      exit 1 ;;",
+      ];
+  if (policyFixture) {
+    writeFileSync(
+      join(dir, "policy-list"),
+      JSON.stringify({
+        total_count: 1,
+        policies: [
+          {
+            id: 28095,
+            created_at: policyFixture.created_at,
+            enforcement: policyFixture.enforcement,
+          },
+        ],
+      })
+    );
+    writeFileSync(
+      join(dir, "policy-detail"),
+      JSON.stringify({
+        id: 28095,
+        created_at: policyFixture.created_at,
+        enforcement: policyFixture.enforcement,
+        rules: [
+          {
+            type: "restrict_action_events",
+            parameters: {
+              allowed_events: policyFixture.allow
+                ? ["issues", "pull_request_target", "workflow_dispatch"]
+                : ["issues", "workflow_dispatch"],
+            },
+          },
+        ],
+      })
+    );
+  }
   const arms = pages
-    .map((_, i) => "        " + (i + 1) + ') cat "' + join(dir, "page-" + i) + '"; exit 0;;')
+    .map(
+      (_, i) =>
+        "        " +
+        (i + 1) +
+        ') cat "' +
+        join(dir, "page-" + i) +
+        '"; exit 0;;'
+    )
     .join("\n");
   writeFileSync(
     gh,
@@ -350,6 +506,7 @@ function makeFakeGh(dir, pages) {
       "set -u",
       'for arg in "$@"; do',
       '  case "$arg" in',
+      ...policyArms,
       "    repos/*/actions/runs*)",
       "      page=1",
       '      case "$arg" in',
@@ -366,7 +523,7 @@ function makeFakeGh(dir, pages) {
       'echo "fake gh: unexpected invocation: $*" >&2',
       "exit 1",
       "",
-    ].join("\n"),
+    ].join("\n")
   );
   chmodSync(gh, 0o755);
   return { gh };
@@ -376,16 +533,21 @@ describe("CLI list-runs", () => {
   it("two mixed-event pages walk to the partial page and filter", () => {
     const dir = mkdtempSync(join(tmpdir(), "patrol-cli-"));
     try {
-      const page1 = [
-        "# page_runs 100",
-        ...Array.from(
-          { length: 99 },
-          (_, i) =>
-            [1000 + i, "Wf " + i, new Date(NOW.getTime() - i * 60000).toISOString(), "br" + i].join("\t"),
-        ),
-        "1099\tPR Verifier\t2026-12-08T11:00:00Z\ttelemetry/patrol-script-half-7846",
-      ].join("\n") + "\n";
-      const page2 = "# page_runs 3\n2000\tGreetings\t2026-12-08T10:00:00Z\tb\n2001\tGreetings\t2026-12-08T09:00:00Z\tb\n";
+      const page1 =
+        [
+          "# page_runs 100",
+          ...Array.from({ length: 99 }, (_, i) =>
+            [
+              1000 + i,
+              "Wf " + i,
+              new Date(NOW.getTime() - i * 60000).toISOString(),
+              "br" + i,
+            ].join("\t")
+          ),
+          "1099\tPR Verifier\t2026-12-08T11:00:00Z\ttelemetry/patrol-script-half-7846",
+        ].join("\n") + "\n";
+      const page2 =
+        "# page_runs 3\n2000\tGreetings\t2026-12-08T10:00:00Z\tb\n2001\tGreetings\t2026-12-08T09:00:00Z\tb\n";
       const { gh } = makeFakeGh(dir, [page1, page2]);
       const r = runCli(["list-runs"], {
         REPOSITORY: "kubestellar/docs",
@@ -398,7 +560,9 @@ describe("CLI list-runs", () => {
       expect(r.code, "list-runs failed: " + r.out).toBe(0);
       const lines = r.out.trim().split("\n");
       expect(lines.length).toBe(102);
-      expect(lines).toContain("1099\tPR Verifier\t2026-12-08T11:00:00Z\ttelemetry/patrol-script-half-7846");
+      expect(lines).toContain(
+        "1099\tPR Verifier\t2026-12-08T11:00:00Z\ttelemetry/patrol-script-half-7846"
+      );
       expect(lines).toContain("2000\tGreetings\t2026-12-08T10:00:00Z\tb");
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -449,9 +613,11 @@ describe("CLI list-runs", () => {
       // exactly the run a silent cap would drop first
       const oldestId = 100000 + 9 * PER_PAGE + PER_PAGE - 1;
       const oldestCreated = new Date(
-        NOW.getTime() - (PER_PAGE - 1) * 1000 - 9 * 1000,
+        NOW.getTime() - (PER_PAGE - 1) * 1000 - 9 * 1000
       ).toISOString();
-      expect(lines).toContain(`${oldestId}\tPR Verifier\t${oldestCreated}\tbr-9-${PER_PAGE - 1}`);
+      expect(lines).toContain(
+        `${oldestId}\tPR Verifier\t${oldestCreated}\tbr-9-${PER_PAGE - 1}`
+      );
       expect(r.out).not.toMatch(/# window_total|# page_runs/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -496,7 +662,10 @@ describe("CLI list-runs", () => {
   });
 
   it("a failed query exits 1 with the failure on stderr", () => {
-    const r = runCli(["list-runs"], { REPOSITORY: "kubestellar/docs", GH: "/nonexistent/gh" });
+    const r = runCli(["list-runs"], {
+      REPOSITORY: "kubestellar/docs",
+      GH: "/nonexistent/gh",
+    });
     expect(r.code).toBe(1);
     expect(r.out).toMatch(/gh api failed/);
   });
@@ -508,7 +677,10 @@ describe("CLI list-runs", () => {
   });
 
   it("invalid LOOKBACK_HOURS exits 1 rather than widening the window", () => {
-    const r = runCli(["list-runs"], { REPOSITORY: "kubestellar/docs", LOOKBACK_HOURS: "NaN" });
+    const r = runCli(["list-runs"], {
+      REPOSITORY: "kubestellar/docs",
+      LOOKBACK_HOURS: "NaN",
+    });
     expect(r.code).toBe(1);
     expect(r.out).toMatch(/invalid LOOKBACK_HOURS/);
   });
@@ -526,24 +698,286 @@ function fullPage(pageIndex, windowTotal) {
   lines.push(`# page_runs ${PER_PAGE}`);
   for (let i = 0; i < PER_PAGE; i++) {
     const runId = 100000 + pageIndex * PER_PAGE + i;
-    const created = new Date(NOW.getTime() - i * 1000 - pageIndex * 1000).toISOString();
-    lines.push([runId, "PR Verifier", created, `br-${pageIndex}-${i}`].join("\t"));
+    const created = new Date(
+      NOW.getTime() - i * 1000 - pageIndex * 1000
+    ).toISOString();
+    lines.push(
+      [runId, "PR Verifier", created, `br-${pageIndex}-${i}`].join("\t")
+    );
   }
   return lines.join("\n") + "\n";
 }
 
 function tenFullPages(windowTotal) {
   return Array.from({ length: 10 }, (_, i) =>
-    fullPage(i, i === 0 ? windowTotal : undefined),
+    fullPage(i, i === 0 ? windowTotal : undefined)
   );
 }
+
+// ── 8b. Policy-activation cutoff (issue #7894, the 2026-12-10
+// re-filing fix ported from console #25668) ──────────────────────────
+//
+// On 2026-12-10 the patrol re-filed a settled burst in five repos: the
+// 26-hour lookback still held runs created 15:01-15:14Z on 2026-12-09,
+// before the repository policy that allows pull_request_target was
+// created at 15:27Z. The cutoff below drops those runs so the burst
+// gate carries "at least one post-policy startup_failure" by
+// construction. These cases pin the lib helpers and the CLI's three
+// resolution arms (policy, POLICY_CUTOFF fallback, recorded default)
+// plus the malformed-override refusal.
+
+const POLICY_NOW = new Date("2026-12-10T08:30:00Z");
+const POLICY_ACTIVATED = "2026-12-09T15:27:20Z";
+
+function policyDetail(
+  createdAt,
+  { allow = true, enforcement = "active" } = {}
+) {
+  return {
+    id: 28095,
+    created_at: createdAt,
+    enforcement,
+    rules: [
+      {
+        type: "restrict_action_events",
+        parameters: {
+          allowed_events: allow
+            ? ["issues", "pull_request_target"]
+            : ["issues"],
+        },
+      },
+    ],
+  };
+}
+
+describe("policy-activation cutoff helpers", () => {
+  it("buildPoliciesUrl/buildPolicyUrl name the policy list and detail endpoints", () => {
+    expect(buildPoliciesUrl("kubestellar/docs")).toBe(
+      "repos/kubestellar/docs/actions/policies"
+    );
+    expect(buildPolicyUrl("kubestellar/docs", 28095)).toBe(
+      "repos/kubestellar/docs/actions/policies/28095"
+    );
+  });
+
+  it("parsePolicyList keeps id/created_at/enforcement and throws on a malformed response", () => {
+    const list = parsePolicyList(
+      JSON.stringify({
+        total_count: 1,
+        policies: [
+          { id: 28095, created_at: POLICY_ACTIVATED, enforcement: "active" },
+        ],
+      })
+    );
+    expect(list).toEqual([
+      { id: 28095, created_at: POLICY_ACTIVATED, enforcement: "active" },
+    ]);
+    expect(() => parsePolicyList("not json")).toThrow();
+    expect(() => parsePolicyList(JSON.stringify({ total_count: 0 }))).toThrow();
+  });
+
+  it("policyAllowsEvent: only an allow-list naming the event permits it", () => {
+    expect(policyAllowsEvent(policyDetail(POLICY_ACTIVATED))).toBe(true);
+    expect(
+      policyAllowsEvent(policyDetail(POLICY_ACTIVATED, { allow: false }))
+    ).toBe(false);
+    expect(
+      policyAllowsEvent({ rules: [{ type: "other", parameters: {} }] })
+    ).toBe(false);
+    expect(policyAllowsEvent(null)).toBe(false);
+  });
+
+  it("resolvePolicyCutoffMs: the EARLIEST active enabling policy sets the cutoff", () => {
+    const ms = resolvePolicyCutoffMs([
+      policyDetail("2026-12-09T16:00:00Z"),
+      policyDetail(POLICY_ACTIVATED),
+    ]);
+    expect(ms).toBe(Date.parse(POLICY_ACTIVATED));
+    // A disallowing or inactive policy contributes nothing.
+    expect(
+      resolvePolicyCutoffMs([policyDetail(POLICY_ACTIVATED, { allow: false })])
+    ).toBeNull();
+    expect(
+      resolvePolicyCutoffMs([
+        policyDetail(POLICY_ACTIVATED, { enforcement: "disabled" }),
+      ])
+    ).toBeNull();
+    expect(resolvePolicyCutoffMs([])).toBeNull();
+    expect(resolvePolicyCutoffMs(null)).toBeNull();
+  });
+
+  it("filterRunsAfterCutoff drops settled history, keeps post-policy runs and markers", () => {
+    const tsv =
+      "# window_total 3\n# page_runs 3\n" +
+      "1\tLabeler\t2026-12-09T15:01:24Z\tbr\n" +
+      "2\tLabeler\t2026-12-09T15:27:20Z\tbr\n" +
+      "3\tGreetings\t2026-12-09T16:00:00Z\tbr\n" +
+      "4\tGreetings\tnot-a-date\tbr\n";
+    const out = filterRunsAfterCutoff(tsv, Date.parse(POLICY_ACTIVATED));
+    // Markers pass through; the exact-cutoff run is kept; the malformed
+    // timestamp cannot be shown post-policy, so it is dropped.
+    expect(out).toContain("# window_total 3");
+    expect(out).toContain("# page_runs 3");
+    expect(out).not.toContain("\t2026-12-09T15:01:24Z\t");
+    expect(out).toContain("\t2026-12-09T15:27:20Z\t");
+    expect(out).toContain("\t2026-12-09T16:00:00Z\t");
+    expect(out).not.toContain("not-a-date");
+  });
+
+  it("the fallback instant is the recorded fleet activation, and the env name is pinned", () => {
+    expect(DEFAULT_POLICY_CUTOFF_ISO).toBe("2026-12-09T15:27:20Z");
+    expect(Number.isFinite(Date.parse(DEFAULT_POLICY_CUTOFF_ISO))).toBe(true);
+    expect(POLICY_CUTOFF_ENV).toBe("POLICY_CUTOFF");
+  });
+});
+
+// A one-page window fixture: the walk reads page 1, and the marker
+// counts keep the walk's completeness check satisfied.
+function onePage(runs) {
+  return (
+    [
+      `# window_total ${runs.length}`,
+      `# page_runs ${runs.length}`,
+      ...runs,
+    ].join("\n") + "\n"
+  );
+}
+
+// The cutoff cases share one scaffold (mkdtemp, one-page fixture, stub
+// with its policy arm, runCli, rm): the jscpd ratchet counts the pasted
+// scaffold body as clones, so each case states only its policy shape,
+// its env overrides and its expectations (the tap #960 emit-helper
+// lesson applied to the fixture pattern).
+function withCutoffCase(name, runs, policy, envOverrides, expectations) {
+  it(name, () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-cutoff-"));
+    try {
+      const page = onePage(runs);
+      const { gh } = makeFakeGh(dir, [page], policy);
+      const r = runCli(["list-runs"], {
+        REPOSITORY: "kubestellar/docs",
+        GH: gh,
+        NOW: POLICY_NOW.toISOString(),
+        ...envOverrides,
+      });
+      expectations(r);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+
+describe("CLI list-runs policy cutoff", () => {
+  withCutoffCase(
+    "runs entirely before the policy activation read as a clean window (no issue)",
+    // The exact live shape of the 2026-12-10 re-filing: pre-recovery
+    // runs inside the 26-hour lookback, policy activated later.
+    [
+      "48331261922\tLabeler\t2026-12-09T14:57:30Z\tguide/docs-pr-testing-7851",
+      "48330232642\tPR Verifier\t2026-12-09T14:50:00Z\tops/7856-patrol-workflow-half-record",
+    ],
+    { created_at: POLICY_ACTIVATED },
+    {},
+    r => {
+      expect(r.code, "list-runs failed: " + r.out).toBe(0);
+      // Empty stdout => run_count 0 => the workflow's clean-window path,
+      // never an issue: the settled history must not count toward a burst.
+      expect(r.out.trim()).toBe("");
+    }
+  );
+
+  withCutoffCase(
+    "a genuine post-policy startup_failure still survives the cutoff",
+    [
+      "1\tLabeler\t2026-12-09T15:01:24Z\tbr-old",
+      "2\tGreetings\t2026-12-09T16:00:00Z\tbr-new",
+    ],
+    { created_at: POLICY_ACTIVATED },
+    {},
+    r => {
+      expect(r.code, "list-runs failed: " + r.out).toBe(0);
+      const lines = r.out.trim().split("\n").filter(Boolean);
+      expect(lines.length).toBe(1);
+      expect(lines[0]).toBe("2\tGreetings\t2026-12-09T16:00:00Z\tbr-new");
+    }
+  );
+
+  withCutoffCase(
+    "an unreadable policy endpoint falls back to POLICY_CUTOFF, loudly",
+    ["1\tLabeler\t2026-12-09T15:01:24Z\tbr-old"],
+    // policy null makes the fake gh fail the policies path - the 403
+    // shape the repository token gets live.
+    null,
+    { POLICY_CUTOFF: POLICY_ACTIVATED },
+    r => {
+      expect(r.code, "list-runs failed: " + r.out).toBe(0);
+      // No TSV run line survives the fallback cutoff (runCli concatenates
+      // stderr, where the loud fallback warning lives).
+      expect(r.out).not.toContain("\t2026-12-09T15:01:24Z\t");
+      // The fallback is loud: a silent one would hide a token change that
+      // pins the cutoff to the built-in default.
+      expect(r.out).toMatch(/policy lookup failed/);
+    }
+  );
+
+  withCutoffCase(
+    "with no policy and no override, the recorded default cutoff still drops settled history",
+    ["1\tLabeler\t2026-12-09T15:01:24Z\tbr-old"],
+    null,
+    {},
+    r => {
+      expect(r.code, "list-runs failed: " + r.out).toBe(0);
+      expect(r.out).not.toContain("\t2026-12-09T15:01:24Z\t");
+      expect(r.out).toMatch(/using the recorded activation instant/);
+    }
+  );
+
+  withCutoffCase(
+    "a disallowing policy contributes no cutoff, so the fallback carries the window",
+    ["1\tLabeler\t2026-12-09T15:01:24Z\tbr-old"],
+    // A policy that does not allow the event: resolvePolicyCutoffMs
+    // returns null, so the caller falls back past the policy arm.
+    { created_at: POLICY_ACTIVATED, allow: false },
+    { POLICY_CUTOFF: POLICY_ACTIVATED },
+    r => {
+      expect(r.code, "list-runs failed: " + r.out).toBe(0);
+      expect(r.out).not.toContain("\t2026-12-09T15:01:24Z\t");
+      expect(r.out).toMatch(/no active policy allows pull_request_target/);
+    }
+  );
+
+  withCutoffCase(
+    "a malformed POLICY_CUTOFF exits 1 instead of widening the window",
+    ["1\tLabeler\t2026-12-09T15:01:24Z\tbr-old"],
+    null,
+    { POLICY_CUTOFF: "not-a-date" },
+    r => {
+      expect(r.code).toBe(1);
+      expect(r.out).toMatch(/invalid POLICY_CUTOFF 'not-a-date'/);
+    }
+  );
+
+  withCutoffCase(
+    "epoch 0 disables the cutoff (the window-filter tests' legitimate override)",
+    ["1\tLabeler\t2026-12-09T15:01:24Z\tbr-old"],
+    null,
+    { POLICY_CUTOFF: "1970-01-01T00:00:00Z" },
+    r => {
+      expect(r.code, "list-runs failed: " + r.out).toBe(0);
+      // Epoch 0 parses to 0, a finite ms value: every run postdates it,
+      // so the run survives (the disable contract the lookback-pinning
+      // tests rely on).
+      expect(r.out).toContain("1\tLabeler\t2026-12-09T15:01:24Z\tbr-old");
+    }
+  );
+});
 
 describe("CLI body and summary modes", () => {
   it("patrol-body renders the issue body from stdin TSV", () => {
     const r = runCli(
       ["patrol-body"],
       { REPOSITORY: "kubestellar/docs", NOW: NOW.toISOString() },
-      "111\tPR Verifier\t2026-12-08T04:53:36Z\ttelemetry/patrol-script-half-7846\n",
+      "111\tPR Verifier\t2026-12-08T04:53:36Z\ttelemetry/patrol-script-half-7846\n"
     );
     expect(r.code).toBe(0);
     expect(r.out).toMatch(/## pull_request_target startup_failure burst/);
@@ -552,9 +986,14 @@ describe("CLI body and summary modes", () => {
   });
 
   it("clean-window-body renders the resolution body", () => {
-    const r = runCli(["clean-window-body"], { REPOSITORY: "kubestellar/docs", NOW: NOW.toISOString() });
+    const r = runCli(["clean-window-body"], {
+      REPOSITORY: "kubestellar/docs",
+      NOW: NOW.toISOString(),
+    });
     expect(r.code).toBe(0);
-    expect(r.out).toMatch(/## Clean window: pull_request_target startup_failure burst/);
+    expect(r.out).toMatch(
+      /## Clean window: pull_request_target startup_failure burst/
+    );
   });
 
   it("patrol-summary: pass and burst exit 0, query_error exits 1 after emitting the record", () => {
@@ -564,7 +1003,9 @@ describe("CLI body and summary modes", () => {
       RUN_COUNT: "0",
     });
     expect(ok.code).toBe(0);
-    expect(ok.out).toMatch(/PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","lookback_hours":26,"action":"unknown"\}/);
+    expect(ok.out).toMatch(
+      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","lookback_hours":26,"action":"unknown"\}/
+    );
 
     const burst = runCli(["patrol-summary"], {
       REPOSITORY: "kubestellar/docs",
@@ -631,7 +1072,9 @@ describe("workflow-half drift pins", () => {
     expect(wf).toMatch(/startup-failure-patrol\.mjs patrol-body/);
     expect(wf).toMatch(/startup-failure-patrol\.mjs clean-window-body/);
     expect(wf).toMatch(/startup-failure-patrol\.mjs patrol-summary/);
-    expect(wf).toMatch(/Workflow failure: pull_request_target startup_failure burst/);
+    expect(wf).toMatch(
+      /Workflow failure: pull_request_target startup_failure burst/
+    );
     // the burst-class scope: no if: gate on a failure conclusion (a
     // gate would reintroduce the blindness the patrol exists to fix)
     expect(wf).not.toMatch(/if:[^\n]*conclusion == 'failure'/);
@@ -710,7 +1153,9 @@ describe("select-tracker query shape", () => {
       });
       if (res.error) return;
       expect(res.status).toBe(0);
-      expect((res.stdout || "").split("\n").filter((l) => l !== "")).toEqual(expected);
+      expect((res.stdout || "").split("\n").filter(l => l !== "")).toEqual(
+        expected
+      );
     }
   });
 
@@ -724,10 +1169,22 @@ describe("select-tracker query shape", () => {
     // error - empty stdout, exit 0
     expect(parseSelectResult("[]")).toEqual({ number: "", warning: null });
     // unparseable / wrong-shaped output: nulls so the CLI fails loudly
-    expect(parseSelectResult("not json")).toEqual({ number: null, warning: null });
-    expect(parseSelectResult('{"number": 7}')).toEqual({ number: null, warning: null });
-    expect(parseSelectResult("[1,2,3]")).toEqual({ number: null, warning: null });
-    expect(parseSelectResult('["only-a-string"]')).toEqual({ number: null, warning: null });
+    expect(parseSelectResult("not json")).toEqual({
+      number: null,
+      warning: null,
+    });
+    expect(parseSelectResult('{"number": 7}')).toEqual({
+      number: null,
+      warning: null,
+    });
+    expect(parseSelectResult("[1,2,3]")).toEqual({
+      number: null,
+      warning: null,
+    });
+    expect(parseSelectResult('["only-a-string"]')).toEqual({
+      number: null,
+      warning: null,
+    });
   });
 
   it("buildSelectArgv: the exact inline-block query shape, no jq --arg flag", () => {
@@ -737,12 +1194,18 @@ describe("select-tracker query shape", () => {
     // the CLI exports to the gh child.
     const argv = buildSelectArgv("kubestellar/docs", "T");
     expect(argv).toEqual([
-      "issue", "list",
-      "--repo", "kubestellar/docs",
-      "--state", "open",
-      "--search", 'in:title "T"',
-      "--json", "number,title",
-      "--jq", SELECT_JQ,
+      "issue",
+      "list",
+      "--repo",
+      "kubestellar/docs",
+      "--state",
+      "open",
+      "--search",
+      'in:title "T"',
+      "--json",
+      "number,title",
+      "--jq",
+      SELECT_JQ,
     ]);
     expect(argv).not.toContain("--arg");
   });
@@ -772,7 +1235,7 @@ function makeFakeIssueGh(dir, output, exitCode = 0) {
       "printf '%s' " + quoted,
       "exit " + exitCode,
       "",
-    ].join("\n"),
+    ].join("\n")
   );
   chmodSync(gh, 0o755);
   return gh;
@@ -795,7 +1258,7 @@ describe("CLI select-tracker", () => {
     try {
       const gh = makeFakeIssueGh(
         dir,
-        '[1192,"::warning::title dedup matched 2 open issues (1192, 1238); acting on the oldest only"]',
+        '[1192,"::warning::title dedup matched 2 open issues (1192, 1238); acting on the oldest only"]'
       );
       const res = runSelectCli(gh, {
         REPOSITORY: "kubestellar/docs",
@@ -803,7 +1266,9 @@ describe("CLI select-tracker", () => {
       });
       expect(res.status).toBe(0);
       expect((res.stdout || "").trim()).toBe("1192");
-      expect(res.stderr || "").toMatch(/title dedup matched 2 open issues \(1192, 1238\)/);
+      expect(res.stderr || "").toMatch(
+        /title dedup matched 2 open issues \(1192, 1238\)/
+      );
       expect(res.stderr || "").toMatch(/acting on the oldest only/);
       // the query shape: the exact inline-block argv with no jq --arg
       // flag (gh's --jq rejects it), and the title riding the child
@@ -818,7 +1283,9 @@ describe("CLI select-tracker", () => {
       expect(argv).toContain("sort | .[0]");
       expect(argv).not.toContain("--arg");
       const ghEnv = readFileSync(join(dir, "gh.env"), "utf8");
-      expect(ghEnv.trim()).toBe("Workflow failure: pull_request_target startup_failure burst");
+      expect(ghEnv.trim()).toBe(
+        "Workflow failure: pull_request_target startup_failure burst"
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -865,8 +1332,12 @@ describe("CLI select-tracker", () => {
         TITLE: "Workflow failure: pull_request_target startup_failure burst",
       });
       expect(res.status).toBe(1);
-      expect(res.stderr || "").toMatch(/gh issue list failed for repo=kubestellar\/docs/);
-      expect(res.stderr || "").toMatch(/title="Workflow failure: pull_request_target startup_failure burst"/);
+      expect(res.stderr || "").toMatch(
+        /gh issue list failed for repo=kubestellar\/docs/
+      );
+      expect(res.stderr || "").toMatch(
+        /title="Workflow failure: pull_request_target startup_failure burst"/
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -925,7 +1396,7 @@ describe("select-tracker extraction drift pins", () => {
   it("while unwired, the two inline workflow sites remain byte-identical", () => {
     if (rewired) return; // flips when the rewiring lands
     const blocks = wf.match(
-      /EXISTING=\$\(gh issue list[^\n]*\n(?:[^\n]*\n)*?[^\n]*\/\/ empty'\)/g,
+      /EXISTING=\$\(gh issue list[^\n]*\n(?:[^\n]*\n)*?[^\n]*\/\/ empty'\)/g
     );
     expect(blocks).not.toBeNull();
     expect(blocks.length).toBe(2);
@@ -1014,7 +1485,7 @@ function makeFakeLivenessGh(dir, total, exitCode = 0) {
       "printf '%s' " + JSON.stringify(String(total)),
       "exit " + exitCode,
       "",
-    ].join("\n"),
+    ].join("\n")
   );
   chmodSync(gh, 0o755);
   return gh;
@@ -1034,9 +1505,9 @@ function runLivenessCli(gh, env) {
 describe("patrol-liveness query shape", () => {
   it("buildPatrolLivenessUrl targets the patrol's own runs, server-side window, per_page=1", () => {
     expect(
-      buildPatrolLivenessUrl("kubestellar/docs", "2026-12-09T12:00:00Z"),
+      buildPatrolLivenessUrl("kubestellar/docs", "2026-12-09T12:00:00Z")
     ).toBe(
-      "repos/kubestellar/docs/actions/workflows/startup-failure-patrol.yml/runs?created=2026-12-09T12:00:00Z..*&per_page=1",
+      "repos/kubestellar/docs/actions/workflows/startup-failure-patrol.yml/runs?created=2026-12-09T12:00:00Z..*&per_page=1"
     );
   });
 
@@ -1048,7 +1519,7 @@ describe("patrol-liveness query shape", () => {
     // silently counting some other workflow's runs.
     expect(PATROL_WORKFLOW_FILE).toBe("startup-failure-patrol.yml");
     expect(
-      buildPatrolLivenessUrl("kubestellar/docs", "2026-12-09T12:00:00Z"),
+      buildPatrolLivenessUrl("kubestellar/docs", "2026-12-09T12:00:00Z")
     ).toContain("/actions/workflows/" + PATROL_WORKFLOW_FILE + "/runs");
   });
 
@@ -1091,9 +1562,11 @@ describe("CLI patrol-liveness-count", () => {
       const argv = readFileSync(join(dir, "gh.argv"), "utf8");
       expect(argv).toContain("api");
       expect(argv).toContain(
-        "repos/kubestellar/docs/actions/workflows/startup-failure-patrol.yml/runs",
+        "repos/kubestellar/docs/actions/workflows/startup-failure-patrol.yml/runs"
       );
-      expect(argv).toMatch(/created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\*&/);
+      expect(argv).toMatch(
+        /created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\*&/
+      );
       expect(argv).toContain("per_page=1");
       expect(argv).toContain("--jq .total_count");
     } finally {
@@ -1150,7 +1623,9 @@ describe("CLI patrol-liveness-count", () => {
   });
 
   it("a missing gh binary exits 1 (the dead-query path a missing binary takes)", () => {
-    const res = runLivenessCli("/nonexistent/gh", { REPOSITORY: "kubestellar/docs" });
+    const res = runLivenessCli("/nonexistent/gh", {
+      REPOSITORY: "kubestellar/docs",
+    });
     expect(res.status).toBe(1);
     expect(res.stderr || "").toMatch(/gh api failed/);
   });
@@ -1198,7 +1673,9 @@ describe("CLI patrol-liveness-body", () => {
     });
     expect(res.status).toBe(0);
     const body = res.stdout || "";
-    expect(body).toMatch(/No run of `startup-failure-patrol\.yml` in the last 24h/);
+    expect(body).toMatch(
+      /No run of `startup-failure-patrol\.yml` in the last 24h/
+    );
     expect(body).toMatch(/burst class is unwatched/);
     // the failure modes a SCHEDULE-triggered workflow dies of: telling
     // an operator to check a workflow_run watch list the patrol does
@@ -1208,7 +1685,7 @@ describe("CLI patrol-liveness-body", () => {
     expect(body).toMatch(/renamed `schedule:` trigger/);
     expect(body).toMatch(/runbooks\/pr-target-startup-failure\.md/);
     expect(body).toContain(
-      "https://github.com/kubestellar/docs/actions/workflows/startup-failure-patrol.yml",
+      "https://github.com/kubestellar/docs/actions/workflows/startup-failure-patrol.yml"
     );
     // no canary-run link when the env var is unset
     expect(body).not.toMatch(/Canary run:/);
@@ -1220,12 +1697,13 @@ describe("CLI patrol-liveness-body", () => {
       env: {
         ...process.env,
         REPOSITORY: "kubestellar/docs",
-        CANARY_RUN_URL: "https://github.com/kubestellar/docs/actions/runs/424242",
+        CANARY_RUN_URL:
+          "https://github.com/kubestellar/docs/actions/runs/424242",
       },
     });
     expect(res.status).toBe(0);
     expect(res.stdout || "").toMatch(
-      /Canary run: https:\/\/github\.com\/kubestellar\/docs\/actions\/runs\/424242/,
+      /Canary run: https:\/\/github\.com\/kubestellar\/docs\/actions\/runs\/424242/
     );
   });
 
@@ -1302,10 +1780,9 @@ describe("patrol-liveness wiring drift pins", () => {
     if (invokees.length === 0) return; // pins only once the step exists
     for (const wf of invokees) {
       const text = readFileSync(join(wfDir, wf), "utf8");
-      expect(
-        text,
-        `${wf} invokes the liveness mode`
-      ).toMatch(/patrol-liveness-count/);
+      expect(text, `${wf} invokes the liveness mode`).toMatch(
+        /patrol-liveness-count/
+      );
       // the alarm branch: a zero count must red the canary job, not
       // just log (the sibling canary steps all exit 1 on the detected
       // state)
@@ -1322,7 +1799,9 @@ describe("patrol-liveness wiring drift pins", () => {
       );
       // and the runbook's caveat must be gone in the same PR that
       // lands the step
-      expect(runbookText).not.toMatch(/not\s+yet\s+invoked\s+by\s+any\s+workflow/i);
+      expect(runbookText).not.toMatch(
+        /not\s+yet\s+invoked\s+by\s+any\s+workflow/i
+      );
     }
   });
 

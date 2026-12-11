@@ -11,8 +11,16 @@
  *   node scripts/startup-failure-patrol.mjs list-runs
  *     Queries the Actions API for runs concluded `startup_failure`,
  *     filters to the burst class (event `pull_request_target`, applied
- *     server-side by the --jq projection) and the last LOOKBACK_HOURS
- *     hours (default 26), and prints one TSV line per run:
+ *     server-side by the --jq projection), the last LOOKBACK_HOURS
+ *     hours (default 26), and runs created after the repository
+ *     Actions policy allowing `pull_request_target` was created (the
+ *     burst cutoff: the earliest active enabling policy's created_at
+ *     from repos/<owner>/<repo>/actions/policies, falling back to the
+ *     POLICY_CUTOFF override and then a recorded activation instant,
+ *     so a resolved burst's pre-fix history can never count as
+ *     current evidence and re-file a settled issue - the 2026-12-10
+ *     re-filing of five repositories, the console #25668 canonical
+ *     fix ported), and prints one TSV line per run:
  *     <run-id>\t<workflow-name>\t<created-at>\t<branch>.
  *     Prints nothing (exit 0) when the window is clean. Exits 1 on a
  *     failed query so a dead patrol never reports a false all-clear.
@@ -111,6 +119,14 @@
  *                     malformed value exits 1 rather than silently
  *                     widening or narrowing the window (the same
  *                     contract LOOKBACK_HOURS carries)
+ *   POLICY_CUTOFF     - list-runs only: ISO-8601 instant used as the
+ *                     burst cutoff when the repository Actions policy
+ *                     lookup gives none (the "configurable date"
+ *                     fallback; unset means the recorded activation
+ *                     instant 2026-12-09T15:27:20Z). A malformed value
+ *                     fails the patrol (never silently widens it).
+ *                     Epoch 0 (1970-01-01T00:00:00Z) legitimately
+ *                     disables the cutoff for the window-filter tests.
  *   CANARY_RUN_URL  - patrol-liveness-body only: link to the canary
  *                     run that detected the stale window, appended
  *                     to the body
@@ -145,6 +161,7 @@ import {
   buildRunsUrl,
   lookbackCutoff,
   filterRunsToWindow,
+  filterRunsAfterCutoff,
   stripPageMarkers,
   renderPatrolBody,
   renderCleanWindowBody,
@@ -160,6 +177,12 @@ import {
   buildPatrolLivenessUrl,
   renderPatrolLivenessBody,
   patrolLivenessStatus,
+  buildPoliciesUrl,
+  buildPolicyUrl,
+  parsePolicyList,
+  resolvePolicyCutoffMs,
+  DEFAULT_POLICY_CUTOFF_ISO,
+  POLICY_CUTOFF_ENV,
   RUNS_JQ,
   MAX_BUFFER_BYTES,
   DEFAULT_LOOKBACK_HOURS,
@@ -244,6 +267,100 @@ function envNow(env) {
   return parsed
 }
 
+/**
+ * `maxBuffer` for the policy-list/detail calls. The responses are a few
+ * kilobytes; 1 MiB is generous headroom without the runs query's own
+ * large bound.
+ */
+const POLICY_MAX_BUFFER_BYTES = 1024 * 1024
+
+/**
+ * Best-effort read of the repository's Actions policy details (issue
+ * #7894, the console #25668 canonical fix ported). Returns null (never
+ * throws) on any failure so the caller falls back to POLICY_CUTOFF /
+ * DEFAULT_POLICY_CUTOFF_ISO; the failure is logged to stderr because a
+ * silent fallback would hide a token-permission change that quietly
+ * pins the cutoff to the built-in default. The policies endpoint needs
+ * an admin-scoped read the repository token the patrol runs with lacks,
+ * so a 403 is the expected live shape on the runner - the lookup is
+ * best-effort BY DESIGN, and the fallbacks below carry the window,
+ * loudly.
+ * @param {string} ghBin
+ * @param {string} repository
+ * @returns {Array<object>|null} policy detail objects, or null
+ */
+function fetchPolicyDetails(ghBin, repository) {
+  try {
+    const listJson = execFileSync(ghBin, ['api', buildPoliciesUrl(repository)], {
+      encoding: 'utf8',
+      maxBuffer: POLICY_MAX_BUFFER_BYTES,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    const policies = parsePolicyList(listJson)
+    const details = []
+    for (const policy of policies) {
+      const detailJson = execFileSync(ghBin, ['api', buildPolicyUrl(repository, policy.id)], {
+        encoding: 'utf8',
+        maxBuffer: POLICY_MAX_BUFFER_BYTES,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+      details.push(JSON.parse(detailJson))
+    }
+    return details
+  } catch (err) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: list-runs: policy lookup failed for repo=${repository}: ${err.message}; falling back to ${POLICY_CUTOFF_ENV} / ${DEFAULT_POLICY_CUTOFF_ISO}\n`,
+    )
+    return null
+  }
+}
+
+/**
+ * The burst cutoff, in epoch milliseconds, that list-runs filters the
+ * window against: a run created before the repository Actions policy
+ * allowing `pull_request_target` existed cannot evidence a current
+ * failure and must not count toward a burst (the 2026-12-10 re-filing
+ * of five settled bursts).
+ *
+ * Resolution order: the policy API's earliest active enabling
+ * `created_at`; then the POLICY_CUTOFF override; then
+ * DEFAULT_POLICY_CUTOFF_ISO. A malformed POLICY_CUTOFF fails the patrol
+ * loudly (same contract as LOOKBACK_HOURS): reading it as "no cutoff"
+ * would re-open the re-filing bug, and reading it as "far future" would
+ * blind the patrol. Epoch 0 (1970-01-01T00:00:00Z) legitimately
+ * disables the cutoff for the window-filter tests, so emptiness (not
+ * smallness) is the refusal condition.
+ * @param {string} ghBin
+ * @param {string} repository
+ * @param {object} env
+ * @returns {number} epoch ms
+ */
+function policyCutoffMs(ghBin, repository, env) {
+  const details = fetchPolicyDetails(ghBin, repository)
+  if (details !== null) {
+    const fromPolicy = resolvePolicyCutoffMs(details)
+    if (fromPolicy !== null) return fromPolicy
+    process.stderr.write(
+      `startup-failure-patrol.mjs: list-runs: no active policy allows pull_request_target in repo=${repository}; falling back to ${POLICY_CUTOFF_ENV} / ${DEFAULT_POLICY_CUTOFF_ISO}\n`,
+    )
+  }
+  const raw = env[POLICY_CUTOFF_ENV]
+  if (raw !== undefined && raw !== '') {
+    const parsed = Date.parse(raw)
+    if (!Number.isFinite(parsed)) {
+      process.stderr.write(
+        `startup-failure-patrol.mjs: invalid ${POLICY_CUTOFF_ENV} '${raw}' (expected an ISO-8601 instant)\n`,
+      )
+      process.exit(1)
+    }
+    return parsed
+  }
+  process.stderr.write(
+    `startup-failure-patrol.mjs: list-runs: using the recorded activation instant ${DEFAULT_POLICY_CUTOFF_ISO} as the burst cutoff\n`,
+  )
+  return Date.parse(DEFAULT_POLICY_CUTOFF_ISO)
+}
+
 function fetchPage(ghBin, repository, sinceIso, page) {
   const url = buildRunsUrl(repository, sinceIso, page)
   // Server-side --jq projection: the raw runs page for the
@@ -268,6 +385,23 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       const hours = lookbackHours(env)
       const now = envNow(env)
       const sinceIso = lookbackCutoff(hours, now)
+      // The burst cutoff (issue #7894, the console #25668 canonical fix
+      // ported): a run created before the repository Actions policy
+      // allowing `pull_request_target` existed cannot evidence a current
+      // failure and must not count toward a burst. The 2026-12-10
+      // re-filing was exactly this shape: each sibling's patrol re-filed
+      // a settled burst because its 26-hour lookback still held runs
+      // created 15:01-15:14Z Dec 9, before the policies (ids 28092-28097)
+      // existed at 15:27Z. Pre-fix history was being counted as current
+      // failure. Resolution order (see policyCutoffMs above): the policy
+      // API's earliest active enabling created_at; then POLICY_CUTOFF;
+      // then the recorded activation instant. Resolved BEFORE the walk so
+      // the policy reads do not interleave with the run pages. Every
+      // burst step downstream is gated on run_count != '0', so filtering
+      // the runs before the write makes "at least one post-policy
+      // startup_failure before filing" hold by construction - a window
+      // of only pre-policy runs reads as a clean window.
+      const cutoffMs = policyCutoffMs(ghBin, repository, env)
       const runLines = []
       let windowTotal = null
       let fetchedTotal = 0
@@ -341,7 +475,22 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // this point; the list-runs contract is TSV-only (the workflow
       // counts lines and pipes the output into patrol-body, neither of
       // which can consume a marker line).
-      stdout.write(filterRunsToWindow(stripPageMarkers(runLines.join('')), hours, now))
+      //
+      // filterRunsAfterCutoff after the window filter: a run created
+      // before the repository's pull_request_target policy existed is
+      // settled history, not current evidence, even when it falls inside
+      // the 26-hour lookback. Filtering it out here makes the workflow's
+      // run_count-based gate carry the "at least one post-policy
+      // startup_failure before filing" rule with no extra wiring: a
+      // window holding only pre-policy runs reads as a clean window
+      // (run_count 0), so it resolves a tracker instead of re-filing a
+      // settled burst (the 2026-12-10 re-filing).
+      stdout.write(
+        filterRunsAfterCutoff(
+          filterRunsToWindow(stripPageMarkers(runLines.join('')), hours, now),
+          cutoffMs,
+        ),
+      )
       return 0
     }
     case 'patrol-body': {
