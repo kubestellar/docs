@@ -1,22 +1,22 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-11T10:16:02.019Z",
-  "total_issues_opened": 4534,
+  "generated_at": "2026-12-11T14:16:44.893Z",
+  "total_issues_opened": 4539,
   "total_prs_opened": 9052,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6384650,
+  "total_points": 6385550,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 42,
+    "avg_per_week": 42.3,
     "avg_per_day": 28.08,
     "by_day_of_week": [
       1441,
       1963,
       2559,
       2601,
-      2234,
+      2239,
       1563,
       1225
     ],
@@ -34,7 +34,7 @@
       233,
       294,
       307,
-      655,
+      660,
       699,
       663,
       469,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-11T09:54:04.000Z"
+    "last_issue_at": "2026-12-11T13:27:27.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 203,
       "recent_issue": {
-        "title": "[Auto-QA] Potential console error patterns detected",
-        "url": "https://github.com/kubestellar/console/issues/25692",
-        "created_at": "2026-12-11T07:29:06Z"
+        "title": "[Auto-QA] Modal safety issues detected",
+        "url": "https://github.com/kubestellar/console/issues/25718",
+        "created_at": "2026-12-11T13:27:27Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 3,
-      "closed_count": 200,
+      "open_count": 8,
+      "closed_count": 195,
       "pool_size": 300
     },
     {
@@ -110,8 +110,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 7,
+      "open_count": 0,
+      "closed_count": 8,
       "pool_size": 300
     },
     {
@@ -344,14 +344,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "fix(patrol): honor the policy activation cutoff",
-        "url": "https://github.com/kubestellar/console-kb/pull/4161",
-        "repo": "console-kb",
-        "topic_match": "patrol, burst, policy"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
@@ -432,14 +425,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 47
+      "issue_count": 52
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
-      "bug_issues": 605,
-      "feature_issues": 1558,
+      "bug_issues": 607,
+      "feature_issues": 1561,
       "other_issues": 1719,
       "prs_opened": 6170,
       "prs_merged": 5729
