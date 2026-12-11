@@ -14,18 +14,47 @@ import {
   Settings,
 } from "lucide-react";
 import PageShell from "@/components/master-page/PageShell";
+import { gtagEvent } from "@/components/GoogleAnalytics";
+
+// The install methods this page documents, one per CodeBlock group. Used
+// only as a bounded label on the GA4 copy event — the fixed seven-value
+// set below, never the raw command text or the clipboard payload (the
+// docs_source_action_click convention). The prop is required and typed as
+// this union, so a new CodeBlock cannot compile without declaring its
+// method: the label set stays closed at compile time.
+type InstallMethod =
+  | "start_script"
+  | "oauth_env"
+  | "env_reference"
+  | "homebrew"
+  | "docker"
+  | "helm"
+  | "deploy_script";
+
+// Bounded usage signal for the install funnel's copy leg, mirroring the
+// docs_source_action_click convention: `method` is the fixed InstallMethod
+// set, so the event stream can never grow a label per command or per user.
+// The event rides the existing gtagEvent() helper, which GoogleAnalytics
+// already gates on isProductionDeploy(), keeping preview/feature-branch
+// traffic out.
+function trackInstallCommandCopy(method: InstallMethod) {
+  gtagEvent("install_command_copy", { method });
+}
 
 // Code block component with copy button
 const CodeBlock = ({
   code,
   language = "bash",
+  method,
 }: {
   code: string;
   language?: string;
+  method: InstallMethod;
 }) => {
   const [copied, setCopied] = useState(false);
 
   const copyToClipboard = () => {
+    trackInstallCommandCopy(method);
     navigator.clipboard.writeText(code).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -190,7 +219,7 @@ const QuickInstallationPage = () => {
               description="One command downloads Console and kc-agent, starts both, and opens your browser."
             />
 
-            <CodeBlock code="curl -sSL https://raw.githubusercontent.com/kubestellar/console/main/start.sh | bash" />
+            <CodeBlock method="start_script" code="curl -sSL https://raw.githubusercontent.com/kubestellar/console/main/start.sh | bash" />
 
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-6">
               <div className="flex items-start">
@@ -258,6 +287,7 @@ const QuickInstallationPage = () => {
                 2. Create a .env file
               </h3>
               <CodeBlock
+                method="oauth_env"
                 code={`cat > .env << EOF
 GITHUB_CLIENT_ID=your-client-id
 GITHUB_CLIENT_SECRET=your-client-secret
@@ -269,7 +299,7 @@ EOF`}
               <h3 className="mb-4 text-lg font-medium text-white">
                 3. Restart Console
               </h3>
-              <CodeBlock code="curl -sSL https://raw.githubusercontent.com/kubestellar/console/main/start.sh | bash" />
+              <CodeBlock method="start_script" code="curl -sSL https://raw.githubusercontent.com/kubestellar/console/main/start.sh | bash" />
               <p className="text-gray-400 text-sm">Console reads the .env file on startup and enables GitHub OAuth automatically.</p>
             </div>
           </AnimatedCard>
@@ -336,6 +366,7 @@ EOF`}
                 Example .env with all options
               </h3>
               <CodeBlock
+                method="env_reference"
                 code={`# GitHub OAuth (optional - enables multi-user auth)
 GITHUB_CLIENT_ID=Iv23li...
 GITHUB_CLIENT_SECRET=ed5de5...
@@ -366,7 +397,7 @@ KC_AGENT_TOKEN=my-shared-secret`}
               <div className="rounded-lg border border-gray-700/50 bg-gray-800/30 p-6">
                 <h3 className="text-lg font-semibold text-white mb-2">Homebrew (kc-agent only)</h3>
                 <p className="text-sm text-gray-400 mb-4">Install kc-agent and use the hosted Console at console.kubestellar.io.</p>
-                <CodeBlock code={`brew tap kubestellar/tap
+                <CodeBlock method="homebrew" code={`brew tap kubestellar/tap
 brew install --head kc-agent
 kc-agent`} />
                 <p className="text-sm text-gray-400">Then visit <a href="https://console.kubestellar.io" target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">console.kubestellar.io</a></p>
@@ -376,7 +407,7 @@ kc-agent`} />
               <div className="rounded-lg border border-gray-700/50 bg-gray-800/30 p-6">
                 <h3 className="text-lg font-semibold text-white mb-2">Docker</h3>
                 <p className="text-sm text-gray-400 mb-4">Run Console as a container with your kubeconfig mounted.</p>
-                <CodeBlock code={`docker run -d -p 8080:8080 \\
+                <CodeBlock method="docker" code={`docker run -d -p 8080:8080 \\
   -e GITHUB_CLIENT_ID=xxx \\
   -e GITHUB_CLIENT_SECRET=yyy \\
   -v ~/.kube:/root/.kube:ro \\
@@ -387,7 +418,7 @@ kc-agent`} />
               <div className="rounded-lg border border-gray-700/50 bg-gray-800/30 p-6">
                 <h3 className="text-lg font-semibold text-white mb-2">Kubernetes (Helm)</h3>
                 <p className="text-sm text-gray-400 mb-4">Deploy Console to a Kubernetes cluster with Helm.</p>
-                <CodeBlock code={`helm repo add kubestellar-console \\
+                <CodeBlock method="helm" code={`helm repo add kubestellar-console \\
   https://kubestellar.github.io/console
 helm repo update
 helm install kc kubestellar-console/kubestellar-console \\
@@ -398,7 +429,7 @@ helm install kc kubestellar-console/kubestellar-console \\
               <div className="rounded-lg border border-gray-700/50 bg-gray-800/30 p-6">
                 <h3 className="text-lg font-semibold text-white mb-2">Deploy Script (K8s)</h3>
                 <p className="text-sm text-gray-400 mb-4">One-line deploy to any Kubernetes cluster.</p>
-                <CodeBlock code={`curl -sSL https://raw.githubusercontent.com/kubestellar/console/main/deploy.sh | bash`} />
+                <CodeBlock method="deploy_script" code={`curl -sSL https://raw.githubusercontent.com/kubestellar/console/main/deploy.sh | bash`} />
                 <p className="text-sm text-gray-400">Requires <code className="text-xs bg-gray-900/50 px-1 rounded">helm</code> and <code className="text-xs bg-gray-900/50 px-1 rounded">kubectl</code> configured.</p>
               </div>
             </div>
