@@ -24,7 +24,7 @@ Already evaluating KubeStellar? The [From Evaluator to Contributor guide](./eval
 
 ### Events and Programs
 
-Newcomers can meet maintainers in person at community events: the [KubeCon EU 2025 Contribfest](./kubecon/eu2025/contribfest.md) page recaps our London contributor session and lists beginner-friendly issues to pick up. Prospective program applicants can browse the [GSoC project ideas](./gsoc/2025/ideas.md) (also reachable from the [Programs](/programs) overview) for mentored project scopes in AI/ML for disconnected environments.
+Newcomers can meet maintainers in person at community events: the [KubeCon EU 2025 Contribfest](./kubecon/eu2025/contribfest.md) page recaps our London contributor session and lists beginner-friendly issues to pick up. Prospective program applicants can browse the [GSoC project ideas](./gsoc/2025/ideas.md) for mentored project scopes in AI/ML for disconnected environments; the [Programs overview](https://kubestellar.io/programs) on the main site describes how GSoC and ESoC participation works.
 
 
 ### Community Meetings
