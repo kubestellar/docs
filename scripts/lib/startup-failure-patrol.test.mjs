@@ -1494,12 +1494,18 @@ function makeFakeLivenessGh(dir, total, exitCode = 0) {
 // spawn separated from runCli (which merges stderr into out) so the
 // stdout/stderr split itself is under assertion: a failed query must
 // emit NO count line on stdout, because a caller parsing run_count
-// would break on a partial line.
-function runLivenessCli(gh, env) {
-  return spawnSync("node", [CLI, "patrol-liveness-count"], {
+// would break on a partial line. The mode is a parameter so the
+// stuck-queued twin can share the spawn shape without restating it
+// (the jscpd ratchet counts a restated copy as a new clone).
+function runLivenessCliWithMode(mode, gh, env) {
+  return spawnSync("node", [CLI, mode], {
     encoding: "utf8",
     env: { ...process.env, GH: gh, ...env },
   });
+}
+
+function runLivenessCli(gh, env) {
+  return runLivenessCliWithMode("patrol-liveness-count", gh, env);
 }
 
 describe("patrol-liveness query shape", () => {
@@ -1854,32 +1860,17 @@ import { stuckQueuedStatus } from "../startup-failure-patrol.mjs";
 // repository-wide runs endpoint, status=queued, the server-side
 // upper-bound window, per_page=1, the .total_count projection) is
 // assertable; anything else fails the stub so a mode regression that
-// switches endpoints is caught.
-function makeFakeStuckGh(dir, total, exitCode = 0) {
-  const gh = join(dir, "gh");
-  writeFileSync(
-    gh,
-    [
-      "#!/bin/bash",
-      'printf \'%s\\n\' "$*" > "' + join(dir, "gh.argv") + '"',
-      'if [ "$1" != "api" ]; then',
-      '  echo "unexpected gh invocation: $*" >&2',
-      "  exit 99",
-      "fi",
-      "printf '%s' " + JSON.stringify(String(total)),
-      "exit " + exitCode,
-      "",
-    ].join("\n"),
-  );
-  chmodSync(gh, 0o755);
-  return gh;
-}
+// switches endpoints is caught. The stub body is the liveness stub's
+// body (both modes drive the same `gh api <url> --jq .total_count`
+// shape), so this delegates rather than restating it - the jscpd
+// ratchet counts a restated copy as a new clone.
+const makeFakeStuckGh = makeFakeLivenessGh;
 
+// The stuck-queued twin of runLivenessCli: the same spawn shape (GH
+// override, stdout/stderr split under assertion) with the mode as the
+// one varying part, delegated so the spawn block exists once.
 function runStuckCli(gh, env) {
-  return spawnSync("node", [CLI, "stuck-queued-count"], {
-    encoding: "utf8",
-    env: { ...process.env, GH: gh, ...env },
-  });
+  return runLivenessCliWithMode("stuck-queued-count", gh, env);
 }
 
 describe("stuck-queued query shape", () => {
@@ -1994,12 +1985,16 @@ describe("CLI stuck-queued-count", () => {
     try {
       // total_count is a JSON number; anything non-numeric is a
       // corrupt or stub-drifted response and fails loudly rather than
-      // reading as a clean window
+      // reading as a clean window. The diagnostic must name the mode
+      // and its query context (status=queued), so an operator reading
+      // the failure knows which detector died.
       const gh = makeFakeStuckGh(dir, "not-a-number");
       const res = runStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
       expect(res.status).toBe(1);
       expect(res.stdout || "").not.toMatch(/run_count=/);
-      expect(res.stderr || "").toMatch(/gh api failed/);
+      expect(res.stderr || "").toMatch(
+        /stuck-queued-count: gh api failed for repo=kubestellar\/docs status=queued/,
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -2008,13 +2003,19 @@ describe("CLI stuck-queued-count", () => {
   it("a missing gh binary exits 1 (the dead-query path a missing binary takes)", () => {
     const res = runStuckCli("/nonexistent/gh", { REPOSITORY: "kubestellar/docs" });
     expect(res.status).toBe(1);
-    expect(res.stderr || "").toMatch(/gh api failed/);
+    expect(res.stderr || "").toMatch(
+      /stuck-queued-count: gh api failed for repo=kubestellar\/docs status=queued/,
+    );
   });
 
   it("missing REPOSITORY exits 1", () => {
     const res = runStuckCli("gh", {});
     expect(res.status).toBe(1);
     expect(res.stderr || "").toMatch(/missing required env var REPOSITORY/);
+    // the mode-scoped diagnostic must not have been reached: the env
+    // guard fires before any query, so the stuck-queued context line
+    // cannot appear
+    expect(res.stderr || "").not.toMatch(/status=queued/);
   });
 
   it("invalid STUCK_THRESHOLD_HOURS exits 1 rather than widening or narrowing the window", () => {

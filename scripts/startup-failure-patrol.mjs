@@ -240,6 +240,55 @@ function requireEnv(name, env) {
   return value
 }
 
+/**
+ * The shared count query behind every `run_count=<N>` mode
+ * (patrol-liveness-count and stuck-queued-count): runs
+ * `gh api <url> --jq .total_count` and returns the server-computed
+ * integer. Extracted once so the two modes cannot drift apart in their
+ * query mechanics - the jscpd ratchet counts a restated copy as a new
+ * clone, and a drifted copy as a stale one.
+ *
+ * The count is the Actions API's own server-computed `total_count` for
+ * the window (`per_page=1` keeps one run body on the wire while the
+ * total stays exact no matter how many runs the window holds - a
+ * fetched-page count is capped by whatever limit fetched it). The
+ * `--jq` projection keeps stdout to the single integer.
+ *
+ * A dead query must fail the mode, never read as a clean window: this
+ * helper exits 1 with a mode-scoped diagnostic and no count line is
+ * printed by the caller (a false all-clear AND a false alarm are both
+ * failures of the one detector each class has). An unparsable response
+ * takes the same path - `total_count` is a JSON number, so anything
+ * non-numeric is a corrupt or stub-drifted result, not a zero.
+ *
+ * @param {object} args
+ * @param {string} args.ghBin - the gh binary (env.GH override or 'gh')
+ * @param {string} args.url - the gh api path+query
+ * @param {string} args.mode - the mode name, for the diagnostic
+ * @param {string} args.context - the query's identifying context, for
+ *   the diagnostic
+ * @returns {string} the count as a string of digits
+ */
+function queryRunCount({ ghBin, url, mode, context }) {
+  let count
+  try {
+    count = execFileSync(ghBin, ['api', url, '--jq', '.total_count'], {
+      encoding: 'utf8',
+      maxBuffer: MAX_BUFFER_BYTES,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+    if (!/^\d+$/.test(count)) {
+      throw new Error(`unexpected gh output (expected a count, got ${JSON.stringify(count)})`)
+    }
+  } catch (err) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: ${mode}: gh api failed for ${context}: ${err.message}\n`,
+    )
+    process.exit(1)
+  }
+  return count
+}
+
 function lookbackHours(env) {
   const raw = env.LOOKBACK_HOURS
   if (raw === undefined || raw === '') return DEFAULT_LOOKBACK_HOURS
@@ -712,41 +761,19 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // them can observe the patrol's absence.
       const repository = requireEnv('REPOSITORY', env)
       const windowHours = livenessWindowHours(env)
-      const ghBin = env.GH || 'gh'
       const now = envNow(env)
       const sinceIso = lookbackCutoff(windowHours, now)
       const url = buildPatrolLivenessUrl(repository, sinceIso)
-      let count
-      try {
-        // The count is the Actions API's own server-computed
-        // total_count for the window (per_page=1 keeps one run body on
-        // the wire while the total stays exact no matter how many runs
-        // the window holds — a fetched-page count is capped by
-        // whatever limit fetched it). The URL is env-bounded
-        // (REPOSITORY plus the lib half's pinned patrol file baked in)
-        // and the --jq projection keeps stdout to the single integer.
-        count = execFileSync(ghBin, ['api', url, '--jq', '.total_count'], {
-          encoding: 'utf8',
-          maxBuffer: MAX_BUFFER_BYTES,
-          stdio: ['ignore', 'pipe', 'ignore'],
-        }).trim()
-        if (!/^\d+$/.test(count)) {
-          throw new Error(`unexpected gh output (expected a count, got ${JSON.stringify(count)})`)
-        }
-      } catch (err) {
-        // A dead query must fail the mode, never read as a clean or a
-        // stale window: exit 1 with a diagnostic, no count line (the
-        // mirror of list-runs' contract, and of the sibling modes'
-        // patrol-liveness-count — a false all-clear AND a false alarm
-        // are both failures of the one detector the burst class has).
-        // A renamed patrol file lands here too: the pinned workflow
-        // path 404s, which reads as a failed query rather than a
-        // healthy window.
-        process.stderr.write(
-          `startup-failure-patrol.mjs: patrol-liveness-count: gh api failed for repo=${repository} workflow=startup-failure-patrol.yml window=${sinceIso}..*: ${err.message}\n`,
-        )
-        process.exit(1)
-      }
+      // A renamed patrol file fails the query loudly rather than
+      // silently counting some other workflow's runs: the pinned
+      // workflow path 404s, which reads as a failed query rather than
+      // a healthy window.
+      const count = queryRunCount({
+        ghBin: env.GH || 'gh',
+        url,
+        mode: 'patrol-liveness-count',
+        context: `repo=${repository} workflow=startup-failure-patrol.yml window=${sinceIso}..*`,
+      })
       // Zero runs is the DETECTED state and still exits 0: the alarm
       // branch (filing the liveness issue, exiting 1 to red the canary
       // job) belongs to the canary caller, not this mode. The
@@ -764,42 +791,21 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // no conclusion, no jobs and no events, so no other mode or
       // workflow in this repository can observe it (the canary counts
       // the patrol's own runs; list-runs queries concluded
-      // startup_failure runs).
+      // startup_failure runs). The window is stated once, server-side,
+      // in the created=*..<before> parameter, so legitimately-queued
+      // young runs are excluded by the API, not by a client-side
+      // filter that could disagree with it.
       const repository = requireEnv('REPOSITORY', env)
       const thresholdHours = stuckThresholdHours(env)
-      const ghBin = env.GH || 'gh'
       const now = envNow(env)
       const beforeIso = lookbackCutoff(thresholdHours, now)
       const url = buildStuckQueuedUrl(repository, beforeIso)
-      let count
-      try {
-        // The count is the Actions API's own server-computed
-        // total_count for the window (per_page=1 keeps one run body on
-        // the wire while the total stays exact no matter how many runs
-        // the window holds - the same exact-total mechanism
-        // patrol-liveness-count uses). The window is stated once,
-        // server-side, in the created=*..<before> parameter, so
-        // legitimately-queued young runs are excluded by the API, not
-        // by a client-side filter that could disagree with it.
-        count = execFileSync(ghBin, ['api', url, '--jq', '.total_count'], {
-          encoding: 'utf8',
-          maxBuffer: MAX_BUFFER_BYTES,
-          stdio: ['ignore', 'pipe', 'ignore'],
-        }).trim()
-        if (!/^\d+$/.test(count)) {
-          throw new Error(`unexpected gh output (expected a count, got ${JSON.stringify(count)})`)
-        }
-      } catch (err) {
-        // A dead query must fail the mode, never read as a clean
-        // window: exit 1 with a diagnostic, no count line (the mirror
-        // of patrol-liveness-count's contract - a false all-clear AND a
-        // false alarm are both failures of the only detector this
-        // class has).
-        process.stderr.write(
-          `startup-failure-patrol.mjs: stuck-queued-count: gh api failed for repo=${repository} status=queued window=*..${beforeIso}: ${err.message}\n`,
-        )
-        process.exit(1)
-      }
+      const count = queryRunCount({
+        ghBin: env.GH || 'gh',
+        url,
+        mode: 'stuck-queued-count',
+        context: `repo=${repository} status=queued window=*..${beforeIso}`,
+      })
       // A non-zero count is the DETECTED state and still exits 0: the
       // alarm branch (filing the stuck-run issue, exiting 1 to red the
       // caller) belongs to the caller, not this mode - the same
