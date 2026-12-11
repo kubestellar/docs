@@ -1,22 +1,22 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-11T06:22:19.880Z",
-  "total_issues_opened": 4528,
+  "generated_at": "2026-12-11T10:16:02.019Z",
+  "total_issues_opened": 4534,
   "total_prs_opened": 9052,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6383900,
+  "total_points": 6384650,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 42,
-    "avg_per_day": 28.11,
+    "avg_per_day": 28.08,
     "by_day_of_week": [
       1441,
       1963,
       2559,
       2601,
-      2228,
+      2234,
       1563,
       1225
     ],
@@ -28,9 +28,9 @@
       353,
       367,
       1789,
-      601,
+      606,
       407,
-      261,
+      262,
       233,
       294,
       307,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-10T18:01:48.000Z"
+    "last_issue_at": "2026-12-11T09:54:04.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 203,
       "recent_issue": {
-        "title": "[Auto-QA] Keyboard navigation gaps",
-        "url": "https://github.com/kubestellar/console/issues/25614",
-        "created_at": "2026-12-09T19:22:03Z"
+        "title": "[Auto-QA] Potential console error patterns detected",
+        "url": "https://github.com/kubestellar/console/issues/25692",
+        "created_at": "2026-12-11T07:29:06Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
-      "closed_count": 203,
+      "open_count": 3,
+      "closed_count": 200,
       "pool_size": 300
     },
     {
@@ -101,33 +101,17 @@
     },
     {
       "name": "hivecommons, hive, v6",
-      "issue_count": 7,
+      "issue_count": 8,
       "recent_issue": {
-        "title": "🐛 1 test failure(s) in Coverage Suite run #5288",
-        "url": "https://github.com/kubestellar/console/issues/24812",
-        "created_at": "2026-11-04T13:52:06Z"
+        "title": "🐛 1 test failure(s) in Coverage Suite run #5488",
+        "url": "https://github.com/kubestellar/console/issues/25708",
+        "created_at": "2026-12-11T09:54:04Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 7,
-      "pool_size": 300
-    },
-    {
-      "name": "leaderboard, generation, score",
-      "issue_count": 6,
-      "recent_issue": {
-        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
-        "url": "https://github.com/kubestellar/docs/issues/7755",
-        "created_at": "2026-12-06T02:13:08Z"
-      },
-      "repos": [
-        "docs",
-        "console-kb"
-      ],
-      "open_count": 0,
-      "closed_count": 6,
       "pool_size": 300
     },
     {
@@ -163,6 +147,21 @@
       "pool_size": 300
     },
     {
+      "name": "leaderboard, contributor, profile",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "[contributor-profiles-failure] Contributor profile generation step failing",
+        "url": "https://github.com/kubestellar/docs/issues/7755",
+        "created_at": "2026-12-06T02:13:08Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 3,
+      "pool_size": 300
+    },
+    {
       "name": "maintainer, metrics, tracker",
       "issue_count": 2,
       "recent_issue": {
@@ -187,6 +186,21 @@
       },
       "repos": [
         "docs",
+        "console-kb"
+      ],
+      "open_count": 0,
+      "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "install, batches, cncf",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "✨ CNCF install mission generation 2026-10-21",
+        "url": "https://github.com/kubestellar/console-kb/pull/3864",
+        "created_at": "2026-10-21T06:27:46Z"
+      },
+      "repos": [
         "console-kb"
       ],
       "open_count": 0,
@@ -358,16 +372,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       },
       {
-        "name": "Authentication & Settings",
-        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
-        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
-      },
-      {
         "name": "Marketplace & Operators",
         "path": "web/src/components/marketplace/, web/src/components/operators/",
         "description": "Plugin marketplace, operator management, extensions",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Backend API & Handlers",
+        "path": "pkg/api/, pkg/models/, pkg/store/",
+        "description": "Go backend REST API, request handlers, data models, persistence layer",
+        "url": "https://github.com/kubestellar/console/tree/main/pkg/api"
       }
     ]
   },
@@ -418,15 +432,15 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 41
+      "issue_count": 47
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
-      "bug_issues": 604,
-      "feature_issues": 1554,
-      "other_issues": 1718,
+      "bug_issues": 605,
+      "feature_issues": 1558,
+      "other_issues": 1719,
       "prs_opened": 6170,
       "prs_merged": 5729
     },
