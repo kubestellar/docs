@@ -163,6 +163,134 @@ describe("check_workflow_inline_drift (issue #7860)", () => {
   });
 });
 
+// ── Site-attribution calibrations (the landing-day warning-set audit) ────
+//
+// The gate's value is the SITE NAMES its warnings carry: a maintainer
+// acting on "extract this block" goes to the named steps. Three
+// defects in the landing-day shape made the names untrustworthy or
+// the pairs meaningless, all caught by auditing the real warning set:
+// statements after a workflow's first run block were attributed to
+// the first step's name (the terminator-line skip), a step could be
+// reported against itself (two sibling commands of one run block),
+// and gh-aw compiled *.lock.yml artifacts were both scanned and
+// double-scanned (glob("*.yml") already matches them).
+
+describe("check_workflow_inline_drift site attribution", () => {
+  // Three steps in one workflow; the drifted pair lives in the
+  // SECOND and THIRD steps. The landing-day shape reported this pair
+  // as "First step and First step" - the terminator-line skip meant
+  // the - name: lines after the first run block were never matched.
+  const THREE_STEP_WORKFLOW = `name: W
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Alpha step
+        run: |
+          echo "alpha body"
+      - name: Beta step
+        run: |
+          gh label create "label-one" --color "ff0000" --description "First description here long enough" --repo "$REPOSITORY" 2>/dev/null || true
+      - name: Gamma step
+        run: |
+          gh label create "label-two" --color "00ff00" --description "Second description here long enough" --repo "$REPOSITORY" 2>/dev/null || true
+`;
+
+  it("attributes a drifted pair to the steps that actually carry it", () => {
+    const dir = mkdtempSync(join(tmpdir(), "inline-drift-attrib-"));
+    try {
+      const wfDir = join(dir, ".github", "workflows");
+      mkdirSync(wfDir, { recursive: true });
+      writeFileSync(join(wfDir, "a.yml"), THREE_STEP_WORKFLOW);
+      const res = runGate(dir);
+      expect(res.status).toBe(0);
+      expect(res.stdout).toContain("Beta step and a.yml: Gamma step");
+      // the landing-day misattribution shape: the same step named on
+      // both sides of one pair
+      expect(res.stdout).not.toContain("Alpha step and a.yml: Alpha step");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a step is never reported against itself (sibling commands of one run block)", () => {
+    // healthz-monitor's Open-or-update step carries site-outage AND
+    // kind/incident label creates side by side: two same-shaped
+    // statements of ONE step, not copies at two sites. The
+    // landing-day shape reported this as a drifted pair of the step
+    // with itself.
+    const SELF_WORKFLOW = `name: W
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only step
+        run: |
+          gh label create "label-one" --color "ff0000" --description "First description here long enough" --repo "$REPOSITORY" 2>/dev/null || true
+          gh label create "label-two" --color "00ff00" --description "Second description here long enough" --repo "$REPOSITORY" 2>/dev/null || true
+`;
+    const dir = mkdtempSync(join(tmpdir(), "inline-drift-self-"));
+    try {
+      const wfDir = join(dir, ".github", "workflows");
+      mkdirSync(wfDir, { recursive: true });
+      writeFileSync(join(wfDir, "a.yml"), SELF_WORKFLOW);
+      const res = runGate(dir);
+      expect(res.status).toBe(0);
+      expect(res.stdout).toContain("OK: no drifted inline");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("gh-aw compiled *.lock.yml artifacts are out of scope", () => {
+    // Lock files are compiled artifacts ("DO NOT EDIT", pinned to
+    // their .md sources by check-aw-lock-drift): a divergence between
+    // two locks is a compiler-version difference, never hand drift,
+    // and the landing-day glob double-scanned them.
+    const dir = mkdtempSync(join(tmpdir(), "inline-drift-lock-"));
+    try {
+      const wfDir = join(dir, ".github", "workflows");
+      mkdirSync(wfDir, { recursive: true });
+      const drifted = THREE_STEP_WORKFLOW.replace("Alpha step", "Real step");
+      writeFileSync(join(wfDir, "a.yml"), drifted);
+      writeFileSync(
+        join(wfDir, "generated.lock.yml"),
+        THREE_STEP_WORKFLOW.replace("name: W", "name: Generated"),
+      );
+      const res = runGate(dir);
+      expect(res.status).toBe(0);
+      // the hand-authored workflow's own pair is still reported; the
+      // lock file contributes nothing (not compared, not double-counted)
+      expect(res.stdout).toContain("Beta step and a.yml: Gamma step");
+      expect(res.stdout).not.toContain("generated.lock.yml");
+      expect(res.stdout).not.toMatch(/OK \(warning-only\): [2-9] drifted/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the real tree's warnings name real steps and never pair a step with itself", () => {
+    // The audited real-tree contract: every warning's two sites are
+    // different step names (no self-pairs), no warning names a
+    // *.lock.yml file, and the count is the audited 5 pairs (the
+    // landing-day 7 included one misattributed self-pair shape and
+    // the double-scanned lock family; the count may shrink as pairs
+    // are extracted, never silently grow).
+    const res = runGate(REPO_ROOT);
+    const warnings = res.stdout.match(/drifted inline copy: [^\n]*/g) || [];
+    expect(warnings.length).toBeGreaterThan(0);
+    expect(warnings.length).toBeLessThanOrEqual(5);
+    for (const w of warnings) {
+      expect(w).not.toContain(".lock.yml:");
+      const m = w.match(/drifted inline copy: (.+?) and (.+?) carry/);
+      expect(m).not.toBeNull();
+      expect(m![1]).not.toBe(m![2]);
+    }
+  });
+});
+
 // ── PR-surface drift pins (the folded #7883 finding, both directions) ────
 //
 // The gate's only CI surface is this suite, and the Vitest workflow's
