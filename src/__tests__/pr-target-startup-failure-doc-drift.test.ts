@@ -317,10 +317,14 @@ describe("pr-target-startup-failure runbook drift", () => {
     // the 403 shape is the expected live lookup result, not an error
     expect(runbook).toMatch(/a\s+403\s+is\s+the\s+expected\s+live\s+shape/);
     // the workflow half (the repository-variable override wiring) is
-    // specced for a workflows-capable lane, and the un-wired default
-    // is already correct
-    expect(runbook).toMatch(/needs a\s+workflows-capable\s+lane/);
-    expect(runbook).toMatch(/already\s+correct\s+for\s+this\s+repository/);
+    // landed: the runbook records the wired handle, and the workflow
+    // itself passes the variable through, so the caveat cannot come
+    // back silently while the wiring exists
+    expect(runbook).not.toMatch(/needs a\s+workflows-capable\s+lane/);
+    expect(runbook).toMatch(/The workflow\s+half is wired/);
+    expect(runbook).toMatch(/STARTUP_PATROL_POLICY_CUTOFF/);
+    const patrolWf = read(PATROL_WORKFLOW);
+    expect(patrolWf).toMatch(/POLICY_CUTOFF:\s+\$\{\{\s*vars\.STARTUP_PATROL_POLICY_CUTOFF\s*\}\}/);
   });
 
   it("records the first run's filing with its run, summary and boundary anchors", () => {

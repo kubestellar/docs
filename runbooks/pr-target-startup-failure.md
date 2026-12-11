@@ -243,12 +243,14 @@ than widening the window. Because every burst step in the workflow is
 gated on `run_count != '0'`, filtering the runs makes "at least one
 post-policy `startup_failure` before filing" hold by construction: a
 window holding only pre-policy runs reads as a clean window, which
-resolves a tracker instead of re-filing a settled burst. The optional
-workflow half (wiring a `STARTUP_PATROL_POLICY_CUTOFF` repository variable
-into the patrol job's env, the override's live handle) needs a
-workflows-capable lane; the script reads `POLICY_CUTOFF` from its
-environment either way, and the un-wired default (the recorded instant)
-is already correct for this repository.
+resolves a tracker instead of re-filing a settled burst. The workflow
+half is wired: the list step's env passes the repository variable
+`STARTUP_PATROL_POLICY_CUTOFF` (ISO-8601) through to the script's
+`POLICY_CUTOFF` (the override's live handle, unset by default so
+`list-runs` derives the cutoff from the repository's Actions policy
+`created_at` and then the recorded activation instant; set it only if
+the policy lookup is unavailable and the built-in default is wrong, the
+console #25668 canonical wiring shape).
 
 ### The first run's filing and the owner's replay close (2026-12-10)
 
