@@ -1,0 +1,205 @@
+{
+  "login": "ChinesePrince07",
+  "generated_at": "2026-12-11T06:23:11.132Z",
+  "total_issues_opened": 0,
+  "total_prs_opened": 3,
+  "avatar_url": "https://avatars.githubusercontent.com/u/94189480?v=4",
+  "total_points": 1600,
+  "level": "Explorer",
+  "level_rank": 2,
+  "rank": 73,
+  "cadence": {
+    "avg_per_week": 0.3,
+    "avg_per_day": 3,
+    "by_day_of_week": [
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0
+    ],
+    "by_hour_of_day": [
+      0,
+      0,
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "current_streak_weeks": 1,
+    "longest_streak_weeks": 1,
+    "trend": "ramping_up",
+    "first_issue_at": "2026-12-11T03:09:32.000Z",
+    "last_issue_at": "2026-12-11T04:29:25.000Z"
+  },
+  "topics": [
+    {
+      "name": "cutoff, recorded, policy",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(patrol): honor the policy activation cutoff",
+        "url": "https://github.com/kubestellar/console-kb/pull/4161",
+        "created_at": "2026-12-11T04:29:25Z"
+      },
+      "repos": [
+        "console-kb"
+      ],
+      "open_count": 1,
+      "closed_count": 0,
+      "pool_size": 3
+    },
+    {
+      "name": "release, stable, guide",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "📖 Document the stable weekly release channel",
+        "url": "https://github.com/kubestellar/console/pull/25682",
+        "created_at": "2026-12-11T03:13:38Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 3
+    },
+    {
+      "name": "preset, prefix, contained",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 Fix exact Pareto Frontier preset selection",
+        "url": "https://github.com/kubestellar/console/pull/25681",
+        "created_at": "2026-12-11T03:09:32Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 3
+    }
+  ],
+  "suggestions": {
+    "deepen": [],
+    "stretch": [
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Cluster Management",
+        "path": "web/src/components/clusters/, pkg/k8s/",
+        "description": "Multi-cluster views, cluster health, add/remove clusters, Kubernetes client",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/clusters"
+      },
+      {
+        "name": "Missions & AI Agent",
+        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
+        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
+      },
+      {
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      }
+    ]
+  },
+  "activity_timeline": [
+    {
+      "month": "2026-01",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-02",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-03",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-04",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-05",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-06",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-07",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-08",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-09",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-10",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-11",
+      "issue_count": 0
+    },
+    {
+      "month": "2026-12",
+      "issue_count": 3
+    }
+  ],
+  "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 2,
+      "prs_merged": 2
+    },
+    {
+      "repo": "console-kb",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 1,
+      "prs_merged": 0
+    }
+  ]
+}
