@@ -1,6 +1,6 @@
 {
   "login": "khushal-winner",
-  "generated_at": "2026-12-11T14:17:26.750Z",
+  "generated_at": "2026-12-11T18:18:21.342Z",
   "total_issues_opened": 29,
   "total_prs_opened": 43,
   "avatar_url": "https://avatars.githubusercontent.com/u/175409209?v=4",
@@ -295,20 +295,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "[Auto-QA] Potential console error patterns detected",
-        "url": "https://github.com/kubestellar/console/issues/25692",
-        "repo": "console",
-        "topic_match": "error, visible, handle"
-      },
-      {
-        "title": "[Auto-QA] Silent failures in error handling detected",
-        "url": "https://github.com/kubestellar/console/issues/25716",
-        "repo": "console",
-        "topic_match": "error, visible, handle"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Onboarding & Rewards",
