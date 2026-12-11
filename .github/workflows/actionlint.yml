@@ -58,6 +58,21 @@ jobs:
           done
           "$ACTIONLINT" -color "${files[@]}"
 
+      - name: Check inline workflow-logic copies for drift
+        # Gate for #7860/#7883 (warning-only per the console-marketplace
+        # #1200 owner-ruling shape): the same shell/jq block pasted
+        # inline at multiple workflow sites must not drift between its
+        # copies. Its only other CI surface is the vitest suite
+        # src/__tests__/check-workflow-inline-drift.test.ts, whose
+        # path filter (vitest.yml) omits .github/workflows/** - so a
+        # workflow-file-only PR (the exact guarded class) skipped it
+        # (merged #7707/#7684/#7708 ran no vitest). This workflow
+        # always runs on workflow-file PRs, so the gate reaches the
+        # guarded class here. stdlib-only Python; exits 0 while
+        # WARNING_ONLY is True, so the wiring cannot redden CI on the
+        # current tree's drifted pairs.
+        run: python3 scripts/check_workflow_inline_drift.py
+
   shellcheck:
     name: lint shell scripts
     runs-on: ubuntu-latest

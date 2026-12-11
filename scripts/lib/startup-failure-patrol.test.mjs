@@ -39,6 +39,7 @@ import {
   chmodSync,
   realpathSync,
   existsSync,
+  readdirSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -923,5 +924,385 @@ describe("select-tracker extraction drift pins", () => {
     expect(blocks).not.toBeNull();
     expect(blocks.length).toBe(2);
     expect(blocks[0]).toBe(blocks[1]);
+  });
+});
+
+// ── patrol-liveness-count / patrol-liveness-body (issue #7883, the
+// docs port of the landed sibling modes kubestellar-mcp #1536 and
+// console-kb #4136 carry) ────────────────────────────────────────────────
+//
+// The patrol is the only detector for the burst class, and every mode
+// above runs only when the patrol runs — so none of them can observe
+// the patrol's absence. A patrol that never runs again (GitHub's
+// 60-day scheduled-workflow inactivity auto-disable, a dropped or
+// renamed `schedule:` block, a manual disable, a renamed file leaving
+// the pinned workflow path dead) re-opens the exact blindness the
+// patrol was created to close, silently. These cases pin the liveness
+// mode's contract: the query shape (the patrol's OWN runs endpoint,
+// server-side window, total_count as the count), the exit polarity
+// (a well-formed zero exits 0 — the alarm branch is the caller's; a
+// failed or unparsable query exits 1 with no count line, so a dead
+// query can never read as a clean or a stale window), the window
+// guard (malformed LIVENESS_WINDOW_HOURS fails loudly rather than
+// widening or narrowing the window), and the alarm body's shape (the
+// failure modes a schedule-triggered workflow dies of, and the
+// runbook's liveness section).
+
+import {
+  buildPatrolLivenessUrl,
+  renderPatrolLivenessBody,
+  patrolLivenessStatus,
+  PATROL_WORKFLOW_FILE,
+  DEFAULT_LIVENESS_WINDOW_HOURS,
+} from "./startup-failure-patrol.mjs";
+
+// A fake gh that answers ONLY the liveness `gh api` invocation. argv
+// recorded to <dir>/gh.argv so the query shape (the pinned workflow
+// path, the server-side window, per_page=1, the .total_count
+// projection) is assertable; anything else fails the stub so a mode
+// regression that switches subcommands or endpoints is caught.
+function makeFakeLivenessGh(dir, total, exitCode = 0) {
+  const gh = join(dir, "gh");
+  writeFileSync(
+    gh,
+    [
+      "#!/bin/bash",
+      'printf \'%s\\n\' "$*" > "' + join(dir, "gh.argv") + '"',
+      'if [ "$1" != "api" ]; then',
+      '  echo "unexpected gh invocation: $*" >&2',
+      "  exit 99",
+      "fi",
+      "printf '%s' " + JSON.stringify(String(total)),
+      "exit " + exitCode,
+      "",
+    ].join("\n"),
+  );
+  chmodSync(gh, 0o755);
+  return gh;
+}
+
+// spawn separated from runCli (which merges stderr into out) so the
+// stdout/stderr split itself is under assertion: a failed query must
+// emit NO count line on stdout, because a caller parsing run_count
+// would break on a partial line.
+function runLivenessCli(gh, env) {
+  return spawnSync("node", [CLI, "patrol-liveness-count"], {
+    encoding: "utf8",
+    env: { ...process.env, GH: gh, ...env },
+  });
+}
+
+describe("patrol-liveness query shape", () => {
+  it("buildPatrolLivenessUrl targets the patrol's own runs, server-side window, per_page=1", () => {
+    expect(
+      buildPatrolLivenessUrl("kubestellar/docs", "2026-12-09T12:00:00Z"),
+    ).toBe(
+      "repos/kubestellar/docs/actions/workflows/startup-failure-patrol.yml/runs?created=2026-12-09T12:00:00Z..*&per_page=1",
+    );
+  });
+
+  it("the watched file is pinned to the patrol workflow, not a parameter", () => {
+    // Counting any other workflow would report a healthy patrol while
+    // the patrol is dead — the exact false negative the mode exists to
+    // prevent. The pin is a lib constant so a renamed patrol file
+    // 404s the pinned URL (a failed query, exit 1) rather than
+    // silently counting some other workflow's runs.
+    expect(PATROL_WORKFLOW_FILE).toBe("startup-failure-patrol.yml");
+    expect(
+      buildPatrolLivenessUrl("kubestellar/docs", "2026-12-09T12:00:00Z"),
+    ).toContain("/actions/workflows/" + PATROL_WORKFLOW_FILE + "/runs");
+  });
+
+  it("the default liveness window is one daily slot plus jitter slack, independent of the burst lookback", () => {
+    expect(DEFAULT_LIVENESS_WINDOW_HOURS).toBe(24);
+    // independent of DEFAULT_LOOKBACK_HOURS (the burst window): the
+    // liveness question is about the patrol's own cadence, not the
+    // window the patrol queries
+    expect(DEFAULT_LIVENESS_WINDOW_HOURS).not.toBe(DEFAULT_LOOKBACK_HOURS);
+  });
+});
+
+describe("patrol-liveness status vocabulary", () => {
+  it("only a well-formed 0 reads as stale; unknown never reads as a window", () => {
+    expect(patrolLivenessStatus(0)).toBe("stale");
+    expect(patrolLivenessStatus("0")).toBe("stale");
+    expect(patrolLivenessStatus(1)).toBe("pass");
+    expect(patrolLivenessStatus("3")).toBe("pass");
+    expect(patrolLivenessStatus("unknown")).toBe("query_error");
+    expect(patrolLivenessStatus("")).toBe("query_error");
+    expect(patrolLivenessStatus(undefined)).toBe("query_error");
+    expect(patrolLivenessStatus("NaN")).toBe("query_error");
+    expect(patrolLivenessStatus(-1)).toBe("query_error");
+  });
+});
+
+describe("CLI patrol-liveness-count", () => {
+  it("a healthy window prints run_count, status, and exits 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-liveness-ok-"));
+    try {
+      const gh = makeFakeLivenessGh(dir, 1);
+      const res = runLivenessCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "run_count=1",
+        "status=pass",
+      ]);
+      // the query shape: the patrol's OWN runs endpoint, the
+      // server-side window, per_page=1, and the total_count projection
+      const argv = readFileSync(join(dir, "gh.argv"), "utf8");
+      expect(argv).toContain("api");
+      expect(argv).toContain(
+        "repos/kubestellar/docs/actions/workflows/startup-failure-patrol.yml/runs",
+      );
+      expect(argv).toMatch(/created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\*&/);
+      expect(argv).toContain("per_page=1");
+      expect(argv).toContain("--jq .total_count");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a zero window (the detected state) still exits 0: the alarm branch is the caller's", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-liveness-zero-"));
+    try {
+      const gh = makeFakeLivenessGh(dir, 0);
+      const res = runLivenessCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "run_count=0",
+        "status=stale",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed query exits 1 with NO count line on stdout", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-liveness-dead-"));
+    try {
+      const gh = makeFakeLivenessGh(dir, "", 1);
+      const res = runLivenessCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      // no count line: a caller parsing run_count must break on a dead
+      // query, never read a partial or stale value as a window
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(/patrol-liveness-count: gh api failed/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an unparsable response exits 1 rather than printing as a count", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-liveness-bad-"));
+    try {
+      // total_count is a JSON number; anything non-numeric is a
+      // corrupt or stub-drifted response and fails loudly rather than
+      // reading as a clean window (a NaN or negative count would break
+      // the caller's -gt 0 guard in the worst direction: a false
+      // alarm on a healthy patrol)
+      const gh = makeFakeLivenessGh(dir, "not-a-number");
+      const res = runLivenessCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(/gh api failed/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a missing gh binary exits 1 (the dead-query path a missing binary takes)", () => {
+    const res = runLivenessCli("/nonexistent/gh", { REPOSITORY: "kubestellar/docs" });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/gh api failed/);
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const res = runLivenessCli("gh", {});
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/missing required env var REPOSITORY/);
+  });
+
+  it("invalid LIVENESS_WINDOW_HOURS exits 1 rather than widening or narrowing the window", () => {
+    const res = runLivenessCli("gh", {
+      REPOSITORY: "kubestellar/docs",
+      LIVENESS_WINDOW_HOURS: "NaN",
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/invalid LIVENESS_WINDOW_HOURS 'NaN'/);
+  });
+
+  it("NOW overrides the window clock so the server-side cutoff is testable", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-liveness-now-"));
+    try {
+      const gh = makeFakeLivenessGh(dir, 1);
+      const res = runLivenessCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        NOW: NOW.toISOString(),
+      });
+      expect(res.status).toBe(0);
+      const argv = readFileSync(join(dir, "gh.argv"), "utf8");
+      // 24h before the pinned clock: the server-side window boundary
+      // is derived from the same env clock every other mode reads, so
+      // the mode cannot drift onto a different clock shape
+      expect(argv).toContain("created=2026-12-07T12:00:00Z..*");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("CLI patrol-liveness-body", () => {
+  it("renders the unwatched-class alarm naming the schedule-trigger failure modes", () => {
+    const res = spawnSync("node", [CLI, "patrol-liveness-body"], {
+      encoding: "utf8",
+      env: { ...process.env, REPOSITORY: "kubestellar/docs" },
+    });
+    expect(res.status).toBe(0);
+    const body = res.stdout || "";
+    expect(body).toMatch(/No run of `startup-failure-patrol\.yml` in the last 24h/);
+    expect(body).toMatch(/burst class is unwatched/);
+    // the failure modes a SCHEDULE-triggered workflow dies of: telling
+    // an operator to check a workflow_run watch list the patrol does
+    // not have would send them hunting for a trigger that cannot be
+    // the cause
+    expect(body).toMatch(/60-day scheduled-workflow inactivity auto-disable/);
+    expect(body).toMatch(/renamed `schedule:` trigger/);
+    expect(body).toMatch(/runbooks\/pr-target-startup-failure\.md/);
+    expect(body).toContain(
+      "https://github.com/kubestellar/docs/actions/workflows/startup-failure-patrol.yml",
+    );
+    // no canary-run link when the env var is unset
+    expect(body).not.toMatch(/Canary run:/);
+  });
+
+  it("appends the canary run link when CANARY_RUN_URL is set", () => {
+    const res = spawnSync("node", [CLI, "patrol-liveness-body"], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        REPOSITORY: "kubestellar/docs",
+        CANARY_RUN_URL: "https://github.com/kubestellar/docs/actions/runs/424242",
+      },
+    });
+    expect(res.status).toBe(0);
+    expect(res.stdout || "").toMatch(
+      /Canary run: https:\/\/github\.com\/kubestellar\/docs\/actions\/runs\/424242/,
+    );
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const res = spawnSync("node", [CLI, "patrol-liveness-body"], {
+      encoding: "utf8",
+      env: { ...process.env },
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/missing required env var REPOSITORY/);
+  });
+});
+
+describe("patrol-liveness rendering (pure)", () => {
+  it("renderPatrolLivenessBody: the window and the pinned file are rendered, not caller-configured", () => {
+    const body = renderPatrolLivenessBody({ repository: "kubestellar/docs" });
+    expect(body).toMatch(/last 24h/);
+    expect(body).toMatch(/`startup-failure-patrol\.yml`/);
+    // the patrolWorkflowFile default is the lib pin, and the test seam
+    // (an explicit override) renders through — the default never
+    // silently changes
+    const pinned = renderPatrolLivenessBody({
+      repository: "kubestellar/docs",
+      patrolWorkflowFile: "some-other-file.yml",
+    });
+    expect(pinned).toMatch(/`some-other-file\.yml`/);
+  });
+
+  it("renderPatrolLivenessBody: a custom window renders, a canary URL appends", () => {
+    const body = renderPatrolLivenessBody({
+      repository: "kubestellar/docs",
+      windowHours: 48,
+      canaryRunUrl: "https://example.invalid/runs/1",
+    });
+    expect(body).toMatch(/last 48h/);
+    expect(body).toMatch(/Canary run: https:\/\/example\.invalid\/runs\/1/);
+  });
+});
+
+describe("patrol-liveness wiring drift pins", () => {
+  // While no workflow invokes the liveness mode, the runbook must keep
+  // saying so (the not-yet-wired caveat, the same both-direction pin
+  // the patrol's own workflow-half pins use); the moment a canary step
+  // lands, the runbook's caveat must flip in the same PR. This pin
+  // holds the runbook's liveness section to the wiring state.
+  const wfDir = join(REPO_ROOT, ".github", "workflows");
+  const runbookText = readFileSync(RUNBOOK, "utf8");
+
+  /** Every workflow that invokes the liveness mode (normally zero). */
+  function listLivenessInvokees() {
+    if (!existsSync(wfDir)) return [];
+    return readdirSync(wfDir)
+      .filter(f => f.endsWith(".yml") || f.endsWith(".yaml"))
+      .filter(f => {
+        const text = readFileSync(join(wfDir, f), "utf8");
+        return /patrol-liveness-count/.test(text);
+      })
+      .sort();
+  }
+
+  it("the runbook carries the liveness section naming the mode and its issue", () => {
+    expect(runbookText).toMatch(/patrol-liveness-count/);
+    expect(runbookText).toMatch(/#7883/);
+  });
+
+  it("while the canary step is unlanded, the runbook carries the not-yet-wired caveat", () => {
+    const invokees = listLivenessInvokees();
+    if (invokees.length > 0) return; // flips when the step lands
+    expect(runbookText).toMatch(/not\s+yet\s+invoked\s+by\s+any\s+workflow/i);
+  });
+
+  it("when a canary step lands, it invokes the tested mode with the alarm branch", () => {
+    const invokees = listLivenessInvokees();
+    if (invokees.length === 0) return; // pins only once the step exists
+    for (const wf of invokees) {
+      const text = readFileSync(join(wfDir, wf), "utf8");
+      expect(
+        text,
+        `${wf} invokes the liveness mode`
+      ).toMatch(/patrol-liveness-count/);
+      // the alarm branch: a zero count must red the canary job, not
+      // just log (the sibling canary steps all exit 1 on the detected
+      // state)
+      expect(text).toMatch(/exit 1/);
+      // the dedup leg must deliver TITLE to the select-tracker child's
+      // environment: the mode reads it via requireEnv('TITLE') from
+      // process.env, so a plain (unexported) shell assignment before the
+      // select-tracker invocation exits 1 with "missing required env var
+      // TITLE" under set -euo pipefail - before any issue is filed or
+      // commented, re-blinding the liveness alarm this step exists to
+      // fire. export (or the step's env: mapping) is load-bearing.
+      expect(text).toMatch(
+        /export TITLE="Workflow failure: pull_request_target startup_failure burst"/
+      );
+      // and the runbook's caveat must be gone in the same PR that
+      // lands the step
+      expect(runbookText).not.toMatch(/not\s+yet\s+invoked\s+by\s+any\s+workflow/i);
+    }
+  });
+
+  it("the runbook's step spec exports TITLE for the select-tracker child", () => {
+    // The spec block is the deliverable this PR hands the workflows
+    // lane; it must be runnable verbatim. select-tracker reads TITLE
+    // from its own environment (requireEnv, the same env.TITLE binding
+    // the gh child's embedded jq filter needs), and an unexported
+    // shell assignment never crosses the node child's boundary: the
+    // mode exits 1 before the alarm fires. This pin holds the export
+    // on the spec's TITLE line while it lives only in the runbook
+    // (it overlaps the landed-workflow pin above once a workflow
+    // carries the step).
+    expect(runbookText).toMatch(
+      /export TITLE="Workflow failure: pull_request_target startup_failure burst"/
+    );
+    // and no unexported sibling line survives anywhere in the runbook
+    expect(runbookText).not.toMatch(
+      /^    TITLE="Workflow failure: pull_request_target startup_failure burst"/m
+    );
   });
 });

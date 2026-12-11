@@ -52,6 +52,33 @@ export const MAX_PAGES = 10
 export const DEFAULT_LOOKBACK_HOURS = 26
 
 /**
+ * The workflow file the patrol-liveness mode watches: the startup-failure
+ * patrol itself (issue #7883, the docs port of the landed sibling modes
+ * kubestellar-mcp's `patrol-liveness-count` #1536 and console-kb's
+ * `patrol-canary-run-count` #4136 carry). Exported so tests and the
+ * runbook's workflow-half spec can pin the one file the liveness query
+ * must never silently drift away from: counting any other workflow
+ * would report a healthy patrol while the patrol is dead — the exact
+ * false negative the mode exists to prevent. A renamed patrol file
+ * makes the pinned URL 404, which the mode reads as a failed query
+ * (exit 1), never as a clean window.
+ */
+export const PATROL_WORKFLOW_FILE = 'startup-failure-patrol.yml'
+
+/**
+ * Default liveness window in hours for the patrol-liveness mode. Any
+ * run of the patrol in the window counts, whatever its conclusion:
+ * the patrol runs on a daily cron (08:13 UTC), so 24h is one full
+ * slot plus slack for GitHub's schedule jitter; a window materially
+ * longer than the cadence would let a dead patrol coast on
+ * yesterday's run, a materially shorter one false-alarm on ordinary
+ * jitter. The window is deliberately independent of
+ * DEFAULT_LOOKBACK_HOURS (the burst window the patrol queries), the
+ * same separation the sibling modes keep.
+ */
+export const DEFAULT_LIVENESS_WINDOW_HOURS = 24
+
+/**
  * The burst class the patrol scopes to: only `pull_request_target`
  * runs. Ordinary scheduled or push startup failures are the alert
  * workflow's own (live) coverage question, not this patrol's.
@@ -156,6 +183,68 @@ export function lookbackCutoff(lookbackHours, now = new Date()) {
   return new Date(now.getTime() - lookbackHours * 3600 * 1000)
     .toISOString()
     .replace(/\.\d{3}Z$/, 'Z')
+}
+
+/**
+ * Builds the Actions API endpoint whose `.total_count` is the patrol's
+ * own in-window run count (the `patrol-liveness-count` mode, issue
+ * #7883).
+ *
+ * Why the runs endpoint with `per_page=1` and a `created=` range, not
+ * `gh run list --limit N`: the count must be the API's own
+ * server-computed `total_count` for the window, not a count of the
+ * runs a client happens to fetch (a fetched page is capped by whatever
+ * limit fetched it, so counting it can only ever produce a page
+ * count — the page-ceiling class the patrol's own list-runs walk and
+ * the #4049 maxBuffer fix both guard against, one tier up). The
+ * window is stated once, server-side, in the `created=<since>..*`
+ * parameter, so no client-side clock-skew filter has to agree with a
+ * server boundary, and the one run body `per_page=1` ships keeps the
+ * wire small while the total stays exact no matter how many runs the
+ * window holds.
+ *
+ * The workflow path is the lib-pinned PATROL_WORKFLOW_FILE (not a
+ * caller parameter): the liveness question is always about this one
+ * file, and a caller-configured path is exactly how a liveness check
+ * comes to count some other workflow's runs and report a healthy
+ * patrol while the patrol is dead.
+ *
+ * @param {string} repository - e.g. "kubestellar/docs"
+ * @param {string} sinceIso - the window's lower bound, an ISO-8601
+ *   UTC instant at second precision (lookbackCutoff's output)
+ * @returns {string} the `gh api` path+query
+ */
+export function buildPatrolLivenessUrl(repository, sinceIso) {
+  return `repos/${repository}/actions/workflows/${PATROL_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`
+}
+
+/**
+ * The liveness verdict from a measured patrol run count (the
+ * `patrol-liveness-count` mode's classification, issue #7883).
+ *
+ * `stale` is the detected state — zero patrol runs in the window, the
+ * alarm the canary step exists to file — not a mode failure, so a
+ * well-formed zero is a valid output the mode prints (`run_count=0`,
+ * exit 0); the alarm branch (filing the issue, exiting 1) belongs to
+ * the caller. `query_error` is a failure of the mode's own query and
+ * must never read as a healthy or a stale window: an empty or
+ * non-numeric count is a broken query result, not a zero — only a
+ * well-formed 0 may read as `stale`, the same polarity rule
+ * `patrolStatus` applies to the burst window (a dead query must
+ * never report a false all-clear, and it must never report a false
+ * alarm either: both directions cost an operator trust in the one
+ * detector the burst class has).
+ *
+ * @param {number|string} runCount - the measured count, or the literal
+ *        string "unknown" when the query failed
+ * @returns {'pass'|'stale'|'query_error'} the status vocabulary
+ */
+export function patrolLivenessStatus(runCount) {
+  if (runCount === 'unknown') return 'query_error'
+  const n = Number(runCount)
+  if (runCount === '' || runCount === undefined || runCount === null) return 'query_error'
+  if (!Number.isFinite(n) || n < 0) return 'query_error'
+  return n > 0 ? 'pass' : 'stale'
 }
 
 /**
@@ -471,6 +560,49 @@ export function renderCleanWindowBody({
     '---',
     '*This comment was automatically created by the startup-failure patrol workflow.*',
   )
+  return `${lines.join('\n')}\n`
+}
+
+/**
+ * Renders the liveness alarm body a canary step posts when the patrol
+ * has not run in the window (the `patrol-liveness-count` mode's
+ * companion renderer, issue #7883 — the `patrol-canary-body` shape
+ * console-kb's landed #4136 and kubestellar-mcp's #1538 carry, Node
+ * layout).
+ *
+ * Single markdown paragraph, matching a plain `gh issue comment
+ * --body-file` / `gh issue create --body-file` usage, with the
+ * failure-mode wording a schedule-triggered workflow dies of: telling
+ * an operator to check a `workflow_run.workflows` list the patrol does
+ * not have (the alert-canary class) would send them hunting for a
+ * trigger that cannot be the cause. The dedup title the canary step
+ * files under is the patrol's own burst-tracker title, so a dead
+ * patrol and a detected burst share one open tracker instead of two —
+ * but that dedup is the step's, not this renderer's; this renders
+ * text only.
+ *
+ * @param {object} options
+ * @param {string} options.repository - e.g. "kubestellar/docs"
+ * @param {number} [options.windowHours] - rendered into the body
+ * @param {string} [options.canaryRunUrl] - link to the canary run
+ *   that detected the stale window, appended when set
+ * @param {string} [options.patrolWorkflowFile] - defaults to
+ *        PATROL_WORKFLOW_FILE (the test seam for the pin that the
+ *        default never silently changes)
+ * @returns {string} the paragraph body, newline-terminated
+ */
+export function renderPatrolLivenessBody({
+  repository,
+  windowHours = DEFAULT_LIVENESS_WINDOW_HOURS,
+  canaryRunUrl = '',
+  patrolWorkflowFile = PATROL_WORKFLOW_FILE,
+} = {}) {
+  const lines = [
+    `No run of \`${patrolWorkflowFile}\` in the last ${windowHours}h, so the \`pull_request_target\` \`startup_failure\` burst class is unwatched — the patrol is the only detector for it (a \`workflow_run\`-triggered arm can never observe a \`startup_failure\` source run). It may be disabled (GitHub's 60-day scheduled-workflow inactivity auto-disable, or manually in the Actions UI), have a dropped or renamed \`schedule:\` trigger, or the file itself may have been renamed so the pinned workflow path no longer resolves. A patrol run that merely fails reds its own job; a patrol that never runs produces zero signal, which is exactly what this canary leg exists to catch. Check https://github.com/${repository}/actions/workflows/${patrolWorkflowFile} and see \`runbooks/pr-target-startup-failure.md\` (the liveness section).`,
+  ]
+  if (canaryRunUrl) {
+    lines.push('', `Canary run: ${canaryRunUrl}`)
+  }
   return `${lines.join('\n')}\n`
 }
 

@@ -50,6 +50,33 @@
  *     collapses to one invocation plus its own exists/issue_number
  *     handling. A failed or unparseable query is fatal (exit 1): a
  *     dead dedup must never read as no-open-issue.
+ *   node scripts/startup-failure-patrol.mjs patrol-liveness-count
+ *     The liveness observer for the patrol itself (issue #7883, the
+ *     docs port of the landed sibling modes kubestellar-mcp's
+ *     patrol-liveness-count #1536 and console-kb's
+ *     patrol-canary-run-count #4136 carry): counts the PATROL
+ *     WORKFLOW'S OWN runs over a server-side window. Every other mode
+ *     in this file runs only when the patrol runs, so none of them
+ *     can observe the patrol's absence - and a patrol that never
+ *     runs (GitHub's 60-day scheduled-workflow inactivity
+ *     auto-disable, a dropped or renamed `schedule:` block, a manual
+ *     disable in the Actions UI, a renamed file leaving the pinned
+ *     workflow path dead) re-opens the exact blindness the patrol
+ *     was created to close, silently. Prints one `run_count=<N>`
+ *     line where N is the Actions API's server-computed total_count
+ *     for the window (per_page=1: a fetched-page count is capped by
+ *     whatever limit fetched it, so the exact total must come from
+ *     the API, not a page). Zero runs is the DETECTED state and still
+ *     exits 0: the alarm branch (filing the liveness issue) belongs
+ *     to the canary caller, not this mode. A failed or unparsable
+ *     query exits 1 with no count line, so a dead query can never
+ *     read as a clean or a stale window.
+ *   node scripts/startup-failure-patrol.mjs patrol-liveness-body
+ *     Renders the alarm body the canary step posts when the patrol
+ *     has not run in the window (the sibling patrol-canary-body
+ *     shape): the unwatched-class statement, the failure modes a
+ *     schedule-triggered workflow dies of, the workflow's Actions
+ *     URL, and the runbook's liveness section.
  *
  * Required env vars (mirroring the alert workflow's context):
  *   REPOSITORY      - e.g. "kubestellar/docs"
@@ -79,6 +106,14 @@
  *                     jq --arg flag, which gh's --jq does not accept;
  *                     the same injection hardening console's landed
  *                     #25601 uses for this query)
+ *   LIVENESS_WINDOW_HOURS - patrol-liveness-count/patrol-liveness-body
+ *                     only: the liveness window (default 24); a
+ *                     malformed value exits 1 rather than silently
+ *                     widening or narrowing the window (the same
+ *                     contract LOOKBACK_HOURS carries)
+ *   CANARY_RUN_URL  - patrol-liveness-body only: link to the canary
+ *                     run that detected the stale window, appended
+ *                     to the body
  *   GH              - override the gh binary (used by tests)
  *
  * Exit status: list-runs 0 on a successful query (an empty window is a
@@ -90,7 +125,12 @@
  * conclusion; select-tracker 0 on a successful query whether or not
  * an open tracker matched (no-open-issue is an output, printed as
  * empty stdout, not a failure) and 1 on a failed or unparseable
- * query, so a dead dedup never reads as no-open-issue.
+ * query, so a dead dedup never reads as no-open-issue;
+ * patrol-liveness-count 0 on a successful query (a well-formed zero
+ * included - the alarm branch is the caller's) and 1 on a failed or
+ * unparsable query, so a dead query can never read as a clean or a
+ * stale window; patrol-liveness-body 0 on success and 1 on a missing
+ * env var.
  *
  * Stdout-only structured output: no exporter, metrics backend, or
  * off-box data flow is added. The query uses `gh api` with the
@@ -117,9 +157,13 @@ import {
   parseRunTsv,
   parseSelectResult,
   buildSelectArgv,
+  buildPatrolLivenessUrl,
+  renderPatrolLivenessBody,
+  patrolLivenessStatus,
   RUNS_JQ,
   MAX_BUFFER_BYTES,
   DEFAULT_LOOKBACK_HOURS,
+  DEFAULT_LIVENESS_WINDOW_HOURS,
   MAX_PAGES,
   PER_PAGE,
   PATROL_SUMMARY_ROWS,
@@ -144,6 +188,29 @@ function lookbackHours(env) {
     // page to MAX_PAGES pointlessly or report a false all-clear.
     process.stderr.write(
       `startup-failure-patrol.mjs: invalid LOOKBACK_HOURS '${raw}' (expected a positive number)\n`,
+    )
+    process.exit(1)
+  }
+  return parsed
+}
+
+/**
+ * The liveness window for the patrol-liveness modes, from
+ * LIVENESS_WINDOW_HOURS. Malformed input fails loudly rather than
+ * silently widening or narrowing the window — the same contract
+ * lookbackHours carries: a NaN window read as "everything" would let a
+ * dead patrol coast on months-old runs and always read pass; read as
+ * "nothing", it would false-alarm on every canary run.
+ * @param {object} env
+ * @returns {number}
+ */
+function livenessWindowHours(env) {
+  const raw = env.LIVENESS_WINDOW_HOURS
+  if (raw === undefined || raw === '') return DEFAULT_LIVENESS_WINDOW_HOURS
+  const parsed = Number(raw)
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: invalid LIVENESS_WINDOW_HOURS '${raw}' (expected a positive number)\n`,
     )
     process.exit(1)
   }
@@ -399,9 +466,72 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       }
       return 0
     }
+    case 'patrol-liveness-count': {
+      // The liveness observer for the patrol itself (issue #7883, the
+      // docs port of the landed sibling modes): counts the PATROL
+      // WORKFLOW'S OWN runs over a server-side window. Every other
+      // mode in this file runs only when the patrol runs, so none of
+      // them can observe the patrol's absence.
+      const repository = requireEnv('REPOSITORY', env)
+      const windowHours = livenessWindowHours(env)
+      const ghBin = env.GH || 'gh'
+      const now = envNow(env)
+      const sinceIso = lookbackCutoff(windowHours, now)
+      const url = buildPatrolLivenessUrl(repository, sinceIso)
+      let count
+      try {
+        // The count is the Actions API's own server-computed
+        // total_count for the window (per_page=1 keeps one run body on
+        // the wire while the total stays exact no matter how many runs
+        // the window holds — a fetched-page count is capped by
+        // whatever limit fetched it). The URL is env-bounded
+        // (REPOSITORY plus the lib half's pinned patrol file baked in)
+        // and the --jq projection keeps stdout to the single integer.
+        count = execFileSync(ghBin, ['api', url, '--jq', '.total_count'], {
+          encoding: 'utf8',
+          maxBuffer: MAX_BUFFER_BYTES,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        }).trim()
+        if (!/^\d+$/.test(count)) {
+          throw new Error(`unexpected gh output (expected a count, got ${JSON.stringify(count)})`)
+        }
+      } catch (err) {
+        // A dead query must fail the mode, never read as a clean or a
+        // stale window: exit 1 with a diagnostic, no count line (the
+        // mirror of list-runs' contract, and of the sibling modes'
+        // patrol-liveness-count — a false all-clear AND a false alarm
+        // are both failures of the one detector the burst class has).
+        // A renamed patrol file lands here too: the pinned workflow
+        // path 404s, which reads as a failed query rather than a
+        // healthy window.
+        process.stderr.write(
+          `startup-failure-patrol.mjs: patrol-liveness-count: gh api failed for repo=${repository} workflow=startup-failure-patrol.yml window=${sinceIso}..*: ${err.message}\n`,
+        )
+        process.exit(1)
+      }
+      // Zero runs is the DETECTED state and still exits 0: the alarm
+      // branch (filing the liveness issue, exiting 1 to red the canary
+      // job) belongs to the canary caller, not this mode. The
+      // classification is exported for tests and callers that want the
+      // verdict vocabulary instead of parsing the count.
+      stdout.write(`run_count=${count}\n`)
+      stdout.write(`status=${patrolLivenessStatus(count)}\n`)
+      return 0
+    }
+    case 'patrol-liveness-body': {
+      const repository = requireEnv('REPOSITORY', env)
+      stdout.write(
+        renderPatrolLivenessBody({
+          repository,
+          windowHours: livenessWindowHours(env),
+          canaryRunUrl: env.CANARY_RUN_URL || '',
+        }),
+      )
+      return 0
+    }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body)\n`,
       )
       process.exit(1)
   }

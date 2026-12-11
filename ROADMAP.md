@@ -17,7 +17,7 @@ This roadmap states where the docs site is going and why. It is not a commitment
 | Version currency | `docs/console/0.4.1` is 36 commits behind `main` at the time of writing - the version-branch freeze class (#7730, fast-forward spec with the workflows lane) |
 | Changelog | two mechanisms, neither working end to end: root `CHANGELOG.md` (untouched since creation) and the console repo's `changelog.d/` fragment convention (#7768 tracks the port of console's assemble-changelog) |
 | News | 20 articles, newest Dec 7 2026 - but the index omits published articles when hand-curation misses them (#7770) |
-| Operations | 43 workflows (37 Actions workflows plus 6 gh-aw pairs; 2 more sit disabled), 23 operational runbooks plus an SLO doc and index; the nightly link checker's reliability is agent-approach-dependent (3 of the last 4 runs red on the same sandbox denial, #7711) |
+| Operations | 44 workflows (38 Actions workflows plus 6 gh-aw pairs; 2 more sit disabled), 23 operational runbooks plus an SLO doc and index; the nightly link checker's reliability is agent-approach-dependent (3 of the last 4 runs red on the same sandbox denial, #7711) |
 | Flagship content | the v0.4 flagship llm-d suite has reference mentions (cards, dashboards, local-llm-strategy) but no user guide, while Drasi and kserve both have one (#7780) |
 | Contributor ladder | repo-counting rule under review (#7740, PR #7752 parked for the owner's call on org-wide vs explicit-list counting) |
 
