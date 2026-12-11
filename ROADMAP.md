@@ -14,30 +14,32 @@ This roadmap states where the docs site is going and why. It is not a commitment
 |-----------|-------|
 | Content | 222 markdown pages across 12 sections: `kubestellar` (core), `console` (42 pages), `kubestellar-mcp`, `a2a`, `kubeflex`, `community`, `contributing`, `news` (20 articles), `glossary`, `ui-docs`, `multi-plugin`, `common-subs` |
 | Version branches | 46 `docs/console/*` branches (0.1.0 through 0.4.1), created per console release by the sync workflow (daily 05:17 UTC) |
-| Version currency | `docs/console/0.4.1` is 36 commits behind `main` at the time of writing - the version-branch freeze class (#7730, fast-forward spec with the workflows lane) |
-| Changelog | two mechanisms, neither working end to end: root `CHANGELOG.md` (untouched since creation) and the console repo's `changelog.d/` fragment convention (#7768 tracks the port of console's assemble-changelog) |
-| News | 20 articles, newest Dec 7 2026 - but the index omits published articles when hand-curation misses them (#7770) |
-| Operations | 44 workflows (38 Actions workflows plus 6 gh-aw pairs; 2 more sit disabled), 23 operational runbooks plus an SLO doc and index; the nightly link checker's reliability is agent-approach-dependent (3 of the last 4 runs red on the same sandbox denial, #7711) |
-| Flagship content | the v0.4 flagship llm-d suite has reference mentions (cards, dashboards, local-llm-strategy) but no user guide, while Drasi and kserve both have one (#7780) |
-| Contributor ladder | repo-counting rule under review (#7740, PR #7752 parked for the owner's call on org-wide vs explicit-list counting) |
+| Version currency | `docs/console/0.4.1` is 6 commits behind `main` (Dec 11) and tracks it daily: the sync workflow fast-forwards existing version branches (#7730 closed by #7866, landed Dec 9) instead of freezing them at creation |
+| Changelog | one working mechanism: `changelog.d/` fragments fold into `CHANGELOG.md`'s [Unreleased] section via `scripts/assemble-changelog.mjs` (#7768 landed Dec 8, pinned by its vitest suite; the fold runs on the same PR that lands the fragment or the next fold) |
+| News | 20 articles, newest Dec 7 2026 - the index is generated, not hand-remembered (#7770 closed by #7771) |
+| Operations | 44 workflows (38 Actions workflows plus 6 gh-aw pairs; 2 more sit disabled), 23 operational runbooks plus an SLO doc and index; the nightly link checker maintains one marked broken-links tracker and names its probe method (#7711 closed by #7867; three consecutive green nights since Dec 9) |
+| Flagship content | the v0.4 flagship llm-d suite has a user guide (`docs/content/console/llm-d-monitoring.md`, #7780 closed by #7782), as Drasi and kserve already did |
+| Contributor ladder | org-wide counting landed as policy in the ladder doc (#7740 closed by #7752), matching the Emeritus rule |
 
 ### The strategic tension the roadmap exists to manage
 
 The site is simultaneously the project's **front door** - the surface every adoption path touches: the CNCF Sandbox listing, every sibling README, and every sibling roadmap link into it - and a **build surface whose currency mechanisms are hand-operated**: version branches freeze at creation, the changelog does not assemble, the news index relies on manual completeness, and the link checker's success varies with which probing approach the agent picks. The tension is between "canonical reference" and "stays current without human vigilance". Every open thread below is an instance of it: a currency mechanism that drifted until someone noticed.
 
+That tension is what the December near-term work retired, mechanism by mechanism: version branches now fast-forward daily (#7866), the changelog assembles from fragments (#7768), the news index is generated (#7771), the link checker maintains one tracker with a named probe method (#7867), and the flagship suite ships with its guide (#7782). The near-term section below records what shipped and what it replaced; the standing rule it leaves behind is that each mechanism's currency is now the pipeline's to hold, and the drift tests are what say when it slips.
+
 ## Near-Term (Q1 2027)
 
-Focus: fix the currency mechanisms before adding content that would drift the same way.
+Focus: fix the currency mechanisms before adding content that would drift the same way. Delivered December 2026; kept here as the record of what each mechanism replaced.
 
-- **Version-branch fast-forward** (#7730, spec with the workflows lane): the per-release branches must track `main` between releases, or every version's docs age from the day they branch. `docs/console/0.4.1` born 25-behind and now 36-behind is the live instance; the next console release (v0.4.2, weekly window) will create another branch that inherits the same drift unless the fast-forward lands first.
-- **One working changelog** (#7768): port console's `assemble-changelog.mjs` + `changelog.d/` fragment convention so the site's version-history story is assembled from the same fragments the console repo already collects, retiring the dead root `CHANGELOG.md`.
-- **Link-checker reliability** (#7711): the one-issue loop fix is specced (Edit 1/Edit 2 plus the probe-method instruction); the class has been red 3 of the last 4 nights. A docs site that cannot reliably check its own links cannot claim canonical status.
-- **News index completeness** (#7770): state the curation rule (every published article appears in the index; the index is generated or checked, not hand-remembered).
+- **Version-branch fast-forward** (#7730, closed by #7866, landed Dec 9): per-release branches fast-forward to `main` daily inside the sync workflow (never rewriting published history - a diverged branch is left as-is with a warning). The pre-fix instance: `docs/console/0.4.1` was born 25-behind and reached 68-behind in two days; it now sits single digits behind and holds there.
+- **One working changelog** (#7768, landed Dec 8): console's `assemble-changelog.mjs` + `changelog.d/` fragment convention is ported (`scripts/assemble-changelog.mjs`, vitest suite `scripts/assemble-changelog.test.mjs`), so this repository's own version-history story is assembled from fragments the same way the console repo's is. The dead root `CHANGELOG.md` is now the live assembled record.
+- **Link-checker reliability** (#7711, closed by #7867, landed Dec 9): the nightly link checker maintains one marked broken-links tracker (the lookup that resolved no repository inside the safe-outputs harness was replaced) and its prompt names the probe method (a single batched `python3 -c` `urllib.request` probe, the shape the allowlist admits), removing the run-to-run agent discretion that made 3 of 4 nights red. Three consecutive green nights since.
+- **News index completeness** (#7770, closed by #7771): the curation rule is stated and the index is generated/checked rather than hand-remembered - every published article appears in the index.
 
 ## Mid-Term (Q1-Q2 2027)
 
-- **Flagship-content completeness per release**: the rule #7780 asks for implicitly - a release's flagship suite (v0.4's llm-d) ships with a user guide the way Drasi and kserve have one. Making it a per-release definition of done rather than a per-suite finding is what keeps the next flagship from repeating the gap.
-- **Contributor-ladder counting** (#7740, parked for the owner): whichever counting rule lands, document it here as policy so future repository additions or archivals do not re-open it.
+- **Flagship-content completeness per release**: the rule #7780 asked for implicitly (a release's flagship suite ships with a user guide the way Drasi and kserve have one) is delivered for v0.4's llm-d (`docs/content/console/llm-d-monitoring.md`, #7782). Making it a per-release definition of done rather than a per-suite finding is what keeps the next flagship from repeating the gap: the check is now "does the release's flagship suite have its guide" at release time, not a finding after the fact.
+- **Contributor-ladder counting** (#7740, closed by #7752): org-wide counting landed as policy in the ladder doc, matching the Emeritus rule; future repository additions or archivals no longer re-open the question.
 
 ## Long-Term (2027+)
 
@@ -52,7 +54,7 @@ Focus: fix the currency mechanisms before adding content that would drift the sa
 
 ## How to Influence This Roadmap
 
-1. **Upvote issues** using reactions; the near-term currency fixes (#7730, #7768, #7711) are the highest-leverage ones open.
+1. **Upvote issues** using reactions; the near-term currency fixes (#7730, #7768, #7711, #7770) all shipped in December 2026 - the highest-leverage open items now live in the mid-term section and the drift tests that hold what landed.
 2. **Comment** on the items you depend on, especially if you maintain a sibling repo whose docs live here.
 3. **Open a PR** - CONTRIBUTING.md covers the docs workflow; the near-term items above are all pipeline-shaped.
 4. **Join the community**: [#kubestellar-dev on Slack](https://cloud-native.slack.com/archives/C097094RZ3M).
