@@ -288,6 +288,45 @@ describe("pr-target-startup-failure runbook drift", () => {
     expect(runbook).toContain("zero runs");
   });
 
+  it("records the policy-activation cutoff with its resolution order and the shared activation instant", () => {
+    // list-runs drops runs created before the repository policy
+    // allowing pull_request_target existed (#7894, the console #25668
+    // canonical fix ported), so a resolved burst's pre-fix history
+    // cannot count as current evidence and re-file a settled issue -
+    // the exact shape of the 2026-12-10 re-filing. Without these pins
+    // the cutoff's resolution order, its shared activation instant and
+    // its loud-fallback contract can rot silently, and a future edit
+    // can soften the re-filing record into a one-off.
+    expect(runbook).toMatch(/burst cutoff/);
+    expect(runbook).toContain("#7894");
+    expect(runbook).toContain("#25668");
+    // the resolution order, in the runbook's own words
+    expect(runbook).toMatch(/earliest\s+active\s+enabling\s+policy/);
+    expect(runbook).toMatch(/POLICY_CUTOFF/);
+    expect(runbook).toContain("2026-12-09T15:27:20Z");
+    expect(runbook).toContain("28095");
+    // the fallback is loud (a silent one would hide a token change),
+    // and a malformed override fails rather than widening
+    expect(runbook).toMatch(/loud\s+on\s+stderr,\s+never\s+silent/);
+    expect(runbook).toMatch(
+      /a\s+malformed\s+`POLICY_CUTOFF`\s+fails\s+the\s+patrol/
+    );
+    // the re-filing the cutoff removes stays named with its window
+    expect(runbook).toMatch(/2026-12-10\s+08:13\s+UTC\s+slot's\s+re-filing/);
+    expect(runbook).toContain("15:01-15:14Z");
+    // the 403 shape is the expected live lookup result, not an error
+    expect(runbook).toMatch(/a\s+403\s+is\s+the\s+expected\s+live\s+shape/);
+    // the workflow half (the repository-variable override wiring) is
+    // landed: the runbook records the wired handle, and the workflow
+    // itself passes the variable through, so the caveat cannot come
+    // back silently while the wiring exists
+    expect(runbook).not.toMatch(/needs a\s+workflows-capable\s+lane/);
+    expect(runbook).toMatch(/The workflow\s+half is wired/);
+    expect(runbook).toMatch(/STARTUP_PATROL_POLICY_CUTOFF/);
+    const patrolWf = read(PATROL_WORKFLOW);
+    expect(patrolWf).toMatch(/POLICY_CUTOFF:\s+\$\{\{\s*vars\.STARTUP_PATROL_POLICY_CUTOFF\s*\}\}/);
+  });
+
   it("records the first run's filing with its run, summary and boundary anchors", () => {
     // The patrol's first scheduled run fired 2026-12-10 08:26Z and
     // filed the burst tracker exactly as the Detection section's

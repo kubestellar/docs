@@ -60,8 +60,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
+          # The configurable cutoff override: unset by default, so
+          # list-runs derives the cutoff from this repository's Actions
+          # policy created_at. Set the repository variable
+          # STARTUP_PATROL_POLICY_CUTOFF (ISO-8601) only if the policy
+          # lookup is unavailable and the built-in default is wrong.
+          POLICY_CUTOFF: ${{ vars.STARTUP_PATROL_POLICY_CUTOFF }}
         # Delegated to the tested list-runs mode: queries the Actions API,
-        # filters to the burst class and the 26-hour lookback, prints one
+        # filters to the burst class and the 26-hour lookback, drops runs
+        # created before the repository Actions policy allowing
+        # pull_request_target was created (settled history, via
+        # `gh api repos/<owner>/<repo>/actions/policies` created_at,
+        # falling back to POLICY_CUTOFF), and prints one
         # TSV line per run. Exits non-zero on a failed query so a dead
         # patrol fails the job instead of reporting a false all-clear.
         run: |
