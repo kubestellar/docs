@@ -50,3 +50,17 @@ CHANGELOG fragment folded.
 - the workflow half (canary step): needs workflows write access, specced
   on #7904 for the workflows lane
 - the 27 zombie cancels: maintainer step, the loop is on #7904
+
+## Post-push repair (af361802e)
+
+The first CI run failed the jscpd duplication ratchet (17 clones >
+baseline 14): the port's mode body and test helpers near-copied the
+liveness suite's. Second commit extracted the shared mechanics
+(queryRunCount in the CLI, runLivenessCliWithMode + delegating
+makeFakeStuckGh in the tests) and strengthened two test bodies to
+assert the mode-scoped diagnostic instead of the generic line, which
+both removed the clones and improved the pin. Ratchet 14/14 pass,
+vitest scripts/ + doc-drift 691/691, pushed. Local-vs-CI note: a
+local jscpd run on main with the modified test file present reads 16;
+CI's checkout reads the committed tree only, which is what the
+baseline compares - always judge the ratchet from a clean tree.
