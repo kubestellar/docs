@@ -22,6 +22,11 @@
 Already evaluating KubeStellar? The [From Evaluator to Contributor guide](./evaluator-to-contributor.md) walks the path from a forked PoC to production adoption and your first contribution. Maintainers responding to contributor PRs will find ready-to-use response templates and the stale-PR triage process in the [Contributor Communication Guide](./contributor-communication.md), and the [Ecosystem Directory Submissions](./directory-submissions.md) page tracks where KubeStellar is being submitted for listing across the wider ecosystem.
 
 
+### Events and Programs
+
+Newcomers can meet maintainers in person at community events: the [KubeCon EU 2025 Contribfest](./kubecon/eu2025/contribfest.md) page recaps our London contributor session and lists beginner-friendly issues to pick up. Prospective program applicants can browse the [GSoC project ideas](./gsoc/2025/ideas.md) (also reachable from the [Programs](/programs) overview) for mentored project scopes in AI/ML for disconnected environments.
+
+
 ### Community Meetings
 
 Meeting invitations, calendar links, agendas, notes, and recordings are centralized on the [Community meetings](./meetings.md) page.
