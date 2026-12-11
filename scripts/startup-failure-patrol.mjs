@@ -85,6 +85,30 @@
  *     shape): the unwatched-class statement, the failure modes a
  *     schedule-triggered workflow dies of, the workflow's Actions
  *     URL, and the runbook's liveness section.
+ *   node scripts/startup-failure-patrol.mjs stuck-queued-count
+ *     The stuck-run observer (issue #7904, the run-that-never-starts
+ *     class, the port of kubestellar-mcp's stuck-queued-count #1552):
+ *     counts the repository's workflow runs that are STILL `queued`
+ *     older than a threshold. No existing detector can see this class
+ *     - the canary reads the patrol's own run count, list-runs
+ *     queries runs that CONCLUDED `startup_failure`, and every other
+ *     mode runs only when the patrol runs - a run that never starts
+ *     has no conclusion, no jobs and no events, so it sits invisible
+ *     in the Actions tab forever while a PR-gating workflow stuck
+ *     this way would block its merge with a pending check no gate
+ *     can red. The live instances: 27 runs in this repository,
+ *     oldest created 2026-05-12, all with zero jobs ever created.
+ *     Queries `repos/<repo>/actions/runs?status=queued&created=*..<before>`
+ *     (the server-side window excludes legitimately-queued young
+ *     runs: this repository's queue latency is ~0s, so
+ *     STUCK_THRESHOLD_HOURS defaults to 6, far above any legitimate
+ *     delay) and prints one `run_count=<N>` line where N is the API's
+ *     server-computed total_count (per_page=1, the same exact-total
+ *     mechanism patrol-liveness-count uses). A non-zero count is the
+ *     DETECTED state and still exits 0: the alarm branch (filing the
+ *     stuck-run issue) belongs to the caller. A failed or unparsable
+ *     query exits 1 with no count line, so a dead query can never
+ *     read as a clean window.
  *
  * Required env vars (mirroring the alert workflow's context):
  *   REPOSITORY      - e.g. "kubestellar/docs"
@@ -127,6 +151,15 @@
  *                     fails the patrol (never silently widens it).
  *                     Epoch 0 (1970-01-01T00:00:00Z) legitimately
  *                     disables the cutoff for the window-filter tests.
+ *   STUCK_THRESHOLD_HOURS - stuck-queued-count only: how old a run
+ *                     still in `queued` must be before it counts as
+ *                     stuck (default 6; this repository's queue
+ *                     latency is ~0s, so 6h is far above any
+ *                     legitimate delay while still catching a
+ *                     same-day zombie). A malformed value exits 1
+ *                     rather than silently widening or narrowing the
+ *                     window (the same contract LOOKBACK_HOURS and
+ *                     LIVENESS_WINDOW_HOURS carry)
  *   CANARY_RUN_URL  - patrol-liveness-body only: link to the canary
  *                     run that detected the stale window, appended
  *                     to the body
@@ -146,7 +179,11 @@
  * included - the alarm branch is the caller's) and 1 on a failed or
  * unparsable query, so a dead query can never read as a clean or a
  * stale window; patrol-liveness-body 0 on success and 1 on a missing
- * env var.
+ * env var; stuck-queued-count 0 on a successful query whether the
+ * count is zero or non-zero (a non-zero count is the detected state,
+ * the alarm branch is the caller's) and 1 on a failed or unparsable
+ * query or a malformed STUCK_THRESHOLD_HOURS, so a dead query can
+ * never read as a clean window.
  *
  * Stdout-only structured output: no exporter, metrics backend, or
  * off-box data flow is added. The query uses `gh api` with the
@@ -183,10 +220,12 @@ import {
   resolvePolicyCutoffMs,
   DEFAULT_POLICY_CUTOFF_ISO,
   POLICY_CUTOFF_ENV,
+  buildStuckQueuedUrl,
   RUNS_JQ,
   MAX_BUFFER_BYTES,
   DEFAULT_LOOKBACK_HOURS,
   DEFAULT_LIVENESS_WINDOW_HOURS,
+  DEFAULT_STUCK_THRESHOLD_HOURS,
   MAX_PAGES,
   PER_PAGE,
   PATROL_SUMMARY_ROWS,
@@ -238,6 +277,56 @@ function livenessWindowHours(env) {
     process.exit(1)
   }
   return parsed
+}
+
+/**
+ * The stuck-run threshold for stuck-queued-count, from
+ * STUCK_THRESHOLD_HOURS. Malformed input fails loudly rather than
+ * silently widening or narrowing the window — the same contract
+ * lookbackHours and livenessWindowHours carry: a NaN threshold read as
+ * "everything" would count legitimately-queued young runs as stuck; read
+ * as "nothing", it would never fire on any zombie.
+ * @param {object} env
+ * @returns {number}
+ */
+function stuckThresholdHours(env) {
+  const raw = env.STUCK_THRESHOLD_HOURS
+  if (raw === undefined || raw === '') return DEFAULT_STUCK_THRESHOLD_HOURS
+  const parsed = Number(raw)
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: invalid STUCK_THRESHOLD_HOURS '${raw}' (expected a positive number)\n`,
+    )
+    process.exit(1)
+  }
+  return parsed
+}
+
+/**
+ * The stuck-queued verdict from a measured stuck-run count (the
+ * `stuck-queued-count` mode's classification, issue #7904, the port of
+ * kubestellar-mcp's stuck-queued-count #1552).
+ *
+ * `stuck` is the detected state — one or more runs still `queued` older
+ * than the threshold, the alarm a caller exists to file — not a mode
+ * failure, so a well-formed non-zero count is a valid output the mode
+ * prints (`run_count=N`, `status=stuck`, exit 0); the alarm branch
+ * (filing the issue, exiting 1) belongs to the caller. `clean` is the
+ * healthy window. `query_error` is a failure of the mode's own query
+ * and must never read as either: an empty or non-numeric count is a
+ * broken query result, not a zero — the same polarity rule
+ * patrolLivenessStatus applies to the liveness window.
+ *
+ * @param {number|string} runCount - the measured count, or the literal
+ *        string "unknown" when the query failed
+ * @returns {'clean'|'stuck'|'query_error'} the status vocabulary
+ */
+export function stuckQueuedStatus(runCount) {
+  if (runCount === 'unknown') return 'query_error'
+  const n = Number(runCount)
+  if (runCount === '' || runCount === undefined || runCount === null) return 'query_error'
+  if (!Number.isFinite(n) || n < 0) return 'query_error'
+  return n > 0 ? 'stuck' : 'clean'
 }
 
 /**
@@ -667,6 +756,58 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       stdout.write(`status=${patrolLivenessStatus(count)}\n`)
       return 0
     }
+    case 'stuck-queued-count': {
+      // The stuck-run observer (issue #7904, the run-that-never-starts
+      // class, the port of kubestellar-mcp's stuck-queued-count #1552):
+      // counts this repository's workflow runs that are STILL `queued`
+      // older than STUCK_THRESHOLD_HOURS. A run that never starts has
+      // no conclusion, no jobs and no events, so no other mode or
+      // workflow in this repository can observe it (the canary counts
+      // the patrol's own runs; list-runs queries concluded
+      // startup_failure runs).
+      const repository = requireEnv('REPOSITORY', env)
+      const thresholdHours = stuckThresholdHours(env)
+      const ghBin = env.GH || 'gh'
+      const now = envNow(env)
+      const beforeIso = lookbackCutoff(thresholdHours, now)
+      const url = buildStuckQueuedUrl(repository, beforeIso)
+      let count
+      try {
+        // The count is the Actions API's own server-computed
+        // total_count for the window (per_page=1 keeps one run body on
+        // the wire while the total stays exact no matter how many runs
+        // the window holds - the same exact-total mechanism
+        // patrol-liveness-count uses). The window is stated once,
+        // server-side, in the created=*..<before> parameter, so
+        // legitimately-queued young runs are excluded by the API, not
+        // by a client-side filter that could disagree with it.
+        count = execFileSync(ghBin, ['api', url, '--jq', '.total_count'], {
+          encoding: 'utf8',
+          maxBuffer: MAX_BUFFER_BYTES,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        }).trim()
+        if (!/^\d+$/.test(count)) {
+          throw new Error(`unexpected gh output (expected a count, got ${JSON.stringify(count)})`)
+        }
+      } catch (err) {
+        // A dead query must fail the mode, never read as a clean
+        // window: exit 1 with a diagnostic, no count line (the mirror
+        // of patrol-liveness-count's contract - a false all-clear AND a
+        // false alarm are both failures of the only detector this
+        // class has).
+        process.stderr.write(
+          `startup-failure-patrol.mjs: stuck-queued-count: gh api failed for repo=${repository} status=queued window=*..${beforeIso}: ${err.message}\n`,
+        )
+        process.exit(1)
+      }
+      // A non-zero count is the DETECTED state and still exits 0: the
+      // alarm branch (filing the stuck-run issue, exiting 1 to red the
+      // caller) belongs to the caller, not this mode - the same
+      // polarity patrol-liveness-count carries for its stale window.
+      stdout.write(`run_count=${count}\n`)
+      stdout.write(`status=${stuckQueuedStatus(count)}\n`)
+      return 0
+    }
     case 'patrol-liveness-body': {
       const repository = requireEnv('REPOSITORY', env)
       stdout.write(
@@ -680,7 +821,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|stuck-queued-count)\n`,
       )
       process.exit(1)
   }
