@@ -205,7 +205,7 @@ jobs:
       writeFileSync(join(wfDir, "a.yml"), THREE_STEP_WORKFLOW);
       const res = runGate(dir);
       expect(res.status).toBe(0);
-      expect(res.stdout).toContain("Beta step and a.yml: Gamma step");
+      expect(res.stdout).toContain("Beta step and a.yml: build/Gamma step");
       // the landing-day misattribution shape: the same step named on
       // both sides of one pair
       expect(res.stdout).not.toContain("Alpha step and a.yml: Alpha step");
@@ -263,7 +263,7 @@ jobs:
       expect(res.status).toBe(0);
       // the hand-authored workflow's own pair is still reported; the
       // lock file contributes nothing (not compared, not double-counted)
-      expect(res.stdout).toContain("Beta step and a.yml: Gamma step");
+      expect(res.stdout).toContain("Beta step and a.yml: build/Gamma step");
       expect(res.stdout).not.toContain("generated.lock.yml");
       expect(res.stdout).not.toMatch(/OK \(warning-only\): [2-9] drifted/);
     } finally {
@@ -287,6 +287,87 @@ jobs:
       const m = w.match(/drifted inline copy: (.+?) and (.+?) carry/);
       expect(m).not.toBeNull();
       expect(m![1]).not.toBe(m![2]);
+    }
+  });
+
+  it("the real tree's warning sites are job-qualified (the #7902 port)", () => {
+    // The #7902 finding (fixed in console as commit 6afcca90): site
+    // labels carried no job component, so warnings naming a step name
+    // that repeats across jobs were ambiguous as to which job's copy
+    // to fix. This tree's measured instance:
+    // netlify-error-reporter.yml's "Close resolved production deploy
+    // failure issue" step name exists in BOTH jobs
+    // check-deploy-freshness and report-netlify-failure, and 2 of the
+    // 5 warnings name it. Every warning site must now carry the job
+    // component.
+    const res = runGate(REPO_ROOT);
+    const warnings = res.stdout.match(/drifted inline copy: [^\n]*/g) || [];
+    expect(warnings.length).toBeGreaterThan(0);
+    for (const w of warnings) {
+      const m = w.match(/drifted inline copy: (.+?) and (.+?) carry/);
+      expect(m).not.toBeNull();
+      for (const site of [m![1], m![2]]) {
+        expect(
+          site,
+          `site label lost its job component: ${site}`,
+        ).toMatch(/\.yml: [\w-]+\//);
+      }
+    }
+    // and the ambiguous real-tree step name is disambiguated: every
+    // warning naming it names one job's copy specifically.
+    const closeWarnings = warnings.filter((w) =>
+      w.includes("Close resolved production deploy failure issue"),
+    );
+    for (const w of closeWarnings) {
+      expect(w).toMatch(
+        /(report-netlify-failure|check-deploy-freshness)\/Close resolved production deploy failure issue/,
+      );
+    }
+  });
+
+  it("same-named steps in different jobs do drift-report (not suppressed by the sibling skip)", () => {
+    // The #7902 finding: the sibling skip compared SITE LABELS
+    // (file + step name), and a step name repeated across jobs made
+    // two DIFFERENT run blocks look like one, so the skip suppressed
+    // their drift pair. This tree's real same-name shapes live in
+    // actionlint.yml (jobs actionlint/shellcheck both carry
+    // "Checkout") and agentics-maintenance.yml ("Setup Scripts" in 12
+    // jobs); the synthetic case below reproduces the shape. The skip
+    // must compare run-block identity, and the warning must name the
+    // job each repeated step name lives in (a bare "Checkout and
+    // Checkout" warning is unfindable and reads as a self-pair).
+    const workflow = `name: W
+on: [push]
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        run: |
+          gh issue create --repo "$REPOSITORY" --title "actionlint finding $(date +%Y-%m-%d)" --body "body long enough to clear the token floor here" --label "gate"
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        run: |
+          gh issue create --repo "$REPOSITORY" --title "shellcheck finding $(date +%Y-%m-%d)" --body "body long enough to clear the token floor here" --label "gate"
+`;
+    const dir = mkdtempSync(join(tmpdir(), "inline-drift-crossjob-"));
+    try {
+      const wfDir = join(dir, ".github", "workflows");
+      mkdirSync(wfDir, { recursive: true });
+      writeFileSync(join(wfDir, "a.yml"), workflow);
+      const res = runGate(dir);
+      expect(res.status).toBe(0);
+      const pair = res.stdout.match(/drifted inline copy: [^\n]*/) || [];
+      expect(
+        pair.length,
+        "a drifted copy pair across two same-named steps in different jobs must be reported, not suppressed by the same-block sibling skip",
+      ).toBe(1);
+      expect(pair[0]).toContain("actionlint/Checkout");
+      expect(pair[0]).toContain("shellcheck/Checkout");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });
