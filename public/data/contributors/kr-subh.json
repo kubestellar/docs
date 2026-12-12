@@ -1,6 +1,6 @@
 {
   "login": "kr-subh",
-  "generated_at": "2026-12-11T22:15:35.806Z",
+  "generated_at": "2026-12-12T02:20:12.089Z",
   "total_issues_opened": 0,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/230871912?v=4",
@@ -87,6 +87,12 @@
   ],
   "suggestions": {
     "deepen": [
+      {
+        "title": "docs(components): document GPUWorkloads card",
+        "url": "https://github.com/kubestellar/console/pull/25745",
+        "repo": "console",
+        "topic_match": "readmes, document, landing"
+      },
       {
         "title": "docs: document EPP Routing card",
         "url": "https://github.com/kubestellar/console/pull/25338",

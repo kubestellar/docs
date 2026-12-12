@@ -1,28 +1,28 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-11T22:15:35.815Z",
+  "generated_at": "2026-12-12T02:20:12.092Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 2,
+  "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
-  "total_points": 1400,
+  "total_points": 1800,
   "level": "Explorer",
   "level_rank": 2,
-  "rank": 80,
+  "rank": 68,
   "cadence": {
-    "avg_per_week": 0.2,
-    "avg_per_day": 2,
+    "avg_per_week": 0.3,
+    "avg_per_day": 4,
     "by_day_of_week": [
       0,
       0,
       0,
       0,
       2,
-      0,
+      2,
       0
     ],
     "by_hour_of_day": [
       0,
-      0,
+      2,
       0,
       0,
       0,
@@ -50,12 +50,89 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-11T19:33:42.000Z",
-    "last_issue_at": "2026-12-11T19:55:54.000Z"
+    "last_issue_at": "2026-12-12T01:54:12.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "diff, approve, verify",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "[guide] Two contributing pages still instruct contributors to click the",
+        "url": "https://github.com/kubestellar/docs/pull/7917",
+        "created_at": "2026-12-12T01:54:12Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 2,
+      "closed_count": 0,
+      "pool_size": 4
+    },
+    {
+      "name": "import, bundlers, namespace",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "refactor(web): replace namespace imports with named imports in",
+        "url": "https://github.com/kubestellar/console/pull/25740",
+        "created_at": "2026-12-11T19:55:54Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 4
+    },
+    {
+      "name": "lookup, ruled, order",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(sec-check): fix closed-set lookup ordering in marketplace-auto-qa",
+        "url": "https://github.com/kubestellar/console-marketplace/pull/1305",
+        "created_at": "2026-12-11T19:33:42Z"
+      },
+      "repos": [
+        "console-marketplace"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 4
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Cluster Management",
+        "path": "web/src/components/clusters/, pkg/k8s/",
+        "description": "Multi-cluster views, cluster health, add/remove clusters, Kubernetes client",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/clusters"
+      },
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Missions & AI Agent",
+        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
+        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
+      },
+      {
+        "name": "Observability & Logs",
+        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
+        "description": "Log streaming, event timeline, alerting, notifications",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -104,10 +181,18 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 2
+      "issue_count": 4
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "docs",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 2,
+      "prs_merged": 0
+    },
     {
       "repo": "console",
       "bug_issues": 0,
