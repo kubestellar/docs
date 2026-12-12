@@ -2147,7 +2147,7 @@ import {
   buildStuckQueuedUrl,
   DEFAULT_STUCK_THRESHOLD_HOURS,
 } from "./startup-failure-patrol.mjs";
-import { stuckQueuedStatus } from "../startup-failure-patrol.mjs";
+import { main as cliMain, stuckQueuedStatus } from "../startup-failure-patrol.mjs";
 
 // A fake gh that answers ONLY the stuck-queued `gh api` invocation.
 // argv recorded to <dir>/gh.argv so the query shape (the
@@ -3051,6 +3051,96 @@ describe("CLI merged-fork-unvalidated-count", () => {
     expect(res.stderr || "").toMatch(
       /merged-fork-unvalidated-count: gh api failed/,
     );
+  });
+});
+
+// The in-process main() seam for the two newest entry modes. The CLI
+// describe above spawns child processes, and v8 coverage does not
+// attribute a spawned child's execution to the entry module - the
+// union floor (78 statements, the vitest.config.ts note) spans
+// scripts/** including this entry main, so the two new case blocks
+// read as uncovered statements and drag the union under its floor
+// even though their spawned-CLI tests pass. The patrol-summary suite
+// established the seam: call main() in-process with a captured stdout
+// writer and a stubbed gh, so the case blocks execute under the
+// coverage instrument. The fixtures are the same makeFakeUnvalidatedGh
+// and liveness-stub shapes above; only the invocation seam differs.
+function runUnvalidatedSeam(gh, env) {
+  const out = {
+    chunks: [],
+    write(chunk) {
+      this.chunks.push(String(chunk));
+    },
+    text() {
+      return this.chunks.join("");
+    },
+  };
+  const code = cliMain("merged-fork-unvalidated-count", {
+    REPOSITORY: "kubestellar/docs",
+    NOW: "2026-12-11T07:00:00Z",
+    GH: gh,
+    ...env,
+  }, out);
+  return { code, stdout: out.text() };
+}
+
+describe("merged-fork-unvalidated-count in-process seam", () => {
+  it("a detected window prints the count and status lines and returns 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "unvalidated-seam-detected-"));
+    try {
+      const gh = makeFakeUnvalidatedGh(
+        dir,
+        [
+          { id: "48921598881", head_branch: "fix/issue-7915", html_url: "https://example/run1" },
+          { id: "48909231321", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
+        ],
+        { "48921598881": 0, "48909231321": 3 },
+      );
+      const res = runUnvalidatedSeam(gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "run_count=1",
+        "status=detected",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a clean window (every candidate has jobs) prints zero and clean", () => {
+    const dir = mkdtempSync(join(tmpdir(), "unvalidated-seam-clean-"));
+    try {
+      const gh = makeFakeUnvalidatedGh(
+        dir,
+        [
+          { id: "48909231321", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
+        ],
+        { "48909231321": 2 },
+      );
+      const res = runUnvalidatedSeam(gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "run_count=0",
+        "status=clean",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an empty candidates page is a clean window, not a dead query", () => {
+    const dir = mkdtempSync(join(tmpdir(), "unvalidated-seam-empty-"));
+    try {
+      const gh = makeFakeUnvalidatedGh(dir, [], {});
+      const res = runUnvalidatedSeam(gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "run_count=0",
+        "status=clean",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
