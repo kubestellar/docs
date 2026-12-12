@@ -36,13 +36,19 @@
  *     close the issue - ending an incident stays a human act.
  *   node scripts/startup-failure-patrol.mjs patrol-summary
  *     Emits the single-line structured outcome record
- *     `PATROL_SUMMARY: {status,run_count,lookback_hours,action}`,
- *     plus the $GITHUB_STEP_SUMMARY table when that variable is set.
+ *     `PATROL_SUMMARY: {status,run_count,stuck_status,
+ *     stuck_run_count,lookback_hours,action}`, plus the
+ *     $GITHUB_STEP_SUMMARY table when that variable is set.
  *     Meant for the workflow's final `if: always()` step so the record
  *     appears on every exit path: the patrol is the only detector for
  *     its class, so its own outcome record is the one place a
  *     silently skipped or failing patrol would otherwise leave nothing
- *     grep-able behind.
+ *     grep-able behind. The record's stuck legs (issue #7918, the
+ *     console #25737 shape) carry the run-that-never-starts window a
+ *     canary run measures in sequence with the burst window: both
+ *     default to the literal "unknown" when STUCK_STATUS /
+ *     STUCK_RUN_COUNT are unbound, never "clean"/"0", so an absent
+ *     measurement cannot read as a measured clean window.
  *   node scripts/startup-failure-patrol.mjs select-tracker
  *     The dedup-selection leg (issue #7860, the accepted
  *     console-marketplace#1245 class, this repository's instance):
@@ -131,6 +137,20 @@
  *                     about the window ("none", "issue", "comment",
  *                     "clean_window", "skipped"); defaults to
  *                     "unknown"
+ *   STUCK_STATUS    - patrol-summary only: the stuck-queued window's
+ *                     verdict from the canary's "Check for stuck
+ *                     queued runs" step (#7910's wiring, issue #7918's
+ *                     legs): "clean" / "stuck" / "query_error".
+ *                     Optional - an unbound or empty value reads as
+ *                     the literal "unknown", never "clean", so an
+ *                     absent measurement cannot read as a measured
+ *                     clean window. A bound value outside the
+ *                     vocabulary exits 1 before any emission.
+ *   STUCK_RUN_COUNT - patrol-summary only: the stuck window's
+ *                     run_count output, cross-checked against
+ *                     STUCK_STATUS (clean pairs with 0, stuck with a
+ *                     positive integer, query_error with the literal
+ *                     "unknown"); defaults to "unknown"
  *   TITLE           - select-tracker only: the exact issue title to
  *                     dedup against (required; exported to the gh
  *                     child so the embedded --jq filter reads it via
@@ -171,7 +191,12 @@
  * patrol-summary 0 when PATROL_STATUS is "pass" or "burst" and 1 on
  * "query_error" or any other value, so a step wired with
  * `if: always()` still surfaces the query failure through the job
- * conclusion; select-tracker 0 on a successful query whether or not
+ * conclusion (and 1 on a stuck leg's "query_error" after emitting,
+ * the same rule - the summary step is the `if: always()` step that
+ * can wash a red out, so it re-surfaces a dead stuck query itself);
+ * a detected stuck window ("stuck") stays an info-level incident
+ * marker that exits 0, the alarm exit belonging to the canary's stuck
+ * step; select-tracker 0 on a successful query whether or not
  * an open tracker matched (no-open-issue is an output, printed as
  * empty stdout, not a failure) and 1 on a failed or unparseable
  * query, so a dead dedup never reads as no-open-issue;
@@ -680,11 +705,44 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         )
         process.exit(1)
       }
+      // The stuck-queued legs (issue #7918, the console #25737 shape):
+      // STUCK_STATUS and STUCK_RUN_COUNT come from the canary's
+      // "Check for stuck queued runs" step (#7910's wiring). Both are
+      // optional so a caller that measures no stuck window (a sibling
+      // port, a by-hand run) still gets a record - with unknown legs,
+      // never clean ones. A bound STUCK_STATUS is validated against
+      // stuckQueuedStatus's vocabulary for the same reason PATROL_STATUS
+      // is: a typo in the env wiring fails the step instead of emitting
+      // a record nothing can interpret.
+      const stuckStatus = env.STUCK_STATUS === undefined || env.STUCK_STATUS === '' ? 'unknown' : env.STUCK_STATUS
+      const stuckRunCount = env.STUCK_RUN_COUNT === undefined || env.STUCK_RUN_COUNT === '' ? 'unknown' : env.STUCK_RUN_COUNT
+      if (stuckStatus !== 'unknown') {
+        const normalizedStuck = stuckQueuedStatus(stuckStatus === 'clean' ? 0 : stuckStatus === 'stuck' ? 1 : 'unknown')
+        if (normalizedStuck !== stuckStatus) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: invalid STUCK_STATUS '${stuckStatus}' (expected clean|stuck|query_error)\n`,
+          )
+          process.exit(1)
+        }
+        // A bound status carries a count bound to the same vocabulary:
+        // clean pairs with 0, stuck with a positive integer, and
+        // query_error with the literal unknown - anything else is a
+        // broken binding, not a measurement.
+        const normalizedCount = stuckQueuedStatus(stuckRunCount)
+        if (normalizedCount !== stuckStatus) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: STUCK_RUN_COUNT '${stuckRunCount}' does not match STUCK_STATUS '${stuckStatus}' (expected ${stuckStatus === 'clean' ? '0' : stuckStatus === 'stuck' ? 'a positive integer' : 'unknown'})\n`,
+          )
+          process.exit(1)
+        }
+      }
       const record = buildPatrolSummaryRecord({
         status,
         runCount,
         lookbackHours: hours,
         action: env.PATROL_ACTION || 'unknown',
+        stuckStatus,
+        stuckRunCount,
       })
       stdout.write(`PATROL_SUMMARY: ${JSON.stringify(record)}\n`)
       if (env.GITHUB_STEP_SUMMARY) {
@@ -696,8 +754,15 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // A query_error (or an unexpected status value) must not read as
       // a passing patrol: the record is emitted first (so the failure
       // is still grep-able), then the exit status carries it to the
-      // job conclusion for an if: always() step.
+      // job conclusion for an if: always() step. The stuck legs carry
+      // the same rule: a stuck query_error reds this step even though
+      // the stuck step that measured it already red it (this step runs
+      // if: always(), so it is the step that can wash the red out),
+      // while a stuck detection (the canary's stuck step detecting its
+      // class) is an incident marker, not a record failure - the alarm
+      // exit belongs to the step that filed the tracker.
       if (status !== 'pass' && status !== 'burst') return 1
+      if (stuckStatus === 'query_error') return 1
       return 0
     }
     case 'select-tracker': {

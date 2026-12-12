@@ -503,6 +503,79 @@ the alarm branch (a zero count reds the canary job, not just logs),
 and the not-yet-wired caveat cannot come back unless the invocation
 goes away.
 
+### The canary's own outcome record
+
+One canary run measures two detector windows in sequence — the patrol's
+liveness (`Check startup-failure patrol ran in last 24h`) and the
+run-that-never-starts window (`Check for stuck queued runs`, the
+[stuck-queued section](#a-run-that-never-starts-stuck-queued) below).
+The canary's final `Emit canary summary` step exists so its own outcome
+leaves one grep-able line behind on every exit path; the tested script
+half of that record landed with issue
+[#7918](https://github.com/kubestellar/docs/issues/7918): the
+`patrol-summary` mode's record gained `stuck_status` and
+`stuck_run_count` legs (the console
+[#25737](https://github.com/kubestellar/console/pull/25737) shape), so
+a record can describe both windows a run measured.
+
+The legs carry the same polarity rules every window leg in the family
+carries: an unbound `STUCK_STATUS`/`STUCK_RUN_COUNT` defaults to the
+literal `unknown`, never `clean`/`0`, so an absent measurement can
+never read as a measured clean window; a bound status is validated
+against the `clean`/`stuck`/`query_error` vocabulary (a typo exits 1
+before any emission) and cross-checked against its count (`clean`
+pairs with `0`, `stuck` with a positive integer, `query_error` with
+the literal `unknown`); a detected window (`stuck`) stays an
+info-level incident marker that exits 0, because the alarm belongs to
+the stuck step that filed the tracker; and a stuck `query_error` exits
+1 after emitting, because the summary step runs `if: always()` and is
+the step that can wash a red out.
+
+The workflow half landed with the script half (the workflows-capable
+scanner lane pushing onto this PR, the same coordination the console
+#25737 workflow half used): the placeholder echo the liveness half
+landed (#7886) is gone, replaced by the invocation of the tested mode
+with the legs bound from the steps' outcomes (the patrol workflow's
+own `Emit patrol summary` step is the in-repo precedent for the
+shape):
+
+```yaml
+- name: Emit canary summary
+  if: always()
+  env:
+    REPOSITORY: ${{ github.repository }}
+    PATROL_STATUS: ${{ steps.patrol-liveness.outcome == 'success' && 'pass' || (steps.patrol-liveness.outcome == 'failure' && (steps.patrol-liveness.outputs.detected == 'true' && 'burst' || 'query_error') || 'query_error') }}
+    RUN_COUNT: ${{ steps.patrol-liveness.outputs.count || 'unknown' }}
+    STUCK_STATUS: ${{ steps.stuck.outputs.status || 'unknown' }}
+    STUCK_RUN_COUNT: ${{ steps.stuck.outputs.count || 'unknown' }}
+  run: node scripts/startup-failure-patrol.mjs patrol-summary
+```
+
+The binding rides two one-pass captures the same change adds: the
+liveness step (`id: patrol-liveness`) writes `count=` and a
+`detected=true` marker to `$GITHUB_OUTPUT` before its alarm branch
+(so a DETECTED dead-patrol window reads `status=burst` at info
+level — the alarm exit belongs to that step — instead of being
+mislabeled a dead query), and the stuck step (`id: stuck`) captures
+the mode's whole two-line output once (`run_count=` and `status=`),
+writes both to `$GITHUB_OUTPUT` before its alarm branch — the console
+#25737 shape, so a detected window's exit 1 cannot take the legs with
+it. The `|| 'unknown'` default on every binding is the
+absent-measurement polarity: a step that never ran leaves the leg at
+`unknown`, never `clean`. The by-hand form works from any checkout:
+
+```bash
+REPOSITORY=kubestellar/docs PATROL_STATUS=pass RUN_COUNT=0 \
+  STUCK_STATUS=stuck STUCK_RUN_COUNT=27 \
+  node scripts/startup-failure-patrol.mjs patrol-summary
+```
+
+The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
+(`canary summary record drift pins`) hold this section to the wiring
+state in both directions: the summary step must keep invoking the
+tested mode with the two one-pass captures behind it, and the
+placeholder caveat must not come back unless the invocation does.
+
 ### A run that never starts (stuck `queued`)
 
 Every detector above reads a signal a run that enters `queued` and

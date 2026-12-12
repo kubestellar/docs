@@ -98,7 +98,7 @@ describe("patrol-summary step summary (in-process main seam)", () => {
       const code = main("patrol-summary", burstEnv(summaryFile), out);
       expect(code).toBe(0);
       expect(out.text()).toMatch(
-        /PATROL_SUMMARY: \{"level":"info","status":"burst","run_count":"26","lookback_hours":26,"action":"issue"\}/
+        /PATROL_SUMMARY: \{"level":"info","status":"burst","run_count":"26","stuck_status":"unknown","stuck_run_count":"unknown","lookback_hours":26,"action":"issue"\}/
       );
       const written = readFileSync(summaryFile, "utf8");
       // the table renders under its own heading, the operator-facing
@@ -113,6 +113,11 @@ describe("patrol-summary step summary (in-process main seam)", () => {
       // the burst values the env carried, at their own labels
       expect(written).toContain("| Status | burst |");
       expect(written).toContain("| Runs in window | 26 |");
+      // the stuck legs' absent-measurement default renders at their
+      // own labels (the caller measured no stuck window: unknown,
+      // never clean)
+      expect(written).toContain("| Stuck-queued status | unknown |");
+      expect(written).toContain("| Runs stuck queued | unknown |");
       expect(written).toContain("| Lookback (h) | 26 |");
       expect(written).toContain("| Action | issue |");
       // append, not rewrite: an existing summary (a previous step's

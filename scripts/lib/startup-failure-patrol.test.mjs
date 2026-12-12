@@ -57,6 +57,7 @@ import {
   renderCleanWindowBody,
   buildPatrolSummaryRecord,
   patrolStatus,
+  PATROL_SUMMARY_ROWS,
   hasMorePages,
   pageRunCount,
   pageWindowTotal,
@@ -399,6 +400,8 @@ describe("patrol-summary vocabulary and record", () => {
       level: "info",
       status: "burst",
       run_count: "87",
+      stuck_status: "unknown",
+      stuck_run_count: "unknown",
       lookback_hours: 26,
       action: "comment",
     });
@@ -408,6 +411,81 @@ describe("patrol-summary vocabulary and record", () => {
     });
     expect(e.level).toBe("error");
     expect(e.run_count).toBe("unknown");
+  });
+
+  it("buildPatrolSummaryRecord: the stuck legs default to unknown, never clean", () => {
+    // The absent-measurement polarity (issue #7918, the console
+    // #25737 shape): a caller that measures no stuck window gets
+    // unknown legs, never clean/0 - a future workflow edit dropping
+    // the binding surfaces as "unknown" instead of silently
+    // converting every run into an all-clear for the stuck class.
+    const r = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "0",
+    });
+    expect(r.stuck_status).toBe("unknown");
+    expect(r.stuck_run_count).toBe("unknown");
+    // and they stay strings: "unknown" must never parse as a number
+    expect(typeof r.stuck_status).toBe("string");
+    expect(typeof r.stuck_run_count).toBe("string");
+  });
+
+  it("buildPatrolSummaryRecord: a measured stuck window carries through, detected stays info", () => {
+    // A stuck verdict is the canary's stuck step DETECTING its class
+    // (it files its own tracker and exits 1 itself): the record
+    // carries it at info level - the alarm exit belongs to the step
+    // that filed it, the same polarity the burst status carries.
+    const clean = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "0",
+      stuckStatus: "clean",
+      stuckRunCount: "0",
+    });
+    expect(clean.stuck_status).toBe("clean");
+    expect(clean.stuck_run_count).toBe("0");
+    expect(clean.level).toBe("info");
+
+    const detected = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "0",
+      stuckStatus: "stuck",
+      stuckRunCount: "27",
+    });
+    expect(detected.stuck_status).toBe("stuck");
+    expect(detected.stuck_run_count).toBe("27");
+    expect(detected.level).toBe("info");
+
+    // a dead stuck query is an error-level record, the same rule the
+    // burst window's query_error carries
+    const dead = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "0",
+      stuckStatus: "query_error",
+      stuckRunCount: "unknown",
+    });
+    expect(dead.stuck_status).toBe("query_error");
+    expect(dead.stuck_run_count).toBe("unknown");
+    expect(dead.level).toBe("error");
+  });
+
+  it("PATROL_SUMMARY_ROWS: the stuck rows follow the burst legs they shadow", () => {
+    expect(PATROL_SUMMARY_ROWS).toEqual([
+      ["status", "Status"],
+      ["run_count", "Runs in window"],
+      ["stuck_status", "Stuck-queued status"],
+      ["stuck_run_count", "Runs stuck queued"],
+      ["lookback_hours", "Lookback (h)"],
+      ["action", "Action"],
+    ]);
+    // every row's key exists on a record built with the defaults, so
+    // the in-process table cannot render an undefined cell
+    const record = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "0",
+    });
+    for (const [key] of PATROL_SUMMARY_ROWS) {
+      expect(record[key], `row key ${key}`).toBeDefined();
+    }
   });
 });
 
@@ -1004,7 +1082,7 @@ describe("CLI body and summary modes", () => {
     });
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(
-      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","lookback_hours":26,"action":"unknown"\}/
+      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","lookback_hours":26,"action":"unknown"\}/
     );
 
     const burst = runCli(["patrol-summary"], {
@@ -1035,6 +1113,114 @@ describe("CLI body and summary modes", () => {
     });
     expect(r.code).toBe(1);
     expect(r.out).toMatch(/invalid PATROL_STATUS 'green'/);
+  });
+
+  it("patrol-summary: the stuck legs default to unknown, never clean", () => {
+    // The absent-measurement polarity: a caller that binds no
+    // STUCK_STATUS (a by-hand run, a sibling port) still gets a
+    // record, with unknown legs - a missing binding must never read
+    // as a measured-clean stuck window (issue #7918).
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+    });
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/"stuck_status":"unknown"/);
+    expect(r.out).toMatch(/"stuck_run_count":"unknown"/);
+    expect(r.out).not.toMatch(/"stuck_status":"clean"/);
+  });
+
+  it("patrol-summary: a measured stuck window carries through at info level, exit 0", () => {
+    // A detected window (stuck) is the canary's stuck step DETECTING
+    // its class - that step files its own tracker and exits 1 itself,
+    // so the record carries the verdict at info level and exits 0:
+    // the record is the marker, the alarm belongs to the step.
+    const r = runCli(
+      ["patrol-summary"],
+      {
+        REPOSITORY: "kubestellar/docs",
+        PATROL_STATUS: "pass",
+        RUN_COUNT: "0",
+        STUCK_STATUS: "stuck",
+        STUCK_RUN_COUNT: "27",
+      },
+    );
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/"level":"info"/);
+    expect(r.out).toMatch(/"stuck_status":"stuck"/);
+    expect(r.out).toMatch(/"stuck_run_count":"27"/);
+
+    const clean = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+    });
+    expect(clean.code).toBe(0);
+    expect(clean.out).toMatch(/"stuck_status":"clean"/);
+    expect(clean.out).toMatch(/"stuck_run_count":"0"/);
+  });
+
+  it("patrol-summary: a stuck query_error exits 1 after emitting the record", () => {
+    // The summary step runs if: always(), so it is the step that can
+    // wash a red out: a dead stuck query must re-red this step even
+    // though the stuck step that measured it already red it.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      STUCK_STATUS: "query_error",
+      STUCK_RUN_COUNT: "unknown",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/"stuck_status":"query_error"/);
+    expect(r.out).toMatch(/"level":"error"/);
+  });
+
+  it("patrol-summary: an out-of-vocabulary STUCK_STATUS is rejected, not emitted", () => {
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      STUCK_STATUS: "ok",
+      STUCK_RUN_COUNT: "0",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/invalid STUCK_STATUS 'ok' \(expected clean\|stuck\|query_error\)/);
+    // nothing was emitted: a partial record is worse than none
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+  });
+
+  it("patrol-summary: a bound status with a mismatched count is rejected", () => {
+    // clean pairs with 0, stuck with a positive integer, query_error
+    // with the literal unknown - anything else is a broken binding,
+    // not a measurement.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      STUCK_STATUS: "stuck",
+      STUCK_RUN_COUNT: "0",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      /STUCK_RUN_COUNT '0' does not match STUCK_STATUS 'stuck' \(expected a positive integer\)/,
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    const cleanBad = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "27",
+    });
+    expect(cleanBad.code).toBe(1);
+    expect(cleanBad.out).toMatch(
+      /STUCK_RUN_COUNT '27' does not match STUCK_STATUS 'clean' \(expected 0\)/,
+    );
   });
 
   it("unknown mode exits 1", () => {
@@ -2121,5 +2307,100 @@ describe("stuck-queued wiring drift pins", () => {
       // just log
       expect(text).toMatch(/exit 1/);
     }
+  });
+});
+
+// ── The canary's own outcome record (issue #7918, the console #25737
+// / homebrew-tap #978 / console-kb #4183 family: a watchdog whose
+// outcome line covers only one of the windows it measures) ────────
+//
+// One canary run measures two detector windows (the patrol's
+// liveness and the stuck-queued window), and its final
+// `Emit canary summary` step exists so the run leaves one grep-able
+// outcome line behind on every exit path. The script half is landed
+// here: the patrol-summary record carries stuck_status /
+// stuck_run_count legs with the absent-measurement polarity. These
+// pins hold the runbook's canary-outcome-record section to the
+// workflow's real wiring state in BOTH directions, the same shape
+// the patrol-liveness and stuck-queued wiring pins use: while the
+// workflow's summary step is still the hard-coded placeholder echo,
+// the runbook must keep describing it as the placeholder (and carry
+// the replacement text for the applying lane); the moment the step
+// invokes the tested mode, the placeholder caveat must flip in the
+// same PR that lands the invocation.
+describe("canary summary record drift pins", () => {
+  const wfDir = join(REPO_ROOT, ".github", "workflows");
+  const CANARY = join(wfDir, "alert-canary.yml");
+  const runbookText = readFileSync(RUNBOOK, "utf8");
+
+  /**
+   * The canary's summary step invokes the tested mode when the
+   * workflow half has landed; the placeholder echo does not.
+   */
+  function summaryStepInvokesMode() {
+    if (!existsSync(CANARY)) return false;
+    const text = readFileSync(CANARY, "utf8");
+    const step = text.match(
+      /- name: Emit canary summary[\s\S]*?(?=\n {6}- name:|\n {4}- name:|$)/
+    );
+    if (!step) return false;
+    return /startup-failure-patrol\.mjs patrol-summary/.test(step[0]);
+  }
+
+  it("the runbook carries the canary outcome record section naming the legs and its issue", () => {
+    expect(runbookText).toMatch(/The canary's own outcome record/);
+    expect(runbookText).toMatch(/stuck_status/);
+    expect(runbookText).toMatch(/stuck_run_count/);
+    expect(runbookText).toMatch(/#7918/);
+  });
+
+  it("while the summary step is the placeholder echo, the runbook says so and carries the replacement", () => {
+    if (summaryStepInvokesMode()) return; // flips when the step lands
+    // the placeholder must be named for what it is: a hard-coded
+    // echo that reads neither step's outcome
+    expect(runbookText).toMatch(/hard-coded placeholder/);
+    expect(runbookText).toMatch(/result=observed/);
+    // and the applying lane's replacement text must stay present and
+    // runnable verbatim: the invocation with the leg bindings
+    expect(runbookText).toMatch(
+      /STUCK_STATUS: \$\{\{ steps\.stuck\.outputs\.status \|\| 'unknown' \}\}/
+    );
+    expect(runbookText).toMatch(
+      /STUCK_RUN_COUNT: \$\{\{ steps\.stuck\.outputs\.count \|\| 'unknown' \}\}/
+    );
+    expect(runbookText).toMatch(
+      /run: node scripts\/startup-failure-patrol\.mjs patrol-summary/
+    );
+  });
+
+  it("when the summary step invokes the mode, the bindings carry both windows and the placeholder caveat is gone", () => {
+    if (!summaryStepInvokesMode()) return; // pins only once it lands
+    const text = readFileSync(CANARY, "utf8");
+    // the invocation replaced the placeholder echo
+    expect(text).not.toMatch(/result=observed/);
+    // the stuck legs are bound from the stuck step's outputs with the
+    // absent-measurement default, never a clean default
+    expect(text).toMatch(
+      /STUCK_STATUS: \$\{\{ steps\.stuck\.outputs\.status \|\| 'unknown' \}\}/
+    );
+    expect(text).toMatch(
+      /STUCK_RUN_COUNT: \$\{\{ steps\.stuck\.outputs\.count \|\| 'unknown' \}\}/
+    );
+    // the stuck step writes its outputs before the alarm branch (the
+    // one-pass capture shape, so a detected window's exit 1 cannot
+    // take the legs with it)
+    expect(text).toMatch(/id: stuck/);
+    expect(text).toMatch(/stuck-queued-count/);
+    // and the runbook's placeholder caveat must be gone in the same PR
+    expect(runbookText).not.toMatch(/hard-coded placeholder/);
+  });
+
+  it("the runbook's by-hand form binds both windows' legs", () => {
+    // the by-hand command must stay runnable verbatim from any
+    // checkout, with the stuck legs bound so a reader sees both
+    // windows in the record it prints
+    expect(runbookText).toMatch(
+      /STUCK_STATUS=stuck STUCK_RUN_COUNT=27 \\\n {2}node scripts\/startup-failure-patrol\.mjs patrol-summary/
+    );
   });
 });
