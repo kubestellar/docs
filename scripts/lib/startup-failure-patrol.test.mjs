@@ -2368,6 +2368,198 @@ describe("CLI stuck-queued-count", () => {
   });
 });
 
+// ── stuck-queued-cancel (issue #7925, the owner-approved self-heal half
+// of the run-that-never-starts class): the sweep's list query shape, its
+// cancel POST shape, its per-run and summary lines, and its exit
+// polarity. ───────────────────────────────────────────────────────────
+
+// A fake gh that answers the stuck-queued-cancel LIST call with the
+// given run-id lines and records every cancel POST's argv; the two
+// call shapes are distinguished by the -X POST prefix and the --jq
+// projection respectively.
+function makeFakeCancelGh(dir, ids, cancelResult) {
+  const gh = join(dir, "gh");
+  const idFile = join(dir, "ids");
+  writeFileSync(idFile, ids.join("\n") + "\n");
+  const cancelBehavior = cancelResult || "ok";
+  writeFileSync(
+    gh,
+    [
+      "#!/bin/bash",
+      'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.allargv") + '"',
+      'if [ "$1" = "api" ] && [ "$3" = "--jq" ]; then',
+      '  printf \'%s\\n\' "$*" > "' + join(dir, "gh.argv") + '"',
+      '  case "$2" in',
+      "    repos/kubestellar/docs/actions/runs?status=queued*)",
+      '      cat "' + idFile + '"',
+      "      exit 0",
+      "      ;;",
+      "  esac",
+      "fi",
+      'if [ "$1" = "api" ] && [ "$2" = "-X" ] && [ "$3" = "POST" ]; then',
+      '  printf \'%s\\n\' "$*" >> "' + join(dir, "cancel.argv") + '"',
+      '  case "' + cancelBehavior + '" in',
+      "    ok) exit 0 ;;",
+      '    409) echo "gh: Conflict (HTTP 409)" >&2; exit 1 ;;',
+      '    404) echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;',
+      '    403) echo "gh: Forbidden (HTTP 403)" >&2; exit 1 ;;',
+      "  esac",
+      "fi",
+      'echo "unexpected gh invocation: $*" >&2',
+      "exit 99",
+      "",
+    ].join("\n")
+  );
+  chmodSync(gh, 0o755);
+  return gh;
+}
+
+function runCancelCli(gh, env) {
+  return runLivenessCliWithMode("stuck-queued-cancel", gh, env);
+}
+
+describe("CLI stuck-queued-cancel", () => {
+  it("the sweep lists the same window and cancels each run, exiting 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-cancel-"));
+    try {
+      const gh = makeFakeCancelGh(dir, ["25748745310", "47900826963"]);
+      const res = runCancelCli(gh, { REPOSITORY: "kubestellar/docs", NOW: NOW.toISOString() });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "cancelled=25748745310",
+        "cancelled=47900826963",
+        "cancelled_count=2",
+      ]);
+      // the list query shape: same endpoint, status=queued, the SAME
+      // server-side upper-bound window the count mode reads, but
+      // per_page=100 with a page walk (the ids are needed, not the
+      // total) and the run-id projection
+      const argv = readFileSync(join(dir, "gh.argv"), "utf8");
+      expect(argv).toContain("repos/kubestellar/docs/actions/runs");
+      expect(argv).toMatch(/status=queued/);
+      expect(argv).toMatch(/created=\*\.\.\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
+      expect(argv).toContain("per_page=100");
+      expect(argv).toContain("--jq .workflow_runs[].id");
+      // the cancel shape: one POST per run id
+      const cancelArgv = readFileSync(join(dir, "cancel.argv"), "utf8");
+      expect(cancelArgv).toContain("repos/kubestellar/docs/actions/runs/25748745310/cancel");
+      expect(cancelArgv).toContain("repos/kubestellar/docs/actions/runs/47900826963/cancel");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an empty window cancels nothing and exits 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-cancel-clean-"));
+    try {
+      const gh = makeFakeCancelGh(dir, []);
+      const res = runCancelCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim()).toBe("cancelled_count=0");
+      expect(existsSync(join(dir, "cancel.argv"))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed list query exits 1 before any cancel", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-cancel-dead-"));
+    try {
+      const gh = makeFakeStuckGh(dir, "", 1);
+      const res = runCancelCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toMatch(/cancelled_count=/);
+      expect(res.stderr || "").toMatch(/stuck-queued-cancel: gh api failed/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a 409 answer counts as already-done (idempotent re-run)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-cancel-409-"));
+    try {
+      const gh = makeFakeCancelGh(dir, ["25748745310"], "409");
+      const res = runCancelCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect(res.stdout || "").toMatch(/cancelled=25748745310/);
+      expect(res.stdout || "").toMatch(/cancelled_count=1/);
+      expect(res.stderr || "").toMatch(/already cancelled \(409\)/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a 404 answer counts as gone (convergent re-run)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-cancel-404-"));
+    try {
+      const gh = makeFakeCancelGh(dir, ["25748745310"], "404");
+      const res = runCancelCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect(res.stdout || "").toMatch(/cancelled_count=1/);
+      expect(res.stderr || "").toMatch(/gone \(404\)/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an outright cancel failure exits 1 after the sweep ran", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-cancel-403-"));
+    try {
+      const gh = makeFakeCancelGh(dir, ["25748745310", "47900826963"], "403");
+      const res = runCancelCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(/cancel failed for run 25748745310/);
+      expect(res.stderr || "").toMatch(/cancel failed for run 47900826963/);
+      expect(res.stderr || "").toMatch(/2 cancel\(s\) failed/);
+      // both cancels were attempted before the exit: the sweep never
+      // aborts on the first failure
+      const cancelArgv = readFileSync(join(dir, "cancel.argv"), "utf8");
+      expect(cancelArgv).toContain("25748745310/cancel");
+      expect(cancelArgv).toContain("47900826963/cancel");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const res = runCancelCli("gh", {});
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/missing required env var REPOSITORY/);
+  });
+
+  it("invalid STUCK_THRESHOLD_HOURS exits 1 before any query", () => {
+    const res = runCancelCli("gh", {
+      REPOSITORY: "kubestellar/docs",
+      STUCK_THRESHOLD_HOURS: "abc",
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/invalid STUCK_THRESHOLD_HOURS 'abc'/);
+  });
+
+  it("invalid STUCK_CANCEL_MAX_PAGES exits 1 before any query", () => {
+    const res = runCancelCli("gh", {
+      REPOSITORY: "kubestellar/docs",
+      STUCK_CANCEL_MAX_PAGES: "ten",
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/invalid STUCK_CANCEL_MAX_PAGES 'ten'/);
+  });
+
+  it("the default STUCK_CANCEL_MAX_PAGES is 10 pages", async () => {
+    const mod = await import("./startup-failure-patrol.mjs");
+    expect(mod.DEFAULT_STUCK_CANCEL_MAX_PAGES).toBe(10);
+  });
+
+  it("the unknown-mode message lists stuck-queued-cancel", () => {
+    const res = spawnSync("node", [CLI, "no-such-mode"], {
+      encoding: "utf8",
+      env: { ...process.env },
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toContain("stuck-queued-cancel");
+  });
+});
+
 describe("stuck-queued wiring drift pins", () => {
   // While no workflow invokes the stuck-queued mode, the runbook must
   // keep naming the by-hand backstop (the same both-direction pin the

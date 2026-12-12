@@ -103,6 +103,17 @@ export const DEFAULT_STUCK_THRESHOLD_HOURS = 6
 export const DEFAULT_UNVALIDATED_WINDOW_HOURS = 26
 
 /**
+ * The default page-walk bound for the `stuck-queued-cancel` sweep
+ * (the self-heal half of the run-that-never-starts class, issue
+ * #7925, the owner-approved direction): how many pages of stuck run
+ * ids one sweep may list and cancel, at PER_PAGE ids per page. A
+ * count beyond the walk is cancelled by later canary runs over the
+ * same window, so a partial sweep converges instead of growing
+ * without bound.
+ */
+export const DEFAULT_STUCK_CANCEL_MAX_PAGES = 10
+
+/**
  * The burst class the patrol scopes to: only `pull_request_target`
  * runs. Ordinary scheduled or push startup failures are the alert
  * workflow's own (live) coverage question, not this patrol's.

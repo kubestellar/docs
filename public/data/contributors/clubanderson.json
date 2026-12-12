@@ -1,23 +1,23 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-12T10:14:33.534Z",
-  "total_issues_opened": 4541,
+  "generated_at": "2026-12-12T14:14:41.963Z",
+  "total_issues_opened": 4542,
   "total_prs_opened": 9052,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6385750,
+  "total_points": 6385800,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 42.1,
-    "avg_per_day": 28.07,
+    "avg_per_day": 28.03,
     "by_day_of_week": [
       1441,
       1963,
       2559,
       2601,
       2241,
-      1563,
+      1564,
       1225
     ],
     "by_hour_of_day": [
@@ -34,7 +34,7 @@
       233,
       294,
       307,
-      660,
+      661,
       699,
       663,
       469,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-11T19:24:19.000Z"
+    "last_issue_at": "2026-12-12T13:26:02.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 203,
+      "issue_count": 202,
       "recent_issue": {
         "title": "[Auto-QA] Code centralization opportunities found",
         "url": "https://github.com/kubestellar/console/issues/25739",
@@ -66,7 +66,7 @@
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 203,
+      "closed_count": 202,
       "pool_size": 300
     },
     {
@@ -101,16 +101,16 @@
     },
     {
       "name": "hivecommons, hive, v6",
-      "issue_count": 8,
+      "issue_count": 9,
       "recent_issue": {
-        "title": "🐛 1 test failure(s) in Coverage Suite run #5488",
-        "url": "https://github.com/kubestellar/console/issues/25708",
-        "created_at": "2026-12-11T09:54:04Z"
+        "title": "🐛 3 test failure(s) in Coverage Suite run #5505",
+        "url": "https://github.com/kubestellar/console/issues/25763",
+        "created_at": "2026-12-12T13:26:02Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 8,
       "pool_size": 300
     },
@@ -425,7 +425,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 54
+      "issue_count": 55
     }
   ],
   "repo_breakdown": [
@@ -433,7 +433,7 @@
       "repo": "console",
       "bug_issues": 607,
       "feature_issues": 1563,
-      "other_issues": 1719,
+      "other_issues": 1720,
       "prs_opened": 6170,
       "prs_merged": 5729
     },

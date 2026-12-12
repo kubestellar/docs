@@ -1,6 +1,6 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-12T10:15:23.440Z",
+  "generated_at": "2026-12-12T14:15:22.339Z",
   "total_issues_opened": 4,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
@@ -64,8 +64,8 @@
       "repos": [
         "console-marketplace"
       ],
-      "open_count": 4,
-      "closed_count": 0,
+      "open_count": 1,
+      "closed_count": 3,
       "pool_size": 9
     },
     {
@@ -130,7 +130,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 3 test failure(s) in Coverage Suite run #5505",
+        "url": "https://github.com/kubestellar/console/issues/25763",
+        "repo": "console",
+        "topic_match": "monitoring, card, implement"
+      }
+    ],
     "stretch": [
       {
         "name": "Deployments & GitOps",
