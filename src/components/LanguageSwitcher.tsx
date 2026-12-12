@@ -6,6 +6,22 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { locales, localeNames, type Locale } from "@/i18n/settings";
 import { useClickOutside } from "@/hooks/useClickOutside";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { gtagEvent } from "./GoogleAnalytics";
+
+// Bounded usage signal for the language switcher's navigation arms, in the
+// VersionSelector/docs_source_action_click convention: one event, two
+// labels, both from fixed sets. `to_locale` is the fixed Locale union from
+// src/i18n/settings.ts (10 values, compile-time closed) and `action` is the
+// two-value set below — never the raw pathname the router navigates to, so
+// the label cardinality cannot grow per page or per user.
+type LanguageSwitchAction = "locale_selected" | "same_locale_dismissed";
+
+function trackLanguageSwitch(toLocale: Locale, action: LanguageSwitchAction) {
+  gtagEvent("language_switch", {
+    to_locale: toLocale,
+    action,
+  });
+}
 
 interface LanguageSwitcherProps {
   className?: string;
@@ -68,10 +84,21 @@ export default function LanguageSwitcher({
 
   const handleLanguageChange = async (newLocale: Locale) => {
     if (newLocale === locale) {
+      // Same-locale click: the listbox just closes, nothing navigates.
+      // Recorded with the distinct bounded action so the click volume on
+      // the current-locale row is distinguishable from real switches —
+      // the switcher's no-op arm was previously fully unmeasured.
+      trackLanguageSwitch(newLocale, "same_locale_dismissed");
       setIsOpen(false);
       return;
     }
 
+    // The arm a reader reaches for when they actually want the site in
+    // another language: recorded before the 150ms transition delay so a
+    // navigation that never completes still counts the click. Rides the
+    // existing gtagEvent() helper, which GoogleAnalytics already gates on
+    // isProductionDeploy(), keeping preview/feature-branch traffic out.
+    trackLanguageSwitch(newLocale, "locale_selected");
     setIsTransitioning(true);
 
     try {
