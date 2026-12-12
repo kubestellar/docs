@@ -534,8 +534,14 @@ vocabulary line (`clean` / `stuck` / `query_error`), exits 0 whether
 the count is zero or non-zero (a non-zero count is the detected state
 — the alarm branch belongs to the caller), and exits 1 on a failed or
 unparsable query or a malformed threshold so a dead query can never
-read as a clean window. No workflow invokes the mode yet, so the
-manual backstop is the by-hand count:
+read as a clean window. The workflow half is wired too (issue
+[#7910](https://github.com/kubestellar/docs/issues/7910)): the
+canary's "Check for stuck queued runs" step
+(`.github/workflows/alert-canary.yml`) runs the mode on every daily
+canary run and files or comments on a deduplicated
+`workflow-failure` tracker when the count is non-zero, reds the job
+on a dead query, and exits clean on zero. The manual backstop remains
+the by-hand count:
 
 ```bash
 REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs stuck-queued-count
@@ -554,9 +560,14 @@ gh api "repos/kubestellar/docs/actions/runs?status=queued&per_page=100" \
   | xargs -I{} gh api -X POST repos/kubestellar/docs/actions/runs/{}/cancel
 ```
 
-Wiring the mode into a scheduled canary step belongs to a
-workflows-capable lane; until then this section and the mode are the
-coverage. The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
+The scheduled canary step landed with issue
+[#7910](https://github.com/kubestellar/docs/issues/7910): the
+canary's "Check for stuck queued runs" step runs the mode daily,
+deduplicates onto the stable tracker title, and reds the canary job
+on a detected window (exit 1 after commenting or filing), so the
+class now has an automated detector. This section and the mode remain
+the record of the contract. The drift pins in
+`scripts/lib/startup-failure-patrol.test.mjs`
 (`stuck-queued wiring drift pins`) hold this section to the wiring
 state in both directions, the same way the liveness pins hold theirs.
 
