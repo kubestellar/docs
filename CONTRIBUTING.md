@@ -341,6 +341,12 @@ perpetual pending `tide` check on every PR. Tide merges a PR once it has the
 Its configuration lives outside this repository, so the PR page and those labels
 are the source of truth, not Settings -> Branches.
 
+PRs from forks carry the `needs-ok-to-test` label until a reviewer leaves an
+`/ok-to-test` comment (or clicks "Approve and run" in the PR's Actions tab);
+until then, the PR's GitHub Actions workflows do not run. Reviewers should do
+this before applying `lgtm`/`approved`, so tide does not merge unvalidated
+content.
+
 GitHub-level branch protection for `main` currently has required status checks
 disabled (`required_status_checks.enforcement_level: "off"`). The active ruleset
 on `main` ("Copilot review for default branch") enforces deletion and
