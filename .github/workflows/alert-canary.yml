@@ -63,7 +63,11 @@ jobs:
         # instead of reading as a clean window. The sed pipe reads the
         # count line only (the mode also prints a `status=` line; a
         # plain $(...) capture would carry both lines into the -gt 0
-        # guard and break it).
+        # guard and break it). The count is also written to
+        # $GITHUB_OUTPUT before the alarm branch (#7918's record half)
+        # so the summary step's liveness leg survives this step's
+        # exit 1 on a dead patrol.
+        id: patrol-liveness
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -71,9 +75,17 @@ jobs:
           set -euo pipefail
           COUNT=$(node scripts/startup-failure-patrol.mjs patrol-liveness-count | sed -n 's/^run_count=//p')
           echo "Startup-failure patrol runs in the last 24h: $COUNT"
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           if [ "$COUNT" -gt 0 ]; then
             exit 0
           fi
+          # The window is DETECTED (a dead patrol): mark it for the
+          # summary step's record (#7918) before the alarm branch, so
+          # the record reads status=burst (info level, the alarm exit
+          # belongs to this step) instead of mislabeling the detection
+          # as a dead query - the same detected-stays-info polarity
+          # the stuck step's status output carries.
+          echo "detected=true" >> "$GITHUB_OUTPUT"
           # Dedup onto the patrol's own tracker line: the same title the
           # patrol workflow's burst issue uses, so a dead patrol and a
           # detected burst share one open tracker instead of two. The
@@ -116,11 +128,16 @@ jobs:
         # query whether the count is zero or non-zero (the alarm branch
         # belongs to this step), 1 on a failed or unparsable query or a
         # malformed threshold, which under set -euo pipefail reds the
-        # canary job instead of reading as a clean window. The sed pipe
-        # reads the count line only (the mode also prints a `status=`
-        # line; a plain $(...) capture would carry both lines into the
-        # -eq 0 guard and break it).
+        # canary job instead of reading as a clean window. The run
+        # block captures the mode's whole two-line output in one pass
+        # (a second invocation would re-query the Actions API; a plain
+        # $(...) capture of both lines would carry them into the -eq 0
+        # guard and break it) and writes count/status to
+        # $GITHUB_OUTPUT before any alarm branch, so the summary
+        # step's stuck legs (#7918) survive this step's exit 1 on a
+        # detected window.
         if: always() && steps.checkout.outcome == 'success'
+        id: stuck
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -134,8 +151,23 @@ jobs:
           TITLE: "Workflow failure: run stuck in queued and never started"
         run: |
           set -euo pipefail
-          COUNT=$(node scripts/startup-failure-patrol.mjs stuck-queued-count | sed -n 's/^run_count=//p')
+          # One pass, both lines (#7918's record half): the mode prints
+          # run_count= and status= back to back, so capture the whole
+          # output once and read each line out of it - a second
+          # invocation would re-query the Actions API and could
+          # disagree with the first. Written to $GITHUB_OUTPUT before
+          # any alarm branch so the summary step's stuck legs survive
+          # a detected window's exit 1 below; a dead query exits 1
+          # before any output, which leaves both legs at their safe
+          # 'unknown' default (never clean) in the record.
+          STUCK_OUT="$(node scripts/startup-failure-patrol.mjs stuck-queued-count)"
+          COUNT="$(printf '%s\n' "$STUCK_OUT" | sed -n 's/^run_count=//p')"
+          STUCK_ST="$(printf '%s\n' "$STUCK_OUT" | sed -n 's/^status=//p')"
           echo "Runs stuck queued older than the threshold: $COUNT"
+          {
+            echo "count=$COUNT"
+            echo "status=$STUCK_ST"
+          } >> "$GITHUB_OUTPUT"
           if [ "$COUNT" -eq 0 ]; then
             exit 0
           fi
@@ -161,8 +193,26 @@ jobs:
         if: always()
         env:
           REPOSITORY: ${{ github.repository }}
-        # One greppable line on every exit path (the canary is the only
-        # detector for a dark patrol, so its own outcome must not be
-        # silent either): run_count as observed, and the action taken.
-        run: |
-          echo "PATROL_CANARY_SUMMARY repo=$REPOSITORY window=24h result=observed (see the liveness step's log for the count and action)"
+          PATROL_STATUS: ${{ steps.patrol-liveness.outcome == 'success' && 'pass' || (steps.patrol-liveness.outcome == 'failure' && (steps.patrol-liveness.outputs.detected == 'true' && 'burst' || 'query_error') || 'query_error') }}
+          RUN_COUNT: ${{ steps.patrol-liveness.outputs.count || 'unknown' }}
+          STUCK_STATUS: ${{ steps.stuck.outputs.status || 'unknown' }}
+          STUCK_RUN_COUNT: ${{ steps.stuck.outputs.count || 'unknown' }}
+        # One greppable structured line on every exit path (the canary
+        # is the only detector for a dark patrol, so its own outcome
+        # must not be silent either), delegated to the tested
+        # patrol-summary mode of scripts/startup-failure-patrol.mjs
+        # (#7918): the record's burst-window legs carry the liveness
+        # window (PATROL_STATUS keys on the liveness step's outcome
+        # and detected flag - its zero-count alarm branch marks
+        # detected=true and exits 1, so a DETECTED dead-patrol window
+        # reads status=burst at info level because the alarm exit
+        # belongs to that step, the same detected-stays-info polarity
+        # the stuck step's status output carries), and the stuck legs
+        # carry the run-that-never-starts
+        # window from the stuck step's outputs. The || 'unknown'
+        # defaults on every binding are the absent-measurement
+        # polarity: a step that never ran leaves its leg at 'unknown',
+        # never 'clean' (a dead query or a dropped step - the record
+        # contract requires it), and the mode fails fast on a
+        # mis-bound vocabulary value before emitting anything.
+        run: node scripts/startup-failure-patrol.mjs patrol-summary

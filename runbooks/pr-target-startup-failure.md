@@ -531,36 +531,38 @@ the stuck step that filed the tracker; and a stuck `query_error` exits
 1 after emitting, because the summary step runs `if: always()` and is
 the step that can wash a red out.
 
-The workflow half is still the hard-coded placeholder the liveness
-half landed (#7886): the step echoes
-`PATROL_CANARY_SUMMARY ... result=observed` without reading either
-step's outcome. The replacement, for a workflows-capable lane, is the
-invocation of the tested mode with the legs bound from the steps'
-outcomes (the patrol workflow's own `Emit patrol summary` step is the
-in-repo precedent for the shape):
+The workflow half landed with the script half (the workflows-capable
+scanner lane pushing onto this PR, the same coordination the console
+#25737 workflow half used): the placeholder echo the liveness half
+landed (#7886) is gone, replaced by the invocation of the tested mode
+with the legs bound from the steps' outcomes (the patrol workflow's
+own `Emit patrol summary` step is the in-repo precedent for the
+shape):
 
 ```yaml
 - name: Emit canary summary
   if: always()
   env:
     REPOSITORY: ${{ github.repository }}
-    PATROL_STATUS: ${{ steps.patrol-liveness.outcome == 'success' && 'pass' || 'query_error' }}
+    PATROL_STATUS: ${{ steps.patrol-liveness.outcome == 'success' && 'pass' || (steps.patrol-liveness.outcome == 'failure' && (steps.patrol-liveness.outputs.detected == 'true' && 'burst' || 'query_error') || 'query_error') }}
     RUN_COUNT: ${{ steps.patrol-liveness.outputs.count || 'unknown' }}
     STUCK_STATUS: ${{ steps.stuck.outputs.status || 'unknown' }}
     STUCK_RUN_COUNT: ${{ steps.stuck.outputs.count || 'unknown' }}
   run: node scripts/startup-failure-patrol.mjs patrol-summary
 ```
 
-The binding needs two one-pass captures the same change adds: the
-liveness step (`id: patrol-liveness`) writes `count=` to
-`$GITHUB_OUTPUT` before its alarm branch, and the stuck step
-(`id: stuck`) captures the mode's whole two-line output once
-(`run_count=` and `status=`), writes both to `$GITHUB_OUTPUT` before
-its alarm branch — the console #25737 shape, so a detected window's
-exit 1 cannot take the legs with it. The `|| 'unknown'` default on
-every binding is the absent-measurement polarity: a step that never
-ran leaves the leg at `unknown`, never `clean`. Until the workflow
-half lands, the by-hand form works from any checkout:
+The binding rides two one-pass captures the same change adds: the
+liveness step (`id: patrol-liveness`) writes `count=` and a
+`detected=true` marker to `$GITHUB_OUTPUT` before its alarm branch
+(so a DETECTED dead-patrol window reads `status=burst` at info
+level — the alarm exit belongs to that step — instead of being
+mislabeled a dead query), and the stuck step (`id: stuck`) captures
+the mode's whole two-line output once (`run_count=` and `status=`),
+writes both to `$GITHUB_OUTPUT` before its alarm branch — the console
+#25737 shape, so a detected window's exit 1 cannot take the legs with
+it. The `|| 'unknown'` default on every binding is the
+absent-measurement polarity: a step that never ran leaves the leg at
+`unknown`, never `clean`. The by-hand form works from any checkout:
 
 ```bash
 REPOSITORY=kubestellar/docs PATROL_STATUS=pass RUN_COUNT=0 \
@@ -570,9 +572,9 @@ REPOSITORY=kubestellar/docs PATROL_STATUS=pass RUN_COUNT=0 \
 
 The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
 (`canary summary record drift pins`) hold this section to the wiring
-state in both directions: while the placeholder echo stands, this
-section must keep describing it as the placeholder; the moment the
-summary step invokes the mode, the caveat must flip in the same PR.
+state in both directions: the summary step must keep invoking the
+tested mode with the two one-pass captures behind it, and the
+placeholder caveat must not come back unless the invocation does.
 
 ### A run that never starts (stuck `queued`)
 
