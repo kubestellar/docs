@@ -562,19 +562,13 @@ clean window, `issue`/`comment` name the alarm branch's filing,
 (`STUCK_ACTION` only — the unvalidated class has no sweep), and
 `unknown` is the absent binding, never `none`.
 
-The action legs' script half is landed (the vocabulary constants, the
-record fields, the fail-fast validation); the workflow half is not:
-the canary's summary step binds every window's measurement legs but
-no action leg is bound, so the stuck and unvalidated steps' filings
-still read `unknown` in the record. The applying lane adds two
-bindings to the `Emit canary summary` step's env map and the
-`stuck_action=`/`unvalidated_action=` output writes to the two alarm
-steps' own branches:
-
-```yaml
-    STUCK_ACTION: ${{ steps.stuck.outputs.stuck_action || 'unknown' }}
-    UNVALIDATED_ACTION: ${{ steps.unvalidated.outputs.unvalidated_action || 'unknown' }}
-```
+The action legs' workflow half landed with the script half (the
+workflows-capable scanner lane pushing onto the same change, the same
+coordination the console #25737 workflow half used): the summary step
+binds both action legs from the two alarm steps' outputs with the
+absent-measurement `unknown` default, and each alarm step writes its
+own action output on every non-error exit path, ahead of the exit it
+precedes.
 
 The stuck step writes its action output on every non-error exit path:
 `stuck_action=none` on the measured-clean exit (before `exit 0`),
