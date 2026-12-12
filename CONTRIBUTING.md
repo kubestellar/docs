@@ -341,6 +341,15 @@ perpetual pending `tide` check on every PR. Tide merges a PR once it has the
 Its configuration lives outside this repository, so the PR page and those labels
 are the source of truth, not Settings -> Branches.
 
+One reviewer step matters for fork PRs before the labels go on: a PR from a
+fork carries the `needs-ok-to-test` label, and while it does, none of the PR's
+GitHub Actions workflows run at all. Leave the `/ok-to-test` comment (or use
+the **Approve and run** action in the PR's Actions tab) **before** `lgtm` and
+`approved`, so tide cannot merge content whose checks never executed (the
+merged-without-validation class issue
+[#7929](https://github.com/kubestellar/docs/issues/7929) records, and the
+Alert Workflow Canary's daily check detects after the fact).
+
 GitHub-level branch protection for `main` currently has required status checks
 disabled (`required_status_checks.enforcement_level: "off"`). The active ruleset
 on `main` ("Copilot review for default branch") enforces deletion and

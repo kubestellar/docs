@@ -138,6 +138,8 @@ Reviewers will review your PR within a business day. A PR requires both an `/lgt
 
 _Congratulations! Your pull request has been successfully merged!_ 👏
 
+One reviewer step matters for PRs from forks before the labels go on: a fork PR carries the `needs-ok-to-test` label, and while it does, none of the PR's GitHub Actions workflows run at all. A reviewer should leave the `/ok-to-test` comment (or use the **Approve and run** action in the PR's Actions tab) **before** `/lgtm` and `/approve`, so the merge queue cannot merge content whose checks never executed.
+
 If you have any questions about contributing, don't hesitate to reach out to us on the KubeStellar-dev [Slack channel](https://cloud-native.slack.com/archives/C097094RZ3M/).
 
 
