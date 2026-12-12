@@ -644,6 +644,82 @@ the record of the contract. The drift pins in
 (`stuck-queued wiring drift pins`) hold this section to the wiring
 state in both directions, the same way the liveness pins hold theirs.
 
+### A merge no check ever ran for (fork PR, zero-job `failure`)
+
+The inverse of the stuck-queued class: instead of a run that never
+starts while its PR waits, this is a run that never starts because
+its PR was a fork PR whose workflows were never approved — and the PR
+merged anyway. Every detector above reads a signal this class cannot
+produce: the patrol reads runs that concluded `startup_failure`
+(these conclude plain `failure`), the stuck-queued mode reads runs
+still `queued` (these concluded), and a `workflow_run`-triggered arm
+can never observe a run that never started.
+
+The signature, verified on every instance: a fork PR carries the
+`needs-ok-to-test` label from opening until merge (prow never received
+`/ok-to-test`, so prow's own test job never ran either); a maintainer
+adds `lgtm` + `approved` labels manually; tide merges minutes later;
+every `pull_request` workflow at the PR's head concludes `failure`
+with `total_count: 0` from the jobs endpoint, `run_attempt: 1`, logs
+404 (never ran), `created_at` = push time and `updated_at` = merge
+time to the second. The merged commit's own push-event runs are
+path-filtered, so a docs-only merge runs nothing on main either: the
+content landed with zero validation of any kind.
+
+This happened twice in this repository on 2026-12-11/12 (issue
+[#7929](https://github.com/kubestellar/docs/issues/7929)):
+[#7909](https://github.com/kubestellar/docs/pull/7909) (5 zero-job
+red runs, merged 19:15Z Dec 11) and
+[#7917](https://github.com/kubestellar/docs/pull/7917) (7 zero-job
+red runs, merged 03:19Z Dec 12 — including a `scripts/` test file
+that landed unvalidated). The contrast that isolates the cause:
+[#7916](https://github.com/kubestellar/docs/pull/7916), the same
+author on the same fork the same night, had its workflows approved
+("Approve and run") and ran green at its final head. Four sibling
+repositories carried the same class the same week (console-kb
+#4161/#4167, console-marketplace #1305 — which landed an unvalidated
+edit to `.github/workflows/marketplace-auto-qa.yml` — and
+homebrew-tap #860/#962).
+
+The tested script half is landed: the `merged-fork-unvalidated-count`
+mode of `scripts/startup-failure-patrol.mjs` counts the window's
+`pull_request` runs concluded `failure` whose jobs endpoint reports
+zero jobs — a two-stage query (the candidates page
+`status=failure&event=pull_request&created=<since>..*`, then one
+`repos/<repo>/actions/runs/<id>/jobs` total_count per candidate) —
+prints `run_count=<N>` plus the status vocabulary line (`clean` /
+`detected` / `query_error`), exits 0 whether the count is zero or
+non-zero (a non-zero count is the detected state; the alarm branch
+belongs to the caller), and exits 1 on a failed or unparsable query
+at either stage, a capped candidate walk, or a malformed
+`UNVALIDATED_WINDOW_HOURS` so a dead query can never read as a clean
+window. The workflow half is unwired for this mode (the canary needs a
+third "Check for merged-without-validation runs" leg running the mode
+and filing on a stable `workflow-failure` title, the stuck-queued
+leg's shape — `.github/workflows/` is out of reach for the lane that
+landed the script half; the exact step text is specified on
+[#7929](https://github.com/kubestellar/docs/issues/7929) for a
+workflows-capable lane). Until it lands, the by-hand backstop:
+
+```bash
+REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs merged-fork-unvalidated-count
+```
+
+A non-zero count is the record, not an alarm to fix by re-running:
+the PR already merged, so the runs cannot start now. Triage the merged
+content instead — re-run the validation the merge skipped
+(checkout the merge commit, run the suite) and, if the content broke
+something, fix forward. The prevention is upstream of the detector:
+leave `/ok-to-test` (or "Approve and run" in the Actions tab) BEFORE
+`lgtm`/`approve` on a fork PR, or make tide's merge query exclude PRs
+still carrying `needs-ok-to-test` (an org-level prow config change,
+kubestellar/infra — an owner decision, not a repository edit). The
+drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
+(`merged-fork-unvalidated wiring drift pins`) hold this section to
+the wiring state in both directions: while no workflow invokes the
+mode, this section keeps the by-hand backstop; the moment a canary
+step lands, the manual-only caveat must flip in the same PR.
+
 ## Triage
 
 1. **Do not edit any workflow file in response to the burst.** The affected
