@@ -1,23 +1,23 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-12T06:22:05.995Z",
-  "total_issues_opened": 0,
+  "generated_at": "2026-12-12T10:15:23.440Z",
+  "total_issues_opened": 4,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
-  "total_points": 3500,
+  "total_points": 3700,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 48,
+  "rank": 46,
   "cadence": {
-    "avg_per_week": 0.4,
-    "avg_per_day": 5,
+    "avg_per_week": 0.8,
+    "avg_per_day": 9,
     "by_day_of_week": [
       0,
       0,
       0,
       0,
       2,
-      3,
+      7,
       0
     ],
     "by_hour_of_day": [
@@ -29,7 +29,7 @@
       1,
       0,
       0,
-      0,
+      4,
       0,
       0,
       0,
@@ -50,9 +50,24 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-11T19:33:42.000Z",
-    "last_issue_at": "2026-12-12T05:32:28.000Z"
+    "last_issue_at": "2026-12-12T08:37:25.000Z"
   },
   "topics": [
+    {
+      "name": "monitoring, card, implement",
+      "issue_count": 4,
+      "recent_issue": {
+        "title": "[outreach] card: Implement Operator Framework monitoring card (console-side path)",
+        "url": "https://github.com/kubestellar/console-marketplace/issues/1324",
+        "created_at": "2026-12-12T08:37:25Z"
+      },
+      "repos": [
+        "console-marketplace"
+      ],
+      "open_count": 4,
+      "closed_count": 0,
+      "pool_size": 9
+    },
     {
       "name": "diff, approve, verify",
       "issue_count": 2,
@@ -66,7 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 2,
-      "pool_size": 5
+      "pool_size": 9
     },
     {
       "name": "stick, additive, stuck",
@@ -81,7 +96,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 9
     },
     {
       "name": "import, bundlers, namespace",
@@ -96,7 +111,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 9
     },
     {
       "name": "lookup, ruled, order",
@@ -111,18 +126,12 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 9
     }
   ],
   "suggestions": {
     "deepen": [],
     "stretch": [
-      {
-        "name": "Security & RBAC",
-        "path": "web/src/components/security/, web/src/components/rbac/",
-        "description": "Security scanning, RBAC management, role bindings, compliance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
-      },
       {
         "name": "Deployments & GitOps",
         "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
@@ -146,6 +155,12 @@
         "path": "web/src/components/network/, web/src/components/services/",
         "description": "Service mesh, ingress, network policies, service discovery",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       }
     ]
   },
@@ -196,7 +211,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 5
+      "issue_count": 9
     }
   ],
   "repo_breakdown": [
@@ -204,7 +219,7 @@
       "repo": "console-marketplace",
       "bug_issues": 0,
       "feature_issues": 0,
-      "other_issues": 0,
+      "other_issues": 4,
       "prs_opened": 2,
       "prs_merged": 2
     },

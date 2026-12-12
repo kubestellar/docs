@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T06:14:15.902Z",
-  "git_hash": "4b7709f",
+  "generated_at": "2026-12-12T10:08:12.272Z",
+  "git_hash": "8d366d8",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-21",
@@ -1370,6 +1370,36 @@
       "rank": 45
     },
     {
+      "login": "flaviomartil",
+      "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
+      "total_points": 3700,
+      "level": "Navigator",
+      "level_rank": 3,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 4,
+        "prs_opened": 5,
+        "prs_merged": 5
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9
+      ],
+      "recent_activity_score": 9,
+      "rank": 46
+    },
+    {
       "login": "AkashKumar7902",
       "avatar_url": "https://avatars.githubusercontent.com/u/91385321?v=4",
       "total_points": 3500,
@@ -1397,7 +1427,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 46
+      "rank": 47
     },
     {
       "login": "burakeyler",
@@ -1427,36 +1457,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 47
-    },
-    {
-      "login": "flaviomartil",
-      "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
-      "total_points": 3500,
-      "level": "Navigator",
-      "level_rank": 3,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 5,
-        "prs_merged": 5
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        5
-      ],
-      "recent_activity_score": 5,
       "rank": 48
     },
     {

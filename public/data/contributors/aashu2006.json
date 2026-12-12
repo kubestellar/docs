@@ -1,6 +1,6 @@
 {
   "login": "aashu2006",
-  "generated_at": "2026-12-12T06:21:19.959Z",
+  "generated_at": "2026-12-12T10:14:47.811Z",
   "total_issues_opened": 594,
   "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/170659176?v=4",
@@ -161,7 +161,32 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "[outreach] card: Implement Metal3 monitoring card (console-side path)",
+        "url": "https://github.com/kubestellar/console-marketplace/issues/1322",
+        "repo": "console-marketplace",
+        "topic_match": "activate, marketplace, monitoring"
+      },
+      {
+        "title": "[outreach] card: Implement Notary monitoring card (console-side path)",
+        "url": "https://github.com/kubestellar/console-marketplace/issues/1323",
+        "repo": "console-marketplace",
+        "topic_match": "activate, marketplace, monitoring"
+      },
+      {
+        "title": "[outreach] card: Implement Kubeflow monitoring card (console-side path)",
+        "url": "https://github.com/kubestellar/console-marketplace/issues/1321",
+        "repo": "console-marketplace",
+        "topic_match": "activate, marketplace, monitoring"
+      },
+      {
+        "title": "[outreach] card: Implement Operator Framework monitoring card (console-side path)",
+        "url": "https://github.com/kubestellar/console-marketplace/issues/1324",
+        "repo": "console-marketplace",
+        "topic_match": "activate, marketplace, monitoring"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
