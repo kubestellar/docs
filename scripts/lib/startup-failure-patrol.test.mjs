@@ -403,6 +403,8 @@ describe("patrol-summary vocabulary and record", () => {
       run_count: "87",
       stuck_status: "unknown",
       stuck_run_count: "unknown",
+      unvalidated_status: "unknown",
+      unvalidated_run_count: "unknown",
       lookback_hours: 26,
       action: "comment",
     });
@@ -1091,7 +1093,7 @@ describe("CLI body and summary modes", () => {
     });
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(
-      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","lookback_hours":26,"action":"unknown"\}/
+      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","lookback_hours":26,"action":"unknown"\}/
     );
 
     const burst = runCli(["patrol-summary"], {
