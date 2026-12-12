@@ -37,7 +37,8 @@
  *   node scripts/startup-failure-patrol.mjs patrol-summary
  *     Emits the single-line structured outcome record
  *     `PATROL_SUMMARY: {status,run_count,stuck_status,
- *     stuck_run_count,lookback_hours,action}`, plus the
+ *     stuck_run_count,unvalidated_status,unvalidated_run_count,
+ *     lookback_hours,action}`, plus the
  *     $GITHUB_STEP_SUMMARY table when that variable is set.
  *     Meant for the workflow's final `if: always()` step so the record
  *     appears on every exit path: the patrol is the only detector for
@@ -45,9 +46,11 @@
  *     silently skipped or failing patrol would otherwise leave nothing
  *     grep-able behind. The record's stuck legs (issue #7918, the
  *     console #25737 shape) carry the run-that-never-starts window a
- *     canary run measures in sequence with the burst window: both
- *     default to the literal "unknown" when STUCK_STATUS /
- *     STUCK_RUN_COUNT are unbound, never "clean"/"0", so an absent
+ *     canary run measures in sequence with the burst window, and its
+ *     unvalidated legs (issue #7929) carry the merged-without-
+ *     validation window: both pairs
+ *     default to the literal "unknown" when their env vars are
+ *     unbound, never "clean"/"0", so an absent
  *     measurement cannot read as a measured clean window.
  *   node scripts/startup-failure-patrol.mjs select-tracker
  *     The dedup-selection leg (issue #7860, the accepted
@@ -115,6 +118,28 @@
  *     stuck-run issue) belongs to the caller. A failed or unparsable
  *     query exits 1 with no count line, so a dead query can never
  *     read as a clean window.
+ *   node scripts/startup-failure-patrol.mjs merged-fork-unvalidated-count
+ *     The merged-without-validation observer (issue #7929): counts
+ *     the repository's `pull_request` runs that concluded `failure`
+ *     with ZERO jobs - the record a fork PR leaves when prow's tide
+ *     merges it while its GitHub Actions workflows were never
+ *     approved (the runs never start; GitHub flips them to `failure`
+ *     at merge time with total_count: 0 from the jobs endpoint and
+ *     404 logs). No existing detector can see this class: list-runs
+ *     queries `startup_failure` (these are `failure`),
+ *     stuck-queued-count queries runs still `queued` (these
+ *     concluded), and a `workflow_run`-triggered arm can never
+ *     observe a run that never started. The live instances (docs
+ *     #7909: 5 runs, #7917: 7 runs, both merged 2026-12-11/12 while
+ *     carrying `needs-ok-to-test`; sibling repos carry four more).
+ *     Queries `repos/<repo>/actions/runs?status=failure&event=pull_request&created=<since>..*`
+ *     page-wise, then one `repos/<repo>/actions/runs/<id>/jobs`
+ *     total_count per candidate, and prints `run_count=<N>` plus
+ *     `status=clean|detected|query_error`. A non-zero count is the
+ *     DETECTED state and still exits 0: the alarm branch (filing the
+ *     unvalidated-merge issue) belongs to the caller. A failed or
+ *     unparsable query - either stage - exits 1 with no count line,
+ *     so a dead query can never read as a clean window.
  *
  * Required env vars (mirroring the alert workflow's context):
  *   REPOSITORY      - e.g. "kubestellar/docs"
@@ -151,6 +176,22 @@
  *                     STUCK_STATUS (clean pairs with 0, stuck with a
  *                     positive integer, query_error with the literal
  *                     "unknown"); defaults to "unknown"
+ *   UNVALIDATED_STATUS - patrol-summary only: the merged-without-
+ *                     validation window's verdict from the canary's
+ *                     "Check for merged-without-validation runs" step
+ *                     (#7929's wiring): "clean" / "detected" /
+ *                     "query_error". Optional - an unbound or empty
+ *                     value reads as the literal "unknown", never
+ *                     "clean", so an absent measurement cannot read
+ *                     as a measured clean window. A bound value
+ *                     outside the vocabulary exits 1 before any
+ *                     emission.
+ *   UNVALIDATED_RUN_COUNT - patrol-summary only: the unvalidated
+ *                     window's run_count output, cross-checked against
+ *                     UNVALIDATED_STATUS (clean pairs with 0,
+ *                     detected with a positive integer, query_error
+ *                     with the literal "unknown"); defaults to
+ *                     "unknown"
  *   TITLE           - select-tracker only: the exact issue title to
  *                     dedup against (required; exported to the gh
  *                     child so the embedded --jq filter reads it via
@@ -180,6 +221,14 @@
  *                     rather than silently widening or narrowing the
  *                     window (the same contract LOOKBACK_HOURS and
  *                     LIVENESS_WINDOW_HOURS carry)
+ *   UNVALIDATED_WINDOW_HOURS - merged-fork-unvalidated-count only:
+ *                     the lookback window over the PR-run history
+ *                     (default 26, one daily canary slot plus
+ *                     schedule-jitter slack, the same value the
+ *                     burst window uses). A malformed value exits 1
+ *                     rather than silently widening or narrowing the
+ *                     window (the same contract every window env
+ *                     carries)
  *   CANARY_RUN_URL  - patrol-liveness-body only: link to the canary
  *                     run that detected the stale window, appended
  *                     to the body
@@ -191,12 +240,14 @@
  * patrol-summary 0 when PATROL_STATUS is "pass" or "burst" and 1 on
  * "query_error" or any other value, so a step wired with
  * `if: always()` still surfaces the query failure through the job
- * conclusion (and 1 on a stuck leg's "query_error" after emitting,
- * the same rule - the summary step is the `if: always()` step that
- * can wash a red out, so it re-surfaces a dead stuck query itself);
- * a detected stuck window ("stuck") stays an info-level incident
- * marker that exits 0, the alarm exit belonging to the canary's stuck
- * step; select-tracker 0 on a successful query whether or not
+ * conclusion (and 1 on a stuck leg's or the unvalidated leg's
+ * "query_error" after emitting, the same rule - the summary step is
+ * the `if: always()` step that can wash a red out, so it re-surfaces
+ * a dead stuck or unvalidated query itself);
+ * a detected stuck window ("stuck") and a detected unvalidated
+ * window ("detected") stay info-level incident
+ * markers that exit 0, the alarm exit belonging to the canary's stuck
+ * and unvalidated steps; select-tracker 0 on a successful query whether or not
  * an open tracker matched (no-open-issue is an output, printed as
  * empty stdout, not a failure) and 1 on a failed or unparseable
  * query, so a dead dedup never reads as no-open-issue;
@@ -208,7 +259,12 @@
  * count is zero or non-zero (a non-zero count is the detected state,
  * the alarm branch is the caller's) and 1 on a failed or unparsable
  * query or a malformed STUCK_THRESHOLD_HOURS, so a dead query can
- * never read as a clean window.
+ * never read as a clean window; merged-fork-unvalidated-count 0 on a
+ * successful query whether the count is zero or non-zero (a non-zero
+ * count is the detected state, the alarm branch is the caller's) and
+ * 1 on a failed or unparsable query at either stage, a capped
+ * candidate walk, or a malformed UNVALIDATED_WINDOW_HOURS, so a dead
+ * query can never read as a clean window.
  *
  * Stdout-only structured output: no exporter, metrics backend, or
  * off-box data flow is added. The query uses `gh api` with the
@@ -246,11 +302,16 @@ import {
   DEFAULT_POLICY_CUTOFF_ISO,
   POLICY_CUTOFF_ENV,
   buildStuckQueuedUrl,
+  buildUnvalidatedCandidatesUrl,
+  buildRunJobsCountUrl,
+  UNVALIDATED_CANDIDATES_JQ,
+  unvalidatedStatus,
   RUNS_JQ,
   MAX_BUFFER_BYTES,
   DEFAULT_LOOKBACK_HOURS,
   DEFAULT_LIVENESS_WINDOW_HOURS,
   DEFAULT_STUCK_THRESHOLD_HOURS,
+  DEFAULT_UNVALIDATED_WINDOW_HOURS,
   DEFAULT_STUCK_CANCEL_MAX_PAGES,
   MAX_PAGES,
   PER_PAGE,
@@ -315,6 +376,103 @@ function queryRunCount({ ghBin, url, mode, context }) {
   return count
 }
 
+/**
+ * Fetches the window's candidate runs for the
+ * `merged-fork-unvalidated-count` mode: `pull_request` runs concluded
+ * `failure` created inside the window, projected server-side to
+ * `id\thead_branch\thtml_url` TSV lines (plus the page/window marker
+ * lines, stripped here). Paginates under MAX_PAGES; a capped walk is
+ * fatal, never silently truncated (the same rule list-runs carries).
+ * A dead query exits 1: the mode must never read as a clean window.
+ * @param {object} args
+ * @param {string} args.ghBin
+ * @param {string} args.repository
+ * @param {string} args.sinceIso - the window's lower bound
+ * @param {object} args.env - the caller's env (unused now; kept for
+ *   symmetry with the CLI's other query helpers' future overrides)
+ * @returns {Array<{id: string, head_branch: string, html_url: string}>}
+ */
+function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
+  const rows = []
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const url = buildUnvalidatedCandidatesUrl(repository, sinceIso, page)
+    let text
+    try {
+      text = execFileSync(
+        ghBin,
+        ['api', url, '--jq', UNVALIDATED_CANDIDATES_JQ],
+        {
+          encoding: 'utf8',
+          maxBuffer: MAX_BUFFER_BYTES,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        },
+      )
+    } catch (err) {
+      process.stderr.write(
+        `startup-failure-patrol.mjs: merged-fork-unvalidated-count: gh api failed for repo=${repository} status=failure event=pull_request window=${sinceIso}..* (page ${page}): ${err.message}\n`,
+      )
+      process.exit(1)
+    }
+    let pageRows = 0
+    for (const line of text.split('\n')) {
+      if (line === '' || line.startsWith('#')) continue
+      const [id, head_branch, html_url] = line.split('\t')
+      if (id === undefined) continue
+      rows.push({ id, head_branch: head_branch ?? '', html_url: html_url ?? '' })
+      pageRows++
+    }
+    if (pageRows < PER_PAGE) return rows
+  }
+  // Capped walk: the window holds more candidate rows than MAX_PAGES
+  // pages. Never silently truncate (a partial count could read as a
+  // smaller detection or, worse, as clean): fail the mode loudly.
+  process.stderr.write(
+    `startup-failure-patrol.mjs: merged-fork-unvalidated-count: page cap (${MAX_PAGES}) exhausted for repo=${repository} window=${sinceIso}..* — refusing to report a partial count\n`,
+  )
+  process.exit(1)
+}
+
+/**
+ * Classifies each candidate run by its jobs count and returns the
+ * number of zero-job `failure` runs — the merged-without-validation
+ * signature. One jobs query per candidate (per_page=1, total_count
+ * projection): the candidate page is bounded by the window's failure
+ * count, and a healthy window's candidates are few. A dead or
+ * unparsable jobs query on ANY candidate exits 1: one corrupt row
+ * must never silently undercount the class (a partial count reads as
+ * a smaller detection; a zero read as clean).
+ * @param {object} args
+ * @param {string} args.ghBin
+ * @param {string} args.repository
+ * @param {Array<{id: string}>} args.candidates
+ * @param {object} args.env
+ * @returns {string} the in-class count as a string of digits
+ */
+function countZeroJobRuns({ ghBin, repository, candidates, env }) {
+  let count = 0
+  for (const run of candidates) {
+    const url = buildRunJobsCountUrl(repository, run.id)
+    let jobs
+    try {
+      jobs = execFileSync(ghBin, ['api', url, '--jq', '.total_count'], {
+        encoding: 'utf8',
+        maxBuffer: MAX_BUFFER_BYTES,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim()
+      if (!/^\d+$/.test(jobs)) {
+        throw new Error(`unexpected gh output (expected a count, got ${JSON.stringify(jobs)})`)
+      }
+    } catch (err) {
+      process.stderr.write(
+        `startup-failure-patrol.mjs: merged-fork-unvalidated-count: gh api failed for repo=${repository} run=${run.id} jobs count: ${err.message}\n`,
+      )
+      process.exit(1)
+    }
+    if (jobs === '0') count++
+  }
+  return String(count)
+}
+
 function lookbackHours(env) {
   const raw = env.LOOKBACK_HOURS
   if (raw === undefined || raw === '') return DEFAULT_LOOKBACK_HOURS
@@ -371,6 +529,29 @@ function stuckThresholdHours(env) {
   if (!Number.isFinite(parsed) || parsed <= 0) {
     process.stderr.write(
       `startup-failure-patrol.mjs: invalid STUCK_THRESHOLD_HOURS '${raw}' (expected a positive number)\n`,
+    )
+    process.exit(1)
+  }
+  return parsed
+}
+
+/**
+ * The unvalidated-merge window for merged-fork-unvalidated-count, from
+ * UNVALIDATED_WINDOW_HOURS. Malformed input fails loudly rather than
+ * silently widening or narrowing the window — the same contract
+ * lookbackHours and stuckThresholdHours carry: a NaN window read as
+ * "everything" would page the whole run history; read as "nothing", it
+ * would false-alarm on nothing at all.
+ * @param {object} env
+ * @returns {number}
+ */
+function unvalidatedWindowHours(env) {
+  const raw = env.UNVALIDATED_WINDOW_HOURS
+  if (raw === undefined || raw === '') return DEFAULT_UNVALIDATED_WINDOW_HOURS
+  const parsed = Number(raw)
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: invalid UNVALIDATED_WINDOW_HOURS '${raw}' (expected a positive number)\n`,
     )
     process.exit(1)
   }
@@ -759,6 +940,35 @@ export function main(mode, env = process.env, stdout = process.stdout) {
           process.exit(1)
         }
       }
+      // The unvalidated legs (issue #7929, the same shape the stuck
+      // legs carry): UNVALIDATED_STATUS and UNVALIDATED_RUN_COUNT come
+      // from the canary's "Check for merged-without-validation runs"
+      // step (#7929's wiring). Both are optional so a caller that
+      // measures no unvalidated window still gets a record - with
+      // unknown legs, never clean ones. A bound status is validated
+      // against unvalidatedStatus's vocabulary and cross-checked
+      // against its count for the same reasons the stuck legs are.
+      const unvalidatedStatusLeg = env.UNVALIDATED_STATUS === undefined || env.UNVALIDATED_STATUS === '' ? 'unknown' : env.UNVALIDATED_STATUS
+      const unvalidatedRunCount = env.UNVALIDATED_RUN_COUNT === undefined || env.UNVALIDATED_RUN_COUNT === '' ? 'unknown' : env.UNVALIDATED_RUN_COUNT
+      if (unvalidatedStatusLeg !== 'unknown') {
+        const normalizedUnvalidated = unvalidatedStatus(unvalidatedStatusLeg === 'clean' ? 0 : unvalidatedStatusLeg === 'detected' ? 1 : 'unknown')
+        if (normalizedUnvalidated !== unvalidatedStatusLeg) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: invalid UNVALIDATED_STATUS '${unvalidatedStatusLeg}' (expected clean|detected|query_error)\n`,
+          )
+          process.exit(1)
+        }
+        // clean pairs with 0, detected with a positive integer, and
+        // query_error with the literal unknown - anything else is a
+        // broken binding, not a measurement.
+        const normalizedUnvalidatedCount = unvalidatedStatus(unvalidatedRunCount)
+        if (normalizedUnvalidatedCount !== unvalidatedStatusLeg) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: UNVALIDATED_RUN_COUNT '${unvalidatedRunCount}' does not match UNVALIDATED_STATUS '${unvalidatedStatusLeg}' (expected ${unvalidatedStatusLeg === 'clean' ? '0' : unvalidatedStatusLeg === 'detected' ? 'a positive integer' : 'unknown'})\n`,
+          )
+          process.exit(1)
+        }
+      }
       const record = buildPatrolSummaryRecord({
         status,
         runCount,
@@ -766,6 +976,8 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         action: env.PATROL_ACTION || 'unknown',
         stuckStatus,
         stuckRunCount,
+        unvalidatedStatus: unvalidatedStatusLeg,
+        unvalidatedRunCount,
       })
       stdout.write(`PATROL_SUMMARY: ${JSON.stringify(record)}\n`)
       if (env.GITHUB_STEP_SUMMARY) {
@@ -783,9 +995,11 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // if: always(), so it is the step that can wash the red out),
       // while a stuck detection (the canary's stuck step detecting its
       // class) is an incident marker, not a record failure - the alarm
-      // exit belongs to the step that filed the tracker.
+      // exit belongs to the step that filed the tracker. The
+      // unvalidated legs carry the identical rule.
       if (status !== 'pass' && status !== 'burst') return 1
       if (stuckStatus === 'query_error') return 1
+      if (unvalidatedStatusLeg === 'query_error') return 1
       return 0
     }
     case 'select-tracker': {
@@ -900,6 +1114,44 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // polarity patrol-liveness-count carries for its stale window.
       stdout.write(`run_count=${count}\n`)
       stdout.write(`status=${stuckQueuedStatus(count)}\n`)
+      return 0
+    }
+
+    case 'merged-fork-unvalidated-count': {
+      // The merged-without-validation observer (issue #7929): counts
+      // this repository's `pull_request` runs concluded `failure`
+      // whose jobs endpoint reports zero jobs — the record a fork PR
+      // leaves when prow's tide merges it while its GitHub Actions
+      // workflows were never approved (never started, flipped to
+      // `failure` at merge time). No other mode or workflow in this
+      // repository can observe the class (list-runs queries
+      // `startup_failure`, stuck-queued-count queries runs still
+      // `queued`, patrol-liveness-count counts the patrol itself), and
+      // a `workflow_run`-triggered arm can never see a run that never
+      // started — the same argument that forced the patrol shape.
+      const repository = requireEnv('REPOSITORY', env)
+      const windowHours = unvalidatedWindowHours(env)
+      const now = envNow(env)
+      const sinceIso = lookbackCutoff(windowHours, now)
+      const ghBin = env.GH || 'gh'
+      const candidates = queryUnvalidatedCandidates({
+        ghBin,
+        repository,
+        sinceIso,
+        env,
+      })
+      const count = countZeroJobRuns({
+        ghBin,
+        repository,
+        candidates,
+        env,
+      })
+      // A non-zero count is the DETECTED state and still exits 0: the
+      // alarm branch (filing the unvalidated-merge issue, exiting 1 to
+      // red the caller) belongs to the caller, not this mode - the
+      // same polarity stuck-queued-count carries for its window.
+      stdout.write(`run_count=${count}\n`)
+      stdout.write(`status=${unvalidatedStatus(count)}\n`)
       return 0
     }
     case 'stuck-queued-cancel': {
@@ -1027,7 +1279,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|stuck-queued-count|stuck-queued-cancel)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|stuck-queued-count|stuck-queued-cancel|merged-fork-unvalidated-count)\n`,
       )
       process.exit(1)
   }
