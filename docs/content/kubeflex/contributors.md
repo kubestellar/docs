@@ -1,4 +1,4 @@
-# Developing Kubeflex
+# Developing KubeFlex
 
 ## Prereqs
 

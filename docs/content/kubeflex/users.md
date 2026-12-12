@@ -1,6 +1,6 @@
 > ⚠️ **Important notice**
 >
-> Release **v0.9.2** of Kubeflex is **broken** due to a known image tag mismatch issue.
+> Release **v0.9.2** of KubeFlex is **broken** due to a known image tag mismatch issue.
 > Please **do not use this version**.
 
 # User's Guide
@@ -9,7 +9,7 @@
 
 ### v0.9.0
 
-Kubeflex configuration is stored within Kubeconfig file. Prior this version, `kflex` put its configuration under
+KubeFlex configuration is stored within Kubeconfig file. Prior to this version, `kflex` put its configuration under
 
 ```yaml
 preferences:
@@ -21,7 +21,7 @@ preferences:
         name: kubeflex-config
 ```
 
-Kubeflex configuration is now stored as part of the kubeconfig extension data, hence the value of `kflex-initial-ctx-name` key is now stored in the KUBECONFIG environment variable.
+KubeFlex configuration is now stored as part of the kubeconfig extension data, hence the value of `kflex-initial-ctx-name` key is now stored in the KUBECONFIG environment variable.
 
 ## Installation
 

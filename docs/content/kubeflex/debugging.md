@@ -1,4 +1,4 @@
-# Debugging Kubeflex
+# Debugging KubeFlex
 
 ## Useful Debugging Hacks
 

@@ -10,7 +10,7 @@ The symptom is `kflex ctx ...` commands failing. See [Confusion due to hidden st
 
 ## Kind clusters failing to work
 
-The symptom is `kind` cluster(s) that get created but fail to get their job done. See [Potential Error with Kubestellar Installation related to Issues with Kind backed by Rancher Desktop](/docs/user-guide/usage/known-issues/kind-needs-os-reconfig).
+The symptom is `kind` cluster(s) that get created but fail to get their job done. See [Potential Error with KubeStellar Installation related to Issues with Kind backed by Rancher Desktop](/docs/user-guide/usage/known-issues/kind-needs-os-reconfig).
 
 ## Authorization fail for Helm fetching chart from ghcr
 

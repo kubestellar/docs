@@ -65,9 +65,9 @@ The setup in `monitoring/` additionally uses the following.
 
 ## Additional Software For Building KubeStellar from Source and Testing
 
-- [**go**](https://go.dev/doc/install) version 1.23 or higher - to build Kubestellar
-- [**GNU make**](https://www.gnu.org/software/make/) version >= 3.5 - to build Kubestellar and create the Kubestellar container images
-- [**ko**](https://ko.build/install/) version >= 0.15 - to create some of the Kubestellar container images
+- [**go**](https://go.dev/doc/install) version 1.23 or higher - to build KubeStellar
+- [**GNU make**](https://www.gnu.org/software/make/) version >= 3.5 - to build KubeStellar and create the KubeStellar container images
+- [**ko**](https://ko.build/install/) version >= 0.15 - to create some of the KubeStellar container images
 - **docker** (or equivalent that implements `docker buildx`) (client version >= 20) - to create other KubeStellar container images
 
 
