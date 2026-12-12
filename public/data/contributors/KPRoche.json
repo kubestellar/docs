@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-12T18:18:25.045Z",
+  "generated_at": "2026-12-12T22:15:35.641Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -391,6 +391,18 @@
         "title": "docs: document EPP Routing card",
         "url": "https://github.com/kubestellar/console/pull/25338",
         "repo": "console",
+        "topic_match": "link, doc, changes"
+      },
+      {
+        "title": "[guide] Fix CONTRIBUTING.md browser-editing steps to name Compose a PR",
+        "url": "https://github.com/kubestellar/docs/pull/7935",
+        "repo": "docs",
+        "topic_match": "link, doc, changes"
+      },
+      {
+        "title": "[guide] Document fork PR workflow approval before lgtm/approve",
+        "url": "https://github.com/kubestellar/docs/pull/7936",
+        "repo": "docs",
         "topic_match": "link, doc, changes"
       }
     ],
