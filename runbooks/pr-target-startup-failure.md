@@ -543,6 +543,52 @@ the step that filed the tracker; and a stuck or unvalidated
 1 after emitting, because the summary step runs `if: always()` and is
 the step that can wash a red out.
 
+The record's action legs (`stuck_action`, `unvalidated_action`, issue
+[#7932](https://github.com/kubestellar/docs/issues/7932)) name what
+each canary alarm arm DID about the window it measured — the same
+class the mcp sibling's [#1573](https://github.com/kubestellar/kubestellar-mcp/issues/1573)
+review caught on its alert canary and console's
+[#25766](https://github.com/kubestellar/console/issues/25766) caught
+on its patrol: a run whose stuck arm commented on or filed the stuck
+tracker still emitted `action:"unknown"`, because only the burst
+arm's steps write `PATROL_ACTION`. The live instance here: canary run
+[48956795731](https://github.com/kubestellar/docs/actions/runs/48956795731)
+commented on tracker
+[#7925](https://github.com/kubestellar/docs/issues/7925) at
+09:17:04Z and emitted `PATROL_SUMMARY` with `action:"unknown"` one
+second later. The vocabularies are closed sets: `none` is a MEASURED
+clean window, `issue`/`comment` name the alarm branch's filing,
+`cancel_clean` names the self-heal sweep clearing the window
+(`STUCK_ACTION` only — the unvalidated class has no sweep), and
+`unknown` is the absent binding, never `none`.
+
+The action legs' script half is landed (the vocabulary constants, the
+record fields, the fail-fast validation); the workflow half is not:
+the canary's summary step binds every window's measurement legs but
+no action leg is bound, so the stuck and unvalidated steps' filings
+still read `unknown` in the record. The applying lane adds two
+bindings to the `Emit canary summary` step's env map and the
+`stuck_action=`/`unvalidated_action=` output writes to the two alarm
+steps' own branches:
+
+```yaml
+    STUCK_ACTION: ${{ steps.stuck.outputs.stuck_action || 'unknown' }}
+    UNVALIDATED_ACTION: ${{ steps.unvalidated.outputs.unvalidated_action || 'unknown' }}
+```
+
+The stuck step writes its action output on every non-error exit path:
+`stuck_action=none` on the measured-clean exit (before `exit 0`),
+`stuck_action=cancel_clean` after the self-heal sweep's re-measure
+reads zero (the green exit — a sweep that healed the queue is a
+MEASURED action, not an unknown one), `stuck_action=comment` before
+the alarm branch's comment on the existing tracker, and
+`stuck_action=issue` before its new-issue branch — each write ahead
+of the `exit 1` it precedes, so the summary step's binding reads it
+(the same one-pass-capture-before-the-alarm shape the measurement
+legs use). The unvalidated step writes `unvalidated_action=none` on
+its clean exit and `unvalidated_action=comment`/`unvalidated_action=issue`
+on its alarm branches, the same placement.
+
 The workflow half landed with the script half (the workflows-capable
 scanner lane pushing onto this PR, the same coordination the console
 #25737 workflow half used): the placeholder echo the liveness half
@@ -560,8 +606,10 @@ shape):
     RUN_COUNT: ${{ steps.patrol-liveness.outputs.count || 'unknown' }}
     STUCK_STATUS: ${{ steps.stuck.outputs.status || 'unknown' }}
     STUCK_RUN_COUNT: ${{ steps.stuck.outputs.count || 'unknown' }}
+    STUCK_ACTION: ${{ steps.stuck.outputs.stuck_action || 'unknown' }}
     UNVALIDATED_STATUS: ${{ steps.unvalidated.outputs.status || 'unknown' }}
     UNVALIDATED_RUN_COUNT: ${{ steps.unvalidated.outputs.count || 'unknown' }}
+    UNVALIDATED_ACTION: ${{ steps.unvalidated.outputs.unvalidated_action || 'unknown' }}
   run: node scripts/startup-failure-patrol.mjs patrol-summary
 ```
 
@@ -582,8 +630,8 @@ absent-measurement polarity: a step that never ran leaves the leg at
 
 ```bash
 REPOSITORY=kubestellar/docs PATROL_STATUS=pass RUN_COUNT=0 \
-  STUCK_STATUS=stuck STUCK_RUN_COUNT=27 \
-  UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 \
+  STUCK_STATUS=stuck STUCK_RUN_COUNT=27 STUCK_ACTION=comment \
+  UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 UNVALIDATED_ACTION=issue \
   node scripts/startup-failure-patrol.mjs patrol-summary
 ```
 

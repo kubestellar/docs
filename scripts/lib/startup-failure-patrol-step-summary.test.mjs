@@ -98,7 +98,7 @@ describe("patrol-summary step summary (in-process main seam)", () => {
       const code = main("patrol-summary", burstEnv(summaryFile), out);
       expect(code).toBe(0);
       expect(out.text()).toMatch(
-        /PATROL_SUMMARY: \{"level":"info","status":"burst","run_count":"26","stuck_status":"unknown","stuck_run_count":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","lookback_hours":26,"action":"issue"\}/
+        /PATROL_SUMMARY: \{"level":"info","status":"burst","run_count":"26","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","lookback_hours":26,"action":"issue"\}/
       );
       const written = readFileSync(summaryFile, "utf8");
       // the table renders under its own heading, the operator-facing
@@ -122,6 +122,11 @@ describe("patrol-summary step summary (in-process main seam)", () => {
       // their own labels too (issue #7929, the same polarity)
       expect(written).toContain("| Unvalidated-merge status | unknown |");
       expect(written).toContain("| Runs merged unvalidated | unknown |");
+      // the action legs' absent-measurement default renders at their
+      // own labels (issue #7932, the same polarity: unknown, never
+      // none)
+      expect(written).toContain("| Stuck arm action | unknown |");
+      expect(written).toContain("| Unvalidated arm action | unknown |");
       expect(written).toContain("| Lookback (h) | 26 |");
       expect(written).toContain("| Action | issue |");
       // append, not rewrite: an existing summary (a previous step's
