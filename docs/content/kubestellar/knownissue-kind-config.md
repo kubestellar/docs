@@ -1,8 +1,8 @@
-# Potential Error with Kubestellar Installation related to Issues with Kind backed by Rancher Desktop
+# Potential Error with KubeStellar Installation related to Issues with Kind backed by Rancher Desktop
 
 ## Description of the Issue
 
-Kubestellar installation may fail for some users during the setup of the second cluster (cluster2) when running Kind with Docker provided by Rancher Desktop. The failure occurs while initializing the cluster, with an error related to `kubeadm`. Insufficient system parameter settings (`sysctl`) within the Rancher Desktop virtual machine may be causing this issue.
+KubeStellar installation may fail for some users during the setup of the second cluster (cluster2) when running Kind with Docker provided by Rancher Desktop. The failure occurs while initializing the cluster, with an error related to `kubeadm`. Insufficient system parameter settings (`sysctl`) within the Rancher Desktop virtual machine may be causing this issue.
 
 ## Error Message Example
 
@@ -38,10 +38,10 @@ If these parameters are set lower than the suggested values, the second cluster 
    * Configure it to use Docker as the container runtime (`dockerd`).
 2. Install Kind
    * Follow the installation instructions provided in the Kind documentation.
-3. Install Kubestellar Prerequisites
-   * Ensure that all required dependencies for Kubestellar are installed on your system. Refer to the Kubestellar documentation for a complete list.
-4. Run the Kubestellar Getting Started Guide or Demo Environment Setup Script
-   * Follow the steps in the Kubestellar Getting Started guide or run the automated demo environment setup script.
+3. Install KubeStellar Prerequisites
+   * Ensure that all required dependencies for KubeStellar are installed on your system. Refer to the KubeStellar documentation for a complete list.
+4. Run the KubeStellar Getting Started Guide or Demo Environment Setup Script
+   * Follow the steps in the KubeStellar Getting Started guide or run the automated demo environment setup script.
 5. Monitor the Installation Process
    * Confirm the successful installation of kubeflex.
    * Ensure that ITS1 (Information Transformation Service 1) and WDS1 (Workload Distribution Service 1) are created.
@@ -91,15 +91,15 @@ Cluster 2 should create successfully, and the installation should complete witho
 4. Restart Rancher Desktop
     * Restart Rancher Desktop for the changes to take effect and ensure the new `sysctl` parameter values persist.
 5. Delete Existing Kind Clusters
-    * Before re-running the Kubestellar Getting Started guide, delete all previously created clusters:
+    * Before re-running the KubeStellar Getting Started guide, delete all previously created clusters:
 
         ```bash
         kind delete cluster --name <cluster-name>
         ```
 
     * Repeat for each cluster (e.g., kubeflex, cluster1, cluster2).
-6. Re-run the Kubestellar Setup
-    * With the updated configuration, run the Kubestellar Getting Started guide or the automated demo environment script again.
+6. Re-run the KubeStellar Setup
+    * With the updated configuration, run the KubeStellar Getting Started guide or the automated demo environment script again.
     * Verify that both clusters are created successfully without errors.
 
 ## Additional Note: Ensuring a Clean Environment for Reinstallation
