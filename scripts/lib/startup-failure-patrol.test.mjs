@@ -429,6 +429,12 @@ describe("patrol-summary vocabulary and record", () => {
     // and they stay strings: "unknown" must never parse as a number
     expect(typeof r.stuck_status).toBe("string");
     expect(typeof r.stuck_run_count).toBe("string");
+    // the unvalidated legs (issue #7929) carry the identical rule:
+    // absent means unknown, never clean/0, and always a string
+    expect(r.unvalidated_status).toBe("unknown");
+    expect(r.unvalidated_run_count).toBe("unknown");
+    expect(typeof r.unvalidated_status).toBe("string");
+    expect(typeof r.unvalidated_run_count).toBe("string");
   });
 
   it("buildPatrolSummaryRecord: a measured stuck window carries through, detected stays info", () => {
@@ -475,6 +481,8 @@ describe("patrol-summary vocabulary and record", () => {
       ["run_count", "Runs in window"],
       ["stuck_status", "Stuck-queued status"],
       ["stuck_run_count", "Runs stuck queued"],
+      ["unvalidated_status", "Unvalidated-merge status"],
+      ["unvalidated_run_count", "Runs merged unvalidated"],
       ["lookback_hours", "Lookback (h)"],
       ["action", "Action"],
     ]);
@@ -1130,6 +1138,11 @@ describe("CLI body and summary modes", () => {
     expect(r.out).toMatch(/"stuck_status":"unknown"/);
     expect(r.out).toMatch(/"stuck_run_count":"unknown"/);
     expect(r.out).not.toMatch(/"stuck_status":"clean"/);
+    // the unvalidated legs (issue #7929) carry the identical rule in
+    // the same record: absent means unknown, never clean
+    expect(r.out).toMatch(/"unvalidated_status":"unknown"/);
+    expect(r.out).toMatch(/"unvalidated_run_count":"unknown"/);
+    expect(r.out).not.toMatch(/"unvalidated_status":"clean"/);
   });
 
   it("patrol-summary: a measured stuck window carries through at info level, exit 0", () => {
@@ -1221,6 +1234,98 @@ describe("CLI body and summary modes", () => {
     expect(cleanBad.code).toBe(1);
     expect(cleanBad.out).toMatch(
       /STUCK_RUN_COUNT '27' does not match STUCK_STATUS 'clean' \(expected 0\)/,
+    );
+  });
+
+  it("patrol-summary: a measured unvalidated window carries through at info level, exit 0", () => {
+    // A detected window is the canary's unvalidated step DETECTING
+    // its class - that step files its own tracker and exits 1 itself,
+    // so the record carries the verdict at info level and exits 0:
+    // the record is the marker, the alarm belongs to the step.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      UNVALIDATED_STATUS: "detected",
+      UNVALIDATED_RUN_COUNT: "17",
+    });
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/"level":"info"/);
+    expect(r.out).toMatch(/"unvalidated_status":"detected"/);
+    expect(r.out).toMatch(/"unvalidated_run_count":"17"/);
+
+    const clean = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      UNVALIDATED_STATUS: "clean",
+      UNVALIDATED_RUN_COUNT: "0",
+    });
+    expect(clean.code).toBe(0);
+    expect(clean.out).toMatch(/"unvalidated_status":"clean"/);
+    expect(clean.out).toMatch(/"unvalidated_run_count":"0"/);
+  });
+
+  it("patrol-summary: an unvalidated query_error exits 1 after emitting the record", () => {
+    // The summary step runs if: always(), so it is the step that can
+    // wash a red out: a dead unvalidated query must re-red this step
+    // even though the unvalidated step that measured it already red
+    // it - the same rule the stuck legs carry.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      UNVALIDATED_STATUS: "query_error",
+      UNVALIDATED_RUN_COUNT: "unknown",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/"unvalidated_status":"query_error"/);
+    expect(r.out).toMatch(/"level":"error"/);
+  });
+
+  it("patrol-summary: an out-of-vocabulary UNVALIDATED_STATUS is rejected, not emitted", () => {
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      UNVALIDATED_STATUS: "ok",
+      UNVALIDATED_RUN_COUNT: "0",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      /invalid UNVALIDATED_STATUS 'ok' \(expected clean\|detected\|query_error\)/,
+    );
+    // nothing was emitted: a partial record is worse than none
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+  });
+
+  it("patrol-summary: an unvalidated status with a mismatched count is rejected", () => {
+    // clean pairs with 0, detected with a positive integer,
+    // query_error with the literal unknown - anything else is a
+    // broken binding, not a measurement.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      UNVALIDATED_STATUS: "detected",
+      UNVALIDATED_RUN_COUNT: "0",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      /UNVALIDATED_RUN_COUNT '0' does not match UNVALIDATED_STATUS 'detected' \(expected a positive integer\)/,
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    const cleanBad = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      UNVALIDATED_STATUS: "clean",
+      UNVALIDATED_RUN_COUNT: "17",
+    });
+    expect(cleanBad.code).toBe(1);
+    expect(cleanBad.out).toMatch(
+      /UNVALIDATED_RUN_COUNT '17' does not match UNVALIDATED_STATUS 'clean' \(expected 0\)/,
     );
   });
 
@@ -2352,7 +2457,10 @@ describe("canary summary record drift pins", () => {
     expect(runbookText).toMatch(/The canary's own outcome record/);
     expect(runbookText).toMatch(/stuck_status/);
     expect(runbookText).toMatch(/stuck_run_count/);
+    expect(runbookText).toMatch(/unvalidated_status/);
+    expect(runbookText).toMatch(/unvalidated_run_count/);
     expect(runbookText).toMatch(/#7918/);
+    expect(runbookText).toMatch(/#7929/);
   });
 
   it("while the summary step is the placeholder echo, the runbook says so and carries the replacement", () => {
@@ -2374,7 +2482,7 @@ describe("canary summary record drift pins", () => {
     );
   });
 
-  it("when the summary step invokes the mode, the bindings carry both windows and the placeholder caveat is gone", () => {
+  it("when the summary step invokes the mode, the bindings carry every window and the placeholder caveat is gone", () => {
     if (!summaryStepInvokesMode()) return; // pins only once it lands
     const text = readFileSync(CANARY, "utf8");
     // the invocation replaced the placeholder echo
@@ -2387,21 +2495,32 @@ describe("canary summary record drift pins", () => {
     expect(text).toMatch(
       /STUCK_RUN_COUNT: \$\{\{ steps\.stuck\.outputs\.count \|\| 'unknown' \}\}/
     );
+    // the unvalidated legs are bound from the unvalidated step's
+    // outputs with the same absent-measurement default
+    expect(text).toMatch(
+      /UNVALIDATED_STATUS: \$\{\{ steps\.unvalidated\.outputs\.status \|\| 'unknown' \}\}/
+    );
+    expect(text).toMatch(
+      /UNVALIDATED_RUN_COUNT: \$\{\{ steps\.unvalidated\.outputs\.count \|\| 'unknown' \}\}/
+    );
     // the stuck step writes its outputs before the alarm branch (the
     // one-pass capture shape, so a detected window's exit 1 cannot
     // take the legs with it)
     expect(text).toMatch(/id: stuck/);
     expect(text).toMatch(/stuck-queued-count/);
+    // the unvalidated step carries the same one-pass capture shape
+    expect(text).toMatch(/id: unvalidated/);
+    expect(text).toMatch(/merged-fork-unvalidated-count/);
     // and the runbook's placeholder caveat must be gone in the same PR
     expect(runbookText).not.toMatch(/hard-coded placeholder/);
   });
 
-  it("the runbook's by-hand form binds both windows' legs", () => {
+  it("the runbook's by-hand form binds every window's legs", () => {
     // the by-hand command must stay runnable verbatim from any
     // checkout, with the stuck legs bound so a reader sees both
     // windows in the record it prints
     expect(runbookText).toMatch(
-      /STUCK_STATUS=stuck STUCK_RUN_COUNT=27 \\\n {2}node scripts\/startup-failure-patrol\.mjs patrol-summary/
+      /STUCK_STATUS=stuck STUCK_RUN_COUNT=27 \\\n {2}UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 \\\n {2}node scripts\/startup-failure-patrol\.mjs patrol-summary/
     );
   });
 });
@@ -2425,8 +2544,6 @@ import {
   buildRunJobsCountUrl,
   unvalidatedStatus,
   DEFAULT_UNVALIDATED_WINDOW_HOURS,
-  DEFAULT_STUCK_THRESHOLD_HOURS,
-  DEFAULT_LIVENESS_WINDOW_HOURS,
 } from "./startup-failure-patrol.mjs";
 
 describe("merged-fork-unvalidated query shape", () => {
@@ -2790,6 +2907,25 @@ describe("merged-fork-unvalidated wiring drift pins", () => {
       // the alarm branch: a detected count must red the canary job,
       // not just log
       expect(text).toMatch(/exit 1/);
+      // the dedup leg must deliver TITLE to the select-tracker child's
+      // environment: the mode reads it via requireEnv('TITLE') from
+      // process.env, so a plain (unexported) shell assignment before the
+      // select-tracker invocation exits 1 under set -euo pipefail -
+      // before any issue is filed or commented, re-blinding the alarm
+      // this step exists to fire. The step's env: mapping is
+      // load-bearing.
+      expect(text).toMatch(
+        /TITLE: "Workflow failure: merge no check ever ran for"/
+      );
+      // the step writes its outputs before the alarm branch (the
+      // one-pass capture shape, the stuck step's twin): a detected
+      // window's exit 1 must not take the summary step's unvalidated
+      // legs with it
+      expect(text).toMatch(/id: unvalidated/);
+      expect(text).toMatch(/merged-fork-unvalidated-count/);
+      // and the runbook's unwired caveat must be gone in the same PR
+      // that lands the step
+      expect(runbookText).not.toMatch(/The workflow half is unwired/);
     }
   });
 });

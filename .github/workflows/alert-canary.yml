@@ -189,6 +189,82 @@ jobs:
           fi
           exit 1
 
+      - name: Check for merged-without-validation runs
+        # The zero-validation merge leg (issue #7929, the workflow half
+        # of the merged-fork-unvalidated-count mode): a fork PR merged
+        # while its workflows were never approved leaves every
+        # pull_request run at its head concluded `failure` with ZERO
+        # jobs - created at push, flipped to `failure` at merge, 404
+        # logs. No existing detector queries that shape: list-runs
+        # reads startup_failure, the stuck step reads still-queued,
+        # and a workflow_run arm can never observe a run that never
+        # started. The count comes from the regression-tested
+        # merged-fork-unvalidated-count mode of
+        # scripts/startup-failure-patrol.mjs (#7929): a two-stage
+        # query (the status=failure&event=pull_request candidates page
+        # over the window, then one jobs total_count per candidate),
+        # and the exit contract mirrors the stuck step - 0 on a
+        # successful query whether the count is zero or non-zero (the
+        # alarm branch belongs to this step), 1 on a failed or
+        # unparsable query at either stage, which under set -euo
+        # pipefail reds the canary job instead of reading as a clean
+        # window. The run block captures the mode's whole two-line
+        # output in one pass (a second invocation would re-query the
+        # Actions API) and writes count/status to $GITHUB_OUTPUT
+        # before any alarm branch, so the summary step's unvalidated
+        # legs survive this step's exit 1 on a detected window.
+        if: always() && steps.checkout.outcome == 'success'
+        id: unvalidated
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PATROL_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # select-tracker reads TITLE via requireEnv (the #7860
+          # extraction): the value must sit in this step's env: map,
+          # never only in an inline export the run block could drop.
+          # This step's stable title is the unvalidated-merge
+          # tracker's own, not the stuck-queued or liveness
+          # tracker's - a different class, a different issue.
+          TITLE: "Workflow failure: merge no check ever ran for"
+        run: |
+          set -euo pipefail
+          # One pass, both lines (the #7918 record-half shape, the
+          # stuck step's twin): the mode prints run_count= and
+          # status= back to back, so capture the whole output once and
+          # read each line out of it. Written to $GITHUB_OUTPUT before
+          # any alarm branch so the summary step's unvalidated legs
+          # survive a detected window's exit 1 below; a dead query
+          # exits 1 before any output, which leaves both legs at their
+          # safe 'unknown' default (never clean) in the record.
+          UNVALIDATED_OUT="$(node scripts/startup-failure-patrol.mjs merged-fork-unvalidated-count)"
+          COUNT="$(printf '%s\n' "$UNVALIDATED_OUT" | sed -n 's/^run_count=//p')"
+          UNVALIDATED_ST="$(printf '%s\n' "$UNVALIDATED_OUT" | sed -n 's/^status=//p')"
+          echo "Merged-without-validation runs in the window: $COUNT"
+          {
+            echo "count=$COUNT"
+            echo "status=$UNVALIDATED_ST"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$COUNT" -eq 0 ]; then
+            exit 0
+          fi
+          # Dedup onto one stable title so a multi-day detection
+          # comments one issue instead of filing one per day. The
+          # selection uses the canary's own tested select-tracker mode
+          # (#7860) with the default workflow-failure label, the same
+          # label the else-branch below creates.
+          EXISTING="$(node scripts/startup-failure-patrol.mjs select-tracker)"
+          BODY="A fork PR merged while its workflows were never approved: ${COUNT} pull_request run(s) in the window concluded \`failure\` with zero jobs (created at push, flipped at merge, never ran). The merged content landed unvalidated. See runbooks/pr-target-startup-failure.md, 'A merge no check ever ran for'. Canary run: ${PATROL_RUN_URL}."
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body "$BODY"
+          else
+            gh label create "workflow-failure" --repo "$REPOSITORY" \
+              --description "Automated: a workflow-failure class the alert gates cannot see" \
+              --color "d93f0b" 2>/dev/null || true
+            gh issue create --repo "$REPOSITORY" --title "$TITLE" \
+              --label "workflow-failure,kind/bug,lifecycle/frozen" --body "$BODY"
+          fi
+          exit 1
+
       - name: Emit canary summary
         if: always()
         env:
@@ -197,19 +273,24 @@ jobs:
           RUN_COUNT: ${{ steps.patrol-liveness.outputs.count || 'unknown' }}
           STUCK_STATUS: ${{ steps.stuck.outputs.status || 'unknown' }}
           STUCK_RUN_COUNT: ${{ steps.stuck.outputs.count || 'unknown' }}
+          UNVALIDATED_STATUS: ${{ steps.unvalidated.outputs.status || 'unknown' }}
+          UNVALIDATED_RUN_COUNT: ${{ steps.unvalidated.outputs.count || 'unknown' }}
         # One greppable structured line on every exit path (the canary
         # is the only detector for a dark patrol, so its own outcome
         # must not be silent either), delegated to the tested
         # patrol-summary mode of scripts/startup-failure-patrol.mjs
-        # (#7918): the record's burst-window legs carry the liveness
+        # (#7918, the unvalidated legs #7929): the record's
+        # burst-window legs carry the liveness
         # window (PATROL_STATUS keys on the liveness step's outcome
         # and detected flag - its zero-count alarm branch marks
         # detected=true and exits 1, so a DETECTED dead-patrol window
         # reads status=burst at info level because the alarm exit
         # belongs to that step, the same detected-stays-info polarity
-        # the stuck step's status output carries), and the stuck legs
-        # carry the run-that-never-starts
-        # window from the stuck step's outputs. The || 'unknown'
+        # the stuck step's status output carries), the stuck legs
+        # carry the run-that-never-starts window from the stuck
+        # step's outputs, and the unvalidated legs carry the
+        # merged-without-validation window from the unvalidated
+        # step's outputs. The || 'unknown'
         # defaults on every binding are the absent-measurement
         # polarity: a step that never ran leaves its leg at 'unknown',
         # never 'clean' (a dead query or a dropped step - the record

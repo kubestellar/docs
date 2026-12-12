@@ -505,10 +505,14 @@ goes away.
 
 ### The canary's own outcome record
 
-One canary run measures two detector windows in sequence — the patrol's
-liveness (`Check startup-failure patrol ran in last 24h`) and the
+One canary run measures three detector windows in sequence — the patrol's
+liveness (`Check startup-failure patrol ran in last 24h`), the
 run-that-never-starts window (`Check for stuck queued runs`, the
-[stuck-queued section](#a-run-that-never-starts-stuck-queued) below).
+[stuck-queued section](#a-run-that-never-starts-stuck-queued) below),
+and the merged-without-validation window (`Check for
+merged-without-validation runs`, the
+[unvalidated section](#a-merge-no-check-ever-ran-for-fork-pr-zero-job-failure)
+below).
 The canary's final `Emit canary summary` step exists so its own outcome
 leaves one grep-able line behind on every exit path; the tested script
 half of that record landed with issue
@@ -516,18 +520,26 @@ half of that record landed with issue
 `patrol-summary` mode's record gained `stuck_status` and
 `stuck_run_count` legs (the console
 [#25737](https://github.com/kubestellar/console/pull/25737) shape), so
-a record can describe both windows a run measured.
+a record can describe both windows a run measured. Issue
+[#7929](https://github.com/kubestellar/docs/issues/7929) added the
+`unvalidated_status` and `unvalidated_run_count` legs the same way,
+so the record covers all three windows a canary run now measures.
 
 The legs carry the same polarity rules every window leg in the family
-carries: an unbound `STUCK_STATUS`/`STUCK_RUN_COUNT` defaults to the
+carries: an unbound `STUCK_STATUS`/`STUCK_RUN_COUNT` (and, since
+#7929, `UNVALIDATED_STATUS`/`UNVALIDATED_RUN_COUNT`) defaults to the
 literal `unknown`, never `clean`/`0`, so an absent measurement can
 never read as a measured clean window; a bound status is validated
-against the `clean`/`stuck`/`query_error` vocabulary (a typo exits 1
-before any emission) and cross-checked against its count (`clean`
-pairs with `0`, `stuck` with a positive integer, `query_error` with
-the literal `unknown`); a detected window (`stuck`) stays an
+against its window's vocabulary (a typo exits 1 before any emission)
+— `clean`/`stuck`/`query_error` for the stuck legs,
+`clean`/`detected`/`query_error` for the unvalidated
+legs — and cross-checked against its count (`clean`
+pairs with `0`, `stuck`/`detected` with a positive integer,
+`query_error` with the literal `unknown`); a detected window
+(`stuck`, `detected`) stays an
 info-level incident marker that exits 0, because the alarm belongs to
-the stuck step that filed the tracker; and a stuck `query_error` exits
+the step that filed the tracker; and a stuck or unvalidated
+`query_error` exits
 1 after emitting, because the summary step runs `if: always()` and is
 the step that can wash a red out.
 
@@ -548,32 +560,37 @@ shape):
     RUN_COUNT: ${{ steps.patrol-liveness.outputs.count || 'unknown' }}
     STUCK_STATUS: ${{ steps.stuck.outputs.status || 'unknown' }}
     STUCK_RUN_COUNT: ${{ steps.stuck.outputs.count || 'unknown' }}
+    UNVALIDATED_STATUS: ${{ steps.unvalidated.outputs.status || 'unknown' }}
+    UNVALIDATED_RUN_COUNT: ${{ steps.unvalidated.outputs.count || 'unknown' }}
   run: node scripts/startup-failure-patrol.mjs patrol-summary
 ```
 
-The binding rides two one-pass captures the same change adds: the
+The binding rides the one-pass captures the same changes add: the
 liveness step (`id: patrol-liveness`) writes `count=` and a
 `detected=true` marker to `$GITHUB_OUTPUT` before its alarm branch
 (so a DETECTED dead-patrol window reads `status=burst` at info
 level — the alarm exit belongs to that step — instead of being
-mislabeled a dead query), and the stuck step (`id: stuck`) captures
+mislabeled a dead query), the stuck step (`id: stuck`) captures
 the mode's whole two-line output once (`run_count=` and `status=`),
 writes both to `$GITHUB_OUTPUT` before its alarm branch — the console
 #25737 shape, so a detected window's exit 1 cannot take the legs with
-it. The `|| 'unknown'` default on every binding is the
+it — and the unvalidated step (`id: unvalidated`, #7929) captures its
+mode's output the same one-pass way. The `|| 'unknown'` default on
+every binding is the
 absent-measurement polarity: a step that never ran leaves the leg at
 `unknown`, never `clean`. The by-hand form works from any checkout:
 
 ```bash
 REPOSITORY=kubestellar/docs PATROL_STATUS=pass RUN_COUNT=0 \
   STUCK_STATUS=stuck STUCK_RUN_COUNT=27 \
+  UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 \
   node scripts/startup-failure-patrol.mjs patrol-summary
 ```
 
 The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
 (`canary summary record drift pins`) hold this section to the wiring
 state in both directions: the summary step must keep invoking the
-tested mode with the two one-pass captures behind it, and the
+tested mode with the one-pass captures behind it, and the
 placeholder caveat must not come back unless the invocation does.
 
 ### A run that never starts (stuck `queued`)
@@ -693,13 +710,15 @@ non-zero (a non-zero count is the detected state; the alarm branch
 belongs to the caller), and exits 1 on a failed or unparsable query
 at either stage, a capped candidate walk, or a malformed
 `UNVALIDATED_WINDOW_HOURS` so a dead query can never read as a clean
-window. The workflow half is unwired for this mode (the canary needs a
-third "Check for merged-without-validation runs" leg running the mode
-and filing on a stable `workflow-failure` title, the stuck-queued
-leg's shape — `.github/workflows/` is out of reach for the lane that
-landed the script half; the exact step text is specified on
-[#7929](https://github.com/kubestellar/docs/issues/7929) for a
-workflows-capable lane). Until it lands, the by-hand backstop:
+window. The workflow half is wired too: the canary's "Check for
+merged-without-validation runs" step
+(`.github/workflows/alert-canary.yml`) runs the mode on every daily
+canary run, deduplicates onto the stable
+`Workflow failure: merge no check ever ran for` tracker title through
+the tested `select-tracker` mode, and reds the job (exit 1) after
+commenting or filing so a detected window is never silent — the
+stuck-queued leg's shape with the mode name and body swapped. The
+by-hand backstop remains, for ad-hoc windows:
 
 ```bash
 REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs merged-fork-unvalidated-count
@@ -716,9 +735,10 @@ still carrying `needs-ok-to-test` (an org-level prow config change,
 kubestellar/infra — an owner decision, not a repository edit). The
 drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
 (`merged-fork-unvalidated wiring drift pins`) hold this section to
-the wiring state in both directions: while no workflow invokes the
-mode, this section keeps the by-hand backstop; the moment a canary
-step lands, the manual-only caveat must flip in the same PR.
+the wiring state in both directions: the workflow that invokes the
+mode must keep the alarm branch (a detected count reds the canary
+job, not just logs), and the not-yet-wired caveat cannot come back
+unless the invocation goes away.
 
 ## Triage
 

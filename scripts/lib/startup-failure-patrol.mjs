@@ -788,17 +788,20 @@ export function patrolStatus(runCount) {
  * stays a string so the literal `unknown` (a failed query) can never be
  * parsed as a clean `0` by anything reading the record numerically.
  *
- * The record carries TWO windows, because one patrol-summary caller
- * can measure two: the startup_failure burst window (`status` /
- * `run_count`) and the run-that-never-starts window
+ * The record carries THREE windows, because one patrol-summary caller
+ * can measure three: the startup_failure burst window (`status` /
+ * `run_count`), the run-that-never-starts window
  * (`stuck-queued-count`, the canary's "Check for stuck queued runs"
- * step, issue #7910's wiring). The stuck legs are additive: a record
- * from a caller that passes no stuck inputs (a sibling port, a
- * by-hand run) keeps its exact previous field set except
- * `stuck_status`/`stuck_run_count`, which default to the literal
- * `unknown` — never `clean`/`0` — so an absent measurement can never
- * read as a measured clean window, the same polarity rule
- * `run_count`'s `unknown` carries (the console #25737 shape).
+ * step, issue #7910's wiring), and the merged-without-validation
+ * window (`merged-fork-unvalidated-count`, the canary's "Check for
+ * merged-without-validation runs" step, issue #7929's wiring). The
+ * stuck and unvalidated legs are additive: a record from a caller that
+ * passes no stuck or unvalidated inputs (a sibling port, a by-hand
+ * run) keeps its exact previous field set except the added legs, which
+ * default to the literal `unknown` — never `clean`/`0` — so an absent
+ * measurement can never read as a measured clean window, the same
+ * polarity rule `run_count`'s `unknown` carries (the console #25737
+ * shape).
  * @param {object} options
  * @param {'pass'|'burst'|'query_error'} options.status - from
  *        {@link patrolStatus}
@@ -814,6 +817,12 @@ export function patrolStatus(runCount) {
  * @param {string} [options.stuckRunCount] - the stuck window's
  *        `run_count` output, or the literal "unknown"; defaults to
  *        "unknown"
+ * @param {'clean'|'detected'|'query_error'} [options.unvalidatedStatus] -
+ *        the merged-without-validation window's verdict; defaults to
+ *        "unknown" (no unvalidated measurement in this record)
+ * @param {string} [options.unvalidatedRunCount] - the unvalidated
+ *        window's `run_count` output, or the literal "unknown";
+ *        defaults to "unknown"
  * @returns {Record<string, string|number>} the bounded record
  */
 export function buildPatrolSummaryRecord({
@@ -823,16 +832,22 @@ export function buildPatrolSummaryRecord({
   action = 'unknown',
   stuckStatus = 'unknown',
   stuckRunCount = 'unknown',
+  unvalidatedStatus = 'unknown',
+  unvalidatedRunCount = 'unknown',
 } = {}) {
   return {
     level:
-      status === 'query_error' || stuckStatus === 'query_error'
+      status === 'query_error' ||
+      stuckStatus === 'query_error' ||
+      unvalidatedStatus === 'query_error'
         ? 'error'
         : 'info',
     status,
     run_count: String(runCount),
     stuck_status: String(stuckStatus),
     stuck_run_count: String(stuckRunCount),
+    unvalidated_status: String(unvalidatedStatus),
+    unvalidated_run_count: String(unvalidatedRunCount),
     lookback_hours: lookbackHours,
     action,
   }
@@ -844,13 +859,16 @@ export function buildPatrolSummaryRecord({
  * in-process table the CLI appends cannot drift from the record.
  * The stuck legs follow the burst legs they shadow, so the table reads
  * burst window first, stuck window second — the same order the
- * canary's steps measure them in.
+ * canary's steps measure them in; the unvalidated legs follow the
+ * stuck ones, matching their step's position in the canary.
  */
 export const PATROL_SUMMARY_ROWS = [
   ['status', 'Status'],
   ['run_count', 'Runs in window'],
   ['stuck_status', 'Stuck-queued status'],
   ['stuck_run_count', 'Runs stuck queued'],
+  ['unvalidated_status', 'Unvalidated-merge status'],
+  ['unvalidated_run_count', 'Runs merged unvalidated'],
   ['lookback_hours', 'Lookback (h)'],
   ['action', 'Action'],
 ]

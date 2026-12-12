@@ -37,7 +37,8 @@
  *   node scripts/startup-failure-patrol.mjs patrol-summary
  *     Emits the single-line structured outcome record
  *     `PATROL_SUMMARY: {status,run_count,stuck_status,
- *     stuck_run_count,lookback_hours,action}`, plus the
+ *     stuck_run_count,unvalidated_status,unvalidated_run_count,
+ *     lookback_hours,action}`, plus the
  *     $GITHUB_STEP_SUMMARY table when that variable is set.
  *     Meant for the workflow's final `if: always()` step so the record
  *     appears on every exit path: the patrol is the only detector for
@@ -45,9 +46,11 @@
  *     silently skipped or failing patrol would otherwise leave nothing
  *     grep-able behind. The record's stuck legs (issue #7918, the
  *     console #25737 shape) carry the run-that-never-starts window a
- *     canary run measures in sequence with the burst window: both
- *     default to the literal "unknown" when STUCK_STATUS /
- *     STUCK_RUN_COUNT are unbound, never "clean"/"0", so an absent
+ *     canary run measures in sequence with the burst window, and its
+ *     unvalidated legs (issue #7929) carry the merged-without-
+ *     validation window: both pairs
+ *     default to the literal "unknown" when their env vars are
+ *     unbound, never "clean"/"0", so an absent
  *     measurement cannot read as a measured clean window.
  *   node scripts/startup-failure-patrol.mjs select-tracker
  *     The dedup-selection leg (issue #7860, the accepted
@@ -173,6 +176,22 @@
  *                     STUCK_STATUS (clean pairs with 0, stuck with a
  *                     positive integer, query_error with the literal
  *                     "unknown"); defaults to "unknown"
+ *   UNVALIDATED_STATUS - patrol-summary only: the merged-without-
+ *                     validation window's verdict from the canary's
+ *                     "Check for merged-without-validation runs" step
+ *                     (#7929's wiring): "clean" / "detected" /
+ *                     "query_error". Optional - an unbound or empty
+ *                     value reads as the literal "unknown", never
+ *                     "clean", so an absent measurement cannot read
+ *                     as a measured clean window. A bound value
+ *                     outside the vocabulary exits 1 before any
+ *                     emission.
+ *   UNVALIDATED_RUN_COUNT - patrol-summary only: the unvalidated
+ *                     window's run_count output, cross-checked against
+ *                     UNVALIDATED_STATUS (clean pairs with 0,
+ *                     detected with a positive integer, query_error
+ *                     with the literal "unknown"); defaults to
+ *                     "unknown"
  *   TITLE           - select-tracker only: the exact issue title to
  *                     dedup against (required; exported to the gh
  *                     child so the embedded --jq filter reads it via
@@ -221,12 +240,14 @@
  * patrol-summary 0 when PATROL_STATUS is "pass" or "burst" and 1 on
  * "query_error" or any other value, so a step wired with
  * `if: always()` still surfaces the query failure through the job
- * conclusion (and 1 on a stuck leg's "query_error" after emitting,
- * the same rule - the summary step is the `if: always()` step that
- * can wash a red out, so it re-surfaces a dead stuck query itself);
- * a detected stuck window ("stuck") stays an info-level incident
- * marker that exits 0, the alarm exit belonging to the canary's stuck
- * step; select-tracker 0 on a successful query whether or not
+ * conclusion (and 1 on a stuck leg's or the unvalidated leg's
+ * "query_error" after emitting, the same rule - the summary step is
+ * the `if: always()` step that can wash a red out, so it re-surfaces
+ * a dead stuck or unvalidated query itself);
+ * a detected stuck window ("stuck") and a detected unvalidated
+ * window ("detected") stay info-level incident
+ * markers that exit 0, the alarm exit belonging to the canary's stuck
+ * and unvalidated steps; select-tracker 0 on a successful query whether or not
  * an open tracker matched (no-open-issue is an output, printed as
  * empty stdout, not a failure) and 1 on a failed or unparseable
  * query, so a dead dedup never reads as no-open-issue;
@@ -896,6 +917,35 @@ export function main(mode, env = process.env, stdout = process.stdout) {
           process.exit(1)
         }
       }
+      // The unvalidated legs (issue #7929, the same shape the stuck
+      // legs carry): UNVALIDATED_STATUS and UNVALIDATED_RUN_COUNT come
+      // from the canary's "Check for merged-without-validation runs"
+      // step (#7929's wiring). Both are optional so a caller that
+      // measures no unvalidated window still gets a record - with
+      // unknown legs, never clean ones. A bound status is validated
+      // against unvalidatedStatus's vocabulary and cross-checked
+      // against its count for the same reasons the stuck legs are.
+      const unvalidatedStatusLeg = env.UNVALIDATED_STATUS === undefined || env.UNVALIDATED_STATUS === '' ? 'unknown' : env.UNVALIDATED_STATUS
+      const unvalidatedRunCount = env.UNVALIDATED_RUN_COUNT === undefined || env.UNVALIDATED_RUN_COUNT === '' ? 'unknown' : env.UNVALIDATED_RUN_COUNT
+      if (unvalidatedStatusLeg !== 'unknown') {
+        const normalizedUnvalidated = unvalidatedStatus(unvalidatedStatusLeg === 'clean' ? 0 : unvalidatedStatusLeg === 'detected' ? 1 : 'unknown')
+        if (normalizedUnvalidated !== unvalidatedStatusLeg) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: invalid UNVALIDATED_STATUS '${unvalidatedStatusLeg}' (expected clean|detected|query_error)\n`,
+          )
+          process.exit(1)
+        }
+        // clean pairs with 0, detected with a positive integer, and
+        // query_error with the literal unknown - anything else is a
+        // broken binding, not a measurement.
+        const normalizedUnvalidatedCount = unvalidatedStatus(unvalidatedRunCount)
+        if (normalizedUnvalidatedCount !== unvalidatedStatusLeg) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: UNVALIDATED_RUN_COUNT '${unvalidatedRunCount}' does not match UNVALIDATED_STATUS '${unvalidatedStatusLeg}' (expected ${unvalidatedStatusLeg === 'clean' ? '0' : unvalidatedStatusLeg === 'detected' ? 'a positive integer' : 'unknown'})\n`,
+          )
+          process.exit(1)
+        }
+      }
       const record = buildPatrolSummaryRecord({
         status,
         runCount,
@@ -903,6 +953,8 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         action: env.PATROL_ACTION || 'unknown',
         stuckStatus,
         stuckRunCount,
+        unvalidatedStatus: unvalidatedStatusLeg,
+        unvalidatedRunCount,
       })
       stdout.write(`PATROL_SUMMARY: ${JSON.stringify(record)}\n`)
       if (env.GITHUB_STEP_SUMMARY) {
@@ -920,9 +972,11 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // if: always(), so it is the step that can wash the red out),
       // while a stuck detection (the canary's stuck step detecting its
       // class) is an incident marker, not a record failure - the alarm
-      // exit belongs to the step that filed the tracker.
+      // exit belongs to the step that filed the tracker. The
+      // unvalidated legs carry the identical rule.
       if (status !== 'pass' && status !== 'burst') return 1
       if (stuckStatus === 'query_error') return 1
+      if (unvalidatedStatusLeg === 'query_error') return 1
       return 0
     }
     case 'select-tracker': {
