@@ -9,7 +9,7 @@ For edits to a single page, we have enabled a suggest edits function in the site
 
 1. Sign into GitHub in your browser.
 2.  Open a second tab and visit the page in the website you wish to modify. <br />**_(Make sure you have selected the appropriate version of the docs with the dropdown in the masthead)_** The site defaults to showing "latest"; the main branch of kubestellar/docs corresponds to "dev"
-3. Find and click on the Edit This Page (Pencil) icon near the upper right page
+3. Find and click on the **Compose a PR** action at the top right of the page
 4. A GitHub editor session will open for you and when you commit your changes, you will be presented with the option to create a corresponding PR. 
 5. You may have to make some adjustments to the PR title, etc to fulfill some requirements for a PR.
 6. When your PR is created, it will automatically generate a site preview via Netlify to make reviewing the proposed changes easier

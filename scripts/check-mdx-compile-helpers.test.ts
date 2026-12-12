@@ -58,8 +58,15 @@ describe("runRendererPipeline", () => {
   // 5000ms so the cold start cannot flake the suite on a slow runner.
   // vitest runs describes in parallel workers; the warm-up here and the
   // module-level cache in the helpers keep the total cold-start cost to
-  // one load per worker that reaches this describe.
-  beforeAll(() => runRendererPipeline("warmup.md", "# warmup"), 20000);
+  // one load per worker that reaches this describe. Under the full suite
+  // (200+ concurrent worker spawns) the cold start has exceeded the
+  // previous 20s hook budget, so use the same 120s ceiling the sibling
+  // docs-page-render MDX tests use for worker-spawn contention.
+  const COLD_START_TIMEOUT_MS = 120_000;
+  beforeAll(
+    () => runRendererPipeline("warmup.md", "# warmup"),
+    COLD_START_TIMEOUT_MS
+  );
   it("accepts plain markdown the renderer serves as a hit", async () => {
     await expect(
       runRendererPipeline("page.md", "# Title\n\nBody text with a [link](../other.md).")

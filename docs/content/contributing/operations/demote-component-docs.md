@@ -58,7 +58,7 @@ For simple edits to a single page:
 1. Sign into GitHub in your browser.
 2. Open a second tab and visit the page on the website you wish to modify.
    _(Make sure you have selected the appropriate version with the dropdown in the masthead.)_
-3. Find and click the **Edit This Page** (pencil) icon near the upper-right of the page.
+3. Find and click the **Compose a PR** action at the top right of the page.
 4. A GitHub editor session will open. When you commit your changes you will be offered
    the option to create a PR.
 5. You may need to adjust the PR title to meet contribution requirements.
