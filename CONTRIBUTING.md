@@ -309,17 +309,44 @@ When reviewing a PR, pay attention to:
 4. **Wait for CI checks** — all automated checks must pass before merge
 5. **Obtain approval** — at least one approving review required
 
-#### Branch Protection and Status Checks
+#### Status Checks and Merge Requirements
 
-This repository enforces:
+These are the checks you will actually see on a PR. Some are GitHub Actions
+workflows defined in this repository; others are external Prow jobs.
 
-- **Required approving reviews**: Minimum 1 approval required
-- **Required status checks**: CI validations must pass, including:
-  - Link checker (broken link detection)
-  - Markdown linting
-  - Build and deployment validation  
-  - Security scanning (if configured)
-- **Up-to-date branches**: PRs should be current with base branch before merge
+| Check | What it validates |
+| --- | --- |
+| `Check internal doc links` | Internal links under `docs/content/**` resolve to a real route (Internal Links workflow; path-filtered, so it is skipped when a diff does not touch docs content) |
+| `markdownlint` | Markdown style for `README.md`, `CONTRIBUTING.md`, and `docs/**` (Markdown Lint workflow) |
+| `pull-kubestellar-docs-verify` | Prow presubmit: repository verification |
+| `pull-kubestellar-docs-build` | Prow presubmit: site build |
+| `pull-kubestellar-docs-test` | Prow presubmit: unit tests |
+| `pull-kubestellar-docs-markdown-lint` | Prow presubmit: Markdown lint |
+| `CodeQL`, `Analyze (actions)`, `Analyze (javascript-typescript)`, `Analyze (python)` | Code scanning (GitHub default CodeQL setup) |
+| `dco` | Every commit carries a `Signed-off-by:` trailer (see [Commits](#commits)) |
+
+Other workflows (`verify`, `Run unit tests`, `TypeScript & ESLint`, and so on)
+are path-filtered and only appear when a PR touches the files they cover, such
+as `src/**` or `scripts/**`.
+
+`Link checker` is the **nightly scheduled** external-link check
+(`link-checker.lock.yml`); it never runs on a pull request. The PR-time link
+check is `Check internal doc links`.
+
+#### How merges are gated
+
+Merges to `main` go through the external `tide` merge bot, which shows up as a
+perpetual pending `tide` check on every PR. Tide merges a PR once it has the
+`lgtm` and `approved` labels from reviewers and the required checks have passed.
+Its configuration lives outside this repository, so the PR page and those labels
+are the source of truth, not Settings -> Branches.
+
+GitHub-level branch protection for `main` currently has required status checks
+disabled (`required_status_checks.enforcement_level: "off"`). The active ruleset
+on `main` ("Copilot review for default branch") enforces deletion and
+non-fast-forward protection plus a Copilot code review, not status checks. At
+least one approving review is still expected before a PR is merged, and PRs
+should be kept up to date with `main` (tide re-tests against the merge target).
 
 See [OpenSSF Scorecard](https://github.com/ossf/scorecard) for the security rationale behind these requirements.
 

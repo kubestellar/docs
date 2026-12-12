@@ -33,14 +33,21 @@ These settings complement the code review policy documented in [CONTRIBUTING.md]
 1. Navigate to repository **Settings** → **Branches** → **Branch protection rules**
 2. Select the rule for `main` branch
 3. Enable **"Require status checks to pass before merging"**
-4. Select specific required checks from the available workflows:
-   - Link checker (e.g., `check-links`, `linkinator`)
-   - Markdown linting (e.g., `markdownlint`, `lint`)
-   - Build validation (e.g., `build`, `deploy-preview`)
-   - Security scanning (e.g., `codeql`, `trivy`, `osv-scanner`)
-   - Any other critical CI checks
+4. Select specific required checks from the checks that actually run on PRs in this repository:
+   - Internal links: `Check internal doc links` (the nightly `Link checker` is schedule-only and never runs on a PR)
+   - Markdown linting: `markdownlint`, `pull-kubestellar-docs-markdown-lint`
+   - Prow presubmits: `pull-kubestellar-docs-verify`, `pull-kubestellar-docs-build`, `pull-kubestellar-docs-test`
+   - Code scanning: `CodeQL`, `Analyze (actions)`, `Analyze (javascript-typescript)`, `Analyze (python)`
+   - DCO: `dco`
 5. **Recommended**: Enable **"Require branches to be up to date before merging"**
 6. Save the branch protection rule
+
+**Note**: merges are currently gated by the external `tide` merge bot (`lgtm` +
+`approved` labels), not by GitHub branch-protection status checks, and required
+status checks are currently disabled (`enforcement_level: "off"`). See the
+"Status Checks and Merge Requirements" section of
+[CONTRIBUTING.md](../CONTRIBUTING.md#status-checks-and-merge-requirements) for
+what a contributor sees on a PR.
 
 **Expected Impact**: Prevents broken or malicious changes from being merged even if reviewed, providing defense-in-depth for the documentation site and deployment infrastructure.
 
