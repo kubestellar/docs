@@ -1,6 +1,6 @@
 {
   "login": "XxSURYANSHxX",
-  "generated_at": "2026-12-12T14:15:16.994Z",
+  "generated_at": "2026-12-12T18:18:19.872Z",
   "total_issues_opened": 199,
   "total_prs_opened": 9,
   "avatar_url": "https://avatars.githubusercontent.com/u/200365949?v=4",
@@ -106,12 +106,6 @@
         "title": "[outreach] card: Implement Operator Framework monitoring card (console-side path)",
         "url": "https://github.com/kubestellar/console-marketplace/issues/1324",
         "repo": "console-marketplace",
-        "topic_match": "openyurt, preset, kserve"
-      },
-      {
-        "title": "🐛 3 test failure(s) in Coverage Suite run #5505",
-        "url": "https://github.com/kubestellar/console/issues/25763",
-        "repo": "console",
         "topic_match": "openyurt, preset, kserve"
       }
     ],

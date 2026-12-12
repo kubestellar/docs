@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-12T14:14:41.963Z",
+  "generated_at": "2026-12-12T18:17:27.349Z",
   "total_issues_opened": 4542,
   "total_prs_opened": 9052,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -9,7 +9,7 @@
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 42.1,
+    "avg_per_week": 42,
     "avg_per_day": 28.03,
     "by_day_of_week": [
       1441,
@@ -110,8 +110,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 8,
+      "open_count": 0,
+      "closed_count": 9,
       "pool_size": 300
     },
     {
@@ -344,7 +344,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "docs(blog): add a where-the-release-line-is-now postscript to the v0.4.0 draft",
+        "url": "https://github.com/kubestellar/console/pull/25767",
+        "repo": "console",
+        "topic_match": "release, v0, branch"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
