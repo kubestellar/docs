@@ -3107,41 +3107,32 @@ describe("merged-fork-unvalidated-count in-process seam", () => {
     }
   });
 
-  it("a clean window (every candidate has jobs) prints zero and clean", () => {
-    const dir = mkdtempSync(join(tmpdir(), "unvalidated-seam-clean-"));
-    try {
-      const gh = makeFakeUnvalidatedGh(
-        dir,
-        [
-          { id: "48909231321", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
-        ],
-        { "48909231321": 2 },
-      );
-      const res = runUnvalidatedSeam(gh, {});
-      expect(res.code).toBe(0);
-      expect(res.stdout.trim().split("\n")).toEqual([
-        "run_count=0",
-        "status=clean",
-      ]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  it("an empty candidates page is a clean window, not a dead query", () => {
-    const dir = mkdtempSync(join(tmpdir(), "unvalidated-seam-empty-"));
-    try {
-      const gh = makeFakeUnvalidatedGh(dir, [], {});
-      const res = runUnvalidatedSeam(gh, {});
-      expect(res.code).toBe(0);
-      expect(res.stdout.trim().split("\n")).toEqual([
-        "run_count=0",
-        "status=clean",
-      ]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  // The clean window comes in two shapes (one fixture per shape, one
+  // loop body: every candidate having jobs, and an empty candidates
+  // page - both are clean windows, never dead queries). One loop
+  // rather than two near-identical its keeps the jscpd ratchet at its
+  // baseline (a restated copy counts as a new clone).
+  for (const [name, runs, jobsById] of [
+    ["every candidate has jobs", [
+      { id: "48909231321", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
+    ], { "48909231321": 2 }],
+    ["the candidates page is empty", [], {}],
+  ]) {
+    it(`a clean window (${name}) prints zero and clean`, () => {
+      const dir = mkdtempSync(join(tmpdir(), "unvalidated-seam-clean-"));
+      try {
+        const gh = makeFakeUnvalidatedGh(dir, runs, jobsById);
+        const res = runUnvalidatedSeam(gh, {});
+        expect(res.code).toBe(0);
+        expect(res.stdout.trim().split("\n")).toEqual([
+          "run_count=0",
+          "status=clean",
+        ]);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  }
 });
 
 describe("merged-fork-unvalidated wiring drift pins", () => {
