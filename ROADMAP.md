@@ -12,11 +12,11 @@ This roadmap states where the docs site is going and why. It is not a commitment
 
 | Dimension | State |
 |-----------|-------|
-| Content | 222 markdown pages across 12 sections: `kubestellar` (core), `console` (42 pages), `kubestellar-mcp`, `a2a`, `kubeflex`, `community`, `contributing`, `news` (20 articles), `glossary`, `ui-docs`, `multi-plugin`, `common-subs` |
+| Content | 224 markdown pages across 12 sections: `kubestellar` (core), `console` (44 pages), `kubestellar-mcp`, `a2a`, `kubeflex`, `community`, `contributing`, `news` (20 route files, 17 articles), `glossary`, `ui-docs`, `multi-plugin`, `common-subs` |
 | Version branches | 46 `docs/console/*` branches (0.1.0 through 0.4.1), created per console release by the sync workflow (daily 05:17 UTC) |
-| Version currency | `docs/console/0.4.1` is 6 commits behind `main` (Dec 11) and tracks it daily: the sync workflow fast-forwards existing version branches (#7730 closed by #7866, landed Dec 9) instead of freezing them at creation |
+| Version currency | `docs/console/0.4.1` tracks `main` daily via the sync workflow's fast-forward of existing version branches (#7730 closed by #7866, landed Dec 9; a diverged branch is left as-is with a warning); the behind-count varies by time of day relative to the 05:17 UTC sync |
 | Changelog | one working mechanism: `changelog.d/` fragments fold into `CHANGELOG.md`'s [Unreleased] section via `scripts/assemble-changelog.mjs` (#7768 landed Dec 8, pinned by its vitest suite; the fold runs on the same PR that lands the fragment or the next fold) |
-| News | 20 articles, newest Dec 7 2026 - the index is generated, not hand-remembered (#7770 closed by #7771) |
+| News | 17 articles across 20 route files (three byte-identical twin pairs serve two routes each), newest Dec 7 2026 - the index is hand-curated; #7771 fixed the three missing June entries but two nav-reachable articles (reviews, marketplace-kb-launch) are still absent from it and no gate checks index completeness |
 | Operations | 44 workflows (38 Actions workflows plus 6 gh-aw pairs; 2 more sit disabled), 23 operational runbooks plus an SLO doc and index; the nightly link checker maintains one marked broken-links tracker and names its probe method (#7711 closed by #7867; three consecutive green nights since Dec 9) |
 | Flagship content | the v0.4 flagship llm-d suite has a user guide (`docs/content/console/llm-d-monitoring.md`, #7780 closed by #7782), as Drasi and kserve already did |
 | Contributor ladder | org-wide counting landed as policy in the ladder doc (#7740 closed by #7752), matching the Emeritus rule |
@@ -34,7 +34,7 @@ Focus: fix the currency mechanisms before adding content that would drift the sa
 - **Version-branch fast-forward** (#7730, closed by #7866, landed Dec 9): per-release branches fast-forward to `main` daily inside the sync workflow (never rewriting published history - a diverged branch is left as-is with a warning). The pre-fix instance: `docs/console/0.4.1` was born 25-behind and reached 68-behind in two days; it now sits single digits behind and holds there.
 - **One working changelog** (#7768, landed Dec 8): console's `assemble-changelog.mjs` + `changelog.d/` fragment convention is ported (`scripts/assemble-changelog.mjs`, vitest suite `scripts/assemble-changelog.test.mjs`), so this repository's own version-history story is assembled from fragments the same way the console repo's is. The dead root `CHANGELOG.md` is now the live assembled record.
 - **Link-checker reliability** (#7711, closed by #7867, landed Dec 9): the nightly link checker maintains one marked broken-links tracker (the lookup that resolved no repository inside the safe-outputs harness was replaced) and its prompt names the probe method (a single batched `python3 -c` `urllib.request` probe, the shape the allowlist admits), removing the run-to-run agent discretion that made 3 of 4 nights red. Three consecutive green nights since.
-- **News index completeness** (#7770, closed by #7771): the curation rule is stated and the index is generated/checked rather than hand-remembered - every published article appears in the index.
+- **News index completeness** (#7770, closed by #7771 for its three missing June entries): the three June articles are listed. The remainder is open: the curation rule still lives nowhere but this roadmap, the index is hand-curated (no generator or completeness check exists), and the reviews and marketplace-kb-launch articles are still missing from it.
 
 ## Mid-Term (Q1-Q2 2027)
 
@@ -62,6 +62,6 @@ Focus: fix the currency mechanisms before adding content that would drift the sa
 ## Related Documents
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) - the docs contribution workflow
-- [`runbooks/README.md`](runbooks/README.md) - the operational runbooks backing the 43 workflows
+- [`runbooks/README.md`](runbooks/README.md) - the operational runbooks backing the 44 workflows
 - [`docs/content/kubestellar/roadmap.md`](docs/content/kubestellar/roadmap.md) - the historical core-component roadmap page this repository-level document supersedes for direction questions
 - The sibling roadmaps: [console](https://github.com/kubestellar/console/blob/main/ROADMAP.md), [console-kb](https://github.com/kubestellar/console-kb/blob/master/ROADMAP.md), [console-marketplace](https://github.com/kubestellar/console-marketplace/blob/main/docs/MARKETPLACE-V2-ACCEPTANCE.md), [kubestellar-mcp](https://github.com/kubestellar/kubestellar-mcp/blob/main/ROADMAP.md)
