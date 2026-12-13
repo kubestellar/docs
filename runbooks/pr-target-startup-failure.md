@@ -710,7 +710,14 @@ a maintainer's manual cancel alike. The mode counts these on their
 own `refused=<run-id>` lines and `refused_count=<N>` leg (never as
 `cancelled_count`, the self-contradiction the first sweep's tracker
 body carried), and refused residue does not exit the mode non-zero -
-the re-measure is the caller's alarm. Refused residue clears only by
+the re-measure is the caller's alarm. The workflow half reads the
+leg too: the canary's stuck step captures `refused_count` beside its
+cancelled capture, and the tracker body it files reports the refusal
+as terminal residue with the expiry-only remedy (a refused run
+returns the same 409 for a hand cancel), never as a cancelled count
+with a permissions guess - a `GITHUB_TOKEN` permission change would
+show as 403s in the sweep output, not the 409s run 49091716557
+logged. Refused residue clears only by
 GitHub-side expiry or a support request. Anything the sweep could not
 clear for a different reason (a `GITHUB_TOKEN` permission change
 shows as 403s, not 409s) still needs the manual cancel from the

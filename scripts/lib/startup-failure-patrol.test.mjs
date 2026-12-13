@@ -2811,6 +2811,49 @@ describe("stuck-queued wiring drift pins", () => {
     expect(scriptText).toMatch(/refused_count=/);
     expect(scriptText).toMatch(/cancel refused \(409\)/);
   });
+
+  // The workflow half of the refused_count leg (issue #7948): the
+  // canary's stuck step must actually READ the leg the sweep prints
+  // and report endpoint refusals in the tracker body as what they
+  // are - terminal residue with the expiry-only remedy - instead of
+  // folding them into the cancelled count with the falsified
+  // permissions guess the pre-correction body carried. Pinned in
+  // BOTH directions, the same shape the action-leg pins above use:
+  // the capture line, the terminal-residue wording and the
+  // manual-fallback limit must stay, and the falsified guess must
+  // stay out.
+  it("the canary's stuck step captures the refused_count leg and its tracker body names terminal residue (issue #7948)", () => {
+    const canaryPath = join(wfDir, "alert-canary.yml");
+    const canaryText = existsSync(canaryPath)
+      ? readFileSync(canaryPath, "utf8")
+      : "";
+    expect(canaryText).not.toBe("");
+    // the capture line: without it the tracker body interpolates an
+    // empty \${REFUSED:-unknown} that reads 'unknown' forever
+    expect(canaryText).toMatch(/s\/\^refused_count=\/\/p/);
+    // the tracker body reports endpoint refusals as terminal residue
+    // with the manual-fallback limit, never as cancelled
+    expect(canaryText).toMatch(/terminal residue, issue #7948/);
+    expect(canaryText).toMatch(
+      /A refused run cannot be cancelled by hand either/
+    );
+    // the falsified permissions guess must stay out: a permission
+    // change shows as 403s in the sweep output, not the 409s run
+    // 49091716557 logged
+    expect(canaryText).not.toMatch(
+      /most likely a permissions change on the GITHUB_TOKEN/
+    );
+  });
+
+  it("the runbook records the workflow half reading the refused_count leg (issue #7948)", () => {
+    // the runbook must say the stuck step captures the leg and the
+    // tracker body reports the refusal as terminal residue - a
+    // responder reading only the runbook needs to know the daily
+    // tracker's numbers mean what the sweep printed
+    expect(runbookText).toMatch(/The workflow half reads the/);
+    expect(runbookText).toMatch(/reports the refusal/);
+    expect(runbookText).toMatch(/as terminal residue/);
+  });
 });
 
 // ── The canary's own outcome record (issue #7918, the console #25737
