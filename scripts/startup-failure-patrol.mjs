@@ -563,6 +563,13 @@ function singlePullCounts(pull, runHeadSha) {
  */
 function zeroJobRunCounts(ghBin, repository, run) {
   const runHeadSha = run?.head_sha ?? ''
+  // A missing head sha (the projection writes '' when the API reports
+  // none) has no lookup to make: there is no commits/<sha>/pulls to
+  // query - building one would 404 on commits//pulls - and the fork
+  // fallback cannot classify either, since only a head branch
+  // is known, with no sha to compare against the PR's head. This is
+  // the dead-lookup polarity above: the run counts, never excluded.
+  if (runHeadSha === '') return true
   const url = `repos/${repository}/commits/${runHeadSha}/pulls`
   const prs = fetchPullsJson(ghBin, url)
   if (prs === undefined || !Array.isArray(prs)) return true

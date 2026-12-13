@@ -3658,6 +3658,14 @@ describe("merged-fork-unvalidated-count in-process seam", () => {
       "1",
       false,
     ],
+    [
+      "a missing head sha counts 1 without any pulls lookup",
+      { ...forkRun, head_sha: "" },
+      {},
+      { [forkHeadParam]: [forkClosedUnmerged] },
+      "1",
+      false,
+    ],
   ]) {
     it(name, () => {
       const dir = mkdtempSync(join(tmpdir(), "unvalidated-head-"));
@@ -3681,6 +3689,14 @@ describe("merged-fork-unvalidated-count in-process seam", () => {
           expect(fallbackArgv).toContain(
             `repos/kubestellar/docs/pulls?head=${forkHeadParam}&state=all`,
           );
+        } else {
+          expect(existsSync(join(dir, "gh.pulls-head-argv"))).toBe(false);
+        }
+        // The missing-head-sha shape makes no pulls lookup at all (no
+        // commits/<sha>/pulls with an empty segment, no fallback by
+        // branch): it counts by the dead-lookup polarity alone.
+        if (runFields.head_sha === "") {
+          expect(existsSync(join(dir, "gh.pulls-argv"))).toBe(false);
         }
       } finally {
         rmSync(dir, { recursive: true, force: true });
