@@ -21,7 +21,7 @@ and Argo Workflows + KubeStellar integration.
 - `mc-scheduling` - A Multi-cluster scheduling framework supporting pluggable schedulers.
 
 
-## KubeFlow Pipelines v2
+## Kubeflow Pipelines v2
 
 
 ## Argo Workflows 
