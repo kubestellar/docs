@@ -691,10 +691,21 @@ SAME server-side window through the repository's own `GITHUB_TOKEN`
 (the canary job holds `actions: write`, a scope agent tokens are
 denied — the automation that detects the zombie is the one identity
 that can also clear it). The sweep is idempotent on 404 (a gone run
-counts as done) and bounded per run (`STUCK_CANCEL_MAX_PAGES`,
+counts as done), zero-jobs-guarded per cancel (issue
+[#7947](https://github.com/kubestellar/docs/issues/7947), the
+console [#25790](https://github.com/kubestellar/console/pull/25790)
+/ mcp [#1598](https://github.com/kubestellar/kubestellar-mcp/pull/1598)
+port: before each cancel POST the sweep queries
+`repos/kubestellar/docs/actions/runs/<run-id>/jobs?per_page=1` and
+requires `total_count == 0` — a run queued >6h that HAS jobs is a
+legitimate runner-capacity wait, not a zombie, and cancelling it
+would destroy in-flight work silently, so it is skipped on a
+`skipped=<run-id> jobs=<n>` line; a failed or unparsable jobs query
+is a failure, never a zero, so the run is not cancelled and the
+sweep reds), and bounded per run (`STUCK_CANCEL_MAX_PAGES`,
 default 10 pages at 100 runs per page), so a partial sweep converges
 on later canary runs; the step re-measures after the sweep and only
-files the tracker when runs remain queued. A **409 is not "already
+files the tracker when runs remain actionable. A **409 is not "already
 cancelled"** (issue
 [#7948](https://github.com/kubestellar/docs/issues/7948)): this
 repository's first sweep with the mode armed (2026-12-13 canary run
@@ -711,7 +722,41 @@ own `refused=<run-id>` lines and `refused_count=<N>` leg (never as
 `cancelled_count`, the self-contradiction the first sweep's tracker
 body carried), and refused residue does not exit the mode non-zero -
 the re-measure is the caller's alarm. Refused residue clears only by
-GitHub-side expiry or a support request. Anything the sweep could not
+GitHub-side expiry or a support request.
+
+**The re-measure classifies residue by the sweep's own convergent
+semantics (issue
+[#7947](https://github.com/kubestellar/docs/issues/7947), the
+console [#25807](https://github.com/kubestellar/console/pull/25807)
+port).** The cancel POST is asynchronous on GitHub's side: a run
+keeps `status=queued` until the cancel *lands*, and for runs that
+never started (zero jobs) the transition can take arbitrarily long
+or never complete — the run sits in a terminal-but-immutable state
+the list endpoint keeps reporting as `queued`. Measured live
+2026-12-13 (canary run
+[49091716557](https://github.com/kubestellar/docs/actions/runs/49091716557)):
+all 27 zombies answered 409 on the sweep's first armed slot yet
+still read `status=queued` in the API minutes later, so the original
+re-measure (`stuck-queued-count`, which trusts the list endpoint's
+status field) re-read the pre-transition state by construction and
+filed a self-contradictory tracker body daily ("cancelled 27 of them
+and 27 remain queued") with no end state. The re-measure is now the
+`stuck-queued-residue-count` mode of
+`scripts/startup-failure-patrol.mjs`: it reads the SAME server-side
+window but classifies each run individually — a run with **zero jobs
+plus a 409/404 answer on the cancel endpoint is resolved residue**
+(exactly what the sweep's idempotence rail counts as done or
+refuses), a run **with jobs** counts as remaining (the
+runner-capacity wait the manual fallback below addresses), and
+anything else (a live cancel path, or a dead per-run query) also
+counts as remaining, so the alarm contract is unchanged for anything
+the sweep could not clear and a dead re-measure can never read as a
+resolved window. A sweep whose every zombie is refused or accepted
+residue therefore reads the window resolved and the canary exits
+green; the tracker only fires for runs that genuinely still need
+action.
+
+Anything the sweep could not
 clear for a different reason (a `GITHUB_TOKEN` permission change
 shows as 403s, not 409s) still needs the manual cancel from the
 Actions UI or

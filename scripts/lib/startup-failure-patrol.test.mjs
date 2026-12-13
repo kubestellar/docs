@@ -2521,19 +2521,46 @@ describe("CLI stuck-queued-count", () => {
 // polarity. ───────────────────────────────────────────────────────────
 
 // A fake gh that answers the stuck-queued-cancel LIST call with the
-// given run-id lines and records every cancel POST's argv; the two
-// call shapes are distinguished by the -X POST prefix and the --jq
-// projection respectively.
-function makeFakeCancelGh(dir, ids, cancelResult) {
+// given run-id lines and records every cancel POST's argv; the call
+// shapes are distinguished by the -X POST prefix and the --jq
+// projection respectively. jobCounts maps run id -> the per-run jobs
+// total_count (#7947's zero-jobs guard); a run not named answers 0
+// (the zombie shape), so the existing cancel tests are unchanged.
+// cancelResult is either one behavior word for every run ('ok',
+// '409', '404', '403') or a map of run id -> behavior for per-run
+// outcomes (the residue-count tests' shape, the same delegation
+// makeFakeStuckGh uses over makeFakeLivenessGh so the jscpd ratchet
+// never counts a restated stub as a new clone).
+function makeFakeCancelGh(dir, ids, cancelResult, jobCounts = {}) {
   const gh = join(dir, "gh");
   const idFile = join(dir, "ids");
   writeFileSync(idFile, ids.join("\n") + "\n");
-  const cancelBehavior = cancelResult || "ok";
+  for (const [id, count] of Object.entries(jobCounts)) {
+    writeFileSync(join(dir, "jobs-" + id), String(count) + "\n");
+  }
+  // per-run cancel behaviors for the residue-count tests; a
+  // single-word cancelResult applies to every run (the sweep tests'
+  // shape), and a run named in neither falls back to the word 'ok'
+  const perRunCancels =
+    typeof cancelResult === "object" && cancelResult !== null
+      ? cancelResult
+      : {};
+  for (const [id, behavior] of Object.entries(perRunCancels)) {
+    writeFileSync(join(dir, "cancel-" + id), behavior + "\n");
+  }
+  const cancelBehavior =
+    typeof cancelResult === "string" ? cancelResult : undefined;
   writeFileSync(
     gh,
     [
       "#!/bin/bash",
       'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.allargv") + '"',
+      'if [ "$1" = "api" ] && [ "$3" = "--jq" ] && [[ "$2" == repos/kubestellar/docs/actions/runs/*/jobs* ]]; then',
+      '  jid="${2#repos/kubestellar/docs/actions/runs/}"',
+      '  jid="${jid%%/jobs*}"',
+      '  if [ -f "' + join(dir, "jobs-$jid") + '" ]; then cat "' + join(dir, "jobs-$jid") + '"; else echo 0; fi',
+      "  exit 0",
+      "fi",
       'if [ "$1" = "api" ] && [ "$3" = "--jq" ]; then',
       '  printf \'%s\\n\' "$*" > "' + join(dir, "gh.argv") + '"',
       '  case "$2" in',
@@ -2545,11 +2572,16 @@ function makeFakeCancelGh(dir, ids, cancelResult) {
       "fi",
       'if [ "$1" = "api" ] && [ "$2" = "-X" ] && [ "$3" = "POST" ]; then',
       '  printf \'%s\\n\' "$*" >> "' + join(dir, "cancel.argv") + '"',
-      '  case "' + cancelBehavior + '" in',
+      '  cid="${4##*/runs/}"',
+      '  cid="${cid%%/cancel}"',
+      '  cb="ok"',
+      '  if [ -f "' + join(dir, "cancel-$cid") + '" ]; then cb="$(cat "' + join(dir, "cancel-$cid") + '" | tr -d \'[:space:]\')"; fi',
+      '  if [ -n "' + (cancelBehavior || "") + '" ]; then cb="' + (cancelBehavior || "") + '"; fi',
+      '  case "$cb" in',
       "    ok) exit 0 ;;",
       '    409) echo "gh: Conflict (HTTP 409)" >&2; exit 1 ;;',
       '    404) echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;',
-      '    403) echo "gh: Forbidden (HTTP 403)" >&2; exit 1 ;;',
+      '    *) echo "gh: Forbidden (HTTP 403)" >&2; exit 1 ;;',
       "  esac",
       "fi",
       'echo "unexpected gh invocation: $*" >&2',
@@ -2693,6 +2725,59 @@ describe("CLI stuck-queued-cancel", () => {
     }
   });
 
+  it("a queued run that has jobs is skipped, never cancelled (#7947, the zero-jobs guard)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-cancel-jobs-"));
+    try {
+      // 25748745310 is a legitimately long-queued run with 2 jobs (a
+      // runner-capacity wait); only the zero-jobs zombie 47900826963
+      // may be cancelled - cancelling the run with jobs would
+      // destroy legitimate work in flight silently (a cancelled run
+      // files no alert; the cancel_clean path files nothing).
+      const gh = makeFakeCancelGh(
+        dir,
+        ["25748745310", "47900826963"],
+        "ok",
+        { 25748745310: 2 },
+      );
+      const res = runCancelCli(gh, { REPOSITORY: "kubestellar/docs" });
+      const cancelArgv = readFileSync(join(dir, "cancel.argv"), "utf8");
+      expect(
+        cancelArgv,
+        "a run with jobs must not be cancelled"
+      ).not.toContain("25748745310/cancel");
+      expect(cancelArgv).toContain("47900826963/cancel");
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "skipped=25748745310 jobs=2",
+        "cancelled=47900826963",
+        "cancelled_count=1",
+        "refused_count=0",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed jobs query is a failure, never a zero (#7947's guard polarity)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-cancel-jobs-dead-"));
+    try {
+      // An unparsable jobs answer must not read as a measured zero:
+      // the run is not cancelled and the sweep reds after finishing.
+      const gh = makeFakeCancelGh(dir, ["25748745310"]);
+      // poison the jobs answer with non-numeric output
+      writeFileSync(join(dir, "jobs-25748745310"), "NaN\n");
+      const res = runCancelCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(existsSync(join(dir, "cancel.argv"))).toBe(false);
+      expect(res.stderr || "").toMatch(
+        /jobs query failed for run 25748745310, not cancelled/
+      );
+      expect(res.stderr || "").toMatch(/1 cancel\(s\) failed/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("missing REPOSITORY exits 1", () => {
     const res = runCancelCli("gh", {});
     expect(res.status).toBe(1);
@@ -2729,6 +2814,168 @@ describe("CLI stuck-queued-cancel", () => {
     });
     expect(res.status).toBe(1);
     expect(res.stderr || "").toContain("stuck-queued-cancel");
+  });
+});
+
+// ── stuck-queued-residue-count (issue #7947, the console #25807 /
+// mcp #1605 port: the re-measure defect this repository's 2026-12-13
+// canary run 49091716557 exposed - the sweep's cancel is
+// asynchronous, so a re-measure that trusts the list endpoint's
+// status field re-reads the pre-transition state by construction and
+// filed a self-contradictory tracker daily). The fake gh below
+// answers the three call shapes the mode makes: the id list
+// (status=queued window), the per-run jobs total_count, and the
+// per-run cancel POST probe. ─────────────────────────────────────
+
+// A fake gh for the residue-count mode: `ids` serves the list query,
+// `jobs` maps run id -> jobs total_count (a run not named answers 0),
+// and `cancels` maps run id -> the cancel probe's outcome ('ok' for
+// a 2xx, '409'/'404' for the convergent statuses, anything else for
+// a live failure path). The same stub the sweep tests drive
+// (makeFakeCancelGh with its per-run cancels map), so the two
+// suites cannot drift and the jscpd ratchet never counts a restated
+// stub as a new clone — the same delegation makeFakeStuckGh uses
+// over makeFakeLivenessGh.
+const makeFakeResidueGh = makeFakeCancelGh;
+
+function runResidueCli(gh, env) {
+  return runLivenessCliWithMode("stuck-queued-residue-count", gh, env);
+}
+
+describe("CLI stuck-queued-residue-count", () => {
+  it("409/404-answered zero-jobs runs are resolved residue, not remaining (#7947)", () => {
+    // The live defect this mode exists for: all 27 zombies answered
+    // 409 on the sweep's first armed slot yet still read
+    // status=queued, so the count-mode re-measure filed "cancelled 27
+    // of them and 27 remain queued" daily with no end state. The
+    // residue mode must classify those runs as resolved
+    // (run_count=0, status=clean).
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-residue-409-"));
+    try {
+      const gh = makeFakeResidueGh(
+        dir,
+        ["25748745310", "47900826963"],
+        { 25748745310: "409", 47900826963: "404" },
+      );
+      const res = runResidueCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect(res.stdout || "").toMatch(/^resolved=25748745310 cancel_refused$/m);
+      expect(res.stdout || "").toMatch(/^resolved=47900826963 gone$/m);
+      expect(res.stdout || "").toMatch(/^run_count=0$/m);
+      expect(res.stdout || "").toMatch(/^status=clean$/m);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a run with jobs counts as remaining (the runner-capacity wait, #7947's guard class)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-residue-jobs-"));
+    try {
+      const gh = makeFakeResidueGh(dir, ["25748745310"], undefined, {
+        25748745310: 3,
+      });
+      const res = runResidueCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect(res.stdout || "").toMatch(/^jobs_waiting=25748745310 jobs=3$/m);
+      expect(res.stdout || "").toMatch(/^run_count=1$/m);
+      expect(res.stdout || "").toMatch(/^status=stuck$/m);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a live cancel path counts as remaining (the alarm contract is unchanged)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-residue-live-"));
+    try {
+      // 25748745310's cancel probe answers 403 (the sweep could not
+      // clear it - e.g. a GITHUB_TOKEN permission change): it must
+      // still count, so the tracker still fires. 47900826963 answers
+      // 409 and is resolved.
+      const gh = makeFakeResidueGh(
+        dir,
+        ["25748745310", "47900826963"],
+        { 25748745310: "403", 47900826963: "409" },
+      );
+      const res = runResidueCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect(res.stdout || "").toMatch(/^run_count=1$/m);
+      expect(res.stderr || "").toMatch(/run 25748745310 still actionable/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a fresh cancel landing counts as resolved", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-residue-ok-"));
+    try {
+      // The run transitioned between the list read and the probe: the
+      // cancel POST succeeds here (a 2xx), which is the sweep's own
+      // success shape - resolved, not remaining.
+      const gh = makeFakeResidueGh(dir, ["25748745310"]);
+      const res = runResidueCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect(res.stdout || "").toMatch(/^resolved=25748745310 cancel_accepted$/m);
+      expect(res.stdout || "").toMatch(/^run_count=0$/m);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed list query exits 1 (a dead re-measure never reads as resolved)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-residue-dead-"));
+    try {
+      const gh = makeFakeStuckGh(dir, "", 1);
+      const res = runResidueCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(/stuck-queued-residue-count: gh api failed/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed jobs query counts the run as remaining, never resolved", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-queued-residue-jobs-dead-"));
+    try {
+      // An unparsable jobs answer must not read as a measured zero
+      // (the same polarity the cancel mode's jobs pre-check
+      // carries): the run counts as remaining.
+      const gh = makeFakeResidueGh(dir, ["25748745310"]);
+      // poison the jobs answer with non-numeric output
+      writeFileSync(join(dir, "jobs-25748745310"), "NaN\n");
+      const res = runResidueCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect(res.stderr || "").toMatch(
+        /jobs query failed for run 25748745310, counted as remaining/
+      );
+      expect(res.stdout || "").toMatch(/^run_count=1$/m);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const res = runResidueCli("gh", {});
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/missing required env var REPOSITORY/);
+  });
+
+  it("invalid STUCK_THRESHOLD_HOURS exits 1 before any query", () => {
+    const res = runResidueCli("gh", {
+      REPOSITORY: "kubestellar/docs",
+      STUCK_THRESHOLD_HOURS: "abc",
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/invalid STUCK_THRESHOLD_HOURS 'abc'/);
+  });
+
+  it("the unknown-mode message lists stuck-queued-residue-count", () => {
+    const res = spawnSync("node", [CLI, "no-such-mode"], {
+      encoding: "utf8",
+      env: { ...process.env },
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toContain("stuck-queued-residue-count");
   });
 });
 
@@ -2810,6 +3057,88 @@ describe("stuck-queued wiring drift pins", () => {
     );
     expect(scriptText).toMatch(/refused_count=/);
     expect(scriptText).toMatch(/cancel refused \(409\)/);
+  });
+
+  // The sweep's zero-jobs guard and the residue re-measure (issue
+  // #7947, the console #25790/#25807 and mcp #1598/#1605 ports): a
+  // run queued past the threshold that HAS jobs is a legitimate
+  // runner-capacity wait, not a zombie, and the sweep must skip it;
+  // the post-sweep re-measure must classify residue by the sweep's
+  // own convergent semantics, not the list endpoint's stale status
+  // field, or a 409-refused zombie cohort re-files a
+  // self-contradictory tracker daily. The pins below hold the
+  // wiring, the script vocabulary, and the runbook paragraph in BOTH
+  // directions.
+  it("the sweep guards each cancel with the zero-jobs check (issue #7947)", () => {
+    const scriptText = readFileSync(
+      join(REPO_ROOT, "scripts", "startup-failure-patrol.mjs"),
+      "utf8",
+    );
+    // the guard query: one jobs total_count per run before each
+    // cancel POST (the literal query string carries ?per_page=1)
+    expect(scriptText).toMatch(/jobs\?per_page=1.*total_count/s);
+    // the skip line and the never-a-zero failure polarity
+    expect(scriptText).toMatch(/skipped=\$\{runId\} jobs=\$\{jobCount\}/);
+    expect(scriptText).toMatch(/jobs query failed for run \$\{runId\}, not cancelled/);
+    // the falsified "zero jobs ... by definition" claim must stay
+    // out of the mode's comment
+    expect(scriptText).not.toMatch(/zero jobs and no conclusion by definition/);
+  });
+
+  it("the canary's post-sweep re-measure is the residue mode, never the count mode (issue #7947)", () => {
+    const canaryText = readFileSync(
+      join(wfDir, "alert-canary.yml"),
+      "utf8",
+    );
+    // the stuck step exists and carries the sweep
+    const step = canaryText.match(
+      /- name: Check for stuck queued runs[\s\S]*?(?=\n {6}- name:|\n {4}- name:|$)/
+    );
+    expect(step).not.toBeNull();
+    // the re-measure invocation must be the residue mode
+    expect(step[0]).toMatch(
+      /stuck-queued-residue-count\)/
+    );
+    // the pre-sweep measurement stays the count mode, and no piped
+    // count-mode read may follow the sweep
+    expect(step[0]).toMatch(/stuck-queued-count\)/);
+    const residueReads = step[0].match(/stuck-queued-residue-count\)/g) || [];
+    expect(residueReads.length).toBe(1);
+    // the tracker body names what is actually actionable, not the
+    // self-contradictory "remain queued" wording
+    expect(step[0]).toMatch(/remain actionable/);
+    expect(step[0]).not.toMatch(/remain queued\)/);
+    // the body teaches the zero-jobs confirmation before a manual
+    // cancel (the #25788-class distinction)
+    expect(step[0]).toMatch(/confirm the zero-jobs signature/);
+  });
+
+  it("the runbook records the residue re-measure and its resolved-residue classification (issue #7947)", () => {
+    expect(runbookText).toMatch(
+      /The re-measure classifies residue by the sweep's own convergent/
+    );
+    expect(runbookText).toMatch(/stuck-queued-residue-count/);
+    expect(runbookText).toMatch(
+      /zero jobs\s+plus a 409\/404 answer on the cancel endpoint is resolved/,
+    );
+    expect(runbookText).toMatch(
+      /a dead re-measure can never read as a\s+resolved window/,
+    );
+    // the zero-jobs guard paragraph and its skip line
+    expect(runbookText).toMatch(/zero-jobs-guarded per cancel/);
+    expect(runbookText).toMatch(/skipped=<run-id> jobs=<n>/);
+    expect(runbookText).toMatch(/requires `total_count == 0`/);
+  });
+
+  it("the mode prints the residue vocabulary the runbook documents (issue #7947)", () => {
+    const scriptText = readFileSync(
+      join(REPO_ROOT, "scripts", "startup-failure-patrol.mjs"),
+      "utf8",
+    );
+    expect(scriptText).toMatch(/resolved=\$\{runId\} cancel_refused/);
+    expect(scriptText).toMatch(/resolved=\$\{runId\} gone/);
+    expect(scriptText).toMatch(/resolved=\$\{runId\} cancel_accepted/);
+    expect(scriptText).toMatch(/jobs_waiting=\$\{runId\} jobs=\$\{jobCount\}/);
   });
 });
 
@@ -3373,6 +3702,120 @@ describe("merged-fork-unvalidated-count in-process seam", () => {
       }
     });
   }
+});
+
+// The in-process main() seam for the stuck-queued-residue-count mode
+// and the sweep's zero-jobs guard (#7947): the residue describe above
+// and the cancel describe spawn child processes, and v8 coverage does
+// not attribute a spawned child's execution to the entry module (the
+// union floor spans scripts/** including this entry main, the same
+// reason runUnvalidatedSeam exists). These cases execute the new
+// blocks under the coverage instrument: the residue classification
+// walk and the cancel mode's jobs pre-check, its skip line, and its
+// refused/cancelled legs. The fixtures are the same
+// makeFakeCancelGh shape above; only the invocation seam differs.
+function runStuckResidueSeam(mode, gh, env) {
+  const out = {
+    chunks: [],
+    write(chunk) {
+      this.chunks.push(String(chunk));
+    },
+    text() {
+      return this.chunks.join("");
+    },
+  };
+  const code = cliMain(mode, {
+    REPOSITORY: "kubestellar/docs",
+    NOW: "2026-12-13T12:00:00Z",
+    GH: gh,
+    ...env,
+  }, out);
+  return { code, stdout: out.text() };
+}
+
+describe("stuck-queued-residue-count and zero-jobs guard in-process seam", () => {
+  it("409-refused zero-jobs residue reads resolved in-process (run_count=0)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "residue-seam-409-"));
+    try {
+      const gh = makeFakeCancelGh(
+        dir,
+        ["25748745310", "47900826963"],
+        { 25748745310: "409", 47900826963: "404" },
+      );
+      const res = runStuckResidueSeam("stuck-queued-residue-count", gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "resolved=25748745310 cancel_refused",
+        "resolved=47900826963 gone",
+        "run_count=0",
+        "status=clean",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a jobs-remaining and a live-cancel-path run count as remaining in-process", () => {
+    const dir = mkdtempSync(join(tmpdir(), "residue-seam-mixed-"));
+    try {
+      const gh = makeFakeCancelGh(
+        dir,
+        ["25748745310", "47900826963", "48921598881"],
+        { 25748745310: "403", 47900826963: "409" },
+        { 48921598881: 2 },
+      );
+      const res = runStuckResidueSeam("stuck-queued-residue-count", gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "resolved=47900826963 cancel_refused",
+        "jobs_waiting=48921598881 jobs=2",
+        "run_count=2",
+        "status=stuck",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the sweep's zero-jobs guard skips a jobs run and cancels the zombie in-process", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cancel-seam-jobs-"));
+    try {
+      const gh = makeFakeCancelGh(
+        dir,
+        ["25748745310", "47900826963"],
+        "ok",
+        { 25748745310: 2 },
+      );
+      const res = runStuckResidueSeam("stuck-queued-cancel", gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "skipped=25748745310 jobs=2",
+        "cancelled=47900826963",
+        "cancelled_count=1",
+        "refused_count=0",
+      ]);
+      const cancelArgv = readFileSync(join(dir, "cancel.argv"), "utf8");
+      expect(cancelArgv).not.toContain("25748745310/cancel");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the sweep's 409-refusal leg and failed-jobs polarity run in-process", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cancel-seam-409-"));
+    try {
+      const gh = makeFakeCancelGh(dir, ["25748745310"], "409");
+      const res = runStuckResidueSeam("stuck-queued-cancel", gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "refused=25748745310",
+        "cancelled_count=0",
+        "refused_count=1",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("merged-fork-unvalidated wiring drift pins", () => {
