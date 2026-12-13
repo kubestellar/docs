@@ -3274,6 +3274,78 @@ describe("stuck-queued wiring drift pins", () => {
     expect(scriptText).toMatch(/resolved=\$\{runId\} already_refused/);
     expect(scriptText).toMatch(/resolved=\$\{runId\} gone/);
   });
+
+  // The workflow half of the refused_count leg (issue #7948): the
+  // canary's stuck step must actually READ the leg the sweep prints
+  // and report endpoint refusals in the tracker body as what they
+  // are - terminal residue with the expiry-only remedy - instead of
+  // folding them into the cancelled count with the falsified
+  // permissions guess the pre-correction body carried. Pinned in
+  // BOTH directions, the same shape the action-leg pins above use:
+  // the capture line, the terminal-residue wording and the
+  // manual-fallback limit must stay, and the falsified guess must
+  // stay out.
+  it("the canary's stuck step captures the refused_count leg and its tracker body names terminal residue (issue #7948)", () => {
+    const canaryPath = join(wfDir, "alert-canary.yml");
+    const canaryText = existsSync(canaryPath)
+      ? readFileSync(canaryPath, "utf8")
+      : "";
+    expect(canaryText).not.toBe("");
+    // the capture line: without it the tracker body interpolates an
+    // empty \${REFUSED:-unknown} that reads 'unknown' forever
+    expect(canaryText).toMatch(/s\/\^refused_count=\/\/p/);
+    // the tracker body reports endpoint refusals as terminal residue
+    // with the manual-fallback limit, never as cancelled
+    expect(canaryText).toMatch(/terminal residue, issue #7948/);
+    expect(canaryText).toMatch(
+      /A refused run cannot be cancelled by hand either/
+    );
+    // the falsified permissions guess must stay out: a permission
+    // change shows as 403s in the sweep output, not the 409s run
+    // 49091716557 logged
+    expect(canaryText).not.toMatch(
+      /most likely a permissions change on the GITHUB_TOKEN/
+    );
+  });
+
+  it("the runbook records the workflow half reading the refused_count leg (issue #7948)", () => {
+    // the runbook must say the stuck step captures the leg and the
+    // tracker body reports the refusal as terminal residue - a
+    // responder reading only the runbook needs to know the daily
+    // tracker's numbers mean what the sweep printed
+    expect(runbookText).toMatch(/The workflow half reads the/);
+    expect(runbookText).toMatch(/reports the refusal/);
+    expect(runbookText).toMatch(/as terminal residue/);
+  });
+
+  // The self-heal comment block's own summary (issue #7957, the
+  // console #25810 / kubestellar-mcp #1611 sibling class): the
+  // correction chain removed the falsified "Idempotent per run
+  // (409/404 count as done)" reading from the script, the runbook
+  // and the tracker body, but the workflow's own comment block above
+  // the CANCEL_OUT invocation survived with it - the summary a
+  // maintainer editing this step reads first, re-teaching the
+  // reading the arms below it stopped implementing. Pinned in BOTH
+  // directions, the same shape the runbook pins above use: the
+  // falsified idempotence sentence must stay out of the canary, and
+  // the corrected split (a 404 is the only already-done rail; a 409
+  // is terminal residue on the refused_count leg) must stay in.
+  it("the canary's self-heal comment block no longer reads a 409 as already-done (issue #7957)", () => {
+    const canaryPath = join(wfDir, "alert-canary.yml");
+    const canaryText = existsSync(canaryPath)
+      ? readFileSync(canaryPath, "utf8")
+      : "";
+    expect(canaryText).not.toBe("");
+    // the falsified idempotence sentence must stay out
+    expect(canaryText).not.toMatch(/Idempotent per run \(409\/404/);
+    expect(canaryText).not.toMatch(/409\/404 count as\s+\n?\s*#\s*done/);
+    // the corrected split must stay in: only a 404 is already-done,
+    // a 409 is terminal residue counted on the refused_count leg
+    expect(canaryText).toMatch(/only a 404 answer counts as done/);
+    expect(canaryText).toMatch(
+      /terminal residue counted on the\s+\n?\s*# refused_count leg/
+    );
+  });
 });
 
 // ── The canary's own outcome record (issue #7918, the console #25737
