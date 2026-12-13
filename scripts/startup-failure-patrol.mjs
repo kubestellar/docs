@@ -444,9 +444,9 @@ function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
     let pageRows = 0
     for (const line of text.split('\n')) {
       if (line === '' || line.startsWith('#')) continue
-      const [id, head_branch, html_url] = line.split('\t')
+      const [id, head_sha, head_branch, html_url] = line.split('\t')
       if (id === undefined) continue
-      rows.push({ id, head_branch: head_branch ?? '', html_url: html_url ?? '' })
+      rows.push({ id, head_sha: head_sha ?? '', head_branch: head_branch ?? '', html_url: html_url ?? '' })
       pageRows++
     }
     if (pageRows < PER_PAGE) return rows
@@ -476,6 +476,31 @@ function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
  * @param {object} args.env
  * @returns {string} the in-class count as a string of digits
  */
+function headShaForRun(ghBin, repository, runHeadSha) {
+  const url = `repos/${repository}/commits/${runHeadSha}/pulls`
+  let body
+  try {
+    body = execFileSync(ghBin, ['api', url], {
+      encoding: 'utf8',
+      maxBuffer: MAX_BUFFER_BYTES,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+  } catch {
+    return null
+  }
+  let prs
+  try {
+    prs = JSON.parse(body)
+  } catch {
+    return null
+  }
+  if (!Array.isArray(prs) || prs.length === 0) return null
+  if (prs.length > 1) return null
+  const pull = prs[0]
+  if (pull.state === 'closed' && pull.merged === false) return null
+  return pull.head?.sha ?? null
+}
+
 function countZeroJobRuns({ ghBin, repository, candidates, env }) {
   let count = 0
   for (const run of candidates) {
@@ -496,7 +521,10 @@ function countZeroJobRuns({ ghBin, repository, candidates, env }) {
       )
       process.exit(1)
     }
-    if (jobs === '0') count++
+    if (jobs === '0') {
+      const pullHeadSha = headShaForRun(ghBin, repository, run.head_sha)
+      if (pullHeadSha !== null && run.head_sha === pullHeadSha) count++
+    }
   }
   return String(count)
 }

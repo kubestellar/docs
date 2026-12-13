@@ -486,7 +486,7 @@ export function buildUnvalidatedCandidatesUrl(repository, sinceIso, page = 1) {
 export const UNVALIDATED_CANDIDATES_JQ = `(if .total_count then "# window_total " + (.total_count | tostring) else empty end),
   (.workflow_runs
   | (. | length | "# page_runs " + tostring),
-    (map([(.id | tostring), .head_branch // "", .html_url // ""] | @tsv)
+    (map([(.id | tostring), .head_sha // "", .head_branch // "", .html_url // ""] | @tsv)
     | .[]))`
 
 /**
