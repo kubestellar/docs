@@ -558,8 +558,10 @@ commented on tracker
 09:17:04Z and emitted `PATROL_SUMMARY` with `action:"unknown"` one
 second later. The vocabularies are closed sets: `none` is a MEASURED
 clean window, `issue`/`comment` name the alarm branch's filing,
-`cancel_clean` names the self-heal sweep clearing the window
-(`STUCK_ACTION` only — the unvalidated class has no sweep), and
+`cancel_clean` names the self-heal sweep clearing the window - an
+accepted cancel the re-measure confirmed gone, which 409-refused
+residue can never produce (`STUCK_ACTION` only — the unvalidated
+class has no sweep), and
 `unknown` is the absent binding, never `none`.
 
 The action legs' workflow half landed with the script half (the
@@ -688,15 +690,33 @@ owner-approved direction): before filing, it runs the
 SAME server-side window through the repository's own `GITHUB_TOKEN`
 (the canary job holds `actions: write`, a scope agent tokens are
 denied — the automation that detects the zombie is the one identity
-that can also clear it). The sweep is idempotent (a 409/404 answer
+that can also clear it). The sweep is idempotent on 404 (a gone run
 counts as done) and bounded per run (`STUCK_CANCEL_MAX_PAGES`,
 default 10 pages at 100 runs per page), so a partial sweep converges
 on later canary runs; the step re-measures after the sweep and only
-files the tracker when runs remain queued. Anything the sweep could
-not clear (most likely a `GITHUB_TOKEN` permission change) still
-needs the manual cancel from the Actions UI or
+files the tracker when runs remain queued. A **409 is not "already
+cancelled"** (issue
+[#7948](https://github.com/kubestellar/docs/issues/7948)): this
+repository's first sweep with the mode armed (2026-12-13 canary run
+[49091716557](https://github.com/kubestellar/docs/actions/runs/49091716557))
+answered 409 on all 27 zombies and left all 27 queued - no other
+identity could have cancelled them first (agent tokens are 403 on the
+endpoint, and no earlier canary run carried the sweep), and every run
+still read `status=queued` with unchanged `updated_at` afterwards. A
+409 on a run the server still lists `queued` is **terminal residue**:
+a zombie whose queued record the platform cannot transition, which
+the cancel endpoint refuses to move - for the canary's token and for
+a maintainer's manual cancel alike. The mode counts these on their
+own `refused=<run-id>` lines and `refused_count=<N>` leg (never as
+`cancelled_count`, the self-contradiction the first sweep's tracker
+body carried), and refused residue does not exit the mode non-zero -
+the re-measure is the caller's alarm. Refused residue clears only by
+GitHub-side expiry or a support request. Anything the sweep could not
+clear for a different reason (a `GITHUB_TOKEN` permission change
+shows as 403s, not 409s) still needs the manual cancel from the
+Actions UI or
 `gh api -X POST repos/kubestellar/docs/actions/runs/<run-id>/cancel`
-(a maintainer step), and the full remaining backlog can be cleared in
+(a maintainer step), and a cancellable backlog can be cleared in
 one pass:
 
 ```bash
