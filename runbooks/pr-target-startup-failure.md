@@ -783,16 +783,23 @@ homebrew-tap #860/#962).
 The tested script half is landed: the `merged-fork-unvalidated-count`
 mode of `scripts/startup-failure-patrol.mjs` counts the window's
 `pull_request` runs concluded `failure` whose jobs endpoint reports
-zero jobs — a two-stage query (the candidates page
-`status=failure&event=pull_request&created=<since>..*`, then one
-`repos/<repo>/actions/runs/<id>/jobs` total_count per candidate) —
-prints `run_count=<N>` plus the status vocabulary line (`clean` /
-`detected` / `query_error`), exits 0 whether the count is zero or
-non-zero (a non-zero count is the detected state; the alarm branch
-belongs to the caller), and exits 1 on a failed or unparsable query
-at either stage, a capped candidate walk, or a malformed
+zero jobs at the PR's final head — a three-stage query (the candidates
+page `status=failure&event=pull_request&created=<since>..*`, then one
+`repos/<repo>/actions/runs/<id>/jobs` total_count per candidate, then
+one `repos/<repo>/commits/<head_sha>/pulls` per zero-job candidate,
+issue #7953) — prints `run_count=<N>` plus the status vocabulary line
+(`clean` / `detected` / `query_error`), exits 0 whether the count is
+zero or non-zero (a non-zero count is the detected state; the alarm
+branch belongs to the caller), and exits 1 on a failed or unparsable
+candidates or jobs query, a capped candidate walk, or a malformed
 `UNVALIDATED_WINDOW_HOURS` so a dead query can never read as a clean
-window. The workflow half is wired too: the canary's "Check for
+window. The third stage carries the opposite polarity by contract: a
+zero-job failure counts only at the PR's head (`run.head_sha` equals
+the PR's current `head.sha`), so a run at a superseded pre-approval
+head — and any run on a PR that closed unmerged, whose content never
+landed — does not count, while a failed, unparsable, or ambiguous
+pulls lookup counts the run: a dead PR lookup never reads as excluded.
+The workflow half is wired too: the canary's "Check for
 merged-without-validation runs" step
 (`.github/workflows/alert-canary.yml`) runs the mode on every daily
 canary run, deduplicates onto the stable

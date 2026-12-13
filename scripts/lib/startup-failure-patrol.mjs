@@ -454,7 +454,7 @@ export function buildStuckQueuedUrl(repository, beforeIso) {
  * failing PR produces runs WITH jobs, which the classifier discards;
  * the zero-job shape this mode hunts only appears at a fork merge).
  * The pagination cap MAX_PAGES and the projection that extracts only
- * `id,name,head_branch,html_url` keep the fetch bounded the same way
+ * `id,head_sha,head_branch,html_url` keep the fetch bounded the same way
  * list-runs bounds its walk.
  *
  * No `head_repo` filter exists server-side (the runs endpoint does
@@ -477,11 +477,13 @@ export function buildUnvalidatedCandidatesUrl(repository, sinceIso, page = 1) {
 
 /**
  * The `--jq` projection for the unvalidated-candidates page: one TSV
- * line per candidate run — `id\thead_branch\thtml_url` — plus the
- * page's raw run count and the server-computed window total, the same
- * marker convention RUNS_JQ carries. The jobs classification is a
- * separate per-run query (see buildRunJobsCountUrl), so this
- * projection stays small and shape-stable.
+ * line per candidate run — `id\thead_sha\thead_branch\thtml_url` — plus
+ * the page's raw run count and the server-computed window total, the same
+ * marker convention RUNS_JQ carries. `head_sha` rides the projection
+ * (issue #7953) so the caller can run the third stage - the
+ * `commits/<head_sha>/pulls` final-head comparison - without a second
+ * runs query; the jobs classification is a separate per-run query (see
+ * buildRunJobsCountUrl), so this projection stays small and shape-stable.
  */
 export const UNVALIDATED_CANDIDATES_JQ = `(if .total_count then "# window_total " + (.total_count | tostring) else empty end),
   (.workflow_runs

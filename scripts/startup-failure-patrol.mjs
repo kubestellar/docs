@@ -135,11 +135,17 @@
  *     carrying `needs-ok-to-test`; sibling repos carry four more).
  *     Queries `repos/<repo>/actions/runs?status=failure&event=pull_request&created=<since>..*`
  *     page-wise, then one `repos/<repo>/actions/runs/<id>/jobs`
- *     total_count per candidate, and prints `run_count=<N>` plus
+ *     total_count per candidate, then - for each zero-job candidate
+ *     only - `repos/<repo>/commits/<head_sha>/pulls` to check the run
+ *     sits at its PR's final head (issue #7953): a zero-job failure at
+ *     a superseded pre-approval head, or on a PR that closed unmerged,
+ *     does not count, while a failed, unparsable, or ambiguous pulls
+ *     lookup counts the run (a dead lookup never reads as excluded).
+ *     Prints `run_count=<N>` plus
  *     `status=clean|detected|query_error`. A non-zero count is the
  *     DETECTED state and still exits 0: the alarm branch (filing the
  *     unvalidated-merge issue) belongs to the caller. A failed or
- *     unparsable query - either stage - exits 1 with no count line,
+ *     unparsable candidates or jobs query exits 1 with no count line,
  *     so a dead query can never read as a clean window.
  *
  * Required env vars (mirroring the alert workflow's context):
@@ -288,9 +294,10 @@
  * never read as a clean window; merged-fork-unvalidated-count 0 on a
  * successful query whether the count is zero or non-zero (a non-zero
  * count is the detected state, the alarm branch is the caller's) and
- * 1 on a failed or unparsable query at either stage, a capped
+ * 1 on a failed or unparsable candidates or jobs query, a capped
  * candidate walk, or a malformed UNVALIDATED_WINDOW_HOURS, so a dead
- * query can never read as a clean window.
+ * query can never read as a clean window (a dead pulls lookup in the
+ * third, head-comparison stage instead counts that run).
  *
  * Stdout-only structured output: no exporter, metrics backend, or
  * off-box data flow is added. The query uses `gh api` with the
@@ -408,8 +415,8 @@ function queryRunCount({ ghBin, url, mode, context }) {
  * Fetches the window's candidate runs for the
  * `merged-fork-unvalidated-count` mode: `pull_request` runs concluded
  * `failure` created inside the window, projected server-side to
- * `id\thead_branch\thtml_url` TSV lines (plus the page/window marker
- * lines, stripped here). Paginates under MAX_PAGES; a capped walk is
+ * `id\thead_sha\thead_branch\thtml_url` TSV lines (plus the page/window
+ * marker lines, stripped here). Paginates under MAX_PAGES; a capped walk is
  * fatal, never silently truncated (the same rule list-runs carries).
  * A dead query exits 1: the mode must never read as a clean window.
  * @param {object} args
@@ -418,7 +425,7 @@ function queryRunCount({ ghBin, url, mode, context }) {
  * @param {string} args.sinceIso - the window's lower bound
  * @param {object} args.env - the caller's env (unused now; kept for
  *   symmetry with the CLI's other query helpers' future overrides)
- * @returns {Array<{id: string, head_branch: string, html_url: string}>}
+ * @returns {Array<{id: string, head_sha: string, head_branch: string, html_url: string}>}
  */
 function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
   const rows = []
@@ -461,22 +468,28 @@ function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
 }
 
 /**
- * Classifies each candidate run by its jobs count and returns the
- * number of zero-job `failure` runs — the merged-without-validation
- * signature. One jobs query per candidate (per_page=1, total_count
- * projection): the candidate page is bounded by the window's failure
- * count, and a healthy window's candidates are few. A dead or
- * unparsable jobs query on ANY candidate exits 1: one corrupt row
- * must never silently undercount the class (a partial count reads as
- * a smaller detection; a zero read as clean).
- * @param {object} args
- * @param {string} args.ghBin
- * @param {string} args.repository
- * @param {Array<{id: string}>} args.candidates
- * @param {object} args.env
- * @returns {string} the in-class count as a string of digits
+ * Whether a zero-job candidate counts toward the merged-without-
+ * validation class, by the run's position on its PR (issue #7953):
+ * the class signature is a zero-job failure at the PR's FINAL head,
+ * so the run counts only when its `head_sha` is still its PR's head.
+ *
+ * Polarity (the issue's contract, kept unchanged from the mode's
+ * dead-query family): exclusion needs positive evidence - a single
+ * PR that closed unmerged (`merged === false`, its content never
+ * landed), or a single PR whose current `head.sha` differs from the
+ * run's (a superseded pre-approval head; the approved-mid-flight
+ * shape whose final head ran green). Every other outcome counts the
+ * run: a failed or unparsable `commits/<sha>/pulls` lookup, a
+ * non-array or empty answer, an ambiguous multi-PR answer, or a
+ * missing head sha - a dead PR lookup counts the run, it never reads
+ * as excluded, exactly as a dead measurement never reads as a
+ * measured-clean window elsewhere in this mode family.
+ * @param {string} ghBin
+ * @param {string} repository
+ * @param {string} runHeadSha - the candidate run's projected head_sha
+ * @returns {boolean} true when the zero-job run counts
  */
-function headShaForRun(ghBin, repository, runHeadSha) {
+function zeroJobRunCounts(ghBin, repository, runHeadSha) {
   const url = `repos/${repository}/commits/${runHeadSha}/pulls`
   let body
   try {
@@ -486,21 +499,41 @@ function headShaForRun(ghBin, repository, runHeadSha) {
       stdio: ['ignore', 'pipe', 'ignore'],
     })
   } catch {
-    return null
+    return true
   }
   let prs
   try {
     prs = JSON.parse(body)
   } catch {
-    return null
+    return true
   }
-  if (!Array.isArray(prs) || prs.length === 0) return null
-  if (prs.length > 1) return null
+  if (!Array.isArray(prs) || prs.length !== 1) return true
   const pull = prs[0]
-  if (pull.state === 'closed' && pull.merged === false) return null
-  return pull.head?.sha ?? null
+  if (pull?.state === 'closed' && pull?.merged === false) return false
+  const pullHeadSha = pull?.head?.sha
+  if (typeof pullHeadSha !== 'string' || pullHeadSha === '') return true
+  return pullHeadSha === runHeadSha
 }
 
+/**
+ * Classifies each candidate run by its jobs count and returns the
+ * number of zero-job `failure` runs at their PR's final head — the
+ * merged-without-validation signature (issue #7953's head filter).
+ * One jobs query per candidate (per_page=1, total_count
+ * projection): the candidate page is bounded by the window's failure
+ * count, and a healthy window's candidates are few. A dead or
+ * unparsable jobs query on ANY candidate exits 1: one corrupt row
+ * must never silently undercount the class (a partial count reads as
+ * a smaller detection; a zero read as clean). The pulls lookup for a
+ * zero-job candidate is the exception by contract: see
+ * zeroJobRunCounts (a dead lookup there counts the run).
+ * @param {object} args
+ * @param {string} args.ghBin
+ * @param {string} args.repository
+ * @param {Array<{id: string, head_sha?: string}>} args.candidates
+ * @param {object} args.env
+ * @returns {string} the in-class count as a string of digits
+ */
 function countZeroJobRuns({ ghBin, repository, candidates, env }) {
   let count = 0
   for (const run of candidates) {
@@ -521,10 +554,7 @@ function countZeroJobRuns({ ghBin, repository, candidates, env }) {
       )
       process.exit(1)
     }
-    if (jobs === '0') {
-      const pullHeadSha = headShaForRun(ghBin, repository, run.head_sha)
-      if (pullHeadSha !== null && run.head_sha === pullHeadSha) count++
-    }
+    if (jobs === '0' && zeroJobRunCounts(ghBin, repository, run.head_sha)) count++
   }
   return String(count)
 }
@@ -1210,9 +1240,10 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
 
     case 'merged-fork-unvalidated-count': {
-      // The merged-without-validation observer (issue #7929): counts
-      // this repository's `pull_request` runs concluded `failure`
-      // whose jobs endpoint reports zero jobs — the record a fork PR
+      // The merged-without-validation observer (issue #7929; the
+      // final-head filter is issue #7953): counts this repository's
+      // `pull_request` runs concluded `failure` whose jobs endpoint
+      // reports zero jobs at the PR's final head — the record a fork PR
       // leaves when prow's tide merges it while its GitHub Actions
       // workflows were never approved (never started, flipped to
       // `failure` at merge time). No other mode or workflow in this
