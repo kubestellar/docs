@@ -1,6 +1,6 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-12T18:18:27.464Z",
+  "generated_at": "2026-12-13T02:21:19.260Z",
   "total_issues_opened": 4,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
@@ -69,7 +69,7 @@
       "pool_size": 9
     },
     {
-      "name": "diff, approve, verify",
+      "name": "diff, verify, approve",
       "issue_count": 2,
       "recent_issue": {
         "title": "[guide] Two contributing pages still instruct contributors to click the",
@@ -130,7 +130,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "[guide] Document fork PR workflow approval before lgtm/approve",
+        "url": "https://github.com/kubestellar/docs/pull/7936",
+        "repo": "docs",
+        "topic_match": "diff, verify, approve"
+      }
+    ],
     "stretch": [
       {
         "name": "Deployments & GitOps",

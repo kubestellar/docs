@@ -37,7 +37,8 @@
  *   node scripts/startup-failure-patrol.mjs patrol-summary
  *     Emits the single-line structured outcome record
  *     `PATROL_SUMMARY: {status,run_count,stuck_status,
- *     stuck_run_count,unvalidated_status,unvalidated_run_count,
+ *     stuck_run_count,stuck_action,unvalidated_status,
+ *     unvalidated_run_count,unvalidated_action,
  *     lookback_hours,action}`, plus the
  *     $GITHUB_STEP_SUMMARY table when that variable is set.
  *     Meant for the workflow's final `if: always()` step so the record
@@ -176,6 +177,21 @@
  *                     STUCK_STATUS (clean pairs with 0, stuck with a
  *                     positive integer, query_error with the literal
  *                     "unknown"); defaults to "unknown"
+ *   STUCK_ACTION    - patrol-summary only: what the canary's stuck
+ *                     step did about the stuck window ("none" for a
+ *                     measured clean window, "issue" when its alarm
+ *                     branch filed the tracker, "comment" when it
+ *                     appended to one, "cancel_clean" when the
+ *                     self-heal sweep cleared the window - issue
+ *                     #7932, the mcp #1573 / console #25766 class:
+ *                     a run whose stuck arm filed a tracker must not
+ *                     record "unknown" for what it did). Optional:
+ *                     unset means no stuck action was bound in this
+ *                     run's wiring, and the record carries "unknown"
+ *                     - never "none", the same absent-measurement
+ *                     polarity the other stuck legs carry. A bound
+ *                     value outside the vocabulary exits 1 before
+ *                     any emission.
  *   UNVALIDATED_STATUS - patrol-summary only: the merged-without-
  *                     validation window's verdict from the canary's
  *                     "Check for merged-without-validation runs" step
@@ -192,6 +208,16 @@
  *                     detected with a positive integer, query_error
  *                     with the literal "unknown"); defaults to
  *                     "unknown"
+ *   UNVALIDATED_ACTION - patrol-summary only: what the canary's
+ *                     unvalidated step did about the unvalidated
+ *                     window ("none" for a measured clean window,
+ *                     "issue" when its alarm branch filed the
+ *                     tracker, "comment" when it appended to one -
+ *                     issue #7932). Optional: unset means no
+ *                     unvalidated action was bound, and the record
+ *                     carries "unknown" - never "none". A bound value
+ *                     outside the vocabulary exits 1 before any
+ *                     emission.
  *   TITLE           - select-tracker only: the exact issue title to
  *                     dedup against (required; exported to the gh
  *                     child so the embedded --jq filter reads it via
@@ -313,6 +339,8 @@ import {
   DEFAULT_STUCK_THRESHOLD_HOURS,
   DEFAULT_UNVALIDATED_WINDOW_HOURS,
   DEFAULT_STUCK_CANCEL_MAX_PAGES,
+  STUCK_ACTION_VOCABULARY,
+  UNVALIDATED_ACTION_VOCABULARY,
   MAX_PAGES,
   PER_PAGE,
   PATROL_SUMMARY_ROWS,
@@ -940,6 +968,28 @@ export function main(mode, env = process.env, stdout = process.stdout) {
           process.exit(1)
         }
       }
+      // The stuck arm's action leg (issue #7932, the mcp #1573 /
+      // console #25766 class): what the canary's stuck step did about
+      // the window the stuck legs measured - its alarm branch (file or
+      // comment on the tracker) or its self-heal sweep, neither of
+      // which writes PATROL_ACTION, so without this leg a run that
+      // files the stuck tracker records "unknown" for what it did
+      // (live: canary run 48956795731 commented on #7925 at
+      // 09:17:04Z and emitted action "unknown" one second later).
+      // Optional like the stuck legs are - unset means no stuck
+      // action was bound, and the record carries "unknown", never
+      // "none" (an absent binding must not read as a measured
+      // did-nothing). A bound value is validated against the
+      // STUCK_ACTION_VOCABULARY for the same reason STUCK_STATUS is:
+      // a typo in the workflow's env wiring fails the step instead
+      // of emitting a record nothing can interpret.
+      const stuckAction = env.STUCK_ACTION === undefined || env.STUCK_ACTION === '' ? 'unknown' : env.STUCK_ACTION
+      if (!STUCK_ACTION_VOCABULARY.includes(stuckAction)) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: invalid STUCK_ACTION '${stuckAction}' (expected ${STUCK_ACTION_VOCABULARY.join('|')})\n`,
+        )
+        process.exit(1)
+      }
       // The unvalidated legs (issue #7929, the same shape the stuck
       // legs carry): UNVALIDATED_STATUS and UNVALIDATED_RUN_COUNT come
       // from the canary's "Check for merged-without-validation runs"
@@ -969,6 +1019,18 @@ export function main(mode, env = process.env, stdout = process.stdout) {
           process.exit(1)
         }
       }
+      // The unvalidated arm's action leg (issue #7932, the same
+      // class): what the canary's unvalidated step did about the
+      // window the unvalidated legs measured. Optional for the same
+      // reason the stuck action is, with the same unknown default and
+      // the same fail-fast vocabulary validation.
+      const unvalidatedAction = env.UNVALIDATED_ACTION === undefined || env.UNVALIDATED_ACTION === '' ? 'unknown' : env.UNVALIDATED_ACTION
+      if (!UNVALIDATED_ACTION_VOCABULARY.includes(unvalidatedAction)) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: invalid UNVALIDATED_ACTION '${unvalidatedAction}' (expected ${UNVALIDATED_ACTION_VOCABULARY.join('|')})\n`,
+        )
+        process.exit(1)
+      }
       const record = buildPatrolSummaryRecord({
         status,
         runCount,
@@ -976,8 +1038,10 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         action: env.PATROL_ACTION || 'unknown',
         stuckStatus,
         stuckRunCount,
+        stuckAction,
         unvalidatedStatus: unvalidatedStatusLeg,
         unvalidatedRunCount,
+        unvalidatedAction,
       })
       stdout.write(`PATROL_SUMMARY: ${JSON.stringify(record)}\n`)
       if (env.GITHUB_STEP_SUMMARY) {
