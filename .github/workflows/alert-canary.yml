@@ -199,16 +199,22 @@ jobs:
           # the falsified permissions guess the old wording carried.
           REFUSED="$(printf '%s\n' "$CANCEL_OUT" | sed -n 's/^refused_count=//p')"
           echo "Refused (terminal residue) this sweep: ${REFUSED:-unknown}"
-          # Re-measure after the sweep: a sweep that cleared every
-          # zombie leaves the window clean, so the tracker comment
-          # below reports the resolved state (cancelled_count and a
-          # clean re-read) instead of the pre-sweep detection, and
+          # Re-measure after the sweep with the residue mode (issue
+          # #7947): the cancel POST is asynchronous and #7948's
+          # terminal residue keeps status=queued forever, so a
+          # count-mode re-read re-reads the pre-transition state by
+          # construction and a fully-refused cohort can never read
+          # clean. The residue mode classifies each run by the
+          # sweep's own convergent semantics - zero jobs plus a
+          # 409/404 cancel-probe answer is resolved residue, not
+          # remaining - so the tracker comment below reports the
+          # resolved state instead of the pre-sweep detection, and
           # the next canary run goes green on its own count. A
-          # non-zero re-read (a cancel that has not landed yet, or a
-          # page-walk bound hit) still files the tracker and reds
-          # the run, so the alarm contract is unchanged for anything
-          # the sweep could not clear.
-          STUCK_AFTER="$(node scripts/startup-failure-patrol.mjs stuck-queued-count)"
+          # non-zero re-read (a run with jobs, a live cancel path,
+          # or a query failure) still files the tracker and reds the
+          # run, so the alarm contract is unchanged for anything the
+          # sweep could not clear.
+          STUCK_AFTER="$(node scripts/startup-failure-patrol.mjs stuck-queued-residue-count)"
           COUNT_AFTER="$(printf '%s\n' "$STUCK_AFTER" | sed -n 's/^run_count=//p')"
           if [ "$COUNT_AFTER" -eq 0 ]; then
             # A sweep that healed the queue is a MEASURED action, not

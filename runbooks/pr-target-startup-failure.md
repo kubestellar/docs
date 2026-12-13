@@ -778,12 +778,9 @@ query so a dead re-measure can never read as a resolved window:
 REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs stuck-queued-residue-count
 ```
 
-The canary's stuck step still re-measures with `stuck-queued-count`
-(the workflow half, alert-canary.yml's `STUCK_AFTER` line, waits for
-a lane that can push `.github/workflows/` — this change's script half
-carries no workflow edits). The applying
-lane's replacement is one line — the re-measure invocation switches
-from the count mode to the residue mode:
+The canary's stuck step re-measures with `stuck-queued-residue-count`
+(issue #7947's workflow half, landed by a workflows-capable lane in
+the same PR as the script half): the re-measure invocation is
 
 ```yaml
           STUCK_AFTER="$(node scripts/startup-failure-patrol.mjs stuck-queued-residue-count)"
@@ -791,11 +788,12 @@ from the count mode to the residue mode:
 
 with the capture line below it unchanged (`COUNT_AFTER` still reads
 `run_count=` from the mode's output; the vocabulary line is the same
-`clean`/`stuck`/`query_error`). Until that line lands, the canary
-keeps redding daily on the refused cohort by design — the alarm
-contract is unchanged and correct; what the count-mode re-measure
-cannot do is give that alarm an end state, which is exactly what the
-residue mode exists for.
+`clean`/`stuck`/`query_error`). With the residue mode as the
+re-measure, a fully-refused cohort reads resolved and the daily
+tracker gains the end state the count-mode re-measure could never
+reach; the alarm contract is unchanged for anything genuinely
+actionable (a run with jobs, a live cancel path, or a failed query
+still counts and still reds the canary).
 
 The scheduled canary step landed with issue
 [#7910](https://github.com/kubestellar/docs/issues/7910): the
