@@ -50,6 +50,7 @@ export default function AboutSection() {
       descriptionKeys: ["card1Description"],
       href: "/docs/console/ai-integration/ai-features",
       onClick: () => router.push("/docs/console/ai-integration/ai-features"),
+      featureKind: "ai_features",
     },
     {
       // Feature 2 - Advanced card with 3D hover effect
@@ -75,6 +76,7 @@ export default function AboutSection() {
       descriptionKeys: ["card2Description"],
       href: "/docs/console/features/dashboards",
       onClick: () => router.push("/docs/console/features/dashboards"),
+      featureKind: "dashboards",
     },
     {
       // Feature 3 - Advanced card with 3D hover effect
@@ -100,6 +102,7 @@ export default function AboutSection() {
       descriptionKeys: ["card3Description"],
       href: "/docs/console/programs/marketplace",
       onClick: () => router.push("/docs/console/programs/marketplace"),
+      featureKind: "marketplace",
     },
     {
       // Feature 4 - Coming from Lens Advanced card with 3D hover effect
@@ -140,6 +143,7 @@ export default function AboutSection() {
       descriptionKeys: ["card4Description", "card4Details"],
       href: "https://console.kubestellar.io/from-lens",
       onClick: () => window.open("https://console.kubestellar.io/from-lens", "_blank"),
+      featureKind: "from_lens",
     },
     {
       // Feature 5 - Coming from Headlamp Advanced card with 3D hover effect
@@ -165,6 +169,7 @@ export default function AboutSection() {
       descriptionKeys: ["card5Description", "card5Details"],
       href: "https://console.kubestellar.io/from-headlamp",
       onClick: () => window.open("https://console.kubestellar.io/from-headlamp", "_blank"),
+      featureKind: "from_headlamp",
     },
     {
       // Feature 7 - From HolmesGPT card with 3D hover effect
@@ -175,6 +180,7 @@ export default function AboutSection() {
       descriptionKeys: ["card7Description", "card7Details"],
       href: "https://console.kubestellar.io/from-holmesgpt",
       onClick: () => window.open("https://console.kubestellar.io/from-holmesgpt", "_blank"),
+      featureKind: "from_holmesgpt",
     },
     {
       // Feature 8 - User Reviews Advanced card with 3D hover effect
@@ -185,6 +191,7 @@ export default function AboutSection() {
       descriptionKeys: ["card8Description", "card8Details"],
       href: "docs/news/reviews",
       onClick: () => router.push("docs/news/reviews"),
+      featureKind: "user_reviews",
     },
     {
       // Feature 6 - Advanced WhiteLabel card with 3D hover effect
@@ -205,6 +212,7 @@ export default function AboutSection() {
       descriptionKeys: ["card6Description", "card6Details"],
       href: "https://console.kubestellar.io/white-label",
       onClick: () => window.open("https://console.kubestellar.io/white-label", "_blank"),
+      featureKind: "white_label",
     },
   ];
 
