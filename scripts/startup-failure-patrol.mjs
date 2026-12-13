@@ -141,6 +141,37 @@
  *     unvalidated-merge issue) belongs to the caller. A failed or
  *     unparsable query - either stage - exits 1 with no count line,
  *     so a dead query can never read as a clean window.
+ *   node scripts/startup-failure-patrol.mjs stuck-queued-residue-count
+ *     The post-sweep re-measure (issue #7947, the port of console
+ *     #25807): the sweep's cancel POST is asynchronous on GitHub's
+ *     side - a run keeps status=queued until the cancel lands, and
+ *     for runs that never started (zero jobs) the transition can
+ *     take arbitrarily long or never complete (console's run
+ *     49086980681 measured all 35 of its zombies answering 409
+ *     on every sweep yet still reading status=queued), so a
+ *     re-measure with stuck-queued-count
+ *     re-reads the pre-transition state by construction and cannot
+ *     distinguish "still queued" from "cancel accepted but not
+ *     landed". This mode reads the SAME server-side window but
+ *     classifies each run by the sweep's own convergent semantics: a
+ *     run counts as RESOLVED RESIDUE when it has zero jobs AND its
+ *     cancel endpoint answers 404 (gone) or accepts the probe (a 2xx
+ *     cancel that just landed); a 409 answer is a refusal the server
+ *     still lists queued (#7948's terminal-residue class, counted on
+ *     its own refused= line because its remedies - GitHub-side
+ *     expiry, a support request - need the tracker to stay visible).
+ *     A run
+ *     with jobs (a runner-capacity wait, console #25788's class), a
+ *     live cancel path, or a jobs query failure counts as remaining,
+ *     so the alarm contract is unchanged for anything the sweep
+ *     could not clear. Prints one `resolved=<id> <why>`,
+ *     `refused=<id>` or `jobs_waiting=<id> jobs=<n>` line per
+ *     classified run plus
+ *     `run_count=<N>` (the remaining count) and
+ *     `status=<clean|stuck|query_error>`; exits 0 on a successful
+ *     walk whether N is zero or non-zero (the alarm branch belongs
+ *     to the caller) and 1 on a dead list query, so a dead
+ *     re-measure can never read as a resolved window.
  *
  * Required env vars (mirroring the alert workflow's context):
  *   REPOSITORY      - e.g. "kubestellar/docs"
@@ -238,7 +269,8 @@
  *                     fails the patrol (never silently widens it).
  *                     Epoch 0 (1970-01-01T00:00:00Z) legitimately
  *                     disables the cutoff for the window-filter tests.
- *   STUCK_THRESHOLD_HOURS - stuck-queued-count only: how old a run
+ *   STUCK_THRESHOLD_HOURS - stuck-queued-count, stuck-queued-cancel
+ *                     and stuck-queued-residue-count: how old a run
  *                     still in `queued` must be before it counts as
  *                     stuck (default 6; this repository's queue
  *                     latency is ~0s, so 6h is far above any
@@ -285,7 +317,11 @@
  * count is zero or non-zero (a non-zero count is the detected state,
  * the alarm branch is the caller's) and 1 on a failed or unparsable
  * query or a malformed STUCK_THRESHOLD_HOURS, so a dead query can
- * never read as a clean window; merged-fork-unvalidated-count 0 on a
+ * never read as a clean window; stuck-queued-residue-count carries
+ * the same polarity (0 on a successful walk whether the remaining
+ * count is zero or non-zero, 1 on a dead list query so a dead
+ * re-measure can never read as a resolved window);
+ * merged-fork-unvalidated-count 0 on a
  * successful query whether the count is zero or non-zero (a non-zero
  * count is the detected state, the alarm branch is the caller's) and
  * 1 on a failed or unparsable query at either stage, a capped
@@ -461,6 +497,96 @@ function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
 }
 
 /**
+ * The bounded id walk the stuck-queued-cancel sweep and the
+ * stuck-queued-residue-count re-measure share (issues #7925/#7947):
+ * lists this repository's runs still `queued` older than the
+ * threshold over the SAME server-side `created=*..<beforeIso>` window
+ * the count mode reads (so the detector, the sweep and the re-measure
+ * can never disagree about which runs are in the window), per_page
+ * PER_PAGE ids per page, at most `maxPages` pages. A dead list query
+ * or an unparsable id is fatal before any per-run action (a dead
+ * query must never read as a clean queue or a resolved window; a
+ * partial walk must never silently truncate the sweep).
+ * @param {object} args
+ * @param {string} args.ghBin
+ * @param {string} args.repository
+ * @param {string} args.mode - the invoking mode's name, for the
+ *        error lines (stuck-queued-cancel or stuck-queued-residue-count)
+ * @param {string} args.beforeIso
+ * @param {number} args.maxPages
+ * @returns {string[]} the stuck run ids in the window
+ */
+function listStuckQueuedRunIds({ ghBin, repository, mode, beforeIso, maxPages }) {
+  const runIds = []
+  for (let page = 1; page <= maxPages; page++) {
+    const url = `repos/${repository}/actions/runs?status=queued&created=*..${beforeIso}&per_page=${PER_PAGE}&page=${page}`
+    let pageIds
+    try {
+      pageIds = execFileSync(ghBin, ['api', url, '--jq', '.workflow_runs[].id'], {
+        encoding: 'utf8',
+        maxBuffer: MAX_BUFFER_BYTES,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+        .trim()
+        .split('\n')
+        .filter((line) => line !== '')
+    } catch (err) {
+      process.stderr.write(
+        `startup-failure-patrol.mjs: ${mode}: gh api failed for repo=${repository} status=queued window=*..${beforeIso}: ${err.message}\n`,
+      )
+      process.exit(1)
+    }
+    if (pageIds.length === 0) break
+    // An unparsable page (an id that is not a number) must not
+    // silently truncate the walk: fail loudly instead.
+    for (const id of pageIds) {
+      if (!/^\d+$/.test(id)) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: ${mode}: unparsable run id '${id}' for repo=${repository} status=queued\n`,
+        )
+        process.exit(1)
+      }
+    }
+    runIds.push(...pageIds)
+    if (pageIds.length < PER_PAGE) break
+  }
+  return runIds
+}
+
+/**
+ * Reads one run's jobs total_count (per_page=1, the exact total from
+ * the API): the zero-jobs check that defines the
+ * run-that-never-starts class. Shared by the stuck-queued-cancel
+ * sweep's class guard and the stuck-queued-residue-count
+ * classification (#7947, the port of console #25788/#25790/#25807):
+ * a run with jobs is a runner-capacity wait, not a zombie, and must
+ * never be cancelled or classified as resolved. Returns the trimmed
+ * count string; throws on a failed or unparsable query so each
+ * caller applies its own polarity (the sweep counts a failure, the
+ * re-measure counts the run as remaining - neither ever reads an
+ * unmeasured run as a measured zero).
+ * @param {string} ghBin
+ * @param {string} repository
+ * @param {string} runId
+ * @returns {string} the jobs total_count as a string of digits
+ */
+function queryRunJobsCount(ghBin, repository, runId) {
+  const jobs = execFileSync(
+    ghBin,
+    ['api', `repos/${repository}/actions/runs/${runId}/jobs?per_page=1`, '--jq', '.total_count'],
+    {
+      encoding: 'utf8',
+      maxBuffer: MAX_BUFFER_BYTES,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    },
+  ).trim()
+  if (!/^\d+$/.test(jobs)) {
+    throw new Error(`unexpected jobs output ${JSON.stringify(jobs)}`)
+  }
+  return jobs
+}
+
+/**
  * Classifies each candidate run by its jobs count and returns the
  * number of zero-job `failure` runs — the merged-without-validation
  * signature. One jobs query per candidate (per_page=1, total_count
@@ -588,10 +714,11 @@ function unvalidatedWindowHours(env) {
 
 /**
  * The page-walk bound for `stuck-queued-cancel` (the self-heal sweep,
- * issue #7925): how many pages of stuck run ids one sweep may list
- * and cancel. A count beyond the walk is cancelled by later canary
- * runs over the same window, so a partial sweep converges instead of
- * growing without bound.
+ * issue #7925) and `stuck-queued-residue-count` (the post-sweep
+ * re-measure, issue #7947): how many pages of stuck run ids one
+ * bounded walk may list. A count beyond the walk is cancelled or
+ * classified by later canary runs over the same window, so a partial
+ * sweep or re-measure converges instead of growing without bound.
  * @param {object} env
  * @returns {number}
  */
@@ -1228,11 +1355,14 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // the Actions cancel endpoint, printing one
       // `cancelled=<run-id>` line per accepted cancel, one
       // `refused=<run-id>` line per 409 refusal, plus a final
-      // `cancelled_count=<N>` and `refused_count=<M>` pair. A run
-      // still `queued` past the threshold has zero jobs and no conclusion by definition
-      // (#7904's census verified this live on every cohort: 0 jobs,
-      // no events, never started), so cancelling it clears long-dead
-      // residue and loses nothing. The mode exists because the cancel
+      // `cancelled_count=<N>` and `refused_count=<M>` pair. The
+      // zombie class is defined by the zero-jobs check, not by age
+      // alone (#7947, the port of console #25788's finding): the
+      // mode queries each run's jobs endpoint before its cancel and
+      // skips any run with jobs (a legitimately long-queued run on a
+      // busy pool - e.g. a deploy waiting on runners - must never be
+      // cancelled), so cancelling clears long-dead residue and loses
+      // nothing. The mode exists because the cancel
       // endpoint is denied to agent tokens (HTTP 403 mode_denied,
       // re-verified on #7925) while the repository's own
       // GITHUB_TOKEN in the scheduled canary job carries
@@ -1248,42 +1378,17 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       const ghBin = env.GH || 'gh'
       const maxPages = stuckCancelMaxPages(env)
       // The run list: same window as stuck-queued-count, but the ids
-      // are needed (not the total), so per_page=100 and a bounded
-      // page walk. A dead list query is fatal before any cancel
-      // (a dead query must never read as a clean queue).
-      const runIds = []
-      for (let page = 1; page <= maxPages; page++) {
-        const url = `repos/${repository}/actions/runs?status=queued&created=*..${beforeIso}&per_page=${PER_PAGE}&page=${page}`
-        let pageIds
-        try {
-          pageIds = execFileSync(ghBin, ['api', url, '--jq', '.workflow_runs[].id'], {
-            encoding: 'utf8',
-            maxBuffer: MAX_BUFFER_BYTES,
-            stdio: ['ignore', 'pipe', 'ignore'],
-          })
-            .trim()
-            .split('\n')
-            .filter((line) => line !== '')
-        } catch (err) {
-          process.stderr.write(
-            `startup-failure-patrol.mjs: stuck-queued-cancel: gh api failed for repo=${repository} status=queued window=*..${beforeIso}: ${err.message}\n`,
-          )
-          process.exit(1)
-        }
-        if (pageIds.length === 0) break
-        // An unparsable page (an id that is not a number) must not
-        // silently truncate the sweep: fail loudly instead.
-        for (const id of pageIds) {
-          if (!/^\d+$/.test(id)) {
-            process.stderr.write(
-              `startup-failure-patrol.mjs: stuck-queued-cancel: unparsable run id '${id}' for repo=${repository} status=queued\n`,
-            )
-            process.exit(1)
-          }
-        }
-        runIds.push(...pageIds)
-        if (pageIds.length < PER_PAGE) break
-      }
+      // are needed (not the total), so the shared bounded page walk
+      // (listStuckQueuedRunIds, with this mode's name in its error
+      // lines). A dead list query is fatal before any cancel (a dead
+      // query must never read as a clean queue).
+      const runIds = listStuckQueuedRunIds({
+        ghBin,
+        repository,
+        mode: 'stuck-queued-cancel',
+        beforeIso,
+        maxPages,
+      })
       // Cancel each stuck run. A 404 answer is already-done (the
       // idempotence rail: a re-run after a partial sweep converges);
       // a 409 answer is a refusal the server still lists queued
@@ -1295,6 +1400,30 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       let refusedCount = 0
       let failedCount = 0
       for (const runId of runIds) {
+        // The class guard (#7947, the port of console #25788/#25790
+        // and mcp #1598/#1599): the zombie class is defined by the
+        // zero-jobs check, and the queued window alone cannot see
+        // jobs. A legitimately long-queued run (e.g. a deploy waiting
+        // on a busy self-hosted pool) has jobs and is NOT the class,
+        // so it is skipped, not cancelled - cancelling it would
+        // destroy legitimate work in flight silently (the
+        // cancel_clean path files nothing). A jobs query that fails
+        // or answers something unparsable is a failure, never a
+        // zero: no cancel (queryRunJobsCount throws on both).
+        let jobCount
+        try {
+          jobCount = queryRunJobsCount(ghBin, repository, runId)
+        } catch (err) {
+          failedCount++
+          process.stderr.write(
+            `startup-failure-patrol.mjs: stuck-queued-cancel: jobs query failed for run ${runId}, not cancelled: ${err.message}\n`,
+          )
+          continue
+        }
+        if (Number(jobCount) > 0) {
+          stdout.write(`skipped=${runId} jobs=${jobCount}\n`)
+          continue
+        }
         let cancelErr = ''
         try {
           execFileSync(ghBin, ['api', '-X', 'POST', `repos/${repository}/actions/runs/${runId}/cancel`], {
@@ -1351,6 +1480,146 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       }
       return 0
     }
+    case 'stuck-queued-residue-count': {
+      // The post-sweep re-measure (issue #7947, the port of console
+      // #25807: the re-measure defect console run 49086980681 exposed
+      // live on all 35 of its zombies - every cancel answered 409,
+      // all 35 stayed queued, mcp run 49085096806 the same shape on
+      // its one). The sweep's cancel POST is asynchronous on
+      // GitHub's side: a run keeps status=queued until the cancel
+      // LANDS, and for runs that never started (zero jobs) the
+      // transition can take arbitrarily long or never complete,
+      // because the run sits in a terminal-but-immutable state the
+      // list endpoint keeps reporting as queued.
+      //
+      // A re-measure with stuck-queued-count therefore re-reads the
+      // pre-transition state by construction and cannot distinguish
+      // "still queued" from "cancel accepted but not landed": the
+      // sweep cancels 27, the re-measure reads 27 again, and the
+      // tracker body it files says "cancelled 27 of them and 27
+      // remain queued" - self-contradictory, and re-filed daily
+      // forever (the Dec-12 canary run 48956795731 already redded on
+      // this repository's 27 zombies and filed #7925's tracker).
+      //
+      // This mode reads the SAME server-side window (so the detector,
+      // the sweep and the re-measure can never disagree about which
+      // runs are in the window) but classifies each run by the
+      // sweep's own convergent semantics instead of by the list
+      // endpoint's stale status field: a run counts as RESOLVED
+      // RESIDUE when it has zero jobs AND its cancel endpoint answers
+      // 404 (gone) or accepts the probe (a 2xx cancel that just
+      // landed). A run whose probe is REFUSED (409 - #7948's
+      // terminal-residue class: the endpoint refuses to move a zombie
+      // the platform cannot transition, and its only remedies are
+      // GitHub-side expiry or a support request) counts as remaining,
+      // printed on its own refused= line so the tracker the alarm
+      // branch files names the human remedy. A run with a live cancel
+      // path (any other status, or a jobs query failure) counts as
+      // remaining too: the alarm contract is unchanged for anything
+      // the sweep could not clear. A run with jobs is counted as
+      // remaining - a runner-capacity wait is not this class, and the
+      // tracker body's manual fallback addresses it (console #25788).
+      //
+      // Exit and output contract mirror stuck-queued-count: prints
+      // run_count=<N> where N is the count of runs still needing
+      // action, plus status=<clean|stuck|query_error>, exits 0 on a
+      // successful walk whether N is zero or non-zero (the alarm
+      // branch belongs to the caller), exits 1 on a dead list query
+      // so a dead re-measure can never read as a resolved window.
+      const repository = requireEnv('REPOSITORY', env)
+      const thresholdHours = stuckThresholdHours(env)
+      const now = envNow(env)
+      const beforeIso = lookbackCutoff(thresholdHours, now)
+      const ghBin = env.GH || 'gh'
+      const maxPages = stuckCancelMaxPages(env)
+      // The run list: same window and same shared bounded page walk
+      // the cancel mode reads (listStuckQueuedRunIds, with this
+      // mode's name in its error lines; the ids are needed for the
+      // per-run classification). A dead list query is fatal before
+      // any classification (a dead query must never read as
+      // resolved).
+      const runIds = listStuckQueuedRunIds({
+        ghBin,
+        repository,
+        mode: 'stuck-queued-residue-count',
+        beforeIso,
+        maxPages,
+      })
+      // Classify each run: resolved residue (zero jobs + a 404 or an
+      // accepted cancel probe) no longer needs action; everything
+      // else (jobs present, a 409 refusal, a live cancel path, or a
+      // jobs query failure) counts as remaining. A per-run jobs query
+      // failure counts the
+      // run as remaining, never resolved: an unmeasured run must
+      // never read as resolved (the same polarity the cancel mode's
+      // jobs pre-check carries; queryRunJobsCount throws on both a
+      // dead query and an unparsable answer).
+      let remainingCount = 0
+      for (const runId of runIds) {
+        let jobCount
+        try {
+          jobCount = queryRunJobsCount(ghBin, repository, runId)
+        } catch (err) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: stuck-queued-residue-count: jobs query failed for run ${runId}, counted as remaining: ${err.message}\n`,
+          )
+          remainingCount++
+          continue
+        }
+        if (Number(jobCount) > 0) {
+          // A runner-capacity wait, not this class: it stays counted
+          // so the tracker body's manual fallback (find it a free
+          // runner) still fires.
+          remainingCount++
+          stdout.write(`jobs_waiting=${runId} jobs=${jobCount}\n`)
+          continue
+        }
+        // Zero jobs: probe the cancel endpoint the same way the sweep
+        // does, under the same status reading the sweep now carries
+        // (#7948): a 404 (gone) is resolved residue; a 409 is a
+        // REFUSAL the server still lists queued - terminal residue
+        // the endpoint cannot move, which stays counted because its
+        // only remedies (GitHub-side expiry, a support request) need
+        // the tracker to stay visible. Any other answer (a live
+        // cancel path) keeps the run counted too: the alarm contract
+        // is unchanged for anything the sweep could not clear.
+        let cancelErr = ''
+        try {
+          execFileSync(ghBin, ['api', '-X', 'POST', `repos/${repository}/actions/runs/${runId}/cancel`], {
+            encoding: 'utf8',
+            maxBuffer: MAX_BUFFER_BYTES,
+            stdio: ['ignore', 'ignore', 'pipe'],
+          })
+          // A 2xx answer: the cancel just landed (the run transitioned
+          // to cancelling/cancelled between the list read and this
+          // probe). It is resolved, not remaining.
+          stdout.write(`resolved=${runId} cancel_accepted\n`)
+        } catch (err) {
+          cancelErr = err.stderr?.toString() || err.message || ''
+          if (/HTTP 404/.test(cancelErr)) {
+            stdout.write(`resolved=${runId} gone\n`)
+          } else if (/HTTP 409/.test(cancelErr)) {
+            // Terminal residue (#7948): the sweep's own refused=
+            // vocabulary, still actionable - the re-measure must not
+            // paper over the only cohort whose remedy needs a human
+            // (GitHub-side expiry or a support request).
+            remainingCount++
+            stdout.write(`refused=${runId}\n`)
+            process.stderr.write(
+              `startup-failure-patrol.mjs: stuck-queued-residue-count: run ${runId} cancel refused (409), server still lists it queued\n`,
+            )
+          } else {
+            remainingCount++
+            process.stderr.write(
+              `startup-failure-patrol.mjs: stuck-queued-residue-count: run ${runId} still actionable (cancel probe answered: ${cancelErr})\n`,
+            )
+          }
+        }
+      }
+      stdout.write(`run_count=${remainingCount}\n`)
+      stdout.write(`status=${stuckQueuedStatus(remainingCount)}\n`)
+      return 0
+    }
     case 'patrol-liveness-body': {
       const repository = requireEnv('REPOSITORY', env)
       stdout.write(
@@ -1364,7 +1633,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|stuck-queued-count|stuck-queued-cancel|merged-fork-unvalidated-count)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count)\n`,
       )
       process.exit(1)
   }

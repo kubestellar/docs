@@ -105,10 +105,12 @@ export const DEFAULT_UNVALIDATED_WINDOW_HOURS = 26
 /**
  * The default page-walk bound for the `stuck-queued-cancel` sweep
  * (the self-heal half of the run-that-never-starts class, issue
- * #7925, the owner-approved direction): how many pages of stuck run
- * ids one sweep may list and cancel, at PER_PAGE ids per page. A
- * count beyond the walk is cancelled by later canary runs over the
- * same window, so a partial sweep converges instead of growing
+ * #7925, the owner-approved direction) and the
+ * `stuck-queued-residue-count` re-measure (issue #7947, the port of
+ * console #25807): how many pages of stuck run ids one bounded walk
+ * may list, at PER_PAGE ids per page. A count beyond the walk is
+ * cancelled or classified by later canary runs over the same window,
+ * so a partial sweep or re-measure converges instead of growing
  * without bound.
  */
 export const DEFAULT_STUCK_CANCEL_MAX_PAGES = 10
