@@ -1,1 +1,0 @@
-- Fixed the root CONTRIBUTING.md browser-editing steps to name the current **Compose a PR** action instead of the removed Edit This Page pencil icon.
