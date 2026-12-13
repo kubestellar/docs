@@ -1,6 +1,6 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-13T14:15:39.000Z",
+  "generated_at": "2026-12-13T18:17:55.859Z",
   "total_issues_opened": 4,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
@@ -54,17 +54,17 @@
   },
   "topics": [
     {
-      "name": "verify, diff, eligible",
-      "issue_count": 5,
+      "name": "verify, diff, contribute",
+      "issue_count": 4,
       "recent_issue": {
-        "title": "[scanner] fix(patrol): merged-fork-unvalidated-count counts superseded",
-        "url": "https://github.com/kubestellar/docs/pull/7954",
-        "created_at": "2026-12-13T10:57:41Z"
+        "title": "[operations] typo-checker's scheduled runs cannot post their findings",
+        "url": "https://github.com/kubestellar/docs/pull/7945",
+        "created_at": "2026-12-13T08:06:56Z"
       },
       "repos": [
         "docs"
       ],
-      "open_count": 1,
+      "open_count": 0,
       "closed_count": 4,
       "pool_size": 12
     },
@@ -81,6 +81,21 @@
       ],
       "open_count": 0,
       "closed_count": 4,
+      "pool_size": 12
+    },
+    {
+      "name": "head, unvalidated, count",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "[scanner] fix(patrol): merged-fork-unvalidated-count counts superseded",
+        "url": "https://github.com/kubestellar/docs/pull/7954",
+        "created_at": "2026-12-13T10:57:41Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 1,
+      "closed_count": 0,
       "pool_size": 12
     },
     {

@@ -1,16 +1,16 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-13T14:15:39.201Z",
+  "generated_at": "2026-12-13T18:17:56.034Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 2,
+  "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-  "total_points": 1400,
+  "total_points": 1800,
   "level": "Explorer",
   "level_rank": 2,
-  "rank": 81,
+  "rank": 69,
   "cadence": {
-    "avg_per_week": 0.2,
-    "avg_per_day": 0.96,
+    "avg_per_week": 0.3,
+    "avg_per_day": 1.27,
     "by_day_of_week": [
       0,
       0,
@@ -18,7 +18,7 @@
       1,
       0,
       1,
-      0
+      2
     ],
     "by_hour_of_day": [
       0,
@@ -37,8 +37,8 @@
       1,
       0,
       1,
-      0,
-      0,
+      1,
+      1,
       0,
       0,
       0,
@@ -50,12 +50,93 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-10T13:55:28.000Z",
-    "last_issue_at": "2026-12-12T15:56:16.000Z"
+    "last_issue_at": "2026-12-13T17:30:48.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "gpu, allocations, matching",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "docs(components): reference the GPU Inventory History card",
+        "url": "https://github.com/kubestellar/console/pull/25817",
+        "created_at": "2026-12-13T17:30:48Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 2,
+      "closed_count": 1,
+      "pool_size": 4
+    },
+    {
+      "name": "postscript, v0, release",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "docs(blog): add a where-the-release-line-is-now postscript to the v0.4.0 draft",
+        "url": "https://github.com/kubestellar/console/pull/25767",
+        "created_at": "2026-12-12T15:56:16Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 4
+    }
+  ],
   "suggestions": {
-    "deepen": [],
-    "stretch": []
+    "deepen": [
+      {
+        "title": "docs(components): add GPUUtilization reference page",
+        "url": "https://github.com/kubestellar/console/pull/25787",
+        "repo": "console",
+        "topic_match": "gpu, allocations, matching"
+      },
+      {
+        "title": "Apply cluster filter to GPU namespace allocations before grouping",
+        "url": "https://github.com/kubestellar/console/pull/25814",
+        "repo": "console",
+        "topic_match": "gpu, allocations, matching"
+      },
+      {
+        "title": "docs: document EPP Routing card",
+        "url": "https://github.com/kubestellar/console/pull/25338",
+        "repo": "console",
+        "topic_match": "gpu, allocations, matching"
+      }
+    ],
+    "stretch": [
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "Missions & AI Agent",
+        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
+        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
+      },
+      {
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+      },
+      {
+        "name": "Observability & Logs",
+        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
+        "description": "Log streaming, event timeline, alerting, notifications",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -104,7 +185,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 2
+      "issue_count": 4
     }
   ],
   "repo_breakdown": [
@@ -113,7 +194,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 2,
+      "prs_opened": 4,
       "prs_merged": 2
     }
   ]

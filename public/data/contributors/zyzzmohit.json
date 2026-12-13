@@ -1,6 +1,6 @@
 {
   "login": "zyzzmohit",
-  "generated_at": "2026-12-13T14:15:39.206Z",
+  "generated_at": "2026-12-13T18:17:56.046Z",
   "total_issues_opened": 0,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/237704724?v=4",
@@ -115,7 +115,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "Apply cluster filter to GPU namespace allocations before grouping",
+        "url": "https://github.com/kubestellar/console/pull/25814",
+        "repo": "console",
+        "topic_match": "filter, global, status"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",
