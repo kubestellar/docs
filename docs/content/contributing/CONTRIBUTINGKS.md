@@ -136,6 +136,8 @@ directory](https://github.com/kubestellar/kubestellar/tree/main/.github/workflow
 
 Reviewers will review your PR within a business day. A PR requires both an `/lgtm` and then an `/approve` in order to get merged. These are commands to Prow, each appearing alone on a line in a comment of the PR. You may `/approve` your own PR but you may not `/lgtm` it. Once both forms of assent have been given and the other gating checks have passed, the PR will go into the Prow merge queue and eventually be merged. Once that happens, you will be notified:
 
+PRs from forks carry the `needs-ok-to-test` label until a reviewer leaves an `/ok-to-test` comment (or clicks "Approve and run" in the PR's Actions tab); until then, the PR's GitHub Actions workflows do not run. Reviewers should do this before `/lgtm` and `/approve`, so tide does not merge unvalidated content.
+
 _Congratulations! Your pull request has been successfully merged!_ 👏
 
 If you have any questions about contributing, don't hesitate to reach out to us on the KubeStellar-dev [Slack channel](https://cloud-native.slack.com/archives/C097094RZ3M/).
