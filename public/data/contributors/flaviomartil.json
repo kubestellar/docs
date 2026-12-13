@@ -1,16 +1,16 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-13T06:22:17.749Z",
+  "generated_at": "2026-12-13T10:15:40.547Z",
   "total_issues_opened": 4,
-  "total_prs_opened": 6,
+  "total_prs_opened": 7,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
-  "total_points": 3900,
-  "level": "Navigator",
-  "level_rank": 3,
-  "rank": 44,
+  "total_points": 5100,
+  "level": "Pilot",
+  "level_rank": 4,
+  "rank": 41,
   "cadence": {
-    "avg_per_week": 0.8,
-    "avg_per_day": 7.01,
+    "avg_per_week": 0.9,
+    "avg_per_day": 7.22,
     "by_day_of_week": [
       0,
       0,
@@ -18,7 +18,7 @@
       0,
       2,
       7,
-      1
+      2
     ],
     "by_hour_of_day": [
       0,
@@ -29,7 +29,7 @@
       2,
       0,
       0,
-      4,
+      5,
       0,
       0,
       0,
@@ -50,9 +50,24 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-11T19:33:42.000Z",
-    "last_issue_at": "2026-12-13T05:49:03.000Z"
+    "last_issue_at": "2026-12-13T08:06:56.000Z"
   },
   "topics": [
+    {
+      "name": "verify, diff, contribute",
+      "issue_count": 4,
+      "recent_issue": {
+        "title": "[operations] typo-checker's scheduled runs cannot post their findings",
+        "url": "https://github.com/kubestellar/docs/pull/7945",
+        "created_at": "2026-12-13T08:06:56Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 4,
+      "pool_size": 11
+    },
     {
       "name": "monitoring, card, implement",
       "issue_count": 4,
@@ -66,22 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 4,
-      "pool_size": 10
-    },
-    {
-      "name": "verify, diff, contribute",
-      "issue_count": 3,
-      "recent_issue": {
-        "title": "[quality] CONTRIBUTING.md's changelog rule contradicts the landed fold",
-        "url": "https://github.com/kubestellar/docs/pull/7941",
-        "created_at": "2026-12-13T05:49:03Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 3,
-      "pool_size": 10
+      "pool_size": 11
     },
     {
       "name": "stick, additive, stuck",
@@ -96,7 +96,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 10
+      "pool_size": 11
     },
     {
       "name": "import, bundlers, namespace",
@@ -111,7 +111,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 10
+      "pool_size": 11
     },
     {
       "name": "lookup, ruled, order",
@@ -126,18 +126,11 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 10
+      "pool_size": 11
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "[guide] Document fork PR workflow approval before lgtm/approve",
-        "url": "https://github.com/kubestellar/docs/pull/7936",
-        "repo": "docs",
-        "topic_match": "verify, diff, contribute"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Deployments & GitOps",
@@ -218,7 +211,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 10
+      "issue_count": 11
     }
   ],
   "repo_breakdown": [
@@ -235,8 +228,8 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 3,
-      "prs_merged": 3
+      "prs_opened": 4,
+      "prs_merged": 4
     },
     {
       "repo": "console",

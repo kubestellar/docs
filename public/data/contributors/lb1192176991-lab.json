@@ -1,6 +1,6 @@
 {
   "login": "lb1192176991-lab",
-  "generated_at": "2026-12-13T06:22:17.975Z",
+  "generated_at": "2026-12-13T10:15:40.730Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/244153020?v=4",
@@ -116,20 +116,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "fix(changelog): reject fragments carrying section headers (#25771)",
-        "url": "https://github.com/kubestellar/console/pull/25774",
-        "repo": "console",
-        "topic_match": "fragment, changelog, contributor"
-      },
-      {
-        "title": "[guide] Document fork PR workflow approval before lgtm/approve",
-        "url": "https://github.com/kubestellar/docs/pull/7936",
-        "repo": "docs",
-        "topic_match": "fragment, changelog, contributor"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "GPU & AI/ML",

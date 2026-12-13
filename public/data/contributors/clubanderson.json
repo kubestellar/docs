@@ -1,15 +1,15 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-13T06:21:13.777Z",
-  "total_issues_opened": 4542,
+  "generated_at": "2026-12-13T10:14:48.886Z",
+  "total_issues_opened": 4545,
   "total_prs_opened": 9053,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6386500,
+  "total_points": 6387000,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 41.7,
+    "avg_per_week": 41.8,
     "avg_per_day": 28,
     "by_day_of_week": [
       1441,
@@ -18,7 +18,7 @@
       2601,
       2241,
       1564,
-      1226
+      1229
     ],
     "by_hour_of_day": [
       519,
@@ -27,8 +27,8 @@
       380,
       353,
       368,
-      1789,
-      606,
+      1790,
+      608,
       407,
       262,
       233,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-13T05:16:02.000Z"
+    "last_issue_at": "2026-12-13T07:27:00.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 201,
       "recent_issue": {
-        "title": "[Auto-QA] Code centralization opportunities found",
-        "url": "https://github.com/kubestellar/console/issues/25739",
-        "created_at": "2026-12-11T19:24:19Z"
+        "title": "[Auto-QA] Potential memory leaks in component cleanup",
+        "url": "https://github.com/kubestellar/console/issues/25800",
+        "created_at": "2026-12-13T07:27:00Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
-      "closed_count": 201,
+      "open_count": 2,
+      "closed_count": 199,
       "pool_size": 300
     },
     {
@@ -425,14 +425,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 56
+      "issue_count": 59
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
-      "bug_issues": 607,
-      "feature_issues": 1563,
+      "bug_issues": 608,
+      "feature_issues": 1564,
       "other_issues": 1720,
       "prs_opened": 6170,
       "prs_merged": 5729
@@ -456,7 +456,7 @@
     {
       "repo": "console-marketplace",
       "bug_issues": 11,
-      "feature_issues": 18,
+      "feature_issues": 19,
       "other_issues": 145,
       "prs_opened": 96,
       "prs_merged": 88

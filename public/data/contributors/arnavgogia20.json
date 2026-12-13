@@ -1,6 +1,6 @@
 {
   "login": "arnavgogia20",
-  "generated_at": "2026-12-13T06:22:06.652Z",
+  "generated_at": "2026-12-13T10:15:31.337Z",
   "total_issues_opened": 162,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/242623817?v=4",
@@ -55,7 +55,7 @@
   "topics": [
     {
       "name": "@arnavgogia20, request, console",
-      "issue_count": 156,
+      "issue_count": 157,
       "recent_issue": {
         "title": "Newly Created Custom Dashboards Continuously Flicker After Creation",
         "url": "https://github.com/kubestellar/console/issues/15213",
@@ -66,7 +66,7 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 156,
+      "closed_count": 157,
       "pool_size": 173
     },
     {
@@ -169,21 +169,6 @@
       },
       "repos": [
         "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 173
-    },
-    {
-      "name": "clientset, time, tick",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "time.Tick Goroutine Leaks in Cluster Onboarding",
-        "url": "https://github.com/kubestellar/console/issues/3947",
-        "created_at": "2026-03-30T19:33:13Z"
-      },
-      "repos": [
-        "console"
       ],
       "open_count": 0,
       "closed_count": 1,

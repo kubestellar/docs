@@ -1,6 +1,6 @@
 {
   "login": "kr-subh",
-  "generated_at": "2026-12-13T06:22:17.755Z",
+  "generated_at": "2026-12-13T10:15:40.557Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/230871912?v=4",
@@ -64,8 +64,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 1,
+      "open_count": 0,
+      "closed_count": 2,
       "pool_size": 5
     },
     {
@@ -102,12 +102,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "[guide] Document fork PR workflow approval before lgtm/approve",
-        "url": "https://github.com/kubestellar/docs/pull/7936",
-        "repo": "docs",
-        "topic_match": "fragment, changelog, intra"
-      },
       {
         "title": "docs: document EPP Routing card",
         "url": "https://github.com/kubestellar/console/pull/25338",
