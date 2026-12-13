@@ -225,14 +225,22 @@ file in [`changelog.d/`](./changelog.d/) named
 `deprecated`, `fixed`, `removed`, or `security`. The fragment body is one
 bullet describing the change (prose is fine; it is normalized).
 
-After adding the fragment, run the fold in the same PR:
+After adding the fragment, run the fold in the same PR, so the tree never
+carries an unconsumed fragment (the `pull-kubestellar-docs-test` job runs
+`node scripts/assemble-changelog.mjs --check` and fails while any fragment
+is unconsumed):
 
 ```sh
 node scripts/assemble-changelog.mjs && git add CHANGELOG.md && git commit --amend --no-edit
 ```
 
-This consumes the fragment into `CHANGELOG.md` and empties `changelog.d/`,
-so the `--check` gate passes by construction. A maintainer may still run
+The fold merges each fragment's bullet into the matching category of the
+`## [Unreleased]` section of [`CHANGELOG.md`](./CHANGELOG.md) and deletes
+the consumed fragment (`--dry-run` previews the fold; `--check` is the CI
+verdict), so the gate passes by construction. A maintainer no longer needs
+to fold on your behalf before a versioned release: between PRs,
+`changelog.d/` holds only `README.md`, and `CHANGELOG.md`'s `[Unreleased]`
+block is the running record. A maintainer may still run
 `node scripts/assemble-changelog.mjs` before a versioned release to fold
 accumulated fragments, but the per-PR fold is required to keep the CI check
 green.
