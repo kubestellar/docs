@@ -2854,6 +2854,35 @@ describe("stuck-queued wiring drift pins", () => {
     expect(runbookText).toMatch(/reports the refusal/);
     expect(runbookText).toMatch(/as terminal residue/);
   });
+
+  // The self-heal comment block's own summary (issue #7957, the
+  // console #25810 / kubestellar-mcp #1611 sibling class): the
+  // correction chain removed the falsified "Idempotent per run
+  // (409/404 count as done)" reading from the script, the runbook
+  // and the tracker body, but the workflow's own comment block above
+  // the CANCEL_OUT invocation survived with it - the summary a
+  // maintainer editing this step reads first, re-teaching the
+  // reading the arms below it stopped implementing. Pinned in BOTH
+  // directions, the same shape the runbook pins above use: the
+  // falsified idempotence sentence must stay out of the canary, and
+  // the corrected split (a 404 is the only already-done rail; a 409
+  // is terminal residue on the refused_count leg) must stay in.
+  it("the canary's self-heal comment block no longer reads a 409 as already-done (issue #7957)", () => {
+    const canaryPath = join(wfDir, "alert-canary.yml");
+    const canaryText = existsSync(canaryPath)
+      ? readFileSync(canaryPath, "utf8")
+      : "";
+    expect(canaryText).not.toBe("");
+    // the falsified idempotence sentence must stay out
+    expect(canaryText).not.toMatch(/Idempotent per run \(409\/404/);
+    expect(canaryText).not.toMatch(/409\/404 count as\s+\n?\s*#\s*done/);
+    // the corrected split must stay in: only a 404 is already-done,
+    // a 409 is terminal residue counted on the refused_count leg
+    expect(canaryText).toMatch(/only a 404 answer counts as done/);
+    expect(canaryText).toMatch(
+      /terminal residue counted on the\s+\n?\s*# refused_count leg/
+    );
+  });
 });
 
 // ── The canary's own outcome record (issue #7918, the console #25737
