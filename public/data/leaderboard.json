@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T18:10:33.827Z",
-  "git_hash": "bd0b2d6",
+  "generated_at": "2026-12-13T22:08:16.074Z",
+  "git_hash": "87b5c47",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-21",
@@ -20,12 +20,12 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6387000,
+      "total_points": 6387100,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
         "bug_issues": 752,
-        "feature_issues": 1584,
+        "feature_issues": 1585,
         "other_issues": 2197,
         "prs_opened": 9018,
         "prs_merged": 8179
@@ -43,9 +43,9 @@
         222,
         44,
         32,
-        42
+        43
       ],
-      "recent_activity_score": 380.31,
+      "recent_activity_score": 381.31,
       "rank": 1
     },
     {
@@ -2000,6 +2000,36 @@
       "rank": 66
     },
     {
+      "login": "Chaithanya123123",
+      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
+      "total_points": 2000,
+      "level": "Navigator",
+      "level_rank": 3,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 5,
+        "prs_merged": 2
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5
+      ],
+      "recent_activity_score": 5,
+      "rank": 67
+    },
+    {
       "login": "Rawdyrathaur",
       "avatar_url": "https://avatars.githubusercontent.com/u/116822525?v=4",
       "total_points": 2000,
@@ -2027,7 +2057,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 67
+      "rank": 68
     },
     {
       "login": "Lakshya-2440",
@@ -2057,36 +2087,6 @@
         0
       ],
       "recent_activity_score": 8.73,
-      "rank": 68
-    },
-    {
-      "login": "Chaithanya123123",
-      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-      "total_points": 1800,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 4,
-        "prs_merged": 2
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        4
-      ],
-      "recent_activity_score": 4,
       "rank": 69
     },
     {

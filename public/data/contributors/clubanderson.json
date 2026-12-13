@@ -1,16 +1,16 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-13T18:17:01.350Z",
-  "total_issues_opened": 4545,
+  "generated_at": "2026-12-13T22:14:38.859Z",
+  "total_issues_opened": 4546,
   "total_prs_opened": 9053,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6387000,
+  "total_points": 6387100,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 41.5,
-    "avg_per_day": 28,
+    "avg_per_week": 41.6,
+    "avg_per_day": 27.97,
     "by_day_of_week": [
       1441,
       1963,
@@ -18,7 +18,7 @@
       2601,
       2241,
       1564,
-      1229
+      1230
     ],
     "by_hour_of_day": [
       519,
@@ -40,7 +40,7 @@
       469,
       532,
       670,
-      966,
+      967,
       801,
       442,
       415,
@@ -50,16 +50,16 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-13T07:27:00.000Z"
+    "last_issue_at": "2026-12-13T19:23:14.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 201,
       "recent_issue": {
-        "title": "[Auto-QA] Potential memory leaks in component cleanup",
-        "url": "https://github.com/kubestellar/console/issues/25800",
-        "created_at": "2026-12-13T07:27:00Z"
+        "title": "[Auto-QA] Dependencies with major version updates available",
+        "url": "https://github.com/kubestellar/console/issues/25820",
+        "created_at": "2026-12-13T19:23:14Z"
       },
       "repos": [
         "console",
@@ -425,14 +425,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 59
+      "issue_count": 60
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 608,
-      "feature_issues": 1564,
+      "feature_issues": 1565,
       "other_issues": 1720,
       "prs_opened": 6170,
       "prs_merged": 5729

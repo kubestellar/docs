@@ -1,16 +1,16 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-13T18:17:56.034Z",
+  "generated_at": "2026-12-13T22:15:41.532Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 4,
+  "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-  "total_points": 1800,
-  "level": "Explorer",
-  "level_rank": 2,
-  "rank": 69,
+  "total_points": 2000,
+  "level": "Navigator",
+  "level_rank": 3,
+  "rank": 67,
   "cadence": {
-    "avg_per_week": 0.3,
-    "avg_per_day": 1.27,
+    "avg_per_week": 0.4,
+    "avg_per_day": 1.52,
     "by_day_of_week": [
       0,
       0,
@@ -18,7 +18,7 @@
       1,
       0,
       1,
-      2
+      3
     ],
     "by_hour_of_day": [
       0,
@@ -41,7 +41,7 @@
       1,
       0,
       0,
-      0,
+      1,
       0,
       0,
       0
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-10T13:55:28.000Z",
-    "last_issue_at": "2026-12-13T17:30:48.000Z"
+    "last_issue_at": "2026-12-13T20:40:10.000Z"
   },
   "topics": [
     {
-      "name": "gpu, allocations, matching",
-      "issue_count": 3,
+      "name": "gpu, allocations, namespace",
+      "issue_count": 4,
       "recent_issue": {
-        "title": "docs(components): reference the GPU Inventory History card",
-        "url": "https://github.com/kubestellar/console/pull/25817",
-        "created_at": "2026-12-13T17:30:48Z"
+        "title": "fix(i18n): stop the GPU Namespace Allocations header reading \"across 1 n\"",
+        "url": "https://github.com/kubestellar/console/pull/25825",
+        "created_at": "2026-12-13T20:40:10Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 2,
+      "open_count": 3,
       "closed_count": 1,
-      "pool_size": 4
+      "pool_size": 5
     },
     {
       "name": "postscript, v0, release",
@@ -81,7 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 4
+      "pool_size": 5
     }
   ],
   "suggestions": {
@@ -90,19 +90,19 @@
         "title": "docs(components): add GPUUtilization reference page",
         "url": "https://github.com/kubestellar/console/pull/25787",
         "repo": "console",
-        "topic_match": "gpu, allocations, matching"
+        "topic_match": "gpu, allocations, namespace"
       },
       {
         "title": "Apply cluster filter to GPU namespace allocations before grouping",
         "url": "https://github.com/kubestellar/console/pull/25814",
         "repo": "console",
-        "topic_match": "gpu, allocations, matching"
+        "topic_match": "gpu, allocations, namespace"
       },
       {
         "title": "docs: document EPP Routing card",
         "url": "https://github.com/kubestellar/console/pull/25338",
         "repo": "console",
-        "topic_match": "gpu, allocations, matching"
+        "topic_match": "gpu, allocations, namespace"
       }
     ],
     "stretch": [
@@ -185,7 +185,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 4
+      "issue_count": 5
     }
   ],
   "repo_breakdown": [
@@ -194,7 +194,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 4,
+      "prs_opened": 5,
       "prs_merged": 2
     }
   ]
