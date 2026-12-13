@@ -2576,6 +2576,7 @@ describe("CLI stuck-queued-cancel", () => {
         "cancelled=25748745310",
         "cancelled=47900826963",
         "cancelled_count=2",
+        "refused_count=0",
       ]);
       // the list query shape: same endpoint, status=queued, the SAME
       // server-side upper-bound window the count mode reads, but
@@ -2602,7 +2603,10 @@ describe("CLI stuck-queued-cancel", () => {
       const gh = makeFakeCancelGh(dir, []);
       const res = runCancelCli(gh, { REPOSITORY: "kubestellar/docs" });
       expect(res.status).toBe(0);
-      expect((res.stdout || "").trim()).toBe("cancelled_count=0");
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "cancelled_count=0",
+        "refused_count=0",
+      ]);
       expect(existsSync(join(dir, "cancel.argv"))).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -2622,15 +2626,36 @@ describe("CLI stuck-queued-cancel", () => {
     }
   });
 
-  it("a 409 answer counts as already-done (idempotent re-run)", () => {
+  it("a 409 answer is a refusal counted on its own leg, never as cancelled (#7948)", () => {
+    // This repository's first sweep with the mode armed (2026-12-13
+    // canary run 49091716557) answered 409 on all 27 zombies, and
+    // all 27 still read queued with unchanged updated_at afterwards:
+    // no other identity could have cancelled them first (agent
+    // tokens are 403 on the endpoint, and no earlier canary run
+    // carried the sweep). A 409 on a run the server still lists
+    // queued is terminal residue the endpoint cannot move, not a
+    // convergent re-run - the console #25804 and mcp #1599 sibling
+    // instances proved the same reading live in the same window.
+    // Counting it as "already cancelled, counted as done" made the
+    // sweep print cancelled_count=27 over a queue that never
+    // cleared. The refusal keeps its own refused= line and
+    // refused_count= leg so a caller can never read this cohort as
+    // cancelled; it still exits 0 (the alarm branch is the caller's
+    // re-measure).
     const dir = mkdtempSync(join(tmpdir(), "stuck-queued-cancel-409-"));
     try {
-      const gh = makeFakeCancelGh(dir, ["25748745310"], "409");
+      const gh = makeFakeCancelGh(dir, ["25748745310", "47900826963"], "409");
       const res = runCancelCli(gh, { REPOSITORY: "kubestellar/docs" });
       expect(res.status).toBe(0);
-      expect(res.stdout || "").toMatch(/cancelled=25748745310/);
-      expect(res.stdout || "").toMatch(/cancelled_count=1/);
-      expect(res.stderr || "").toMatch(/already cancelled \(409\)/);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "refused=25748745310",
+        "refused=47900826963",
+        "cancelled_count=0",
+        "refused_count=2",
+      ]);
+      expect(res.stderr || "").toMatch(/run 25748745310 cancel refused \(409\)/);
+      expect(res.stderr || "").toMatch(/run 47900826963 cancel refused \(409\)/);
+      expect(res.stderr || "").not.toMatch(/already cancelled/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -2754,6 +2779,37 @@ describe("stuck-queued wiring drift pins", () => {
       // just log
       expect(text).toMatch(/exit 1/);
     }
+  });
+
+  // The sweep's 409 semantics (issue #7948, the console #25804 and
+  // mcp #1599 sibling class): this repository's first sweep with the
+  // mode armed (2026-12-13 canary run 49091716557) answered 409 on
+  // all 27 zombies and left all 27 queued, so a 409 on a run the
+  // server still lists queued is terminal residue the endpoint
+  // cannot move, not a convergent re-run. The runbook's sweep
+  // paragraph and the mode's output vocabulary are pinned in BOTH
+  // directions: the falsified "409/404 answer counts as done"
+  // wording must stay out, the refusal reading (terminal residue,
+  // the refused_count leg, the expiry-only remedy) must stay in, and
+  // the leg must exist in the script that prints it.
+  it("the runbook no longer reads a 409 as already-done (issue #7948)", () => {
+    expect(runbookText).not.toMatch(/a 409\/404 answer\s+counts as done/);
+  });
+
+  it("the runbook records the 409-refusal reading and the refused_count leg (issue #7948)", () => {
+    expect(runbookText).toMatch(/A \*\*409 is not "already\s+cancelled"\*\*/);
+    expect(runbookText).toMatch(/terminal residue/);
+    expect(runbookText).toMatch(/refused_count=<N>/);
+    expect(runbookText).toMatch(/refused=<run-id>/);
+  });
+
+  it("the mode prints the refused_count leg the runbook documents (issue #7948)", () => {
+    const scriptText = readFileSync(
+      join(REPO_ROOT, "scripts", "startup-failure-patrol.mjs"),
+      "utf8",
+    );
+    expect(scriptText).toMatch(/refused_count=/);
+    expect(scriptText).toMatch(/cancel refused \(409\)/);
   });
 });
 

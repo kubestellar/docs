@@ -1226,9 +1226,10 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // count mode reads (so the detector and the remedy can never
       // disagree about which runs are stuck) and cancels each through
       // the Actions cancel endpoint, printing one
-      // `cancelled=<run-id>` line per run plus a final
-      // `cancelled_count=<N>` line. A run still `queued` past the
-      // threshold has zero jobs and no conclusion by definition
+      // `cancelled=<run-id>` line per accepted cancel, one
+      // `refused=<run-id>` line per 409 refusal, plus a final
+      // `cancelled_count=<N>` and `refused_count=<M>` pair. A run
+      // still `queued` past the threshold has zero jobs and no conclusion by definition
       // (#7904's census verified this live on every cohort: 0 jobs,
       // no events, never started), so cancelling it clears long-dead
       // residue and loses nothing. The mode exists because the cancel
@@ -1283,11 +1284,15 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         runIds.push(...pageIds)
         if (pageIds.length < PER_PAGE) break
       }
-      // Cancel each stuck run. A 409/404 answer is already-done (the
+      // Cancel each stuck run. A 404 answer is already-done (the
       // idempotence rail: a re-run after a partial sweep converges);
-      // any other failure counts to failedCount and reds the canary
+      // a 409 answer is a refusal the server still lists queued
+      // (#7948's terminal-residue class, counted on its own
+      // refused_count= leg so it can never read as cancelled); any
+      // other failure counts to failedCount and reds the canary
       // run after the sweep (every zombie still got its cancel).
       let cancelledCount = 0
+      let refusedCount = 0
       let failedCount = 0
       for (const runId of runIds) {
         let cancelErr = ''
@@ -1302,10 +1307,25 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         } catch (err) {
           cancelErr = err.stderr?.toString() || err.message || ''
           if (/409|Conflict|already/i.test(cancelErr)) {
-            cancelledCount++
-            stdout.write(`cancelled=${runId}\n`)
+            // A 409 on a run the server still lists in this window's
+            // status=queued answer is terminal residue, not a
+            // convergent re-run (#7948): the endpoint refuses to
+            // move a zombie whose queued record the platform cannot
+            // transition (this repository's first sweep with the
+            // mode armed, 2026-12-13 canary run 49091716557, got
+            // 409 on all 27 zombies, and all 27 still read queued
+            // with unchanged updated_at afterwards - no other
+            // identity could have cancelled them first: agent tokens
+            // are 403 on the endpoint, and no earlier canary run
+            // carried the sweep). The line is its own refused= word
+            // and its own refused_count= leg so a caller can never
+            // read this cohort as cancelled: counted separately,
+            // still exits 0 (the alarm branch is the caller's
+            // re-measure).
+            refusedCount++
+            stdout.write(`refused=${runId}\n`)
             process.stderr.write(
-              `startup-failure-patrol.mjs: stuck-queued-cancel: run ${runId} already cancelled (409), counted as done\n`,
+              `startup-failure-patrol.mjs: stuck-queued-cancel: run ${runId} cancel refused (409), server still lists it queued\n`,
             )
           } else if (/404|Not Found/i.test(cancelErr)) {
             cancelledCount++
@@ -1322,6 +1342,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         }
       }
       stdout.write(`cancelled_count=${cancelledCount}\n`)
+      stdout.write(`refused_count=${refusedCount}\n`)
       if (failedCount > 0) {
         process.stderr.write(
           `startup-failure-patrol.mjs: stuck-queued-cancel: ${failedCount} cancel(s) failed for repo=${repository} window=*..${beforeIso}\n`,
