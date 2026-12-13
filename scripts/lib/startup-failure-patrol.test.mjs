@@ -3755,8 +3755,13 @@ describe("CLI merged-fork-unvalidated-count", () => {
 // writer and a stubbed gh, so the case blocks execute under the
 // coverage instrument. The fixtures are the same makeFakeUnvalidatedGh
 // and liveness-stub shapes above; only the invocation seam differs.
-function runUnvalidatedSeam(gh, env) {
-  const out = {
+// The captured stdout writer every in-process seam uses: v8 coverage
+// attributes only the vitest worker's execution, so the seam calls
+// main() in-process with a recording writer instead of spawning the
+// CLI child. Shared once so the seam runners cannot drift (the jscpd
+// ratchet counts a restated copy as a new clone).
+function captureStdout() {
+  return {
     chunks: [],
     write(chunk) {
       this.chunks.push(String(chunk));
@@ -3765,6 +3770,10 @@ function runUnvalidatedSeam(gh, env) {
       return this.chunks.join("");
     },
   };
+}
+
+function runUnvalidatedSeam(gh, env) {
+  const out = captureStdout();
   const code = cliMain("merged-fork-unvalidated-count", {
     REPOSITORY: "kubestellar/docs",
     NOW: "2026-12-11T07:00:00Z",
@@ -3823,6 +3832,125 @@ describe("merged-fork-unvalidated-count in-process seam", () => {
       }
     });
   }
+});
+
+// The in-process seam for the two stuck-sweep modes (the same
+// coverage-attribution seam the unvalidated mode uses): the CLI
+// describe spawns child processes, and v8 coverage does not attribute
+// a spawned child's execution to the entry module, so the new guard
+// and residue case blocks read as uncovered statements and drag the
+// union floor (78 statements) under even though every spawned-CLI
+// test passes. These seam cases call main() in-process with a
+// captured stdout writer and the same fake gh fixtures, covering the
+// happy-path arms (the guard's jobs read and skip, the probe's
+// accepted/refused/gone rails, the residue classification) under the
+// coverage instrument. Exit-1 paths stay with the spawned CLI tests
+// (the in-process process.exit would kill the worker).
+function runStuckSeam(mode, gh, env) {
+  const out = captureStdout();
+  const code = cliMain(mode, {
+    REPOSITORY: "kubestellar/docs",
+    NOW: NOW.toISOString(),
+    GH: gh,
+    ...env,
+  }, out);
+  return { code, stdout: out.text() };
+}
+
+describe("stuck-queued modes in-process seam", () => {
+  it("the sweep's guard reads jobs, skips the with-jobs run and cancels the zero-jobs run (issue #7947)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-seam-guard-"));
+    try {
+      const gh = makeFakeCancelGh(
+        dir,
+        ["25748745310", "47900826963"],
+        "ok",
+        { 25748745310: 4 },
+      );
+      const res = runStuckSeam("stuck-queued-cancel", gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "skipped=25748745310 jobs=4",
+        "cancelled=47900826963",
+        "cancelled_count=1",
+        "refused_count=0",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the sweep's 409 refusal arm prints its refused= line under the seam (#7948)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-seam-refused-"));
+    try {
+      const gh = makeFakeCancelGh(dir, ["25748745310"], "409");
+      const res = runStuckSeam("stuck-queued-cancel", gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "refused=25748745310",
+        "cancelled_count=0",
+        "refused_count=1",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the residue mode classifies refused residue as resolved and jobs as remaining (issue #7947)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-seam-residue-"));
+    try {
+      // two runs: the first zero-jobs and refused (resolved residue),
+      // the second with jobs (the runner-capacity wait, remaining)
+      const gh = makeFakeCancelGh(
+        dir,
+        ["25748745310", "47900826963"],
+        "409",
+        { 47900826963: 2 },
+      );
+      const res = runStuckSeam("stuck-queued-residue-count", gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "resolved=25748745310 already_refused",
+        "jobs_waiting=47900826963 jobs=2",
+        "run_count=1",
+        "status=stuck",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the residue mode's gone and accepted arms both read resolved (issue #7947)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "stuck-seam-residue-gone-"));
+    try {
+      // one gone run (404) resolves as gone; a fresh accept resolves
+      // as cancel_accepted - one fixture per arm keeps each loop body
+      // distinct for the ratchet
+      const gh404 = makeFakeCancelGh(dir, ["25748745310"], "404");
+      const res404 = runStuckSeam("stuck-queued-residue-count", gh404, {});
+      expect(res404.code).toBe(0);
+      expect(res404.stdout.trim().split("\n")).toEqual([
+        "resolved=25748745310 gone",
+        "run_count=0",
+        "status=clean",
+      ]);
+      const dir2 = mkdtempSync(join(tmpdir(), "stuck-seam-residue-ok-"));
+      try {
+        const ghOk = makeFakeCancelGh(dir2, ["47900826963"], "ok");
+        const resOk = runStuckSeam("stuck-queued-residue-count", ghOk, {});
+        expect(resOk.code).toBe(0);
+        expect(resOk.stdout.trim().split("\n")).toEqual([
+          "resolved=47900826963 cancel_accepted",
+          "run_count=0",
+          "status=clean",
+        ]);
+      } finally {
+        rmSync(dir2, { recursive: true, force: true });
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("merged-fork-unvalidated wiring drift pins", () => {
