@@ -34,6 +34,8 @@ safe-outputs:
   close-issue:
     required-labels: [typos]
   add-comment:
+    target: "*"
+    required-labels: [typos]
   add-labels:
     allowed: [typos]
 
@@ -140,6 +142,14 @@ If typos are found:
 
 - If an issue already exists, update its body
 - If no issue exists, create a new one with the `typos` label
+
+When the workflow runs on a schedule (no triggering issue/PR), posting to the
+existing tracker requires an explicit item number: call the `add_comment`
+safe-output tool with the tracker's `item_number` (the open `typos`-labeled
+issue you found in Step 4) and the results table below as the body. The
+`add-comment` config allows `target: "*"` with `required-labels: [typos]`
+for exactly this case, so a scheduled run's findings land on the tracker
+instead of dying with the event payload.
 
 Use this format for the issue body:
 
