@@ -1,1 +1,0 @@
-- Documented that reviewers must approve a fork PR's workflows (`/ok-to-test` or "Approve and run") before `/lgtm` and `/approve`, in both CONTRIBUTING.md and the rendered contributing guide.
