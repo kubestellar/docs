@@ -799,6 +799,12 @@ the PR's current `head.sha`), so a run at a superseded pre-approval
 head — and any run on a PR that closed unmerged, whose content never
 landed — does not count, while a failed, unparsable, or ambiguous
 pulls lookup counts the run: a dead PR lookup never reads as excluded.
+An empty `commits/<head_sha>/pulls` answer — the fork-PR head shape,
+where that endpoint returns `[]` — falls back to
+`repos/<repo>/pulls?head=<owner>:<branch>&state=all` from the
+candidate's projected `head_repository`/`head_branch`, with the same
+single-PR classification applied to its answer; a counted run whose
+PR association still cannot be resolved asserts no merge outcome.
 The workflow half is wired too: the canary's "Check for
 merged-without-validation runs" step
 (`.github/workflows/alert-canary.yml`) runs the mode on every daily
@@ -814,11 +820,14 @@ REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs merged-fork-
 ```
 
 A non-zero count is the record, not an alarm to fix by re-running:
-the PR already merged, so the runs cannot start now. Triage the merged
-content instead — re-run the validation the merge skipped
-(checkout the merge commit, run the suite) and, if the content broke
-something, fix forward. The prevention is upstream of the detector:
-leave `/ok-to-test` (or "Approve and run" in the Actions tab) BEFORE
+for a run whose PR is confirmed merged, the runs cannot start now.
+Triage the merged content instead — re-run the validation the merge
+skipped (checkout the merge commit, run the suite) and, if the
+content broke something, fix forward. For a counted run whose PR
+association could not be resolved, first confirm its PR's outcome —
+do not assert a merge until the PR is identified. The prevention is
+upstream of the detector: leave `/ok-to-test` (or "Approve and run" in
+the Actions tab) BEFORE
 `lgtm`/`approve` on a fork PR, or make tide's merge query exclude PRs
 still carrying `needs-ok-to-test` (an org-level prow config change,
 kubestellar/infra — an owner decision, not a repository edit). The

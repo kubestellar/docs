@@ -260,12 +260,14 @@ jobs:
         # window, then one jobs total_count per candidate, then one
         # commits/<head_sha>/pulls head comparison per zero-job
         # candidate - a run counts only at its PR's final head, while
-        # a dead pulls lookup counts it), and the exit contract
-        # mirrors the stuck step - 0 on a successful query whether the
-        # count is zero or non-zero (the alarm branch belongs to this
-        # step), 1 on a failed or unparsable candidates or jobs query,
-        # which under set -euo
-        # pipefail reds the canary job instead of reading as a clean
+        # a dead pulls lookup counts it; an empty commits-pulls answer
+        # (the fork-PR head shape, where that endpoint returns [])
+        # falls back to pulls?head=<owner>:<branch>&state=all), and
+        # the exit contract mirrors the stuck step - 0 on a successful
+        # query whether the count is zero or non-zero (the alarm branch
+        # belongs to this step), 1 on a failed or unparsable candidates
+        # or jobs query, which under set -euo pipefail reds the canary
+        # job instead of reading as a clean
         # window. The run block captures the mode's whole two-line
         # output in one pass (a second invocation would re-query the
         # Actions API) and writes count/status to $GITHUB_OUTPUT
@@ -312,7 +314,7 @@ jobs:
           # (#7860) with the default workflow-failure label, the same
           # label the else-branch below creates.
           EXISTING="$(node scripts/startup-failure-patrol.mjs select-tracker)"
-          BODY="A fork PR merged while its workflows were never approved: ${COUNT} pull_request run(s) at the PR's head in the window concluded \`failure\` with zero jobs (created at push, flipped at merge, never ran). The merged content landed unvalidated. See runbooks/pr-target-startup-failure.md, 'A merge no check ever ran for'. Canary run: ${PATROL_RUN_URL}."
+          BODY="Fork PR workflow(s) may have merged unvalidated: ${COUNT} pull_request run(s) at the PR's head in the window concluded \`failure\` with zero jobs (created at push, never ran; flipped to \`failure\` at merge for merged PRs). Where the associated PR merged, its content landed unvalidated; counted runs whose PR association could not be resolved are included by contract and need triage to confirm their PR's outcome before asserting a merge. See runbooks/pr-target-startup-failure.md, 'A merge no check ever ran for'. Canary run: ${PATROL_RUN_URL}."
           if [ -n "$EXISTING" ]; then
             # The alarm branch's filing is named in the record (issue
             # #7932): the write precedes the exit 1 it is written

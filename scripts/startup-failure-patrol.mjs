@@ -141,6 +141,11 @@
  *     a superseded pre-approval head, or on a PR that closed unmerged,
  *     does not count, while a failed, unparsable, or ambiguous pulls
  *     lookup counts the run (a dead lookup never reads as excluded).
+ *     An empty commits-pulls answer - the fork-PR head shape, where
+ *     that endpoint returns `[]` - falls back to
+ *     `repos/<repo>/pulls?head=<owner>:<branch>&state=all` built from
+ *     the candidate's projected `head_repository`/`head_branch`, and
+ *     the same single-PR classification applies to its answer.
  *     Prints `run_count=<N>` plus
  *     `status=clean|detected|query_error`. A non-zero count is the
  *     DETECTED state and still exits 0: the alarm branch (filing the
@@ -337,6 +342,7 @@ import {
   buildStuckQueuedUrl,
   buildUnvalidatedCandidatesUrl,
   buildRunJobsCountUrl,
+  buildPullsByHeadUrl,
   UNVALIDATED_CANDIDATES_JQ,
   unvalidatedStatus,
   RUNS_JQ,
@@ -415,17 +421,18 @@ function queryRunCount({ ghBin, url, mode, context }) {
  * Fetches the window's candidate runs for the
  * `merged-fork-unvalidated-count` mode: `pull_request` runs concluded
  * `failure` created inside the window, projected server-side to
- * `id\thead_sha\thead_branch\thtml_url` TSV lines (plus the page/window
- * marker lines, stripped here). Paginates under MAX_PAGES; a capped walk is
- * fatal, never silently truncated (the same rule list-runs carries).
- * A dead query exits 1: the mode must never read as a clean window.
+ * `id\thead_sha\thead_branch\thead_repository\thtml_url` TSV lines (plus
+ * the page/window marker lines, stripped here). Paginates under MAX_PAGES;
+ * a capped walk is fatal, never silently truncated (the same rule
+ * list-runs carries). A dead query exits 1: the mode must never read as
+ * a clean window.
  * @param {object} args
  * @param {string} args.ghBin
  * @param {string} args.repository
  * @param {string} args.sinceIso - the window's lower bound
  * @param {object} args.env - the caller's env (unused now; kept for
  *   symmetry with the CLI's other query helpers' future overrides)
- * @returns {Array<{id: string, head_sha: string, head_branch: string, html_url: string}>}
+ * @returns {Array<{id: string, head_sha: string, head_branch: string, head_repository: string, html_url: string}>}
  */
 function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
   const rows = []
@@ -451,9 +458,9 @@ function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
     let pageRows = 0
     for (const line of text.split('\n')) {
       if (line === '' || line.startsWith('#')) continue
-      const [id, head_sha, head_branch, html_url] = line.split('\t')
+      const [id, head_sha, head_branch, head_repository, html_url] = line.split('\t')
       if (id === undefined) continue
-      rows.push({ id, head_sha: head_sha ?? '', head_branch: head_branch ?? '', html_url: html_url ?? '' })
+      rows.push({ id, head_sha: head_sha ?? '', head_branch: head_branch ?? '', head_repository: head_repository ?? '', html_url: html_url ?? '' })
       pageRows++
     }
     if (pageRows < PER_PAGE) return rows
@@ -468,29 +475,14 @@ function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
 }
 
 /**
- * Whether a zero-job candidate counts toward the merged-without-
- * validation class, by the run's position on its PR (issue #7953):
- * the class signature is a zero-job failure at the PR's FINAL head,
- * so the run counts only when its `head_sha` is still its PR's head.
- *
- * Polarity (the issue's contract, kept unchanged from the mode's
- * dead-query family): exclusion needs positive evidence - a single
- * PR that closed unmerged (`merged === false`, its content never
- * landed), or a single PR whose current `head.sha` differs from the
- * run's (a superseded pre-approval head; the approved-mid-flight
- * shape whose final head ran green). Every other outcome counts the
- * run: a failed or unparsable `commits/<sha>/pulls` lookup, a
- * non-array or empty answer, an ambiguous multi-PR answer, or a
- * missing head sha - a dead PR lookup counts the run, it never reads
- * as excluded, exactly as a dead measurement never reads as a
- * measured-clean window elsewhere in this mode family.
+ * Fetches one pulls-endpoint answer as parsed JSON, or `undefined` on
+ * any failure (a dead `gh api` call or an unparsable body) - the
+ * caller reads `undefined` as "no evidence", never as an exclusion.
  * @param {string} ghBin
- * @param {string} repository
- * @param {string} runHeadSha - the candidate run's projected head_sha
- * @returns {boolean} true when the zero-job run counts
+ * @param {string} url
+ * @returns {unknown} the parsed body, or undefined when unavailable
  */
-function zeroJobRunCounts(ghBin, repository, runHeadSha) {
-  const url = `repos/${repository}/commits/${runHeadSha}/pulls`
+function fetchPullsJson(ghBin, url) {
   let body
   try {
     body = execFileSync(ghBin, ['api', url], {
@@ -499,20 +491,90 @@ function zeroJobRunCounts(ghBin, repository, runHeadSha) {
       stdio: ['ignore', 'pipe', 'ignore'],
     })
   } catch {
-    return true
+    return undefined
   }
-  let prs
   try {
-    prs = JSON.parse(body)
+    return JSON.parse(body)
   } catch {
-    return true
+    return undefined
   }
-  if (!Array.isArray(prs) || prs.length !== 1) return true
-  const pull = prs[0]
-  if (pull?.state === 'closed' && pull?.merged === false) return false
+}
+
+/**
+ * The single-PR classification shared by both pulls stages: whether a
+ * run at `runHeadSha` counts when its PR is `pull`. Exclusion needs
+ * positive evidence - a PR that closed unmerged (its content never
+ * landed), or a PR whose current `head.sha` differs from the run's (a
+ * superseded pre-approval head; the approved-mid-flight shape whose
+ * final head ran green); anything else counts.
+ *
+ * Unmerged evidence comes in both API shapes: the list-shaped pulls
+ * endpoints carry no `merged` boolean (verified live: `merged` is
+ * null there) and report `merged_at` instead - a timestamp for a
+ * merged PR, null for a closed-unmerged one - while a `merged`
+ * boolean, when present, is honoured as before. A closed PR with
+ * neither signal is not excluded on unmerged grounds and falls
+ * through to the head comparison, as before.
+ * @param {object} pull - one element of a pulls answer
+ * @param {string} runHeadSha - the candidate run's projected head_sha
+ * @returns {boolean} true when the zero-job run counts
+ */
+function singlePullCounts(pull, runHeadSha) {
+  const mergedAt = pull?.merged_at
+  const isMerged = pull?.merged === true || (typeof mergedAt === 'string' && mergedAt !== '')
+  const hasUnmergedEvidence = pull?.merged === false || mergedAt === null
+  if (pull?.state === 'closed' && !isMerged && hasUnmergedEvidence) return false
   const pullHeadSha = pull?.head?.sha
   if (typeof pullHeadSha !== 'string' || pullHeadSha === '') return true
   return pullHeadSha === runHeadSha
+}
+
+/**
+ * Whether a zero-job candidate counts toward the merged-without-
+ * validation class, by the run's position on its PR (issue #7953):
+ * the class signature is a zero-job failure at the PR's FINAL head,
+ * so the run counts only when its `head_sha` is still its PR's head.
+ *
+ * Polarity (the issue's contract, kept unchanged from the mode's
+ * dead-query family): exclusion needs positive evidence - a single
+ * PR that closed unmerged, or a single PR whose current `head.sha`
+ * differs from the run's (see singlePullCounts). Every other outcome
+ * counts the run: a failed or unparsable pulls lookup, a non-array
+ * answer, an ambiguous multi-PR answer, or a missing head sha - a
+ * dead PR lookup counts the run, it never reads as excluded, exactly
+ * as a dead measurement never reads as a measured-clean window
+ * elsewhere in this mode family.
+ *
+ * Fork heads are the exception that needs the fallback: verified
+ * live, `commits/<sha>/pulls` returns an empty array for a fork-PR
+ * head commit (HTTP 200, `[]`) while it answers for same-repo heads,
+ * so without a fallback no fork run could ever be excluded - and
+ * fork PRs are the entire class this mode targets. An empty commits
+ * answer therefore falls back to `pulls?head=<owner>:<branch>` from
+ * the candidate's projected `head_repository`/`head_branch` (see
+ * buildPullsByHeadUrl), and the same single-PR classification applies
+ * to that answer; a missing head identity, or a non-single fallback
+ * answer, counts the run as any other unresolved lookup does.
+ * @param {string} ghBin
+ * @param {string} repository
+ * @param {{head_sha?: string, head_branch?: string, head_repository?: string}} run
+ *   - the candidate run's projected fields
+ * @returns {boolean} true when the zero-job run counts
+ */
+function zeroJobRunCounts(ghBin, repository, run) {
+  const runHeadSha = run?.head_sha ?? ''
+  const url = `repos/${repository}/commits/${runHeadSha}/pulls`
+  const prs = fetchPullsJson(ghBin, url)
+  if (prs === undefined || !Array.isArray(prs)) return true
+  if (prs.length === 0) {
+    const fallbackUrl = buildPullsByHeadUrl(repository, run?.head_repository, run?.head_branch)
+    if (fallbackUrl === null) return true
+    const fallbackPrs = fetchPullsJson(ghBin, fallbackUrl)
+    if (!Array.isArray(fallbackPrs) || fallbackPrs.length !== 1) return true
+    return singlePullCounts(fallbackPrs[0], runHeadSha)
+  }
+  if (prs.length !== 1) return true
+  return singlePullCounts(prs[0], runHeadSha)
 }
 
 /**
@@ -530,7 +592,7 @@ function zeroJobRunCounts(ghBin, repository, runHeadSha) {
  * @param {object} args
  * @param {string} args.ghBin
  * @param {string} args.repository
- * @param {Array<{id: string, head_sha?: string}>} args.candidates
+ * @param {Array<{id: string, head_sha?: string, head_branch?: string, head_repository?: string}>} args.candidates
  * @param {object} args.env
  * @returns {string} the in-class count as a string of digits
  */
@@ -554,7 +616,7 @@ function countZeroJobRuns({ ghBin, repository, candidates, env }) {
       )
       process.exit(1)
     }
-    if (jobs === '0' && zeroJobRunCounts(ghBin, repository, run.head_sha)) count++
+    if (jobs === '0' && zeroJobRunCounts(ghBin, repository, run)) count++
   }
   return String(count)
 }

@@ -454,8 +454,8 @@ export function buildStuckQueuedUrl(repository, beforeIso) {
  * failing PR produces runs WITH jobs, which the classifier discards;
  * the zero-job shape this mode hunts only appears at a fork merge).
  * The pagination cap MAX_PAGES and the projection that extracts only
- * `id,head_sha,head_branch,html_url` keep the fetch bounded the same way
- * list-runs bounds its walk.
+ * `id,head_sha,head_branch,head_repository,html_url` keep the fetch
+ * bounded the same way list-runs bounds its walk.
  *
  * No `head_repo` filter exists server-side (the runs endpoint does
  * not expose one): the fork restriction is applied by the mode's
@@ -477,19 +477,54 @@ export function buildUnvalidatedCandidatesUrl(repository, sinceIso, page = 1) {
 
 /**
  * The `--jq` projection for the unvalidated-candidates page: one TSV
- * line per candidate run — `id\thead_sha\thead_branch\thtml_url` — plus
+ * line per candidate run —
+ * `id\thead_sha\thead_branch\thead_repository\thtml_url` — plus
  * the page's raw run count and the server-computed window total, the same
  * marker convention RUNS_JQ carries. `head_sha` rides the projection
  * (issue #7953) so the caller can run the third stage - the
  * `commits/<head_sha>/pulls` final-head comparison - without a second
- * runs query; the jobs classification is a separate per-run query (see
- * buildRunJobsCountUrl), so this projection stays small and shape-stable.
+ * runs query; `head_repository` (`<owner>/<repo>` of the run's head,
+ * empty when the API reports none) rides it for the fork fallback:
+ * `commits/<sha>/pulls` returns `[]` for fork-PR head commits, so an
+ * empty answer falls back to `pulls?head=<owner>:<branch>` (see
+ * buildPullsByHeadUrl). The jobs classification is a separate per-run
+ * query (see buildRunJobsCountUrl), so this projection stays small and
+ * shape-stable.
  */
 export const UNVALIDATED_CANDIDATES_JQ = `(if .total_count then "# window_total " + (.total_count | tostring) else empty end),
   (.workflow_runs
   | (. | length | "# page_runs " + tostring),
-    (map([(.id | tostring), .head_sha // "", .head_branch // "", .html_url // ""] | @tsv)
+    (map([(.id | tostring), .head_sha // "", .head_branch // "", .head_repository.full_name // "", .html_url // ""] | @tsv)
     | .[]))`
+
+/**
+ * Builds the fork-fallback pulls query for a zero-job candidate whose
+ * `commits/<head_sha>/pulls` answer was empty (issue #7953 review):
+ * the commits endpoint returns `[]` for fork-PR head commits, so the
+ * PR is recovered by head — `repos/<repo>/pulls?head=<owner>:<branch>&state=all`
+ * — where `<owner>` is the owner half of the run's projected
+ * `head_repository` full name and `<branch>` its `head_branch`. The
+ * same single-PR classification then applies to the answer.
+ *
+ * The owner is URI-encoded (owner logins are `[A-Za-z0-9-]`, so this is
+ * normally the identity) and the branch is URI-encoded with its `/`
+ * separators kept literal, yielding the canonical
+ * `head=<owner>:<branch>` shape for ordinary branch names while a
+ * query-breaking character in a branch name cannot corrupt the query.
+ *
+ * @param {string} repository - e.g. "kubestellar/docs"
+ * @param {string} headRepository - the run's `head_repository.full_name`
+ *   (e.g. "tunnabri-ops/docs" for a fork head), possibly empty
+ * @param {string} headBranch - the run's `head_branch`, possibly empty
+ * @returns {string|null} the `gh api` path+query, or null when either
+ *   input is missing (no fallback is possible; the caller counts the run)
+ */
+export function buildPullsByHeadUrl(repository, headRepository, headBranch) {
+  const owner = typeof headRepository === 'string' ? headRepository.split('/')[0] : ''
+  if (!owner || typeof headBranch !== 'string' || headBranch === '') return null
+  const head = `${encodeURIComponent(owner)}:${encodeURIComponent(headBranch).replace(/%2F/gi, '/')}`
+  return `repos/${repository}/pulls?head=${head}&state=all`
+}
 
 /**
  * Builds the Actions API endpoint whose `.total_count` is one run's
