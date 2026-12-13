@@ -1,23 +1,23 @@
 {
   "login": "kr-subh",
-  "generated_at": "2026-12-12T18:18:27.646Z",
+  "generated_at": "2026-12-13T02:21:19.451Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 3,
+  "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/230871912?v=4",
-  "total_points": 2100,
+  "total_points": 2500,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 65,
+  "rank": 57,
   "cadence": {
-    "avg_per_week": 0.3,
-    "avg_per_day": 3,
+    "avg_per_week": 0.4,
+    "avg_per_day": 3.52,
     "by_day_of_week": [
       0,
       0,
       0,
       0,
       3,
-      0,
+      2,
       0
     ],
     "by_hour_of_day": [
@@ -40,8 +40,8 @@
       0,
       0,
       1,
+      2,
       1,
-      0,
       0,
       0,
       0
@@ -50,9 +50,24 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-11T10:01:11.000Z",
-    "last_issue_at": "2026-12-11T19:58:27.000Z"
+    "last_issue_at": "2026-12-12T20:03:49.000Z"
   },
   "topics": [
+    {
+      "name": "fragment, changelog, intra",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "ci(changelog): enforce changelog fragment presence in pre-merge gate (#25772)",
+        "url": "https://github.com/kubestellar/console/pull/25775",
+        "created_at": "2026-12-12T20:03:49Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 2,
+      "closed_count": 0,
+      "pool_size": 5
+    },
     {
       "name": "readmes, document, landing",
       "issue_count": 2,
@@ -67,7 +82,7 @@
       ],
       "open_count": 0,
       "closed_count": 2,
-      "pool_size": 3
+      "pool_size": 5
     },
     {
       "name": "patrol, pin, cutoff",
@@ -82,7 +97,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 3
+      "pool_size": 5
     }
   ],
   "suggestions": {
@@ -92,6 +107,12 @@
         "url": "https://github.com/kubestellar/console/pull/25745",
         "repo": "console",
         "topic_match": "readmes, document, landing"
+      },
+      {
+        "title": "[guide] Document fork PR workflow approval before lgtm/approve",
+        "url": "https://github.com/kubestellar/docs/pull/7936",
+        "repo": "docs",
+        "topic_match": "fragment, changelog, intra"
       },
       {
         "title": "docs: document EPP Routing card",
@@ -108,12 +129,6 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
       },
       {
-        "name": "Authentication & Settings",
-        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
-        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
-      },
-      {
         "name": "Observability & Logs",
         "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
         "description": "Log streaming, event timeline, alerting, notifications",
@@ -124,6 +139,12 @@
         "path": "web/src/components/storage/, web/src/components/compute/",
         "description": "Persistent volumes, storage classes, compute resource management",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
         "name": "Onboarding & Rewards",
@@ -180,10 +201,18 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 3
+      "issue_count": 5
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 3,
+      "prs_merged": 1
+    },
     {
       "repo": "console-kb",
       "bug_issues": 0,
@@ -191,14 +220,6 @@
       "other_issues": 0,
       "prs_opened": 2,
       "prs_merged": 2
-    },
-    {
-      "repo": "console",
-      "bug_issues": 0,
-      "feature_issues": 0,
-      "other_issues": 0,
-      "prs_opened": 1,
-      "prs_merged": 1
     }
   ]
 }
