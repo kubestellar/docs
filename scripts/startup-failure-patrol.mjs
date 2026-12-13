@@ -948,6 +948,21 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // a record nothing can interpret.
       const stuckStatus = env.STUCK_STATUS === undefined || env.STUCK_STATUS === '' ? 'unknown' : env.STUCK_STATUS
       const stuckRunCount = env.STUCK_RUN_COUNT === undefined || env.STUCK_RUN_COUNT === '' ? 'unknown' : env.STUCK_RUN_COUNT
+      // The bound fallback pair reads as the absent measurement: the
+      // workflow half's own binding arms deliver the literal unknown
+      // on BOTH legs when the stuck step is skipped or dies before
+      // publishing (`steps.stuck.outputs.status || 'unknown'` and its
+      // count twin), so that exact pair must not fail the run (the
+      // fail-safe direction the kb sibling's #4189 finding and #4193
+      // fix established). unknown riding any other value - a numeric
+      // count above all - is a half-captured measurement, the same
+      // broken hand-off the count cross-check below rejects.
+      if (stuckStatus === 'unknown' && stuckRunCount !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: STUCK_STATUS 'unknown' pairs only with STUCK_RUN_COUNT 'unknown' (got '${stuckRunCount}'; the fallback arms deliver both legs or neither)\n`,
+        )
+        process.exit(1)
+      }
       if (stuckStatus !== 'unknown') {
         const normalizedStuck = stuckQueuedStatus(stuckStatus === 'clean' ? 0 : stuckStatus === 'stuck' ? 1 : 'unknown')
         if (normalizedStuck !== stuckStatus) {
@@ -990,6 +1005,37 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         )
         process.exit(1)
       }
+      // The status/action pair coherence (the mcp sibling's #1595 and
+      // console-kb's #4197 residual class): the workflow writes
+      // stuck_action on the exit path its own measurement selected,
+      // so a measured stuck_status pins what its arm's action leg may
+      // say - a clean window only reaches the arm that filed nothing
+      // (none), the sweep that cleared it (cancel_clean) or no binding
+      // at all (unknown), a stuck window always reaches a filing or
+      // sweeping arm (never none: the arm that measured a stuck window
+      // and recorded doing nothing is the invisible-action shape the
+      // stuck_action leg exists to prevent), and a dead query exits
+      // before any write so its action stays the literal unknown. An
+      // unknown status keeps any in-vocabulary action, the same
+      // one-sided rule the count checks carry.
+      if (stuckStatus === 'clean' && stuckAction !== 'none' && stuckAction !== 'cancel_clean' && stuckAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a clean STUCK_STATUS requires STUCK_ACTION none, cancel_clean or unknown (got '${stuckAction}'; a clean window only reaches the arm that filed nothing)\n`,
+        )
+        process.exit(1)
+      }
+      if (stuckStatus === 'stuck' && stuckAction === 'none') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a stuck STUCK_STATUS requires a filing or sweeping STUCK_ACTION, not none (got '${stuckAction}'; the arm that measured a stuck window and did nothing is the shape this record exists to prevent)\n`,
+        )
+        process.exit(1)
+      }
+      if (stuckStatus === 'query_error' && stuckAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a query_error STUCK_STATUS requires the STUCK_ACTION literal unknown (got '${stuckAction}'; a dead stuck query exits before any action write)\n`,
+        )
+        process.exit(1)
+      }
       // The unvalidated legs (issue #7929, the same shape the stuck
       // legs carry): UNVALIDATED_STATUS and UNVALIDATED_RUN_COUNT come
       // from the canary's "Check for merged-without-validation runs"
@@ -1000,6 +1046,14 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // against its count for the same reasons the stuck legs are.
       const unvalidatedStatusLeg = env.UNVALIDATED_STATUS === undefined || env.UNVALIDATED_STATUS === '' ? 'unknown' : env.UNVALIDATED_STATUS
       const unvalidatedRunCount = env.UNVALIDATED_RUN_COUNT === undefined || env.UNVALIDATED_RUN_COUNT === '' ? 'unknown' : env.UNVALIDATED_RUN_COUNT
+      // The unvalidated arm's fallback pair carries the same
+      // both-legs-or-neither rule (the stuck arm's twin).
+      if (unvalidatedStatusLeg === 'unknown' && unvalidatedRunCount !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: UNVALIDATED_STATUS 'unknown' pairs only with UNVALIDATED_RUN_COUNT 'unknown' (got '${unvalidatedRunCount}'; the fallback arms deliver both legs or neither)\n`,
+        )
+        process.exit(1)
+      }
       if (unvalidatedStatusLeg !== 'unknown') {
         const normalizedUnvalidated = unvalidatedStatus(unvalidatedStatusLeg === 'clean' ? 0 : unvalidatedStatusLeg === 'detected' ? 1 : 'unknown')
         if (normalizedUnvalidated !== unvalidatedStatusLeg) {
@@ -1028,6 +1082,30 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       if (!UNVALIDATED_ACTION_VOCABULARY.includes(unvalidatedAction)) {
         process.stderr.write(
           `startup-failure-patrol.mjs: invalid UNVALIDATED_ACTION '${unvalidatedAction}' (expected ${UNVALIDATED_ACTION_VOCABULARY.join('|')})\n`,
+        )
+        process.exit(1)
+      }
+      // The unvalidated arm's pair coherence (the same #1595/#4197
+      // class, this arm's vocabulary - no cancel_clean because the
+      // unvalidated class has no sweep): a clean window only reaches
+      // the arm that filed nothing, a detected window always reaches
+      // a filing arm, and a dead query keeps the literal unknown. An
+      // unknown status keeps any in-vocabulary action.
+      if (unvalidatedStatusLeg === 'clean' && unvalidatedAction !== 'none' && unvalidatedAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a clean UNVALIDATED_STATUS requires UNVALIDATED_ACTION none or unknown (got '${unvalidatedAction}'; a clean window only reaches the arm that filed nothing)\n`,
+        )
+        process.exit(1)
+      }
+      if (unvalidatedStatusLeg === 'detected' && unvalidatedAction === 'none') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a detected UNVALIDATED_STATUS requires a filing UNVALIDATED_ACTION, not none (got '${unvalidatedAction}'; the arm that measured an unvalidated window and did nothing is the shape this record exists to prevent)\n`,
+        )
+        process.exit(1)
+      }
+      if (unvalidatedStatusLeg === 'query_error' && unvalidatedAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a query_error UNVALIDATED_STATUS requires the UNVALIDATED_ACTION literal unknown (got '${unvalidatedAction}'; a dead unvalidated query exits before any action write)\n`,
         )
         process.exit(1)
       }

@@ -1483,6 +1483,242 @@ describe("CLI body and summary modes", () => {
     );
     expect(unvalidated.out).not.toMatch(/PATROL_SUMMARY:/);
   });
+
+  it("patrol-summary: a clean STUCK_STATUS rejects a filing STUCK_ACTION (pair coherence)", () => {
+    // The workflow writes stuck_action on the exit path its own
+    // measurement selected: a clean window only reaches the arm that
+    // filed nothing. clean+issue is a broken hand-off between the two
+    // bindings, the same class the status/count cross-checks reject -
+    // and the exact gap the mcp sibling's #1595 residual fix (bc38eba)
+    // and console-kb's #4197 fix (7b6f09f) closed on their records.
+    // Found on this repository's PR #7937 head by the verification
+    // battery: the mutation that moves a stuck_action write onto the
+    // wrong exit path in the workflow passed every check in this
+    // repository.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "issue",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      "a clean STUCK_STATUS requires STUCK_ACTION none, cancel_clean or unknown (got 'issue'"
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+  });
+
+  it("patrol-summary: a stuck STUCK_STATUS rejects the measured-did-nothing STUCK_ACTION none", () => {
+    // A stuck window always reaches a filing or sweeping arm - the
+    // arm that measured a stuck window and recorded doing nothing
+    // about it is the invisible-action shape the stuck_action leg
+    // exists to prevent (issue #7932's whole point).
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "stuck",
+      STUCK_RUN_COUNT: "5",
+      STUCK_ACTION: "none",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      "a stuck STUCK_STATUS requires a filing or sweeping STUCK_ACTION, not none"
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+  });
+
+  it("patrol-summary: a query_error STUCK_STATUS requires the STUCK_ACTION literal unknown", () => {
+    // A dead stuck query exits the stuck step before any output
+    // write, so the action binding falls back to its own 'unknown'
+    // arm - a bound filing word beside a dead query is a broken
+    // hand-off, not a measurement.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "query_error",
+      STUCK_RUN_COUNT: "unknown",
+      STUCK_ACTION: "comment",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      "a query_error STUCK_STATUS requires the STUCK_ACTION literal unknown"
+    );
+  });
+
+  it("patrol-summary: the bound unknown/unknown fallback pair reads as the absent measurement", () => {
+    // The workflow half's own binding arms deliver the literal unknown
+    // on BOTH legs when the stuck step is skipped or dies before
+    // publishing (`steps.stuck.outputs.status || 'unknown'` and its
+    // count twin), so the pair must read as the same absent
+    // measurement the unbound case carries - exiting 1 here with no
+    // record would fail the run on the very fallback the binding
+    // exists for (the kb sibling's #4189 finding, the property its
+    // #4193 fix established).
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "unknown",
+      STUCK_RUN_COUNT: "unknown",
+      STUCK_ACTION: "unknown",
+    });
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/"stuck_status":"unknown"/);
+    expect(r.out).toMatch(/"stuck_run_count":"unknown"/);
+    expect(r.out).toMatch(/"stuck_action":"unknown"/);
+  });
+
+  it("patrol-summary: a bound unknown STUCK_STATUS riding a numeric count is rejected", () => {
+    // unknown/unknown is the fallback pair; unknown riding a numeric
+    // count is a broken binding (a half-captured measurement), the
+    // same broken hand-off the count cross-checks reject. Without
+    // this arm the unknown branch skips every check and unknown/3
+    // exits 0 green - the exact gap the verification battery proved
+    // on this repository's PR #7937 head.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "unknown",
+      STUCK_RUN_COUNT: "3",
+      STUCK_ACTION: "unknown",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      "STUCK_STATUS 'unknown' pairs only with STUCK_RUN_COUNT 'unknown' (got '3'"
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+  });
+
+  it("patrol-summary: an unknown STUCK_STATUS keeps any in-vocabulary STUCK_ACTION", () => {
+    // The one-sided rule the count checks carry: an unmeasured status
+    // constrains nothing, because the fallback arms deliver unknown
+    // beside whatever the workflow last bound.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "unknown",
+      STUCK_RUN_COUNT: "unknown",
+      STUCK_ACTION: "comment",
+    });
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/"stuck_status":"unknown"/);
+    expect(r.out).toMatch(/"stuck_action":"comment"/);
+  });
+
+  it("patrol-summary: the unvalidated arm carries the same pair coherence", () => {
+    // detected+none is the unvalidated twin of stuck+none: the arm
+    // that measured an unvalidated window and recorded doing nothing
+    // is the invisible-action shape the leg exists to prevent.
+    const detectedNone = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "none",
+      UNVALIDATED_STATUS: "detected",
+      UNVALIDATED_RUN_COUNT: "2",
+      UNVALIDATED_ACTION: "none",
+    });
+    expect(detectedNone.code).toBe(1);
+    expect(detectedNone.out).toMatch(
+      "a detected UNVALIDATED_STATUS requires a filing UNVALIDATED_ACTION, not none"
+    );
+    expect(detectedNone.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    // clean+issue: a clean window only reaches the arm that filed
+    // nothing.
+    const cleanIssue = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "none",
+      UNVALIDATED_STATUS: "clean",
+      UNVALIDATED_RUN_COUNT: "0",
+      UNVALIDATED_ACTION: "issue",
+    });
+    expect(cleanIssue.code).toBe(1);
+    expect(cleanIssue.out).toMatch(
+      "a clean UNVALIDATED_STATUS requires UNVALIDATED_ACTION none or unknown (got 'issue'"
+    );
+    expect(cleanIssue.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    // query_error keeps the literal unknown (a dead query exits
+    // before any action write).
+    const deadQuery = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "none",
+      UNVALIDATED_STATUS: "query_error",
+      UNVALIDATED_RUN_COUNT: "unknown",
+      UNVALIDATED_ACTION: "comment",
+    });
+    expect(deadQuery.code).toBe(1);
+    expect(deadQuery.out).toMatch(
+      "a query_error UNVALIDATED_STATUS requires the UNVALIDATED_ACTION literal unknown"
+    );
+  });
+
+  it("patrol-summary: a bound unknown UNVALIDATED_STATUS riding a numeric count is rejected", () => {
+    // The unvalidated arm's fallback-pair twin: unknown/unknown reads
+    // as the absent measurement, unknown/3 is a half-captured
+    // measurement.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "none",
+      UNVALIDATED_STATUS: "unknown",
+      UNVALIDATED_RUN_COUNT: "3",
+      UNVALIDATED_ACTION: "unknown",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      "UNVALIDATED_STATUS 'unknown' pairs only with UNVALIDATED_RUN_COUNT 'unknown' (got '3'"
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    // the fallback pair itself stays the absent measurement, never an
+    // error (the binding arms deliver both legs or neither).
+    const fallback = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PATROL_ACTION: "none",
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "none",
+      UNVALIDATED_STATUS: "unknown",
+      UNVALIDATED_RUN_COUNT: "unknown",
+      UNVALIDATED_ACTION: "unknown",
+    });
+    expect(fallback.code).toBe(0);
+    expect(fallback.out).toMatch(/"unvalidated_status":"unknown"/);
+    expect(fallback.out).toMatch(/"unvalidated_action":"unknown"/);
+  });
 });
 
 // ── 9. Workflow wiring (drift pins, both directions) ────────────────────────
@@ -1519,6 +1755,22 @@ describe("workflow-half drift pins", () => {
     // the burst-class scope: no if: gate on a failure conclusion (a
     // gate would reintroduce the blindness the patrol exists to fix)
     expect(wf).not.toMatch(/if:[^\n]*conclusion == 'failure'/);
+  });
+
+  it("the runbook's canary-record section teaches the action legs' pair rule", () => {
+    // The pair-rule paragraph is the runbook half of the pair-coherence
+    // guard: a responder reading the record needs the rule that says
+    // which status/action combinations are broken bindings, or the
+    // record's rejected pairs read as script bugs rather than wiring
+    // faults (the mcp #1595 / console-kb #4197 class, this
+    // repository's instance on PR #7937's head).
+    expect(runbookText).toMatch(
+      /Each action leg must also cohere with its own arm's measured status/
+    );
+    expect(runbookText).toMatch(
+      /\*\*stuck\*\*\/\*\*detected\*\* status rejects `none`/
+    );
+    expect(runbookText).toMatch(/both-legs-or-neither rule/);
   });
 });
 

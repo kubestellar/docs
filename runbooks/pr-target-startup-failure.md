@@ -562,6 +562,26 @@ clean window, `issue`/`comment` name the alarm branch's filing,
 (`STUCK_ACTION` only — the unvalidated class has no sweep), and
 `unknown` is the absent binding, never `none`.
 
+Each action leg must also cohere with its own arm's measured status
+(the pair rule the mcp sibling's
+[#1595](https://github.com/kubestellar/kubestellar-mcp/issues/1595)
+and console-kb's
+[#4197](https://github.com/kubestellar/console-kb/issues/4197)
+residual fixes landed, found here by the same verification battery
+on the [#7937](https://github.com/kubestellar/docs/pull/7937) head):
+a **clean** status accepts only `none`, `cancel_clean` or `unknown`
+(a clean window only reaches the arm that filed nothing), a
+**stuck**/**detected** status rejects `none` (the arm that measured a
+window and recorded doing nothing is the invisible-action shape the
+leg exists to prevent), and a **query_error** status requires the
+literal `unknown` (a dead query exits before any action write). An
+`unknown` status keeps any in-vocabulary action, the one-sided rule
+the count checks carry. The same both-legs-or-neither rule guards the
+fallback pair: a bound `unknown` status riding a numeric count is
+rejected as a half-captured measurement, while the `unknown`/`unknown`
+pair the workflow binding arms' own `|| 'unknown'` expressions deliver
+reads as the absent measurement and exits 0.
+
 The action legs' workflow half landed with the script half (the
 workflows-capable scanner lane pushing onto the same change, the same
 coordination the console #25737 workflow half used): the summary step
