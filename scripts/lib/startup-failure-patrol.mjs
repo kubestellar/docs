@@ -114,6 +114,31 @@ export const DEFAULT_UNVALIDATED_WINDOW_HOURS = 26
 export const DEFAULT_STUCK_CANCEL_MAX_PAGES = 10
 
 /**
+ * The closed vocabulary of the record's `stuck_action` leg (issue
+ * #7932): what the canary's stuck step did about the window it
+ * measured. Mirrors the burst window's `action` semantics word for
+ * word where the arms behave identically (`none` is a MEASURED clean
+ * window, never an absent measurement — that is `unknown`), and adds
+ * the one outcome only the self-heal sweep can produce
+ * (`cancel_clean`: the sweep cleared every zombie it measured, so
+ * the alarm branch never ran). Kept as a constant so the CLI's
+ * validation and the tests' vocabulary assertions cannot drift
+ * apart.
+ */
+export const STUCK_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'cancel_clean', 'unknown']
+
+/**
+ * The closed vocabulary of the record's `unvalidated_action` leg
+ * (issue #7932): what the canary's unvalidated step did about the
+ * window it measured. Same semantics as the stuck arm's vocabulary
+ * minus the sweep word — the unvalidated class has no self-heal (the
+ * runs cannot start now that the PR merged; the record is the
+ * triage marker, not an alarm to clear), so its alarm arm is
+ * file-or-comment only.
+ */
+export const UNVALIDATED_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
+
+/**
  * The burst class the patrol scopes to: only `pull_request_target`
  * runs. Ordinary scheduled or push startup failures are the alert
  * workflow's own (live) coverage question, not this patrol's.
@@ -813,6 +838,17 @@ export function patrolStatus(runCount) {
  * measurement can never read as a measured clean window, the same
  * polarity rule `run_count`'s `unknown` carries (the console #25737
  * shape).
+ *
+ * The record's action legs are four for the same reason one window per
+ * arm needs its own: `action` names what the patrol workflow's burst
+ * arm did (only its steps write `PATROL_ACTION`), and the canary's two
+ * alarm arms each need their own (`stuck_action`, `unvalidated_action`,
+ * issue #7932, the class the mcp sibling's #1573 review caught on its
+ * alert canary and console's #25766 caught on its patrol: a run whose
+ * alarm arm filed or commented on a tracker must not record "unknown"
+ * for what the run did). Both carry the absent-measurement polarity:
+ * unset defaults to `unknown`, never `none`, so a caller that binds no
+ * action can never read as a measured did-nothing.
  * @param {object} options
  * @param {'pass'|'burst'|'query_error'} options.status - from
  *        {@link patrolStatus}
@@ -820,7 +856,7 @@ export function patrolStatus(runCount) {
  *        the literal "unknown" after a failed query
  * @param {number} [options.lookbackHours]
  * @param {string} [options.action] - what the workflow did about the
- *        window ("none", "issue", "comment", "clean_window",
+ *        burst window ("none", "issue", "comment", "clean_window",
  *        "skipped"); defaults to "unknown"
  * @param {'clean'|'stuck'|'query_error'} [options.stuckStatus] - the
  *        stuck window's verdict; defaults to "unknown" (no stuck
@@ -828,12 +864,23 @@ export function patrolStatus(runCount) {
  * @param {string} [options.stuckRunCount] - the stuck window's
  *        `run_count` output, or the literal "unknown"; defaults to
  *        "unknown"
+ * @param {string} [options.stuckAction] - what the canary's stuck arm
+ *        did about the stuck window ("none" for a measured clean
+ *        window, "issue" when its alarm branch filed the tracker,
+ *        "comment" when it appended to one, "cancel_clean" when the
+ *        self-heal sweep cleared the window); defaults to "unknown"
+ *        (no stuck action bound in this record)
  * @param {'clean'|'detected'|'query_error'} [options.unvalidatedStatus] -
  *        the merged-without-validation window's verdict; defaults to
  *        "unknown" (no unvalidated measurement in this record)
  * @param {string} [options.unvalidatedRunCount] - the unvalidated
  *        window's `run_count` output, or the literal "unknown";
  *        defaults to "unknown"
+ * @param {string} [options.unvalidatedAction] - what the canary's
+ *        unvalidated arm did about the unvalidated window ("none" for
+ *        a measured clean window, "issue" when its alarm branch filed
+ *        the tracker, "comment" when it appended to one); defaults to
+ *        "unknown" (no unvalidated action bound in this record)
  * @returns {Record<string, string|number>} the bounded record
  */
 export function buildPatrolSummaryRecord({
@@ -843,8 +890,10 @@ export function buildPatrolSummaryRecord({
   action = 'unknown',
   stuckStatus = 'unknown',
   stuckRunCount = 'unknown',
+  stuckAction = 'unknown',
   unvalidatedStatus = 'unknown',
   unvalidatedRunCount = 'unknown',
+  unvalidatedAction = 'unknown',
 } = {}) {
   return {
     level:
@@ -857,8 +906,10 @@ export function buildPatrolSummaryRecord({
     run_count: String(runCount),
     stuck_status: String(stuckStatus),
     stuck_run_count: String(stuckRunCount),
+    stuck_action: String(stuckAction),
     unvalidated_status: String(unvalidatedStatus),
     unvalidated_run_count: String(unvalidatedRunCount),
+    unvalidated_action: String(unvalidatedAction),
     lookback_hours: lookbackHours,
     action,
   }
@@ -871,15 +922,20 @@ export function buildPatrolSummaryRecord({
  * The stuck legs follow the burst legs they shadow, so the table reads
  * burst window first, stuck window second — the same order the
  * canary's steps measure them in; the unvalidated legs follow the
- * stuck ones, matching their step's position in the canary.
+ * stuck ones, matching their step's position in the canary. The
+ * action rows sit beside the measurements they name (issue #7932):
+ * a record field without a row is invisible in the one surface a
+ * green run leaves behind.
  */
 export const PATROL_SUMMARY_ROWS = [
   ['status', 'Status'],
   ['run_count', 'Runs in window'],
   ['stuck_status', 'Stuck-queued status'],
   ['stuck_run_count', 'Runs stuck queued'],
+  ['stuck_action', 'Stuck arm action'],
   ['unvalidated_status', 'Unvalidated-merge status'],
   ['unvalidated_run_count', 'Runs merged unvalidated'],
+  ['unvalidated_action', 'Unvalidated arm action'],
   ['lookback_hours', 'Lookback (h)'],
   ['action', 'Action'],
 ]

@@ -59,6 +59,8 @@ import {
   buildPatrolSummaryRecord,
   patrolStatus,
   PATROL_SUMMARY_ROWS,
+  STUCK_ACTION_VOCABULARY,
+  UNVALIDATED_ACTION_VOCABULARY,
   hasMorePages,
   pageRunCount,
   pageWindowTotal,
@@ -403,8 +405,10 @@ describe("patrol-summary vocabulary and record", () => {
       run_count: "87",
       stuck_status: "unknown",
       stuck_run_count: "unknown",
+      stuck_action: "unknown",
       unvalidated_status: "unknown",
       unvalidated_run_count: "unknown",
+      unvalidated_action: "unknown",
       lookback_hours: 26,
       action: "comment",
     });
@@ -414,6 +418,46 @@ describe("patrol-summary vocabulary and record", () => {
     });
     expect(e.level).toBe("error");
     expect(e.run_count).toBe("unknown");
+  });
+
+  it("buildPatrolSummaryRecord: the action legs carry through and default to unknown, never none", () => {
+    // The mcp #1573 / console #25766 class, this repository's instance
+    // (issue #7932): a run whose stuck arm filed or commented on a
+    // tracker must not record "unknown" for what it did, and a caller
+    // that binds no action must not read as a measured did-nothing
+    // ("none" is the measured clean-window word, "unknown" the absent
+    // binding - the same polarity the stuck status legs carry).
+    const r = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "0",
+      stuckStatus: "stuck",
+      stuckRunCount: "27",
+      stuckAction: "comment",
+      unvalidatedStatus: "detected",
+      unvalidatedRunCount: "12",
+      unvalidatedAction: "issue",
+    });
+    expect(r.stuck_action).toBe("comment");
+    expect(r.unvalidated_action).toBe("issue");
+    expect(r.level).toBe("info");
+    // absent means unknown, never none, and stays a string
+    const bare = buildPatrolSummaryRecord({ status: "pass", runCount: "0" });
+    expect(bare.stuck_action).toBe("unknown");
+    expect(bare.unvalidated_action).toBe("unknown");
+    expect(typeof bare.stuck_action).toBe("string");
+    expect(typeof bare.unvalidated_action).toBe("string");
+    // the self-heal sweep's word carries through too: a green run
+    // after the sweep cleared the window is a MEASURED action, not an
+    // unknown one
+    const swept = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "0",
+      stuckStatus: "clean",
+      stuckRunCount: "0",
+      stuckAction: "cancel_clean",
+    });
+    expect(swept.stuck_action).toBe("cancel_clean");
+    expect(swept.level).toBe("info");
   });
 
   it("buildPatrolSummaryRecord: the stuck legs default to unknown, never clean", () => {
@@ -483,8 +527,10 @@ describe("patrol-summary vocabulary and record", () => {
       ["run_count", "Runs in window"],
       ["stuck_status", "Stuck-queued status"],
       ["stuck_run_count", "Runs stuck queued"],
+      ["stuck_action", "Stuck arm action"],
       ["unvalidated_status", "Unvalidated-merge status"],
       ["unvalidated_run_count", "Runs merged unvalidated"],
+      ["unvalidated_action", "Unvalidated arm action"],
       ["lookback_hours", "Lookback (h)"],
       ["action", "Action"],
     ]);
@@ -497,6 +543,27 @@ describe("patrol-summary vocabulary and record", () => {
     for (const [key] of PATROL_SUMMARY_ROWS) {
       expect(record[key], `row key ${key}`).toBeDefined();
     }
+  });
+
+  it("the action vocabularies are closed sets with the absent-measurement word", () => {
+    // The vocabularies the CLI validates against, pinned so the
+    // validation and the tests cannot drift apart (issue #7932):
+    // 'unknown' is the absent-measurement word, 'none' the measured
+    // clean window, and 'cancel_clean' exists only on the stuck arm
+    // (the self-heal sweep); the unvalidated class has no sweep.
+    expect(STUCK_ACTION_VOCABULARY).toEqual([
+      "none",
+      "issue",
+      "comment",
+      "cancel_clean",
+      "unknown",
+    ]);
+    expect(UNVALIDATED_ACTION_VOCABULARY).toEqual([
+      "none",
+      "issue",
+      "comment",
+      "unknown",
+    ]);
   });
 });
 
@@ -1093,7 +1160,7 @@ describe("CLI body and summary modes", () => {
     });
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(
-      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","lookback_hours":26,"action":"unknown"\}/
+      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","lookback_hours":26,"action":"unknown"\}/
     );
 
     const burst = runCli(["patrol-summary"], {
@@ -1335,6 +1402,86 @@ describe("CLI body and summary modes", () => {
     const r = runCli(["nonsense"], { REPOSITORY: "kubestellar/docs" });
     expect(r.code).toBe(1);
     expect(r.out).toMatch(/unknown mode 'nonsense'/);
+  });
+
+  it("patrol-summary: the action legs carry through, default unknown, never none", () => {
+    // Issue #7932, the mcp #1573 / console #25766 class: a run whose
+    // stuck arm commented on the stuck tracker (the live shape of
+    // canary run 48956795731, which commented on #7925 at 09:17:04Z
+    // and emitted action "unknown" one second later) must be able to
+    // record what the arm did.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      STUCK_STATUS: "stuck",
+      STUCK_RUN_COUNT: "27",
+      STUCK_ACTION: "comment",
+    });
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/"stuck_action":"comment"/);
+    // a detected window stays info-level with the action named
+    expect(r.out).toMatch(/"level":"info"/);
+
+    // the sweep's word: a green run after the self-heal cleared the
+    // window carries a MEASURED action, not an unknown one
+    const swept = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "cancel_clean",
+    });
+    expect(swept.code).toBe(0);
+    expect(swept.out).toMatch(/"stuck_action":"cancel_clean"/);
+
+    // the unvalidated arm's own leg
+    const unvalidated = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      UNVALIDATED_STATUS: "detected",
+      UNVALIDATED_RUN_COUNT: "12",
+      UNVALIDATED_ACTION: "issue",
+    });
+    expect(unvalidated.code).toBe(0);
+    expect(unvalidated.out).toMatch(/"unvalidated_action":"issue"/);
+
+    // absent bindings read unknown on both legs, never none
+    expect(r.out).toMatch(/"unvalidated_action":"unknown"/);
+    expect(unvalidated.out).toMatch(/"stuck_action":"unknown"/);
+    expect(r.out).not.toMatch(/"stuck_action":"none"/);
+  });
+
+  it("patrol-summary: an out-of-vocabulary action is rejected, not emitted", () => {
+    // The fail-fast contract every leg carries: a typo in the
+    // workflow's env wiring must fail the step instead of emitting a
+    // record nothing can interpret.
+    const stuck = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      STUCK_ACTION: "cancelled",
+    });
+    expect(stuck.code).toBe(1);
+    expect(stuck.out).toMatch(
+      /invalid STUCK_ACTION 'cancelled' \(expected none\|issue\|comment\|cancel_clean\|unknown\)/
+    );
+    // nothing was emitted: a partial record is worse than none
+    expect(stuck.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    const unvalidated = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      UNVALIDATED_ACTION: "cancel_clean",
+    });
+    expect(unvalidated.code).toBe(1);
+    expect(unvalidated.out).toMatch(
+      /invalid UNVALIDATED_ACTION 'cancel_clean' \(expected none\|issue\|comment\|unknown\)/
+    );
+    expect(unvalidated.out).not.toMatch(/PATROL_SUMMARY:/);
   });
 });
 
@@ -2714,8 +2861,45 @@ describe("canary summary record drift pins", () => {
     // checkout, with the stuck legs bound so a reader sees both
     // windows in the record it prints
     expect(runbookText).toMatch(
-      /STUCK_STATUS=stuck STUCK_RUN_COUNT=27 \\\n {2}UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 \\\n {2}node scripts\/startup-failure-patrol\.mjs patrol-summary/
+      /STUCK_STATUS=stuck STUCK_RUN_COUNT=27 STUCK_ACTION=comment \\\n {2}UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 UNVALIDATED_ACTION=issue \\\n {2}node scripts\/startup-failure-patrol\.mjs patrol-summary/
     );
+  });
+
+  it("the action legs' workflow half is pinned to the wired state in both directions", () => {
+    // Issue #7932, the mcp #1573 / console #25766 class on this
+    // repository's canary: the summary step binds every window's
+    // measurement legs but no action leg, so a run whose stuck arm
+    // commented on the tracker (live: 48956795731 on #7925) or whose
+    // self-heal sweep cleared the window (#7925) records
+    // action "unknown" for what it did. While the binding is absent,
+    // the runbook must keep saying so and carry the replacement text
+    // for the workflows-capable lane; the moment it lands, the
+    // caveat must flip in the same PR.
+    const text = existsSync(CANARY) ? readFileSync(CANARY, "utf8") : "";
+    const bindsStuckAction = /STUCK_ACTION: \$\{\{ steps\.stuck\.outputs\.stuck_action \|\| 'unknown' \}\}/.test(text);
+    const bindsUnvalidatedAction = /UNVALIDATED_ACTION: \$\{\{ steps\.unvalidated\.outputs\.unvalidated_action \|\| 'unknown' \}\}/.test(text);
+    if (bindsStuckAction && bindsUnvalidatedAction) {
+      // landed: the placeholder caveat must be gone
+      expect(runbookText).not.toMatch(/no action leg is bound/);
+      return;
+    }
+    // unlanded: the runbook names the gap and carries the
+    // replacement bindings verbatim
+    expect(runbookText).toMatch(/no action leg is bound/);
+    expect(runbookText).toMatch(
+      /STUCK_ACTION: \$\{\{ steps\.stuck\.outputs\.stuck_action \|\| 'unknown' \}\}/
+    );
+    expect(runbookText).toMatch(
+      /UNVALIDATED_ACTION: \$\{\{ steps\.unvalidated\.outputs\.unvalidated_action \|\| 'unknown' \}\}/
+    );
+    // and the stuck step's own action-output writes are specced: the
+    // alarm branch's filing is written BEFORE the exit 1 it ends on
+    expect(runbookText).toMatch(/stuck_action=comment/);
+    expect(runbookText).toMatch(/stuck_action=issue/);
+    // the sweep's exit path writes its own word: a green run after
+    // the self-heal cleared the window is a MEASURED action
+    expect(runbookText).toMatch(/stuck_action=cancel_clean/);
+    expect(runbookText).toMatch(/stuck_action=none/);
   });
 });
 
