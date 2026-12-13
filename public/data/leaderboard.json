@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T10:08:23.086Z",
-  "git_hash": "b251b51",
+  "generated_at": "2026-12-13T14:08:27.189Z",
+  "git_hash": "ab92f38",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-21",
@@ -1222,14 +1222,14 @@
     {
       "login": "flaviomartil",
       "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
-      "total_points": 5100,
+      "total_points": 5300,
       "level": "Pilot",
       "level_rank": 4,
       "breakdown": {
         "bug_issues": 0,
         "feature_issues": 0,
         "other_issues": 4,
-        "prs_opened": 7,
+        "prs_opened": 8,
         "prs_merged": 7
       },
       "weekly_activity": [
@@ -1244,9 +1244,9 @@
         0,
         0,
         0,
-        11
+        12
       ],
-      "recent_activity_score": 11,
+      "recent_activity_score": 12,
       "rank": 41
     },
     {

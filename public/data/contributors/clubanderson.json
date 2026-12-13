@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-13T10:14:48.886Z",
+  "generated_at": "2026-12-13T14:14:38.318Z",
   "total_issues_opened": 4545,
   "total_prs_opened": 9053,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -9,7 +9,7 @@
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 41.8,
+    "avg_per_week": 41.6,
     "avg_per_day": 28,
     "by_day_of_week": [
       1441,
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 2,
-      "closed_count": 199,
+      "open_count": 1,
+      "closed_count": 200,
       "pool_size": 300
     },
     {
