@@ -225,18 +225,25 @@ file in [`changelog.d/`](./changelog.d/) named
 `deprecated`, `fixed`, `removed`, or `security`. The fragment body is one
 bullet describing the change (prose is fine; it is normalized).
 
-Nothing folds the fragments automatically. A maintainer runs:
+Fold the fragments in the same PR that adds them, so the tree never
+carries an unconsumed fragment (the `pull-kubestellar-docs-test` job runs
+`node scripts/assemble-changelog.mjs --check` and fails while any fragment
+is unconsumed):
 
 ```sh
 node scripts/assemble-changelog.mjs
+git add CHANGELOG.md changelog.d/
+git commit -m "docs(changelog): fold the fragment"
 ```
 
-before any future versioned release to fold every accumulated fragment into
-the `## [Unreleased]` section of [`CHANGELOG.md`](./CHANGELOG.md) and delete
-the consumed fragments (`--dry-run` previews the fold, `--check` fails while
-fragments are unconsumed). Between folds, the GitHub compare view remains
-the per-commit record. This repository has no tags or releases yet, so
-`[Unreleased]` is the only destination a fold targets.
+The fold merges each fragment's bullet into the matching category of the
+`## [Unreleased]` section of [`CHANGELOG.md`](./CHANGELOG.md) and deletes
+the consumed fragment (`--dry-run` previews the fold; `--check` is the CI
+verdict). A maintainer no longer needs to fold on your behalf before a
+release: between PRs, `changelog.d/` holds only `README.md`, and
+`CHANGELOG.md`'s `[Unreleased]` block is the running record. This
+repository has no tags or releases yet, so `[Unreleased]` is the only
+destination a fold targets.
 
 ---
 
