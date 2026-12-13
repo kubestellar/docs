@@ -225,18 +225,21 @@ file in [`changelog.d/`](./changelog.d/) named
 `deprecated`, `fixed`, `removed`, or `security`. The fragment body is one
 bullet describing the change (prose is fine; it is normalized).
 
-Nothing folds the fragments automatically. A maintainer runs:
+After adding the fragment, run the fold in the same PR:
 
 ```sh
-node scripts/assemble-changelog.mjs
+node scripts/assemble-changelog.mjs && git add CHANGELOG.md && git commit --amend --no-edit
 ```
 
-before any future versioned release to fold every accumulated fragment into
-the `## [Unreleased]` section of [`CHANGELOG.md`](./CHANGELOG.md) and delete
-the consumed fragments (`--dry-run` previews the fold, `--check` fails while
-fragments are unconsumed). Between folds, the GitHub compare view remains
-the per-commit record. This repository has no tags or releases yet, so
-`[Unreleased]` is the only destination a fold targets.
+This consumes the fragment into `CHANGELOG.md` and empties `changelog.d/`,
+so the `--check` gate passes by construction. A maintainer may still run
+`node scripts/assemble-changelog.mjs` before a versioned release to fold
+accumulated fragments, but the per-PR fold is required to keep the CI check
+green.
+
+Between folds, the GitHub compare view remains the per-commit record. This
+repository has no tags or releases yet, so `[Unreleased]` is the only
+destination a fold targets.
 
 ---
 
