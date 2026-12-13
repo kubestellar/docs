@@ -3,6 +3,23 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { gtagEvent } from "@/components/GoogleAnalytics";
+
+// The fixed per-card label carried on the feature grid's GA4 click event
+// (issue #7955), one value per card in AboutSection's featureCards array.
+// Used only as a bounded label — the closed set below, never the raw href,
+// titleKey, translation text, or resolved URL (the console_cta_click /
+// docs_source_action_click convention), so the event stream can never grow
+// a label per URL or per user.
+export type FeatureCardKind =
+  | "ai_features"
+  | "dashboards"
+  | "marketplace"
+  | "from_lens"
+  | "from_headlamp"
+  | "from_holmesgpt"
+  | "user_reviews"
+  | "white_label";
 
 export interface FeatureCardConfig {
   /** Icon markup rendered inside the circular icon badge. */
@@ -19,6 +36,12 @@ export interface FeatureCardConfig {
   href: string;
   /** Click handler attached to the whole card (router.push or window.open). */
   onClick: () => void;
+  /**
+   * Bounded GA4 label for this card's click event (issue #7955). Optional
+   * only so non-AboutSection consumers (none today) are not forced to
+   * choose a label; AboutSection passes one for every card.
+   */
+  featureKind?: FeatureCardKind;
 }
 
 /**
@@ -35,13 +58,24 @@ export default function FeatureCard({
   descriptionKeys,
   href,
   onClick,
+  featureKind,
 }: FeatureCardConfig) {
   const t = useTranslations("aboutSection");
 
   return (
     <div
       className="feature-card relative group perspective cursor-pointer"
-      onClick={onClick}
+      onClick={() => {
+        // The click fires before the navigation call so a blocked or failed
+        // navigation still records it (the hero handleCopy pattern), and the
+        // event itself is a no-op outside production deploys because
+        // gtagEvent is only defined when GoogleAnalytics rendered (the
+        // isProductionDeploy gate).
+        if (featureKind) {
+          gtagEvent("feature_card_click", { feature_kind: featureKind });
+        }
+        onClick();
+      }}
     >
       <div className="card-3d-container relative transition-all duration-500 group-hover:rotate-y-10 w-full h-full transform-style-3d">
         <div className="absolute -inset-0.5 bg-gradient-to-r from-primary-600 to-purple-600 rounded-xl blur opacity-30 group-hover:opacity-90 transition duration-500"></div>
