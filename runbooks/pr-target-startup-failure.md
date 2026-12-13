@@ -558,10 +558,11 @@ commented on tracker
 09:17:04Z and emitted `PATROL_SUMMARY` with `action:"unknown"` one
 second later. The vocabularies are closed sets: `none` is a MEASURED
 clean window, `issue`/`comment` name the alarm branch's filing,
-`cancel_clean` names the self-heal sweep clearing the window - an
-accepted cancel the re-measure confirmed gone, which 409-refused
-residue can never produce (`STUCK_ACTION` only — the unvalidated
-class has no sweep), and
+`cancel_clean` names the stuck step's green exit - the re-measure
+read the window resolved, whether by accepted cancels confirmed gone
+or by terminal residue classified resolved (zero jobs plus a 409/404
+probe answer; `STUCK_ACTION` only — the unvalidated class has no
+sweep), and
 `unknown` is the absent binding, never `none`.
 
 The action legs' workflow half landed with the script half (the
@@ -574,9 +575,11 @@ precedes.
 
 The stuck step writes its action output on every non-error exit path:
 `stuck_action=none` on the measured-clean exit (before `exit 0`),
-`stuck_action=cancel_clean` after the self-heal sweep's re-measure
-reads zero (the green exit — a sweep that healed the queue is a
-MEASURED action, not an unknown one), `stuck_action=comment` before
+`stuck_action=cancel_clean` after the post-sweep re-measure reads
+zero (the green exit — a window the re-measure read resolved is a
+MEASURED action, not an unknown one: accepted cancels confirmed gone
+or terminal residue classified resolved both reach it),
+`stuck_action=comment` before
 the alarm branch's comment on the existing tracker, and
 `stuck_action=issue` before its new-issue branch — each write ahead
 of the `exit 1` it precedes, so the summary step's binding reads it

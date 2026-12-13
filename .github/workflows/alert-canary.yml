@@ -217,11 +217,14 @@ jobs:
           STUCK_AFTER="$(node scripts/startup-failure-patrol.mjs stuck-queued-residue-count)"
           COUNT_AFTER="$(printf '%s\n' "$STUCK_AFTER" | sed -n 's/^run_count=//p')"
           if [ "$COUNT_AFTER" -eq 0 ]; then
-            # A sweep that healed the queue is a MEASURED action, not
-            # an unknown one (issue #7932's stuck_action leg): written
-            # ahead of the green exit so the summary step's binding
-            # reads it - without it the remedy would be invisible in
-            # the record on the exact green run that delivered it.
+            # A window the re-measure read resolved is a MEASURED
+            # action, not an unknown one (issue #7932's stuck_action
+            # leg - accepted cancels confirmed gone or terminal
+            # residue classified resolved both reach this green
+            # exit): written ahead of it so the summary step's
+            # binding reads it - without it the remedy would be
+            # invisible in the record on the exact green run that
+            # delivered it.
             echo "stuck_action=cancel_clean" >> "$GITHUB_OUTPUT"
             exit 0
           fi

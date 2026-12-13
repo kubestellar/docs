@@ -201,7 +201,9 @@
  *                     measured clean window, "issue" when its alarm
  *                     branch filed the tracker, "comment" when it
  *                     appended to one, "cancel_clean" when the
- *                     self-heal sweep cleared the window - issue
+ *                     post-sweep re-measure read the window
+ *                     resolved - accepted cancels confirmed gone, or
+ *                     terminal residue classified resolved - issue
  *                     #7932, the mcp #1573 / console #25766 class:
  *                     a run whose stuck arm filed a tracker must not
  *                     record "unknown" for what it did). Optional:

@@ -3239,6 +3239,19 @@ describe("stuck-queued wiring drift pins", () => {
       expect(runbookText).toMatch(
         /re-measures with `stuck-queued-residue-count`/,
       );
+      // and the `cancel_clean` gloss must match the residue
+      // semantics the step now re-measures with: a green exit reads
+      // the window RESOLVED (accepted cancels confirmed gone OR
+      // terminal residue classified resolved), so the
+      // accepted-cancel-only gloss - "confirmed gone, which
+      // 409-refused residue can never produce" - is exactly the
+      // misreading the record vocabulary exists to prevent
+      expect(runbookText).not.toMatch(
+        /which 409-refused\s+residue can never produce/,
+      );
+      expect(runbookText).toMatch(
+        /terminal residue classified resolved/,
+      );
       return;
     }
     // the step is unlanded: the caveat and the replacement text must

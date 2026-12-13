@@ -119,11 +119,12 @@ export const DEFAULT_STUCK_CANCEL_MAX_PAGES = 10
  * measured. Mirrors the burst window's `action` semantics word for
  * word where the arms behave identically (`none` is a MEASURED clean
  * window, never an absent measurement — that is `unknown`), and adds
- * the one outcome only the self-heal sweep can produce
- * (`cancel_clean`: the sweep cleared every zombie it measured, so
- * the alarm branch never ran). Kept as a constant so the CLI's
- * validation and the tests' vocabulary assertions cannot drift
- * apart.
+ * the one outcome only the stuck step's green exit can produce
+ * (`cancel_clean`: the post-sweep re-measure read the window
+ * resolved — accepted cancels confirmed gone, or terminal residue
+ * classified resolved — so the alarm branch never ran). Kept as a
+ * constant so the CLI's validation and the tests' vocabulary
+ * assertions cannot drift apart.
  */
 export const STUCK_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'cancel_clean', 'unknown']
 
@@ -868,8 +869,10 @@ export function patrolStatus(runCount) {
  *        did about the stuck window ("none" for a measured clean
  *        window, "issue" when its alarm branch filed the tracker,
  *        "comment" when it appended to one, "cancel_clean" when the
- *        self-heal sweep cleared the window); defaults to "unknown"
- *        (no stuck action bound in this record)
+ *        post-sweep re-measure read the window resolved — accepted
+ *        cancels confirmed gone, or terminal residue classified
+ *        resolved); defaults to "unknown" (no stuck action bound in
+ *        this record)
  * @param {'clean'|'detected'|'query_error'} [options.unvalidatedStatus] -
  *        the merged-without-validation window's verdict; defaults to
  *        "unknown" (no unvalidated measurement in this record)
