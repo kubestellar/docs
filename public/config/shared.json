@@ -186,8 +186,8 @@
     },
     "kubestellar-mcp": {
       "latest": {
-        "label": "v0.9.26 (Latest)",
-        "branch": "docs/kubestellar-mcp/0.9.26",
+        "label": "v0.9.27 (Latest)",
+        "branch": "docs/kubestellar-mcp/0.9.27",
         "isDefault": true
       },
       "main": {
@@ -195,6 +195,11 @@
         "branch": "main",
         "isDefault": false,
         "isDev": true
+      },
+      "0.9.26": {
+        "label": "v0.9.26",
+        "branch": "docs/kubestellar-mcp/0.9.26",
+        "isDefault": false
       },
       "0.9.25": {
         "label": "v0.9.25",
@@ -580,7 +585,7 @@
     "kubestellar-mcp": {
       "name": "KubeStellar MCP",
       "basePath": "kubestellar-mcp",
-      "currentVersion": "0.9.26"
+      "currentVersion": "0.9.27"
     },
     "console": {
       "name": "Console",
@@ -632,5 +637,5 @@
     "multi-plugin": "https://github.com/kubestellar/docs/edit/main/docs/content/multi-plugin",
     "kubestellar-mcp": "https://github.com/kubestellar/kubestellar-mcp/edit/main/docs"
   },
-  "updatedAt": "2026-12-10T16:45:00.000Z"
+  "updatedAt": "2026-12-13T05:15:59.011Z"
 }
