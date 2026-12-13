@@ -1,13 +1,13 @@
 {
   "login": "lb1192176991-lab",
-  "generated_at": "2026-12-13T02:21:19.476Z",
+  "generated_at": "2026-12-13T06:22:17.975Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/244153020?v=4",
   "total_points": 1000,
   "level": "Explorer",
   "level_rank": 2,
-  "rank": 91,
+  "rank": 92,
   "cadence": {
     "avg_per_week": 0.4,
     "avg_per_day": 0.08,
@@ -117,12 +117,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "ci(changelog): enforce changelog fragment presence in pre-merge gate (#25772)",
-        "url": "https://github.com/kubestellar/console/pull/25775",
-        "repo": "console",
-        "topic_match": "fragment, changelog, contributor"
-      },
       {
         "title": "fix(changelog): reject fragments carrying section headers (#25771)",
         "url": "https://github.com/kubestellar/console/pull/25774",

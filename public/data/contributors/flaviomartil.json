@@ -1,16 +1,16 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-13T02:21:19.260Z",
+  "generated_at": "2026-12-13T06:22:17.749Z",
   "total_issues_opened": 4,
-  "total_prs_opened": 5,
+  "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
-  "total_points": 3700,
+  "total_points": 3900,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 46,
+  "rank": 44,
   "cadence": {
     "avg_per_week": 0.8,
-    "avg_per_day": 9,
+    "avg_per_day": 7.01,
     "by_day_of_week": [
       0,
       0,
@@ -18,7 +18,7 @@
       0,
       2,
       7,
-      0
+      1
     ],
     "by_hour_of_day": [
       0,
@@ -26,7 +26,7 @@
       0,
       0,
       0,
-      1,
+      2,
       0,
       0,
       4,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-11T19:33:42.000Z",
-    "last_issue_at": "2026-12-12T08:37:25.000Z"
+    "last_issue_at": "2026-12-13T05:49:03.000Z"
   },
   "topics": [
     {
@@ -64,24 +64,24 @@
       "repos": [
         "console-marketplace"
       ],
-      "open_count": 1,
-      "closed_count": 3,
-      "pool_size": 9
+      "open_count": 0,
+      "closed_count": 4,
+      "pool_size": 10
     },
     {
-      "name": "diff, verify, approve",
-      "issue_count": 2,
+      "name": "verify, diff, contribute",
+      "issue_count": 3,
       "recent_issue": {
-        "title": "[guide] Two contributing pages still instruct contributors to click the",
-        "url": "https://github.com/kubestellar/docs/pull/7917",
-        "created_at": "2026-12-12T01:54:12Z"
+        "title": "[quality] CONTRIBUTING.md's changelog rule contradicts the landed fold",
+        "url": "https://github.com/kubestellar/docs/pull/7941",
+        "created_at": "2026-12-13T05:49:03Z"
       },
       "repos": [
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 2,
-      "pool_size": 9
+      "closed_count": 3,
+      "pool_size": 10
     },
     {
       "name": "stick, additive, stuck",
@@ -96,7 +96,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 9
+      "pool_size": 10
     },
     {
       "name": "import, bundlers, namespace",
@@ -111,7 +111,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 9
+      "pool_size": 10
     },
     {
       "name": "lookup, ruled, order",
@@ -126,7 +126,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 9
+      "pool_size": 10
     }
   ],
   "suggestions": {
@@ -135,7 +135,7 @@
         "title": "[guide] Document fork PR workflow approval before lgtm/approve",
         "url": "https://github.com/kubestellar/docs/pull/7936",
         "repo": "docs",
-        "topic_match": "diff, verify, approve"
+        "topic_match": "verify, diff, contribute"
       }
     ],
     "stretch": [
@@ -218,7 +218,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 9
+      "issue_count": 10
     }
   ],
   "repo_breakdown": [
@@ -235,8 +235,8 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 2,
-      "prs_merged": 2
+      "prs_opened": 3,
+      "prs_merged": 3
     },
     {
       "repo": "console",

@@ -1,16 +1,16 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-13T02:20:15.905Z",
+  "generated_at": "2026-12-13T06:21:13.777Z",
   "total_issues_opened": 4542,
-  "total_prs_opened": 9052,
+  "total_prs_opened": 9053,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6385800,
+  "total_points": 6386500,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 41.8,
-    "avg_per_day": 28.03,
+    "avg_per_week": 41.7,
+    "avg_per_day": 28,
     "by_day_of_week": [
       1441,
       1963,
@@ -18,7 +18,7 @@
       2601,
       2241,
       1564,
-      1225
+      1226
     ],
     "by_hour_of_day": [
       519,
@@ -26,7 +26,7 @@
       726,
       380,
       353,
-      367,
+      368,
       1789,
       606,
       407,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-12T13:26:02.000Z"
+    "last_issue_at": "2026-12-13T05:16:02.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 202,
+      "issue_count": 201,
       "recent_issue": {
         "title": "[Auto-QA] Code centralization opportunities found",
         "url": "https://github.com/kubestellar/console/issues/25739",
@@ -66,7 +66,7 @@
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 202,
+      "closed_count": 201,
       "pool_size": 300
     },
     {
@@ -86,17 +86,17 @@
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 27,
+      "issue_count": 28,
       "recent_issue": {
-        "title": "📖 Sync console docs versions: v0.4.1 latest with drift-test and runbook companions",
-        "url": "https://github.com/kubestellar/docs/pull/7890",
-        "created_at": "2026-12-10T18:01:48Z"
+        "title": "📖 Update kubestellar-mcp docs to v0.9.27",
+        "url": "https://github.com/kubestellar/docs/pull/7938",
+        "created_at": "2026-12-13T05:16:02Z"
       },
       "repos": [
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 27,
+      "closed_count": 28,
       "pool_size": 300
     },
     {
@@ -344,14 +344,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs(blog): add a where-the-release-line-is-now postscript to the v0.4.0 draft",
-        "url": "https://github.com/kubestellar/console/pull/25767",
-        "repo": "console",
-        "topic_match": "release, v0, branch"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
@@ -432,7 +425,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 55
+      "issue_count": 56
     }
   ],
   "repo_breakdown": [
@@ -457,8 +450,8 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 193,
-      "prs_opened": 654,
-      "prs_merged": 605
+      "prs_opened": 655,
+      "prs_merged": 606
     },
     {
       "repo": "console-marketplace",

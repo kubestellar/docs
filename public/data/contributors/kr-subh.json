@@ -1,13 +1,13 @@
 {
   "login": "kr-subh",
-  "generated_at": "2026-12-13T02:21:19.451Z",
+  "generated_at": "2026-12-13T06:22:17.755Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/230871912?v=4",
-  "total_points": 2500,
+  "total_points": 3000,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 57,
+  "rank": 50,
   "cadence": {
     "avg_per_week": 0.4,
     "avg_per_day": 3.52,
@@ -64,8 +64,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 2,
-      "closed_count": 0,
+      "open_count": 1,
+      "closed_count": 1,
       "pool_size": 5
     },
     {
@@ -85,7 +85,7 @@
       "pool_size": 5
     },
     {
-      "name": "patrol, pin, cutoff",
+      "name": "pin, patrol, cutoff",
       "issue_count": 1,
       "recent_issue": {
         "title": "ci(workflows): pin POLICY_CUTOFF in startup-failure-patrol.yml",
@@ -102,12 +102,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "docs(components): document GPUWorkloads card",
-        "url": "https://github.com/kubestellar/console/pull/25745",
-        "repo": "console",
-        "topic_match": "readmes, document, landing"
-      },
       {
         "title": "[guide] Document fork PR workflow approval before lgtm/approve",
         "url": "https://github.com/kubestellar/docs/pull/7936",
@@ -211,7 +205,7 @@
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 3,
-      "prs_merged": 1
+      "prs_merged": 2
     },
     {
       "repo": "console-kb",

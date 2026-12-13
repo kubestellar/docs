@@ -1,16 +1,16 @@
 {
   "login": "jay23606",
-  "generated_at": "2026-12-13T02:21:19.514Z",
+  "generated_at": "2026-12-13T06:22:17.978Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 1,
+  "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
-  "total_points": 200,
-  "level": "Observer",
-  "level_rank": 1,
-  "rank": 167,
+  "total_points": 900,
+  "level": "Explorer",
+  "level_rank": 2,
+  "rank": 96,
   "cadence": {
-    "avg_per_week": 0.1,
-    "avg_per_day": 1,
+    "avg_per_week": 0.2,
+    "avg_per_day": 0.03,
     "by_day_of_week": [
       0,
       1,
@@ -18,7 +18,7 @@
       0,
       0,
       0,
-      0
+      1
     ],
     "by_hour_of_day": [
       0,
@@ -26,7 +26,7 @@
       0,
       0,
       0,
-      0,
+      1,
       0,
       0,
       0,
@@ -46,11 +46,11 @@
       0,
       0
     ],
-    "current_streak_weeks": 0,
+    "current_streak_weeks": 1,
     "longest_streak_weeks": 1,
-    "trend": "inactive",
+    "trend": "ramping_up",
     "first_issue_at": "2026-10-13T21:01:02.000Z",
-    "last_issue_at": "2026-10-13T21:01:02.000Z"
+    "last_issue_at": "2026-12-13T05:14:24.000Z"
   },
   "topics": [],
   "suggestions": {
@@ -104,10 +104,18 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 0
+      "issue_count": 1
     }
   ],
   "repo_breakdown": [
+    {
+      "repo": "console",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 1,
+      "prs_merged": 1
+    },
     {
       "repo": "console-marketplace",
       "bug_issues": 0,
