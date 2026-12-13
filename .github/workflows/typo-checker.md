@@ -34,6 +34,7 @@ safe-outputs:
   close-issue:
     required-labels: [typos]
   add-comment:
+    target: "*"
   add-labels:
     allowed: [typos]
 
