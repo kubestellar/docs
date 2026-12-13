@@ -690,7 +690,26 @@ owner-approved direction): before filing, it runs the
 SAME server-side window through the repository's own `GITHUB_TOKEN`
 (the canary job holds `actions: write`, a scope agent tokens are
 denied — the automation that detects the zombie is the one identity
-that can also clear it). The sweep is idempotent on 404 (a gone run
+that can also clear it). The sweep applies the class signature before
+each destructive POST (issue
+[#7947](https://github.com/kubestellar/docs/issues/7947), the console
+[#25788](https://github.com/kubestellar/console/issues/25788)/
+[#25790](https://github.com/kubestellar/console/pull/25790) and
+kubestellar-mcp
+[#1598](https://github.com/kubestellar/kubestellar-mcp/pull/1598)
+port): age alone does not define this class, so before cancelling a
+run the sweep queries `actions/runs/<id>/jobs` and requires
+`total_count == 0`. A run still `queued` past the threshold WITH jobs
+is a runner-capacity problem (a GitHub-side incident queueing
+hosted-runner jobs for hours), not the run-that-never-starts class —
+cancelling it would destroy legitimate work in flight silently (a
+cancelled run files no failure alert and the re-measure reads the
+window clean), so it is skipped with a `skipped=<run-id> jobs=<n>`
+line, never cancelled. A jobs query that fails or answers a
+non-numeric value is a failure, never a skip: the run is left
+un-cancelled and the sweep reds, the same polarity a failed cancel
+carries (a dead measurement is never a measured-clean window). The
+sweep is idempotent on 404 (a gone run
 counts as done) and bounded per run (`STUCK_CANCEL_MAX_PAGES`,
 default 10 pages at 100 runs per page), so a partial sweep converges
 on later canary runs; the step re-measures after the sweep and only
@@ -731,6 +750,52 @@ gh api "repos/kubestellar/docs/actions/runs?status=queued&per_page=100" \
   --jq '.workflow_runs[].id' \
   | xargs -I{} gh api -X POST repos/kubestellar/docs/actions/runs/{}/cancel
 ```
+
+The post-sweep re-measure is its own mode, `stuck-queued-residue-count`
+(issue [#7947](https://github.com/kubestellar/docs/issues/7947), the
+console
+[#25807](https://github.com/kubestellar/console/pull/25807) port): a
+re-measure that re-runs `stuck-queued-count` trusts the list
+endpoint's `status` field, which re-reads the pre-transition state by
+construction — the cancel POST is asynchronous, and #7948's terminal
+residue keeps `status=queued` forever, so the count-mode re-measure
+can never distinguish "still queued" from "refused forever" and the
+tracker it files has no end state the canary can reach. The residue
+mode reads the SAME server-side window but classifies each run by the
+sweep's own convergent semantics: a run with zero jobs whose cancel
+endpoint answers 409 (a refusal the server still lists queued) or 404
+(gone) is **resolved residue** — printed as
+`resolved=<run-id> already_refused` / `resolved=<run-id> gone` and not
+counted; a run with jobs (`jobs_waiting=<run-id> jobs=<n>`, the
+runner-capacity wait that must not be cancelled), a live cancel path,
+or any query failure counts as remaining, so the alarm contract is
+unchanged for anything genuinely actionable. Prints
+`run_count=<N>` (the remaining count) plus the status vocabulary line
+and exits 0 whether N is zero or non-zero; exits 1 on a dead list
+query so a dead re-measure can never read as a resolved window:
+
+```bash
+REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs stuck-queued-residue-count
+```
+
+The canary's stuck step still re-measures with `stuck-queued-count`
+(the workflow half, alert-canary.yml's `STUCK_AFTER` line, waits for
+a lane that can push `.github/workflows/` — this change's script half
+carries no workflow edits). The applying
+lane's replacement is one line — the re-measure invocation switches
+from the count mode to the residue mode:
+
+```yaml
+          STUCK_AFTER="$(node scripts/startup-failure-patrol.mjs stuck-queued-residue-count)"
+```
+
+with the capture line below it unchanged (`COUNT_AFTER` still reads
+`run_count=` from the mode's output; the vocabulary line is the same
+`clean`/`stuck`/`query_error`). Until that line lands, the canary
+keeps redding daily on the refused cohort by design — the alarm
+contract is unchanged and correct; what the count-mode re-measure
+cannot do is give that alarm an end state, which is exactly what the
+residue mode exists for.
 
 The scheduled canary step landed with issue
 [#7910](https://github.com/kubestellar/docs/issues/7910): the
