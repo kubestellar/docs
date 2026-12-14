@@ -2,47 +2,11 @@
 
 For the sake of supply chain security, every reference from a workflow to an action identifies the action's version by a commit hash rather than a tag or branch name. This ensures reproducibility and prevents supply chain attacks through action tampering.
 
-## The Reversemap File
+## How Action References Are Kept Current
 
-The file `.gha-reversemap.yml` in the root of the repository is the single source of truth for the mapping from action identity (owner/repo) to commit hash. This file should only be updated when you have confidence in the new or added version.
+[Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot) maintains the hashes. This repository's `.github/dependabot.yml` configures a `github-actions` ecosystem check that opens a weekly pull request (Monday) bumping every `uses:` reference whose action published a new commit. There is no reversemap file and no `hack/` script to run; the discipline itself is the only manual part - every action reference stays pinned to a 40-character commit hash, and Dependabot is the only mechanism that moves the pins.
 
-## Managing Action References
-
-The script `hack/gha-reversemap.sh` provides commands for managing GitHub Action references across workflows.
-
-### Available Commands
-
-| Command | Description |
-|---------|-------------|
-| `update-action-version` | Updates an action to its latest version in the reversemap file |
-| `apply-reversemap` | Distributes the reversemap specifications to all workflow files |
-| `verify-mapusage` | Verifies that all workflow files use correct commit hashes |
-| `update-reversemap` | Update the reverse map values based on given workflow files |
-
-### Updating an Action
-
-To update an action (e.g., `actions/checkout`) to the latest version:
-
-```shell
-hack/gha-reversemap.sh update-action-version actions/checkout
-hack/gha-reversemap.sh apply-reversemap
-```
-
-The first command updates `.gha-reversemap.yml` with the latest commit hash for the action. The second command propagates this change to all workflow files that reference the action.
-
-### Verifying Action References
-
-To verify that all workflow files use the correct commit hashes:
-
-```shell
-hack/gha-reversemap.sh verify-mapusage
-```
-
-This command checks all workflow files and reports any discrepancies between the reversemap file and actual workflow references.
-
-### Responding to a Dependabot PR to update an Action
-
-Note: CI maintains the fact that `hack/gha-reversemap.sh verify-mapusage` passes.
+## Responding to a Dependabot PR to update an Action
 
 1. Wait until at least a week after that new version was released, to allow time for vulnerabilities to be discovered and reported.
 
@@ -50,25 +14,7 @@ Note: CI maintains the fact that `hack/gha-reversemap.sh verify-mapusage` passes
 
 1. Consult [github.com/advisories](https://github.com/advisories) about the Action.
 
-1. If the above turns up a vulnerability, skip this upgrade. Otherwise proceed as follows.
-
-1. Create a PR to update both the reversemap and the workflow(s). The changes in the PR will be as follows.
-
-    1. IF no subsequent release has been made in the interim THEN use `hack/gha-reversemap.sh update-action-version` to pick up that release. Otherwise edit one workflow to reference the tag of the desired release and use `hack/gha-reversemap.sh update-reversemap <that one workflow>`.
-    1. Follow the map update with `hack/gha-reversemap.sh apply-reversemap`.
-
-1. Get the PR reviewed and merged.
-
-## GitHub API Rate Limiting
-
-The `hack/gha-reversemap.sh` script makes calls to the GitHub API, which is rate-limited. If you encounter rate limit errors, you can authenticate using a GitHub token:
-
-```shell
-export GITHUB_TOKEN=your_token_here
-hack/gha-reversemap.sh update-action-version actions/checkout
-```
-
-Authenticated requests have significantly higher rate limits than unauthenticated requests.
+1. If the above turns up a vulnerability, skip this upgrade. Otherwise, verify that the new commit hash in the PR names the release you expect (open the action's repository at the tagged release and confirm the commit), then get the PR reviewed and merged.
 
 ## Why Commit Hashes?
 
