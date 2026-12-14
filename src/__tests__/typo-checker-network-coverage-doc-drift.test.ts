@@ -98,14 +98,14 @@ describe("typo-checker-network-coverage runbook drift", () => {
     // not keep documenting a registry state the workflow no longer
     // carries, in either direction).
     expect(typoMd).toMatch(/^network:$/m);
-    expect(typoMd).toMatch(/^  allowed:$/m);
-    expect(typoMd).toMatch(/^    - defaults$/m);
-    expect(typoMd).toMatch(/^    - python # codespell \(pypi\.org, files\.pythonhosted\.org\)$/m);
+    expect(typoMd).toMatch(/^ {2}allowed:$/m);
+    expect(typoMd).toMatch(/^ {4}- defaults$/m);
+    expect(typoMd).toMatch(/^ {4}- python # codespell \(pypi\.org, files\.pythonhosted\.org\)$/m);
     // The other known ecosystem identifiers stay absent: `node` (cspell)
     // and `rust` (typos) were named as alternatives and not taken. If
     // one is added later, the runbook's declared-policy section must
     // flip in the same change.
-    expect(typoMd).not.toMatch(/^    - (node|rust) /m);
+    expect(typoMd).not.toMatch(/^ {4}- (node|rust) /m);
     // And the compiled lock bakes the widened allowlist: the lock's
     // firewall config and GH_AW_ALLOWED_DOMAINS lines carry the python
     // registry hosts (the 12-domain python ecosystem merge, sorted into
