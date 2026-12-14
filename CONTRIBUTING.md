@@ -835,20 +835,18 @@ npm run dev  # Test component
 
 ### Environment Variables
 
-For development and production, you may need these environment variables:
+The docs site itself reads its content from the local checkout (`docs/content/`), so `npm run dev` and `npm run build` never call the GitHub API and need no token. The only code in this repository that talks to the GitHub API is the data-generation scripts:
 
 ```sh
 # .env.local (optional)
-GITHUB_TOKEN=ghp_your_token_here  # For higher GitHub API rate limits
-GH_TOKEN=ghp_your_token_here      # Alternative name
-GITHUB_PAT=ghp_your_token_here    # Alternative name
+GITHUB_TOKEN=ghp_your_token_here  # For the data scripts' GitHub API rate limits
 ```
 
 **When is GITHUB_TOKEN needed?**
 
-- When fetching content frequently during development
-- To avoid GitHub API rate limiting (60 requests/hour without token, 5000 with token)
-- Not required for basic local development
+- When running the data-generation scripts by hand: `scripts/generate-leaderboard.mjs`, `scripts/generate-contributor-profiles.mjs`, `scripts/generate-acmm-history.mjs`, and `scripts/add-repo-breakdown.mjs` (all read the token through `scripts/lib/github-fetch.mjs`)
+- To avoid GitHub API rate limiting in those runs (60 requests/hour unauthenticated, 5,000 with a token)
+- Not required for local development or previewing the site
 
 ### Key Files Summary
 
