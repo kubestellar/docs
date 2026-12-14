@@ -116,6 +116,23 @@ const nextConfig: NextConfig = {
         destination: "/docs/community/meetings",
         permanent: true,
       },
+      // The fictional plugin-catalog detail pages (25 hand-written
+      // "plugins" with invented vendors, pricing and a simulated payment
+      // flow claiming a nonexistent KubeStellar Gateway) were removed in
+      // issue #7961. The real marketplace is the registry-backed list at
+      // /marketplace; any legacy slug deep link lands there instead of a
+      // 404, for every locale the site serves (next-intl prefixes routes
+      // with the locale, so the un-prefixed source alone would miss them).
+      {
+        source: "/:locale/marketplace/:slug",
+        destination: "/:locale/marketplace",
+        permanent: true,
+      },
+      {
+        source: "/marketplace/:slug",
+        destination: "/marketplace",
+        permanent: true,
+      },
       {
         source: "/blog",
         destination: "/docs/news/latest-news",
