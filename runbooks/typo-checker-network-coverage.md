@@ -17,28 +17,36 @@ workflow too) and
 (no compiled lock at all): here the runs stay green, and the degradation
 is visible only inside the run log and the tracker bodies.
 
-## The declared policy (the wall is configural, not transient)
+## The declared policy (widened for the python ecosystem, 2026-12-14)
 
-`typo-checker.md`'s frontmatter declares:
+`typo-checker.md`'s frontmatter now declares:
 
 ```yaml
-network: defaults
+network:
+  allowed:
+    - defaults
+    - python # codespell (pypi.org, files.pythonhosted.org)
 ```
 
-Per gh-aw's documented `defaults` baseline, that allows exactly
-certificate-validation hosts (the digicert/geotrust/thawte/verisign/
-globalsign/ssl.com/identrust/sectigo/usertrust/symantec CRL and OCSP
-hosts), `json-schema.org`/`json.schemastore.org`, and the Ubuntu
-archive/keyserver hosts. **No package registry of any ecosystem is
-allowed**: not `pypi.org`/`files.pythonhosted.org` (python), not
-`registry.npmjs.org` (node), not `index.crates.io` (rust). gh-aw removed
-registries from the engine defaults deliberately ("Package registries
-now require an explicit `network.allowed` ecosystem entry (`node`,
-`python`, …)"), so this is the intended least-privilege default, not a
-bug in gh-aw. The compiled lock bakes the same 29-host allowlist into
+Before the workflow half of [#7964](https://github.com/kubestellar/docs/issues/7964)
+landed, this was a bare `network: defaults`. Per gh-aw's documented
+`defaults` baseline, that allowed exactly certificate-validation hosts
+(the digicert/geotrust/thawte/verisign/globalsign/ssl.com/identrust/
+sectigo/usertrust/symantec CRL and OCSP hosts),
+`json-schema.org`/`json.schemastore.org`, and the Ubuntu archive/keyserver
+hosts - **no package registry of any ecosystem was allowed**: not
+`pypi.org`/`files.pythonhosted.org` (python), not `registry.npmjs.org`
+(node), not `index.crates.io` (rust). gh-aw removed registries from the
+engine defaults deliberately ("Package registries now require an
+explicit `network.allowed` ecosystem entry (`node`, `python`, …)"), so
+the blackout was the intended least-privilege default, not a bug in
+gh-aw. The `python` entry adds its 12-domain ecosystem list
+(`pypi.org`, `files.pythonhosted.org`, `*.pythonhosted.org`, `pip.pypa.io`,
+`bootstrap.pypa.io`, the conda/anaconda hosts, and the legacy
+`pypi.python.org`/`repo.*` mirrors), which the compiled lock bakes into
 its AWF firewall config (the `allowDomains` list the lock's
-`awf-config.json` generation step writes) and into
-`GH_AW_ALLOWED_DOMAINS`.
+`awf-config.json` generation step writes, 29 hosts before, 41 after)
+and into `GH_AW_ALLOWED_DOMAINS`; the other ecosystems stay out.
 
 ## The measured evidence (four consecutive nightly rediscoveries)
 
@@ -135,46 +143,42 @@ typos --config _typos.toml
 `_typos.toml` is a `crate-ci/typos` configuration file; using it with
 `codespell` requires translating its `[default.extend-words]` block
 into codespell's ignore list, so prefer `typos` when available. A
-`workflow_dispatch` run of the Typo Checker does NOT get registry
-access (the network policy is compiled into the lock, not per-run), so
-do not re-dispatch expecting the installs to succeed.
+`workflow_dispatch` run of the Typo Checker now DOES get the python
+registry (the network policy is compiled into the lock, not per-run,
+and the lock now carries the widened allowlist), so re-dispatching is a
+valid way to verify the codespell install succeeds - but the scheduled
+run alone is enough; nothing requires a dispatch.
 
-## The fix (workflow half; needs a workflows-capable lane)
+## The fix (landed 2026-12-14, the workflow half of #7964)
 
-The remedy is a one-block frontmatter edit in
-`.github/workflows/typo-checker.md` plus a lock recompile, which
-requires `.github/workflows/` write access an agent token at the
-contributor tier does not have. Replace `network: defaults` with:
+The remedy was a one-block frontmatter edit in
+`.github/workflows/typo-checker.md` plus a lock recompile:
 
 ```yaml
 network:
   allowed:
     - defaults
     - python # codespell (pypi.org, files.pythonhosted.org)
-    - node # cspell (registry.npmjs.org)
 ```
 
-then run `gh aw compile` for the source and commit the recomputed lock
-(the frontmatter and body hashes
-`scripts/check-aw-lock-drift.mjs` verifies must change together).
+followed by `gh aw compile` for the source and a commit of the
+recomputed lock (the frontmatter and body hashes
+`scripts/check-aw-lock-drift.mjs` verifies must change together; the
+frontmatter hash changed, the body hash did not, because only the
+frontmatter moved).
 
-Narrower alternative for the decider: `rust` alone (crates.io) if the
-preference is the `typos` CLI - the tool `_typos.toml` was written for,
-which would finally give that file a runtime consumer. The
-least-privilege reading favors one ecosystem over two (the workflow
-needs one spell-checker, not a choice of three); the recommendation on
-the tracker is `python` (codespell is a pure-python package, the
-smallest install, and the one every failing run reached for first).
+The decider's alternatives, for the record: `node` (cspell) or `rust`
+(the `typos` CLI, which would finally give `_typos.toml` a runtime
+consumer) instead of or beside `python`; the least-privilege reading
+favored one ecosystem over two (the workflow needs one spell-checker,
+not a choice of three), and `python` was the recommendation
+(codespell is a pure-python package, the smallest install, and the one
+every failing run reached for first). The landed widening takes
+exactly that. If a future change widens or narrows the list, this
+runbook's "declared policy" section must flip in the same change (the
+drift suite pins that coupling).
 
-Prompt-side alternative if the owner prefers zero new egress: add one
-paragraph to the prompt body telling the agent the sandbox has no
-registry access and to use the curated-list approach directly. That
-trades scan quality (the current fallback) for the ~5-minute runtime
-saving and documents the trade honestly; it is a legitimate A/B, and
-whichever lands, this runbook's "declared policy" section must flip in
-the same change (the drift suite pins that coupling).
-
-## Closing the gap (what landed 2026-12-14, issue #7964's pushable half)
+## Closing the gap (both halves landed 2026-12-14, issue #7964)
 
 This runbook and its drift suite
 (`src/__tests__/typo-checker-network-coverage-doc-drift.test.ts`) are
@@ -183,6 +187,10 @@ cost, the by-hand backstop, and the exact workflow-half spec above are
 now recorded outside the ephemeral run output, and the suite pins the
 runbook to `typo-checker.md`'s declared network state in both
 directions so neither half can drift silently. The workflow half (the
-`network.allowed` edit plus recompile) remains open on
-[#7964](https://github.com/kubestellar/docs/issues/7964) until a
-workflows-capable lane or a maintainer lands it.
+`network.allowed` edit plus the lock recompile) landed with the same
+change this section records: the source's frontmatter now declares
+`defaults` + `python`, and the compiled lock bakes the 41-domain
+allowlist into its firewall config and `GH_AW_ALLOWED_DOMAINS`. The
+first nightly run after the landing should install codespell and drop
+the doomed-install steps from its window; the falsifiable prediction
+for it is in the issue thread.

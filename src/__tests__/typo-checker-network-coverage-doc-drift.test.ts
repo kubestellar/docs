@@ -88,48 +88,58 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(typosToml).toContain("KubeStellar");
   });
 
-  it("the workflow source really declares the restricted policy the runbook documents (the #7964 blackout state)", () => {
-    // Claim 1: the declared policy is `network: defaults` with no
-    // `allowed:` list - the state the runbook's "The declared policy"
-    // section describes. If this assertion fails, the workflow half of
-    // #7964 landed: flip the runbook's declared-policy and
-    // by-hand-backstop sections to the widened state in the same
-    // change (the runbook must not keep documenting a registry
-    // blackout the workflow no longer carries).
-    expect(typoMd).toMatch(/^network: defaults$/m);
-    // No ecosystem allowlist has been added to the source yet. The
-    // known ecosystem identifiers a fix would add; any of them means
-    // the fix landed and the runbook must flip.
-    expect(typoMd).not.toMatch(/^ {2}- (python|node|rust)$/m);
-    // And the compiled lock still bakes the defaults-only allowlist:
-    // the lock's firewall config and GH_AW_ALLOWED_DOMAINS lines carry
-    // the Ubuntu/CA/JSON-schema hosts and no registry host. If a
-    // recompile lands the widened policy, the registry hosts appear
-    // here and this fails - flip the runbook with the recompile.
+  it("the workflow source really declares the widened policy the runbook documents (the #7964 landed state)", () => {
+    // Claim 1: the declared policy is the `network.allowed` list with
+    // the `python` ecosystem - the state the runbook's "The declared
+    // policy" section describes after the workflow half of #7964
+    // landed. If this assertion fails, the policy was narrowed back or
+    // widened again: flip the runbook's declared-policy and
+    // by-hand-backstop sections in the same change (the runbook must
+    // not keep documenting a registry state the workflow no longer
+    // carries, in either direction).
+    expect(typoMd).toMatch(/^network:$/m);
+    expect(typoMd).toMatch(/^  allowed:$/m);
+    expect(typoMd).toMatch(/^    - defaults$/m);
+    expect(typoMd).toMatch(/^    - python # codespell \(pypi\.org, files\.pythonhosted\.org\)$/m);
+    // The other known ecosystem identifiers stay absent: `node` (cspell)
+    // and `rust` (typos) were named as alternatives and not taken. If
+    // one is added later, the runbook's declared-policy section must
+    // flip in the same change.
+    expect(typoMd).not.toMatch(/^    - (node|rust) /m);
+    // And the compiled lock bakes the widened allowlist: the lock's
+    // firewall config and GH_AW_ALLOWED_DOMAINS lines carry the python
+    // registry hosts (the 12-domain python ecosystem merge, sorted into
+    // both lists). If the lock is recompiled to a different policy,
+    // these fail - flip the runbook with the recompile.
     expect(lock).toContain("archive.ubuntu.com");
-    expect(lock).not.toMatch(/allowDomains[^}]*pypi\.org/);
+    expect(lock).toMatch(/allowDomains[^}]*pypi\.org/);
+    expect(lock).toMatch(/allowDomains[^}]*files\.pythonhosted\.org/);
+    expect(lock).toMatch(/GH_AW_ALLOWED_DOMAINS:[^\n]*pypi\.org/);
+    // The other ecosystems' registries stay out: only python was added.
     expect(lock).not.toMatch(/allowDomains[^}]*registry\.npmjs\.org/);
     expect(lock).not.toMatch(/allowDomains[^}]*crates\.io/);
-    expect(lock).not.toMatch(/GH_AW_ALLOWED_DOMAINS:[^\n]*pypi\.org/);
+    expect(lock).not.toMatch(/GH_AW_ALLOWED_DOMAINS:[^\n]*registry\.npmjs\.org/);
+    // The info leg records the declared ecosystems for run readers.
+    expect(lock).toContain('GH_AW_INFO_ALLOWED_DOMAINS: \'["defaults","python"]\'');
   });
 
-  it("runbook documents the blackout state, not a registry the workflow has", () => {
+  it("runbook documents the widened state, not a blackout the workflow no longer has", () => {
     // Claim 2: the runbook's framing matches the declared policy. The
-    // policy is named with the exact YAML, what defaults allows is
-    // stated, and the registry absence is explicit. If the workflow
-    // half lands, claim 1 above fails first; this assertion then
-    // forces the runbook to be re-flipped rather than kept half-true.
+    // policy is named with the exact YAML, what defaults alone allowed
+    // is stated as the history, and the python-ecosystem widening is
+    // explicit. If the policy is narrowed or widened again, claim 1
+    // above fails first; this assertion then forces the runbook to be
+    // re-flipped rather than kept half-true.
     expect(runbook).toContain("```yaml");
-    expect(runbook).toContain("network: defaults");
+    expect(runbook).toContain("network:");
+    expect(runbook).toContain("    - defaults");
+    expect(runbook).toContain("    - python # codespell");
     expect(unwrapped(runbook)).toContain(
-      "No package registry of any ecosystem is"
+      "no package registry of any ecosystem was"
     );
     expect(unwrapped(runbook)).toContain("least-privilege default, not a bug");
-    // The workflow-half spec stays recorded so a workflows-capable
-    // lane can apply it mechanically (the park shape this repository
-    // already uses for its unwired halves).
-    expect(runbook).toContain("network:");
-    expect(runbook).toContain("- python # codespell");
+    // The landed-state record keeps the compile discipline named so a
+    // future frontmatter edit knows the lock recompile rides with it.
     expect(runbook).toContain("gh aw compile");
     expect(runbook).toContain("check-aw-lock-drift.mjs");
   });
@@ -151,23 +161,25 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("#7924");
   });
 
-  it("runbook records the by-hand backstop and the no-red-dispatch caveat", () => {
+  it("runbook records the by-hand backstop and the dispatch caveat", () => {
     // Claim 2c: the backstop names the two CLIs, points at
-    // _typos.toml as what it is, and warns that workflow_dispatch
-    // does NOT widen the policy (a responder's natural first move
-    // would be to re-dispatch and wait for the same failure).
+    // _typos.toml as what it is, and states that a `workflow_dispatch`
+    // run now DOES get the widened policy (the policy is compiled into
+    // the lock, so re-dispatching is a valid verification once the
+    // workflow half has landed).
     expect(runbook).toContain("codespell docs/ content/ --config _typos.toml");
     expect(runbook).toContain("typos --config _typos.toml");
     expect(unwrapped(runbook)).toContain("`crate-ci/typos` configuration file");
-    expect(unwrapped(runbook)).toContain("does NOT get registry access");
+    expect(unwrapped(runbook)).toContain("A `workflow_dispatch` run");
   });
 
   it("_typos.toml pointer honesty: the runbook names its consumer state", () => {
     // Claim 4: the prompt's issue-body template points responders at
-    // _typos.toml, and while the blackout stands no sandbox-side tool
-    // reads it. The runbook records that fact, so a responder who
-    // edits the file knows it changes nothing until the workflow half
-    // lands. If the `rust`-ecosystem variant lands, this note flips
+    // _typos.toml. The landed widening is the `python` ecosystem
+    // (codespell via pip), not `rust`, so the file still has no
+    // sandbox-side consumer; the runbook keeps recording that fact so
+    // a responder who edits it knows it changes nothing at runtime.
+    // If the `rust`-ecosystem variant ever lands, this note flips
     // with the runbook (the file gains its consumer).
     expect(unwrapped(runbook)).toContain("a file no sandbox-side tool reads");
     expect(runbook).toContain("#1252");
@@ -176,15 +188,15 @@ describe("typo-checker-network-coverage runbook drift", () => {
   it("README index row agrees with the runbook's headline", () => {
     // Claim 3: the index row cannot drift into contradicting the
     // runbook it points at. It must state the green-but-degraded
-    // surface, the declared policy, and the #7964 tracker.
+    // history, the landed declared policy, and the #7964 tracker.
     expect(index).toContain("](typo-checker-network-coverage.md)");
-    expect(index).toContain("network: defaults");
+    expect(index).toContain("network.allowed");
     expect(index).toContain("TCP_DENIED");
     expect(index).toContain("https://github.com/kubestellar/docs/issues/7964");
-    // The row must not advertise the workflow half as landed while
-    // the source still declares defaults.
+    // The row must not advertise the registry blackout as current
+    // while the source declares the widened policy.
     expect(index).not.toMatch(
-      /typo-checker-network-coverage\.md[^|]*network\.allowed with a landed/
+      /typo-checker-network-coverage\.md[^|]*declares `network: defaults`/
     );
   });
 });

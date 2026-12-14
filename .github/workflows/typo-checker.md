@@ -23,7 +23,15 @@ on:
 
 permissions: read-all
 
-network: defaults
+# The spell-checker installs need package-registry egress (kubestellar/docs#7964):
+# `defaults` alone allows no registry of any ecosystem, so every nightly run
+# burned ~half its window on doomed codespell/cspell/cargo installs and fell
+# back to a weaker hand-rolled scan. `python` is the ecosystem the runs reached
+# for first (codespell, the smallest install).
+network:
+  allowed:
+    - defaults
+    - python # codespell (pypi.org, files.pythonhosted.org)
 
 safe-outputs:
   report-failure-as-issue: false
