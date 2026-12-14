@@ -564,6 +564,39 @@ residue can never produce (`STUCK_ACTION` only — the unvalidated
 class has no sweep), and
 `unknown` is the absent binding, never `none`.
 
+Since issue
+[#7973](https://github.com/kubestellar/docs/issues/7973) each action
+leg is also **pair-checked against its own status** before anything
+is emitted (the coherence the mcp sibling's
+[#1595](https://github.com/kubestellar/kubestellar-mcp/issues/1595)
+and the kb sibling's
+[#4197](https://github.com/kubestellar/console-kb/issues/4197)
+reviews forced on their records, and the tap sibling's
+[#1028](https://github.com/kubestellar/homebrew-tap/issues/1028)
+forced on the run-wide leg): the workflow writes each action word on
+the exit path its own measurement selected, so a measured status pins
+what its arm's action leg may say. A `clean` stuck window accepts
+only `none`, `cancel_clean` or `unknown`; a `stuck`/`detected`
+window rejects `none` (the arm that measured a window and recorded
+doing nothing is the invisible-filing shape the action leg exists to
+prevent); a `query_error` window requires the literal `unknown`
+(the step exits before any write); and an `unknown` status keeps any
+in-vocabulary action (the one-sided rule, so an unbound status is
+never refused for a measurement it did not make). The
+`unknown`/`unknown` fallback pair the binding arms deliver when a
+step is skipped or dies stays green, while an `unknown` status riding
+a numeric count is rejected as a half-captured measurement. The
+run-wide `action` leg carries the same guards against
+`PATROL_STATUS` (`pass` pairs with `none`/`clean_window`/`unknown`,
+`burst` with a filing word never `none`, `query_error` with
+`none`/`skipped`/`unknown` — the binding's own fallback arm names
+the skipped-after-dead-list state), and its vocabulary is the shared
+`PATROL_ACTION_VOCABULARY` constant, so a typo'd binding fails the
+step instead of riding the record verbatim. Every wired run today
+emits only coherent pairs (verified on the 2026-12-14 canary run
+49253630374), so the guards protect against the next workflow
+mutation, not a behavior change to any live record.
+
 The action legs' workflow half landed with the script half (the
 workflows-capable scanner lane pushing onto the same change, the same
 coordination the console #25737 workflow half used): the summary step
