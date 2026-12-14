@@ -1,18 +1,18 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-14T14:18:49.741Z",
+  "generated_at": "2026-12-14T18:18:12.611Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 5,
+  "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-  "total_points": 3000,
+  "total_points": 4200,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 50,
+  "rank": 45,
   "cadence": {
-    "avg_per_week": 0.4,
-    "avg_per_day": 1.52,
+    "avg_per_week": 0.5,
+    "avg_per_day": 1.46,
     "by_day_of_week": [
-      0,
+      1,
       0,
       0,
       1,
@@ -37,7 +37,7 @@
       1,
       0,
       1,
-      1,
+      2,
       1,
       0,
       0,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-10T13:55:28.000Z",
-    "last_issue_at": "2026-12-13T20:40:10.000Z"
+    "last_issue_at": "2026-12-14T16:14:42.000Z"
   },
   "topics": [
     {
       "name": "gpu, allocations, namespace",
-      "issue_count": 4,
+      "issue_count": 5,
       "recent_issue": {
-        "title": "fix(i18n): stop the GPU Namespace Allocations header reading \"across 1 n\"",
-        "url": "https://github.com/kubestellar/console/pull/25825",
-        "created_at": "2026-12-13T20:40:10Z"
+        "title": "docs(components): reference the GPU Node Health card",
+        "url": "https://github.com/kubestellar/console/pull/25865",
+        "created_at": "2026-12-14T16:14:42Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 3,
-      "pool_size": 5
+      "open_count": 0,
+      "closed_count": 5,
+      "pool_size": 6
     },
     {
       "name": "postscript, v0, release",
@@ -81,7 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 6
     }
   ],
   "suggestions": {
@@ -185,7 +185,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 5
+      "issue_count": 6
     }
   ],
   "repo_breakdown": [
@@ -194,8 +194,8 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 5,
-      "prs_merged": 4
+      "prs_opened": 6,
+      "prs_merged": 6
     }
   ]
 }

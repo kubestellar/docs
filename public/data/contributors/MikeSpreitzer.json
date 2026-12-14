@@ -1,6 +1,6 @@
 {
   "login": "MikeSpreitzer",
-  "generated_at": "2026-12-14T14:18:48.482Z",
+  "generated_at": "2026-12-14T18:18:11.946Z",
   "total_issues_opened": 115,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/14296719?v=4",
@@ -447,12 +447,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "docs(components): reference the GPU Inventory History card",
-        "url": "https://github.com/kubestellar/console/pull/25817",
-        "repo": "console",
-        "topic_match": "gpu, gpus, taint"
-      },
       {
         "title": "[maintainer-metrics-failure] Maintainer Metrics Tracker failing at fetch-data",
         "url": "https://github.com/kubestellar/docs/issues/7787",
