@@ -104,3 +104,17 @@ two pair blocks, not the fallback-pair rule or the run-wide guard.
   placement (the guards will catch a mutation that moves them).
 - console-kb #4238 (the kb sibling's PATROL_ACTION twin) is
   operations-claimed; its fix will mirror this one.
+
+## Post-open rebase (PR #7995)
+
+Main advanced 553db9998 -> ae8fc01c4 (the #7970/#7971/#7974 guide
+merges) while the PR opened, leaving it CONFLICTING on the CHANGELOG
+### Fixed anchor (the known three-way contention). Rebased with
+--force-with-lease --answers-review: the conflict resolution keeps
+BOTH bullets (mine first, main's twin-resync bullet after), full
+suite re-verified green post-rebase (2486/2486 across 222 files,
+jscpd 14 = 14, tsc clean, changelog --check green). New head
+89bf90361. Prow verify/test/build/markdown-lint all green at the new
+head; only tide pending (human lgtm). The closing keyword for #7973
+lives in an issue comment, not the PR body (the claim guard), same
+shape as kb PR #4214.
