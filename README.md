@@ -184,6 +184,13 @@ docs live under [`runbooks/`](./runbooks/):
   nightly Link Checker (the repo's only external-link signal) and the
   weekly actionlint/shellcheck catch-all both end red without filing
   any issue; these runbooks hold the manual detection steps.
+- [`runbooks/typo-checker-network-coverage.md`](./runbooks/typo-checker-network-coverage.md) -
+  the nightly Typo Checker's degraded-coverage surface: green runs
+  scanning with a weaker fallback because the workflow's declared
+  `network: defaults` policy allows no package registry, so the
+  agent's `codespell`/`cspell`/`typos-cli` installs fail every night
+  by design (issue #7964; the runbook holds the by-hand backstop and
+  the workflow-half spec).
 - [`runbooks/api-error-rate-latency.md`](./runbooks/api-error-rate-latency.md) —
   diagnosing the docs API error-rate / latency alerts
   (`cluster-objects/alerts.yaml`).
