@@ -184,6 +184,14 @@ docs live under [`runbooks/`](./runbooks/):
   nightly Link Checker (the repo's only external-link signal) and the
   weekly actionlint/shellcheck catch-all both end red without filing
   any issue; these runbooks hold the manual detection steps.
+- [`runbooks/actionlint-digest-pin.md`](./runbooks/actionlint-digest-pin.md) —
+  the `Download actionlint` step's digest pin: the step fetches the
+  actionlint release tarball directly and verifies its sha256 before
+  extracting it instead of running the upstream installer that piped
+  the tarball into `tar` unverified (landed in #7968, the tap #1009
+  option-A ruling's docs site); the runbook records the bump
+  procedure (re-derive the digest from the new release's checksums
+  file) and the standing-check caveat.
 - [`runbooks/typo-checker-network-coverage.md`](./runbooks/typo-checker-network-coverage.md) -
   the nightly Typo Checker's degraded-coverage surface, both halves
   landed (issue #7964): the workflow now declares `network.allowed`
