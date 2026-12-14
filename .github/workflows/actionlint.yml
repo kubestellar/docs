@@ -37,12 +37,32 @@ jobs:
         env:
           ACTIONLINT_REF: '03d0035246f3e81f36aed592ffb4bebf33a03106' # v1.7.7
           ACTIONLINT_VERSION: '1.7.7'
+          # actionlint v1.7.7 linux_amd64 tarball sha256, from the
+          # release's own actionlint_1.7.7_checksums.txt (verified
+          # against a fresh download 2026-12-13). The upstream
+          # installer pipes curl straight into tar with no digest
+          # check, so the tarball is downloaded and verified here
+          # instead of via the installer (the digest half of
+          # kubestellar/homebrew-tap#527/#528, ruled on by
+          # kubestellar/homebrew-tap#1009 option A).
+          ACTIONLINT_SHA256: '023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757'
         run: |
           set -euo pipefail
           curl -fsSL -o download-actionlint.bash \
             "https://raw.githubusercontent.com/rhysd/actionlint/${ACTIONLINT_REF}/scripts/download-actionlint.bash"
-          bash download-actionlint.bash "${ACTIONLINT_VERSION}"
-          rm -f download-actionlint.bash
+          # The installer fetches the release tarball unverified
+          # (curl | tar, no sha256sum), so fetch and verify the
+          # tarball directly instead of running it: the release asset
+          # this step executes as a binary must cross the wire
+          # digest-verified like every other external artifact CI
+          # pins.
+          curl -fsSL -o actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  actionlint.tar.gz" | sha256sum -c -
+          tar xzf actionlint.tar.gz -C . actionlint
+          ./actionlint -version
+          echo "executable=${PWD}/actionlint" >> "${GITHUB_OUTPUT:-/dev/null}"
+          rm -f download-actionlint.bash actionlint.tar.gz
       - name: Run actionlint
         env:
           ACTIONLINT: ${{ steps.get_actionlint.outputs.executable }}
