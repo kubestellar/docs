@@ -3268,14 +3268,18 @@ describe("canary summary record drift pins", () => {
 // endpoint reports zero jobs - the signature a fork PR's never-approved
 // workflows leave when tide merges the PR anyway (created at push time,
 // flipped to failure at merge time, zero jobs, 404 logs). What a
-// regression here would hide: the two-stage query shape (candidates
-// page + per-run jobs count), the clean/detected/query_error polarity
-// (a dead query at either stage must never read as a clean window),
-// the page-cap refusal (never silently truncate), and the wiring
+// regression here would hide: the three-stage query shape (candidates
+// page + per-run jobs count + per-zero-job-run pulls head comparison,
+// issue #7953), the clean/detected/query_error polarity
+// (a dead candidates or jobs query must never read as a clean window;
+// a dead pulls lookup counts the run instead), the page-cap refusal
+// (never silently truncate), and the wiring
 // drift pins holding the runbook to the workflow's real state.
 import {
   buildUnvalidatedCandidatesUrl,
   buildRunJobsCountUrl,
+  buildPullsByHeadUrl,
+  UNVALIDATED_CANDIDATES_JQ,
   unvalidatedStatus,
   DEFAULT_UNVALIDATED_WINDOW_HOURS,
 } from "./startup-failure-patrol.mjs";
@@ -3310,6 +3314,22 @@ describe("merged-fork-unvalidated query shape", () => {
     );
   });
 
+  it("the candidates projection carries head_repository for the fork fallback", () => {
+    expect(UNVALIDATED_CANDIDATES_JQ).toContain(".head_repository.full_name");
+    expect(UNVALIDATED_CANDIDATES_JQ).toContain(".head_sha");
+  });
+
+  it("buildPullsByHeadUrl builds the head fallback query and refuses a missing identity", () => {
+    expect(
+      buildPullsByHeadUrl("kubestellar/docs", "tunnabri-ops/docs", "fix/7933-compose-a-pr"),
+    ).toBe(
+      "repos/kubestellar/docs/pulls?head=tunnabri-ops:fix/7933-compose-a-pr&state=all",
+    );
+    expect(buildPullsByHeadUrl("kubestellar/docs", "", "fix/7933")).toBeNull();
+    expect(buildPullsByHeadUrl("kubestellar/docs", "tunnabri-ops/docs", "")).toBeNull();
+    expect(buildPullsByHeadUrl("kubestellar/docs", undefined, "fix/7933")).toBeNull();
+  });
+
   it("the default window is 26h, independent of the stuck threshold and the liveness window", () => {
     expect(DEFAULT_UNVALIDATED_WINDOW_HOURS).toBe(26);
     expect(DEFAULT_UNVALIDATED_WINDOW_HOURS).not.toBe(DEFAULT_STUCK_THRESHOLD_HOURS);
@@ -3332,15 +3352,30 @@ describe("merged-fork-unvalidated status vocabulary", () => {
 });
 
 /**
- * A fake gh for the two-stage mode: the candidates query returns a
- * page with the given runs (id, head_branch, html_url TSV lines plus
- * the marker lines), and each run's jobs query returns the jobs count
- * mapped from its id. jobsById keys are ids, values the printed
+ * A fake gh for the three-stage mode (issue #7953): the candidates
+ * query returns a page with the given runs (id, head_sha, head_branch,
+ * head_repository, html_url TSV lines plus the marker lines - the
+ * five-field projection UNVALIDATED_CANDIDATES_JQ now emits), each
+ * run's jobs query returns the jobs count mapped from its id, and a
+ * zero-job run's pulls query (`commits/<head_sha>/pulls`) returns the
+ * fixture for that head sha. jobsById keys are ids, values the printed
  * total_count. exitCode applies to the candidates query only (the
- * dead-first-stage path); jobsFailFor applies to the jobs query of
- * the listed ids (the dead-second-stage path).
+ * dead-first-stage path).
+ * pullsBySha keys are run head shas, values the pulls body for that
+ * sha (an array/object is JSON-stringified, a string is written raw,
+ * so an unparsable body is one fixture line away); when omitted, each
+ * run's sha defaults to a single merged PR whose head.sha is the run's
+ * own sha (the true-class final-head shape) - pass an explicit map
+ * (even `{}`) to serve superseded, unmerged, ambiguous, or no fixture
+ * at all (the dead-lookup path, which the mode counts).
+ * pullsByHead keys are `<owner>:<branch>` head params, values the
+ * body for the fork fallback (`pulls?head=<owner>:<branch>&state=all`,
+ * reached only when the commits answer for the run's sha is `[]`);
+ * omitted means no fallback fixture (a dead fallback lookup, which
+ * the mode counts). Fixture files are keyed by the head param with
+ * `:` and `/` flattened to `_`, mirrored in the stub below.
  */
-function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0) {
+function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0, pullsBySha = undefined, pullsByHead = undefined) {
   const gh = join(dir, "gh");
   // The candidates page is written to a fixture file and cat'd (the
   // makeFakeGh convention): a bash printf '%s' cannot carry real
@@ -3350,7 +3385,9 @@ function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0) {
     [
       "# window_total " + String(runs.length),
       "# page_runs " + String(runs.length),
-      ...runs.map((r) => [r.id, r.head_branch || "", r.html_url || ""].join("\t")),
+      ...runs.map((r) =>
+        [r.id, r.head_sha || "", r.head_branch || "", r.head_repository || "", r.html_url || ""].join("\t"),
+      ),
       "",
     ].join("\n");
   writeFileSync(join(dir, "candidates-page"), page);
@@ -3364,6 +3401,40 @@ function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0) {
   for (const [id, count] of Object.entries(jobsById)) {
     writeFileSync(join(jobsDir, id), String(count));
   }
+  // One per-head-sha fixture file for the pulls stage, the jobs shape
+  // one tier up: the pulls stage reads the file whose name is the head
+  // sha carved out of the commits/<sha>/pulls URL. A missing file is
+  // the dead-lookup path (exit 3, counted by the mode).
+  const pullsDir = join(dir, "pulls");
+  mkdirSync(pullsDir, { recursive: true });
+  const pullsFixtures =
+    pullsBySha ??
+    Object.fromEntries(
+      runs
+        .filter((r) => r.head_sha)
+        .map((r) => [
+          r.head_sha,
+          [{ number: 1, state: "closed", merged: true, head: { sha: r.head_sha } }],
+        ]),
+    );
+  for (const [sha, body] of Object.entries(pullsFixtures)) {
+    writeFileSync(
+      join(pullsDir, sha),
+      typeof body === "string" ? body : JSON.stringify(body),
+    );
+  }
+  // One per-head-param fixture file for the fork fallback, the pulls
+  // shape one tier over: the stub extracts the `head=` value and
+  // flattens `:`/`/` to `_` (see the JS sanitization above), so a
+  // missing file is the dead-fallback path (exit 3, counted).
+  const pullsByHeadDir = join(dir, "pulls-by-head");
+  mkdirSync(pullsByHeadDir, { recursive: true });
+  for (const [headParam, body] of Object.entries(pullsByHead ?? {})) {
+    writeFileSync(
+      join(pullsByHeadDir, headParam.replace(/[:/]/g, "_")),
+      typeof body === "string" ? body : JSON.stringify(body),
+    );
+  }
   writeFileSync(
     gh,
     [
@@ -3372,6 +3443,37 @@ function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0) {
       'if [ "$1" != "api" ]; then',
       '  echo "unexpected gh invocation: $*" >&2',
       "  exit 99",
+      "fi",
+      // stage 3b: the fork fallback (pulls?head=<owner>:<branch>) -
+      // checked before the commits shape; flatten the head param's
+      // `:`/`/` to `_` to mirror the fixture filenames above
+      'if [[ "$2" == *"/pulls?head="* ]]; then',
+      '  printf \'%s\\n\' "$*" > "' + join(dir, "gh.pulls-head-argv") + '"',
+      '  HEAD_PARAM="${2##*head=}"',
+      '  HEAD_PARAM="${HEAD_PARAM%%&*}"',
+      '  SAFE_HEAD="$(printf \'%s\' "$HEAD_PARAM" | tr \':/\' \'__\')"',
+      '  FIXTURE="' + pullsByHeadDir + '/${SAFE_HEAD}"',
+      '  if [ ! -f "$FIXTURE" ]; then',
+      '    echo "no pulls-by-head fixture for $HEAD_PARAM" >&2',
+      "    exit 3",
+      "  fi",
+      '  cat "$FIXTURE"',
+      "  exit 0",
+      "fi",
+      // stage 3: the pulls head comparison (commits/<sha>/pulls) -
+      // strip the trailing /pulls first, then the last path segment
+      // is the head sha
+      'if [[ "$2" == *"/commits/"*"/pulls" ]]; then',
+      '  printf \'%s\\n\' "$*" > "' + join(dir, "gh.pulls-argv") + '"',
+      "  PULLS_URL=\"${2%/pulls}\"",
+      '  HEAD_SHA="${PULLS_URL##*/}"',
+      '  FIXTURE="' + pullsDir + '/${HEAD_SHA}"',
+      '  if [ ! -f "$FIXTURE" ]; then',
+      '    echo "no pulls fixture for $HEAD_SHA" >&2',
+      "    exit 3",
+      "  fi",
+      '  cat "$FIXTURE"',
+      "  exit 0",
       "fi",
       // stage 2: the per-run jobs count (any URL with a /jobs segment)
       'if [[ "$2" == *"/jobs"* ]]; then',
@@ -3411,9 +3513,9 @@ describe("CLI merged-fork-unvalidated-count", () => {
       const gh = makeFakeUnvalidatedGh(
         dir,
         [
-          { id: "48921598881", head_branch: "fix/issue-7915", html_url: "https://example/run1" },
-          { id: "48921598987", head_branch: "fix/issue-7915", html_url: "https://example/run2" },
-          { id: "48909231321", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
+          { id: "48921598881", head_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", head_branch: "fix/issue-7915", html_url: "https://example/run1" },
+          { id: "48921598987", head_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", head_branch: "fix/issue-7915", html_url: "https://example/run2" },
+          { id: "48909231321", head_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
         ],
         { "48921598881": 0, "48921598987": 0, "48909231321": 1 },
       );
@@ -3441,6 +3543,13 @@ describe("CLI merged-fork-unvalidated-count", () => {
         /repos\/kubestellar\/docs\/actions\/runs\/\d+\/jobs\?per_page=1/,
       );
       expect(jobsArgv).toContain("--jq .total_count");
+      // the third-stage query shape (issue #7953): one pulls call per
+      // zero-job candidate, keyed by the run's head sha (the argv file
+      // holds the last such call)
+      const pullsArgv = readFileSync(join(dir, "gh.pulls-argv"), "utf8");
+      expect(pullsArgv).toContain(
+        "repos/kubestellar/docs/commits/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/pulls",
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -3638,8 +3747,8 @@ describe("merged-fork-unvalidated-count in-process seam", () => {
       const gh = makeFakeUnvalidatedGh(
         dir,
         [
-          { id: "48921598881", head_branch: "fix/issue-7915", html_url: "https://example/run1" },
-          { id: "48909231321", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
+          { id: "48921598881", head_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", head_branch: "fix/issue-7915", html_url: "https://example/run1" },
+          { id: "48909231321", head_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
         ],
         { "48921598881": 0, "48909231321": 3 },
       );
@@ -3653,6 +3762,211 @@ describe("merged-fork-unvalidated-count in-process seam", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  // The third stage's polarity, both ways (issue #7953, red-first):
+  // exclusion needs positive evidence - a superseded head (the PR's
+  // current head.sha differs, the approved-mid-flight shape) or a PR
+  // that closed unmerged never counts - while every dead, unparsable,
+  // or ambiguous pulls answer counts the run (a dead PR lookup never
+  // reads as excluded). One loop body over every shape; a restated
+  // copy per shape would count as a new jscpd clone. The fork shapes
+  // carry the live #7935 evidence: commits/<sha>/pulls answers [] for
+  // fork-PR heads, the pulls list shape reports merged_at (merged is
+  // null there, never a boolean), and only the
+  // pulls?head=<owner>:<branch> fallback recovers the PR.
+  const SUPERSEDED_SHA = "1111111111111111111111111111111111111111";
+  const FINAL_SHA = "2222222222222222222222222222222222222222";
+  const FORK_SHA = "3333333333333333333333333333333333333333";
+  const finalHeadPr = { number: 7936, state: "closed", merged: true, head: { sha: FINAL_SHA } };
+  const forkRun = {
+    head_sha: FORK_SHA,
+    head_branch: "fix/7933-compose-a-pr",
+    head_repository: "tunnabri-ops/docs",
+  };
+  const forkHeadParam = "tunnabri-ops:fix/7933-compose-a-pr";
+  const forkClosedUnmerged = {
+    number: 7935,
+    state: "closed",
+    merged_at: null,
+    head: { sha: FORK_SHA },
+  };
+  const forkClosedMerged = {
+    ...forkClosedUnmerged,
+    merged_at: "2026-12-13T08:43:41Z",
+  };
+  const finalRun = { head_sha: FINAL_SHA, head_branch: "fix/issue-7936" };
+  const finalByMergedAt = (mergedAt) => ({
+    number: 7936,
+    state: "closed",
+    merged_at: mergedAt,
+    head: { sha: FINAL_SHA },
+  });
+  for (const [name, runFields, pullsBySha, pullsByHead, expectedCount, expectFallback] of [
+    [
+      "a zero-job failure at a superseded head with a green final head counts 0",
+      { head_sha: SUPERSEDED_SHA, head_branch: "fix/issue-7936" },
+      { [SUPERSEDED_SHA]: [finalHeadPr] },
+      undefined,
+      "0",
+      false,
+    ],
+    [
+      "a zero-job failure at the final head counts 1",
+      finalRun,
+      { [FINAL_SHA]: [finalHeadPr] },
+      undefined,
+      "1",
+      false,
+    ],
+    [
+      "a dead pulls lookup counts the run (1), never reads as excluded",
+      finalRun,
+      {},
+      undefined,
+      "1",
+      false,
+    ],
+    [
+      "an unparsable pulls body counts the run (1)",
+      finalRun,
+      { [FINAL_SHA]: "not json" },
+      undefined,
+      "1",
+      false,
+    ],
+    [
+      "an ambiguous multi-PR pulls answer counts the run (1)",
+      finalRun,
+      { [FINAL_SHA]: [finalHeadPr, { ...finalHeadPr, number: 7937 }] },
+      undefined,
+      "1",
+      false,
+    ],
+    [
+      "a zero-job failure on a PR that closed unmerged counts 0",
+      finalRun,
+      { [FINAL_SHA]: [{ ...finalHeadPr, merged: false }] },
+      undefined,
+      "0",
+      false,
+    ],
+    [
+      "a closed-unmerged PR by merged_at null (no merged boolean) counts 0",
+      finalRun,
+      { [FINAL_SHA]: [finalByMergedAt(null)] },
+      undefined,
+      "0",
+      false,
+    ],
+    [
+      "a closed-merged PR by merged_at timestamp counts 1",
+      finalRun,
+      { [FINAL_SHA]: [finalByMergedAt("2026-12-13T08:43:41Z")] },
+      undefined,
+      "1",
+      false,
+    ],
+    [
+      "fork head: empty commits answer + fallback closed-unmerged counts 0",
+      forkRun,
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: [forkClosedUnmerged] },
+      "0",
+      true,
+    ],
+    [
+      "fork head: empty commits answer + fallback closed-merged at final head counts 1",
+      forkRun,
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: [forkClosedMerged] },
+      "1",
+      true,
+    ],
+    [
+      "fork head: empty commits answer + fallback superseded head counts 0",
+      forkRun,
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: [{ ...forkClosedMerged, head: { sha: SUPERSEDED_SHA } }] },
+      "0",
+      true,
+    ],
+    [
+      "fork head: empty commits answer + dead fallback counts 1",
+      forkRun,
+      { [FORK_SHA]: [] },
+      {},
+      "1",
+      true,
+    ],
+    [
+      "fork head: empty commits answer + unparsable fallback counts 1",
+      forkRun,
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: "not json" },
+      "1",
+      true,
+    ],
+    [
+      "fork head: empty commits answer + ambiguous fallback counts 1",
+      forkRun,
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: [forkClosedMerged, { ...forkClosedMerged, number: 7946 }] },
+      "1",
+      true,
+    ],
+    [
+      "fork head without head_repository: empty commits answer counts 1 (no fallback)",
+      { ...forkRun, head_repository: "" },
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: [forkClosedUnmerged] },
+      "1",
+      false,
+    ],
+    [
+      "a missing head sha counts 1 without any pulls lookup",
+      { ...forkRun, head_sha: "" },
+      {},
+      { [forkHeadParam]: [forkClosedUnmerged] },
+      "1",
+      false,
+    ],
+  ]) {
+    it(name, () => {
+      const dir = mkdtempSync(join(tmpdir(), "unvalidated-head-"));
+      try {
+        const gh = makeFakeUnvalidatedGh(
+          dir,
+          [{ id: "48921598881", ...runFields, html_url: "https://example/run1" }],
+          { "48921598881": 0 },
+          0,
+          pullsBySha,
+          pullsByHead,
+        );
+        const res = runUnvalidatedSeam(gh, {});
+        expect(res.code).toBe(0);
+        expect(res.stdout.trim().split("\n")).toEqual([
+          `run_count=${expectedCount}`,
+          expectedCount === "0" ? "status=clean" : "status=detected",
+        ]);
+        if (expectFallback) {
+          const fallbackArgv = readFileSync(join(dir, "gh.pulls-head-argv"), "utf8");
+          expect(fallbackArgv).toContain(
+            `repos/kubestellar/docs/pulls?head=${forkHeadParam}&state=all`,
+          );
+        } else {
+          expect(existsSync(join(dir, "gh.pulls-head-argv"))).toBe(false);
+        }
+        // The missing-head-sha shape makes no pulls lookup at all (no
+        // commits/<sha>/pulls with an empty segment, no fallback by
+        // branch): it counts by the dead-lookup polarity alone.
+        if (runFields.head_sha === "") {
+          expect(existsSync(join(dir, "gh.pulls-argv"))).toBe(false);
+        }
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  }
 
   // The clean window comes in two shapes (one fixture per shape, one
   // loop body: every candidate having jobs, and an empty candidates
