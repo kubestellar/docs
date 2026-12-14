@@ -3,8 +3,8 @@ import type { VersionInfo } from "../types"
 // The console release sync workflow auto-updates this when a new release is detected.
 export const CONSOLE_VERSIONS: Record<string, VersionInfo> = {
   latest: {
-    label: "v0.4.1 (Latest)",
-    branch: "docs/console/0.4.1",
+    label: "v0.4.2 (Latest)",
+    branch: "docs/console/0.4.2",
     isDefault: true,
   },
   main: {
@@ -12,6 +12,11 @@ export const CONSOLE_VERSIONS: Record<string, VersionInfo> = {
     branch: "main",
     isDefault: false,
     isDev: true,
+  },
+  "0.4.1": {
+    label: "v0.4.1",
+    branch: "docs/console/0.4.1",
+    isDefault: false,
   },
   "0.4.0": {
     label: "v0.4.0",
