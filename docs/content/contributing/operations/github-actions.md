@@ -2,47 +2,15 @@
 
 For the sake of supply chain security, every reference from a workflow to an action identifies the action's version by a commit hash rather than a tag or branch name. This ensures reproducibility and prevents supply chain attacks through action tampering.
 
-## The Reversemap File
+## How References Stay Pinned
 
-The file `.gha-reversemap.yml` in the root of the repository is the single source of truth for the mapping from action identity (owner/repo) to commit hash. This file should only be updated when you have confidence in the new or added version.
+This repository has no central mapping file or helper script for action references. Every `uses:` line in `.github/workflows/` pins its action directly to a 40-character commit hash, usually with a trailing comment naming the version it corresponds to (for example `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`).
 
-## Managing Action References
+Updates arrive as [Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot) pull requests: `.github/dependabot.yml` configures the `github-actions` ecosystem on a weekly schedule, and each bump PR rewrites the hash in every workflow that references the action it covers.
 
-The script `hack/gha-reversemap.sh` provides commands for managing GitHub Action references across workflows.
+> **History note:** an earlier process maintained `.gha-reversemap.yml` and `hack/gha-reversemap.sh` in the [`kubestellar/kubestellar`](https://github.com/kubestellar/kubestellar) repository to manage these references centrally. It was retired on 2026-04-30 ([PR #3767](https://github.com/kubestellar/kubestellar/pull/3767)) in favor of Dependabot, and neither the file nor the script exists in any KubeStellar repository today.
 
-### Available Commands
-
-| Command | Description |
-|---------|-------------|
-| `update-action-version` | Updates an action to its latest version in the reversemap file |
-| `apply-reversemap` | Distributes the reversemap specifications to all workflow files |
-| `verify-mapusage` | Verifies that all workflow files use correct commit hashes |
-| `update-reversemap` | Update the reverse map values based on given workflow files |
-
-### Updating an Action
-
-To update an action (e.g., `actions/checkout`) to the latest version:
-
-```shell
-hack/gha-reversemap.sh update-action-version actions/checkout
-hack/gha-reversemap.sh apply-reversemap
-```
-
-The first command updates `.gha-reversemap.yml` with the latest commit hash for the action. The second command propagates this change to all workflow files that reference the action.
-
-### Verifying Action References
-
-To verify that all workflow files use the correct commit hashes:
-
-```shell
-hack/gha-reversemap.sh verify-mapusage
-```
-
-This command checks all workflow files and reports any discrepancies between the reversemap file and actual workflow references.
-
-### Responding to a Dependabot PR to update an Action
-
-Note: CI maintains the fact that `hack/gha-reversemap.sh verify-mapusage` passes.
+### Reviewing a Dependabot PR that updates an Action
 
 1. Wait until at least a week after that new version was released, to allow time for vulnerabilities to be discovered and reported.
 
@@ -50,25 +18,13 @@ Note: CI maintains the fact that `hack/gha-reversemap.sh verify-mapusage` passes
 
 1. Consult [github.com/advisories](https://github.com/advisories) about the Action.
 
-1. If the above turns up a vulnerability, skip this upgrade. Otherwise proceed as follows.
-
-1. Create a PR to update both the reversemap and the workflow(s). The changes in the PR will be as follows.
-
-    1. IF no subsequent release has been made in the interim THEN use `hack/gha-reversemap.sh update-action-version` to pick up that release. Otherwise edit one workflow to reference the tag of the desired release and use `hack/gha-reversemap.sh update-reversemap <that one workflow>`.
-    1. Follow the map update with `hack/gha-reversemap.sh apply-reversemap`.
+1. If the above turns up a vulnerability, skip this upgrade. Otherwise, verify the commit hash the PR pins matches the tag Dependabot names in the PR body (the PR's diff shows the old and new hashes; the release page for the action lists the commit each tag points at), and approve the PR.
 
 1. Get the PR reviewed and merged.
 
-## GitHub API Rate Limiting
+### Adding a New Action Reference
 
-The `hack/gha-reversemap.sh` script makes calls to the GitHub API, which is rate-limited. If you encounter rate limit errors, you can authenticate using a GitHub token:
-
-```shell
-export GITHUB_TOKEN=your_token_here
-hack/gha-reversemap.sh update-action-version actions/checkout
-```
-
-Authenticated requests have significantly higher rate limits than unauthenticated requests.
+When you add a new `uses:` line to a workflow, pin it to the commit hash of the release you want, not a tag: find the release on the action's GitHub releases page, copy the commit SHA it was tagged at, and reference it as `owner/action@<full-sha>` with a `# <version>` comment. Dependabot will pick the reference up and keep it current from then on.
 
 ## Why Commit Hashes?
 
