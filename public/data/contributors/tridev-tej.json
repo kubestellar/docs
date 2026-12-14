@@ -1,6 +1,6 @@
 {
   "login": "tridev-tej",
-  "generated_at": "2026-12-14T06:28:35.796Z",
+  "generated_at": "2026-12-14T10:16:28.632Z",
   "total_issues_opened": 0,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/188414140?v=4",
@@ -48,7 +48,7 @@
     ],
     "current_streak_weeks": 0,
     "longest_streak_weeks": 1,
-    "trend": "ramping_up",
+    "trend": "slowing_down",
     "first_issue_at": "2026-11-16T09:16:10.000Z",
     "last_issue_at": "2026-11-16T09:16:10.000Z"
   },
