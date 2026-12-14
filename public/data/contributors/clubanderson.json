@@ -1,18 +1,18 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-14T02:19:54.619Z",
+  "generated_at": "2026-12-14T06:27:57.577Z",
   "total_issues_opened": 4546,
-  "total_prs_opened": 9054,
+  "total_prs_opened": 9055,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6387300,
+  "total_points": 6388500,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 41.6,
-    "avg_per_day": 27.96,
+    "avg_per_week": 41.3,
+    "avg_per_day": 27.95,
     "by_day_of_week": [
-      1442,
+      1443,
       1963,
       2559,
       2601,
@@ -26,7 +26,7 @@
       726,
       380,
       353,
-      368,
+      369,
       1790,
       608,
       407,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-14T01:24:11.000Z"
+    "last_issue_at": "2026-12-14T05:29:35.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 200,
+      "issue_count": 199,
       "recent_issue": {
         "title": "[Auto-QA] Dependencies with major version updates available",
         "url": "https://github.com/kubestellar/console/issues/25820",
@@ -66,7 +66,7 @@
         "console-marketplace"
       ],
       "open_count": 1,
-      "closed_count": 199,
+      "closed_count": 198,
       "pool_size": 300
     },
     {
@@ -86,17 +86,17 @@
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 28,
+      "issue_count": 29,
       "recent_issue": {
-        "title": "📖 Update kubestellar-mcp docs to v0.9.27",
-        "url": "https://github.com/kubestellar/docs/pull/7938",
-        "created_at": "2026-12-13T05:16:02Z"
+        "title": "📖 Sync console docs versions",
+        "url": "https://github.com/kubestellar/docs/pull/7960",
+        "created_at": "2026-12-14T05:29:35Z"
       },
       "repos": [
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 28,
+      "closed_count": 29,
       "pool_size": 300
     },
     {
@@ -218,8 +218,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -440,7 +440,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 61
+      "issue_count": 62
     }
   ],
   "repo_breakdown": [
@@ -450,7 +450,7 @@
       "feature_issues": 1565,
       "other_issues": 1720,
       "prs_opened": 6171,
-      "prs_merged": 5729
+      "prs_merged": 5730
     },
     {
       "repo": "console-kb",
@@ -465,8 +465,8 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 193,
-      "prs_opened": 655,
-      "prs_merged": 606
+      "prs_opened": 656,
+      "prs_merged": 607
     },
     {
       "repo": "console-marketplace",

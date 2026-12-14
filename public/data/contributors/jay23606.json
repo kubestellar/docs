@@ -1,6 +1,6 @@
 {
   "login": "jay23606",
-  "generated_at": "2026-12-14T02:20:37.399Z",
+  "generated_at": "2026-12-14T06:28:35.767Z",
   "total_issues_opened": 0,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
@@ -102,20 +102,8 @@
   "suggestions": {
     "deepen": [
       {
-        "title": "docs(components): reference the GPU Namespace Allocations card",
-        "url": "https://github.com/kubestellar/console/pull/25812",
-        "repo": "console",
-        "topic_match": "selection, grouping, cluster"
-      },
-      {
         "title": "docs(components): reference the GPU Inventory History card",
         "url": "https://github.com/kubestellar/console/pull/25817",
-        "repo": "console",
-        "topic_match": "selection, grouping, cluster"
-      },
-      {
-        "title": "fix(i18n): stop the GPU Namespace Allocations header reading \"across 1 n\"",
-        "url": "https://github.com/kubestellar/console/pull/25825",
         "repo": "console",
         "topic_match": "selection, grouping, cluster"
       }

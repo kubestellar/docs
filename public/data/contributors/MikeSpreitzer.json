@@ -1,6 +1,6 @@
 {
   "login": "MikeSpreitzer",
-  "generated_at": "2026-12-14T02:20:36.577Z",
+  "generated_at": "2026-12-14T06:28:35.051Z",
   "total_issues_opened": 115,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/14296719?v=4",
@@ -450,12 +450,6 @@
       {
         "title": "docs(components): reference the GPU Inventory History card",
         "url": "https://github.com/kubestellar/console/pull/25817",
-        "repo": "console",
-        "topic_match": "gpu, gpus, taint"
-      },
-      {
-        "title": "docs(components): reference the GPU Namespace Allocations card",
-        "url": "https://github.com/kubestellar/console/pull/25812",
         "repo": "console",
         "topic_match": "gpu, gpus, taint"
       },

@@ -1,6 +1,6 @@
 {
   "login": "khushal-winner",
-  "generated_at": "2026-12-14T02:20:36.285Z",
+  "generated_at": "2026-12-14T06:28:34.799Z",
   "total_issues_opened": 29,
   "total_prs_opened": 43,
   "avatar_url": "https://avatars.githubusercontent.com/u/175409209?v=4",
@@ -296,12 +296,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "docs(components): reference the GPU Namespace Allocations card",
-        "url": "https://github.com/kubestellar/console/pull/25812",
-        "repo": "console",
-        "topic_match": "utilization, gpu, threshold"
-      },
       {
         "title": "docs(components): reference the GPU Inventory History card",
         "url": "https://github.com/kubestellar/console/pull/25817",
