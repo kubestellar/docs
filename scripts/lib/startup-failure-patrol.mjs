@@ -139,6 +139,24 @@ export const STUCK_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'cancel_clea
 export const UNVALIDATED_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
 
 /**
+ * The closed vocabulary of the record's run-wide `action` leg (issue
+ * #7973, the tap sibling's #1028 class): what the workflow's own
+ * burst arm did about the window the burst legs measured. One member
+ * wider than either alarm arm's vocabulary because the run-wide arm
+ * owns two states neither alarm arm can reach: `clean_window` (the
+ * clean-window resolution step's all-clear comment, which only runs
+ * when the count is zero) and `skipped` (the documented value for a
+ * run whose filing steps were skipped). `none` is a MEASURED
+ * did-nothing, never an absent measurement — that is `unknown`.
+ * Kept as a constant beside the two arm vocabularies so the CLI's
+ * validation and the tests' vocabulary assertions cannot drift
+ * apart, and shared by both callers (the patrol workflow's own
+ * summary step and the canary's, whose PATROL_ACTION binding stays
+ * unbound today and reads `unknown`, never `none`).
+ */
+export const PATROL_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'clean_window', 'skipped', 'unknown']
+
+/**
  * The burst class the patrol scopes to: only `pull_request_target`
  * runs. Ordinary scheduled or push startup failures are the alert
  * workflow's own (live) coverage question, not this patrol's.

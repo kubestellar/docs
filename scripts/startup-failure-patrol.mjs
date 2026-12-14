@@ -162,7 +162,17 @@
  *   PATROL_ACTION   - patrol-summary only: what the workflow did
  *                     about the window ("none", "issue", "comment",
  *                     "clean_window", "skipped"); defaults to
- *                     "unknown"
+ *                     "unknown". Guarded by PATROL_ACTION_VOCABULARY
+ *                     and by status/action coherence (issue #7973):
+ *                     a bound value outside the vocabulary exits 1
+ *                     before any emission; a "pass" status requires
+ *                     none/clean_window/unknown, a "burst" status
+ *                     requires a filing word (never none - the
+ *                     invisible-filing shape), a "query_error"
+ *                     status requires the literal unknown, and an
+ *                     unknown action keeps every status (the one-
+ *                     sided rule, so the canary's unbound leg is
+ *                     never refused)
  *   STUCK_STATUS    - patrol-summary only: the stuck-queued window's
  *                     verdict from the canary's "Check for stuck
  *                     queued runs" step (#7910's wiring, issue #7918's
@@ -341,6 +351,7 @@ import {
   DEFAULT_STUCK_CANCEL_MAX_PAGES,
   STUCK_ACTION_VOCABULARY,
   UNVALIDATED_ACTION_VOCABULARY,
+  PATROL_ACTION_VOCABULARY,
   MAX_PAGES,
   PER_PAGE,
   PATROL_SUMMARY_ROWS,
@@ -948,6 +959,22 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // a record nothing can interpret.
       const stuckStatus = env.STUCK_STATUS === undefined || env.STUCK_STATUS === '' ? 'unknown' : env.STUCK_STATUS
       const stuckRunCount = env.STUCK_RUN_COUNT === undefined || env.STUCK_RUN_COUNT === '' ? 'unknown' : env.STUCK_RUN_COUNT
+      // The bound fallback pair reads as the absent measurement (issue
+      // #7973, the both-legs-or-neither rule): the workflow half's own
+      // binding arms deliver the literal unknown on BOTH legs when the
+      // stuck step is skipped or dies before publishing
+      // (`steps.stuck.outputs.status || 'unknown'` and its count
+      // twin), so that exact pair must not fail the run (the
+      // fail-safe direction the kb sibling's #4189 finding and #4193
+      // fix established). unknown riding any other value - a numeric
+      // count above all - is a half-captured measurement, the same
+      // broken hand-off the count cross-check below rejects.
+      if (stuckStatus === 'unknown' && stuckRunCount !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: STUCK_STATUS 'unknown' pairs only with STUCK_RUN_COUNT 'unknown' (got '${stuckRunCount}'; the fallback arms deliver both legs or neither)\n`,
+        )
+        process.exit(1)
+      }
       if (stuckStatus !== 'unknown') {
         const normalizedStuck = stuckQueuedStatus(stuckStatus === 'clean' ? 0 : stuckStatus === 'stuck' ? 1 : 'unknown')
         if (normalizedStuck !== stuckStatus) {
@@ -990,6 +1017,39 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         )
         process.exit(1)
       }
+      // The status/action pair coherence (issue #7973, the mcp
+      // sibling's #1595 and kb sibling's #4197 residual class, the
+      // orphan ops/dec13-pair-coherence-7938 branch re-landed): the
+      // workflow writes stuck_action on the exit path its own
+      // measurement selected, so a measured stuck_status pins what
+      // the arm's action leg may say - a clean window only reaches
+      // the arm that filed nothing (none), the sweep that cleared it
+      // (cancel_clean) or no binding at all (unknown), a stuck
+      // window always reaches a filing or sweeping arm (never none:
+      // the arm that measured a stuck window and recorded doing
+      // nothing is the invisible-action shape the stuck_action leg
+      // exists to prevent), and a dead query exits before any write
+      // so its action stays the literal unknown. An unknown status
+      // keeps any in-vocabulary action, the same one-sided rule the
+      // count checks carry.
+      if (stuckStatus === 'clean' && stuckAction !== 'none' && stuckAction !== 'cancel_clean' && stuckAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a clean STUCK_STATUS requires STUCK_ACTION none, cancel_clean or unknown (got '${stuckAction}'; a clean window only reaches the arm that filed nothing)\n`,
+        )
+        process.exit(1)
+      }
+      if (stuckStatus === 'stuck' && stuckAction === 'none') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a stuck STUCK_STATUS requires a filing or sweeping STUCK_ACTION, not none (got '${stuckAction}'; the arm that measured a stuck window and did nothing is the shape this record exists to prevent)\n`,
+        )
+        process.exit(1)
+      }
+      if (stuckStatus === 'query_error' && stuckAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a query_error STUCK_STATUS requires the STUCK_ACTION literal unknown (got '${stuckAction}'; a dead stuck query exits before any action write)\n`,
+        )
+        process.exit(1)
+      }
       // The unvalidated legs (issue #7929, the same shape the stuck
       // legs carry): UNVALIDATED_STATUS and UNVALIDATED_RUN_COUNT come
       // from the canary's "Check for merged-without-validation runs"
@@ -1000,6 +1060,19 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // against its count for the same reasons the stuck legs are.
       const unvalidatedStatusLeg = env.UNVALIDATED_STATUS === undefined || env.UNVALIDATED_STATUS === '' ? 'unknown' : env.UNVALIDATED_STATUS
       const unvalidatedRunCount = env.UNVALIDATED_RUN_COUNT === undefined || env.UNVALIDATED_RUN_COUNT === '' ? 'unknown' : env.UNVALIDATED_RUN_COUNT
+      // The unvalidated arm's fallback pair carries the same
+      // both-legs-or-neither rule (issue #7973, the stuck arm's twin):
+      // the binding arms deliver unknown on both legs or neither, so
+      // an unknown status riding a numeric count is a half-captured
+      // measurement a log pipeline could misread as an unvalidated
+      // count - the same silent-pass class the stuck arm's twin guard
+      // closes on its own leg.
+      if (unvalidatedStatusLeg === 'unknown' && unvalidatedRunCount !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: UNVALIDATED_STATUS 'unknown' pairs only with UNVALIDATED_RUN_COUNT 'unknown' (got '${unvalidatedRunCount}'; the fallback arms deliver both legs or neither)\n`,
+        )
+        process.exit(1)
+      }
       if (unvalidatedStatusLeg !== 'unknown') {
         const normalizedUnvalidated = unvalidatedStatus(unvalidatedStatusLeg === 'clean' ? 0 : unvalidatedStatusLeg === 'detected' ? 1 : 'unknown')
         if (normalizedUnvalidated !== unvalidatedStatusLeg) {
@@ -1023,7 +1096,10 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // class): what the canary's unvalidated step did about the
       // window the unvalidated legs measured. Optional for the same
       // reason the stuck action is, with the same unknown default and
-      // the same fail-fast vocabulary validation.
+      // the same fail-fast vocabulary validation. The status/action
+      // pair coherence below (issue #7973) is the unvalidated twin of
+      // the stuck arm's: the workflow writes unvalidated_action on
+      // the exit path its own unvalidated_status selected.
       const unvalidatedAction = env.UNVALIDATED_ACTION === undefined || env.UNVALIDATED_ACTION === '' ? 'unknown' : env.UNVALIDATED_ACTION
       if (!UNVALIDATED_ACTION_VOCABULARY.includes(unvalidatedAction)) {
         process.stderr.write(
@@ -1031,11 +1107,78 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         )
         process.exit(1)
       }
+      // The unvalidated arm's pair coherence (issue #7973, the same
+      // #1595/#4197 class, this arm's vocabulary - no cancel_clean
+      // because the unvalidated class has no sweep): a clean window
+      // only reaches the arm that filed nothing, a detected window
+      // always reaches a filing arm, and a dead query keeps the
+      // literal unknown. An unknown status keeps any in-vocabulary
+      // action.
+      if (unvalidatedStatusLeg === 'clean' && unvalidatedAction !== 'none' && unvalidatedAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a clean UNVALIDATED_STATUS requires UNVALIDATED_ACTION none or unknown (got '${unvalidatedAction}'; a clean window only reaches the arm that filed nothing)\n`,
+        )
+        process.exit(1)
+      }
+      if (unvalidatedStatusLeg === 'detected' && unvalidatedAction === 'none') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a detected UNVALIDATED_STATUS requires a filing UNVALIDATED_ACTION, not none (got '${unvalidatedAction}'; the arm that measured an unvalidated window and did nothing is the shape this record exists to prevent)\n`,
+        )
+        process.exit(1)
+      }
+      if (unvalidatedStatusLeg === 'query_error' && unvalidatedAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a query_error UNVALIDATED_STATUS requires the UNVALIDATED_ACTION literal unknown (got '${unvalidatedAction}'; a dead unvalidated query exits before any action write)\n`,
+        )
+        process.exit(1)
+      }
+      // The run-wide action leg (issue #7973, the tap sibling's #1028
+      // class - its run-wide CANARY_ACTION guard closed the same gap
+      // on that record today, and the kb sibling filed its PATROL_ACTION
+      // twin as #4238): what the burst arm's steps did about the
+      // window, read through the shared PATROL_ACTION_VOCABULARY so a
+      // typo'd binding fails the step instead of emitting a record
+      // nothing can interpret - the same fail-fast contract every
+      // other leg carries. The run-wide status/action coherence keys
+      // on the burst arm's own step gating: a pass window only
+      // reaches the arm that filed nothing (none), the clean-window
+      // resolution comment (clean_window) or no binding (unknown); a
+      // burst window always reaches a filing arm (never none - the
+      // invisible-filing shape); a query_error status never reached
+      // any filing step. An unknown action keeps every status (the
+      // one-sided rule), so a caller that binds no PATROL_ACTION - the
+      // canary's summary step, which measures three windows but owns
+      // none of the burst arm's filings - is never refused.
+      const patrolAction = env.PATROL_ACTION === undefined || env.PATROL_ACTION === '' ? 'unknown' : env.PATROL_ACTION
+      if (!PATROL_ACTION_VOCABULARY.includes(patrolAction)) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: invalid PATROL_ACTION '${patrolAction}' (expected ${PATROL_ACTION_VOCABULARY.join('|')})\n`,
+        )
+        process.exit(1)
+      }
+      if (status === 'pass' && patrolAction !== 'none' && patrolAction !== 'clean_window' && patrolAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a pass PATROL_STATUS requires PATROL_ACTION none, clean_window or unknown (got '${patrolAction}'; the burst filing steps are gated on a non-zero count and never ran)\n`,
+        )
+        process.exit(1)
+      }
+      if (status === 'burst' && patrolAction !== 'issue' && patrolAction !== 'comment' && patrolAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a burst PATROL_STATUS requires a filing PATROL_ACTION (issue or comment), not '${patrolAction}'; a burst window always reaches a filing arm, and none is the invisible-filing shape the action leg exists to prevent)\n`,
+        )
+        process.exit(1)
+      }
+      if (status === 'query_error' && patrolAction !== 'unknown' && patrolAction !== 'none' && patrolAction !== 'skipped') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a query_error PATROL_STATUS requires PATROL_ACTION none, skipped or unknown (got '${patrolAction}'; a dead list query never reaches a filing step, and the live binding's fallback arm names it skipped)\n`,
+        )
+        process.exit(1)
+      }
       const record = buildPatrolSummaryRecord({
         status,
         runCount,
         lookbackHours: hours,
-        action: env.PATROL_ACTION || 'unknown',
+        action: patrolAction,
         stuckStatus,
         stuckRunCount,
         stuckAction,

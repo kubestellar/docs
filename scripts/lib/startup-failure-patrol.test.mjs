@@ -29,7 +29,7 @@
  * exercised through child-process spawning with a stubbed `gh` binary,
  * the same fixture discipline console's suite established).
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { spawnSync } from "node:child_process";
 import {
   mkdtempSync,
@@ -61,6 +61,7 @@ import {
   PATROL_SUMMARY_ROWS,
   STUCK_ACTION_VOCABULARY,
   UNVALIDATED_ACTION_VOCABULARY,
+  PATROL_ACTION_VOCABULARY,
   hasMorePages,
   pageRunCount,
   pageWindowTotal,
@@ -562,6 +563,14 @@ describe("patrol-summary vocabulary and record", () => {
       "none",
       "issue",
       "comment",
+      "unknown",
+    ]);
+    expect(PATROL_ACTION_VOCABULARY).toEqual([
+      "none",
+      "issue",
+      "comment",
+      "clean_window",
+      "skipped",
       "unknown",
     ]);
   });
@@ -1482,6 +1491,254 @@ describe("CLI body and summary modes", () => {
       /invalid UNVALIDATED_ACTION 'cancel_clean' \(expected none\|issue\|comment\|unknown\)/
     );
     expect(unvalidated.out).not.toMatch(/PATROL_SUMMARY:/);
+  });
+});
+
+
+// ── 8b. status/action pair coherence (issue #7973) ─────────────────────────
+//
+// The orphan-branch residual PR #7937's adoption battery found and
+// the ops/dec13-pair-coherence-7938 branch fixed but never landed:
+// the patrol-summary mode validated each action leg against its own
+// vocabulary yet accepted an incoherent STATUS/ACTION pair, so the
+// workflow mutation that moves an action write onto the wrong exit
+// path (or a typo'd binding) emitted a record nothing can interpret
+// and exited 0. clean+issue, stuck+none and query_error+comment were
+// all green on main while this suite's cases were red-first against
+// it; the same battery closed the class on the mcp sibling (#1595)
+// and the kb sibling (#4197). The run-wide PATROL_ACTION leg gets
+// the same guards here (the tap sibling's #1028/#1029 shape): its
+// vocabulary was documented but read raw, so a typo rode the record
+// verbatim.
+// The env of the live 2026-12-14 canary record (run 49253630374),
+// shared by the spawn-based case and the in-process seam case (one
+// definition keeps the jscpd ratchet at its baseline).
+const LIVE_CANARY_RECORD_ENV = {
+  PATROL_STATUS: "pass",
+  RUN_COUNT: "1",
+  STUCK_STATUS: "stuck",
+  STUCK_RUN_COUNT: "27",
+  STUCK_ACTION: "issue",
+  UNVALIDATED_STATUS: "clean",
+  UNVALIDATED_RUN_COUNT: "0",
+  UNVALIDATED_ACTION: "none",
+};
+
+describe("patrol-summary status/action pair coherence", () => {
+  const BASE = {
+    REPOSITORY: "kubestellar/docs",
+    PATROL_STATUS: "pass",
+    RUN_COUNT: "0",
+  };
+
+  // One loop over both arms' rejection shapes keeps the jscpd
+  // ratchet at its baseline (a restated copy counts as a new clone).
+  // The stuck arm's clean row also accepts the sweep word (a sweep
+  // that cleared the window is a MEASURED clean exit).
+  for (const [name, statusKey, countKey, actionKey, status, count, action, pattern] of [
+    ["stuck: clean + issue", "STUCK_STATUS", "STUCK_RUN_COUNT", "STUCK_ACTION", "clean", "0", "issue",
+      /a clean STUCK_STATUS requires STUCK_ACTION none, cancel_clean or unknown \(got 'issue'/],
+    ["stuck: stuck + none", "STUCK_STATUS", "STUCK_RUN_COUNT", "STUCK_ACTION", "stuck", "2", "none",
+      /a stuck STUCK_STATUS requires a filing or sweeping STUCK_ACTION, not none/],
+    ["stuck: query_error + comment", "STUCK_STATUS", "STUCK_RUN_COUNT", "STUCK_ACTION", "query_error", "unknown", "comment",
+      /a query_error STUCK_STATUS requires the STUCK_ACTION literal unknown/],
+    ["unvalidated: clean + issue", "UNVALIDATED_STATUS", "UNVALIDATED_RUN_COUNT", "UNVALIDATED_ACTION", "clean", "0", "issue",
+      /a clean UNVALIDATED_STATUS requires UNVALIDATED_ACTION none or unknown \(got 'issue'/],
+    ["unvalidated: detected + none", "UNVALIDATED_STATUS", "UNVALIDATED_RUN_COUNT", "UNVALIDATED_ACTION", "detected", "2", "none",
+      /a detected UNVALIDATED_STATUS requires a filing UNVALIDATED_ACTION, not none/],
+    ["unvalidated: query_error + comment", "UNVALIDATED_STATUS", "UNVALIDATED_RUN_COUNT", "UNVALIDATED_ACTION", "query_error", "unknown", "comment",
+      /a query_error UNVALIDATED_STATUS requires the UNVALIDATED_ACTION literal unknown/],
+  ]) {
+    it(`rejects the incoherent pair ${name} before any emission`, () => {
+      const r = runCli(["patrol-summary"], {
+        ...BASE,
+        [statusKey]: status,
+        [countKey]: count,
+        [actionKey]: action,
+      });
+      expect(r.code).toBe(1);
+      expect(r.out).toMatch(pattern);
+      // the guard fires before emission: a partial record is worse
+      // than none (it reads as a run that happened)
+      expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+    });
+  }
+
+  // The fallback pair the workflow binding arms deliver on a skipped
+  // or dead step is BOTH legs or neither; an unknown status riding a
+  // numeric count is the one pair the steps below can never produce
+  // (a successful query prints a status, a dead one exits before any
+  // output) - the same broken hand-off the count cross-checks reject.
+  for (const [name, statusKey, countKey] of [
+    ["stuck", "STUCK_STATUS", "STUCK_RUN_COUNT"],
+    ["unvalidated", "UNVALIDATED_STATUS", "UNVALIDATED_RUN_COUNT"],
+  ]) {
+    it(`rejects a ${name} unknown status riding a numeric count (both legs or neither)`, () => {
+      const r = runCli(["patrol-summary"], {
+        ...BASE,
+        [statusKey]: "unknown",
+        [countKey]: "5",
+      });
+      expect(r.code).toBe(1);
+      expect(r.out).toMatch(
+        new RegExp(`${statusKey} 'unknown' pairs only with ${countKey} 'unknown' \\(got '5'`),
+      );
+      expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+    });
+
+    it(`keeps the ${name} fallback pair (unknown/unknown) green as the absent measurement`, () => {
+      const r = runCli(["patrol-summary"], {
+        ...BASE,
+        [statusKey]: "unknown",
+        [countKey]: "unknown",
+      });
+      expect(r.code).toBe(0);
+      expect(r.out).toMatch(/PATROL_SUMMARY:/);
+    });
+  }
+
+  it("keeps every coherent pair green: all-clean, the live canary record, and the sweep word", () => {
+    // The live shape of today's canary run 49253630374: a stuck
+    // window whose arm filed the tracker, an unvalidated clean
+    // window, and the run-wide action unbound.
+    const live = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      ...LIVE_CANARY_RECORD_ENV,
+    });
+    expect(live.code).toBe(0);
+    expect(live.out).toMatch(/"stuck_action":"issue"/);
+    expect(live.out).toMatch(/"unvalidated_action":"none"/);
+
+    // a measured clean window with its arm's own did-nothing word
+    const clean = runCli(["patrol-summary"], {
+      ...BASE,
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "none",
+      UNVALIDATED_STATUS: "clean",
+      UNVALIDATED_RUN_COUNT: "0",
+      UNVALIDATED_ACTION: "none",
+    });
+    expect(clean.code).toBe(0);
+
+    // the sweep that healed the queue is a MEASURED clean exit
+    const swept = runCli(["patrol-summary"], {
+      ...BASE,
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "cancel_clean",
+    });
+    expect(swept.code).toBe(0);
+    expect(swept.out).toMatch(/"stuck_action":"cancel_clean"/);
+  });
+
+  it("an unknown status keeps any in-vocabulary action (the one-sided rule)", () => {
+    // The unbound status is not a measured anything, so it cannot
+    // pin the action leg - the same one-sided rule the count checks
+    // carry. Without it, a by-hand run binding only an action (or a
+    // sibling port) would be refused for no measurement reason.
+    for (const action of ["none", "issue", "comment", "cancel_clean"]) {
+      const r = runCli(["patrol-summary"], {
+        ...BASE,
+        STUCK_ACTION: action,
+      });
+      expect(r.code).toBe(0);
+    }
+  });
+
+  it("rejects an out-of-vocabulary PATROL_ACTION (the run-wide leg reads through the shared constant)", () => {
+    // The tap sibling's #1028 class: the run-wide action leg's
+    // vocabulary was documented but never read, so a typo'd binding
+    // emitted verbatim as a plausible-looking value. The guard fires
+    // before any emission, the fail-fast contract every other leg
+    // carries.
+    const r = runCli(["patrol-summary"], {
+      ...BASE,
+      PATROL_ACTION: "coment",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      /invalid PATROL_ACTION 'coment' \(expected none\|issue\|comment\|clean_window\|skipped\|unknown\)/,
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    // a sibling vocabulary word is not this record's word
+    const sibling = runCli(["patrol-summary"], {
+      ...BASE,
+      PATROL_ACTION: "cancel_clean",
+    });
+    expect(sibling.code).toBe(1);
+    expect(sibling.out).toMatch(/invalid PATROL_ACTION 'cancel_clean'/);
+  });
+
+  it("rejects the run-wide incoherent pairs: pass+filing, burst+none, query_error+filing", () => {
+    // A pass window only reaches the arm that filed nothing (none,
+    // the clean-window resolution word, or no binding): the burst
+    // filing steps are gated on a non-zero count and never ran.
+    const pass = runCli(["patrol-summary"], {
+      ...BASE,
+      PATROL_ACTION: "issue",
+    });
+    expect(pass.code).toBe(1);
+    expect(pass.out).toMatch(
+      /a pass PATROL_STATUS requires PATROL_ACTION none, clean_window or unknown \(got 'issue'/,
+    );
+    expect(pass.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    // A burst window always reaches a filing arm: none is the
+    // invisible-filing shape the run-wide leg exists to prevent.
+    const burst = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "burst",
+      RUN_COUNT: "3",
+      PATROL_ACTION: "none",
+    });
+    expect(burst.code).toBe(1);
+    expect(burst.out).toMatch(
+      /a burst PATROL_STATUS requires a filing PATROL_ACTION \(issue or comment\), not 'none'/,
+    );
+
+    // A dead list query never reaches a filing step; the live
+    // binding's fallback arm names it skipped.
+    const dead = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "query_error",
+      RUN_COUNT: "unknown",
+      PATROL_ACTION: "comment",
+    });
+    expect(dead.code).toBe(1);
+    expect(dead.out).toMatch(
+      /a query_error PATROL_STATUS requires PATROL_ACTION none, skipped or unknown \(got 'comment'/,
+    );
+  });
+
+  it("keeps every wired run-wide pair green, including the binding's own fallback arm", () => {
+    // The patrol workflow's own summary step binding, exercised on
+    // every reachable exit path: the burst filings, the clean-window
+    // resolution, the unbound canary leg, and the dead-list-query
+    // fallback (the check step is skipped when the list step fails,
+    // so the ternary's last arm names it skipped - a query_error run
+    // must not be refused for the word its own wiring delivers).
+    for (const [status, count, action] of [
+      ["burst", "3", "issue"],
+      ["burst", "3", "comment"],
+      ["pass", "0", "clean_window"],
+      ["pass", "0", "none"],
+      ["pass", "1", "unknown"],
+      ["query_error", "unknown", "skipped"],
+      ["query_error", "unknown", "unknown"],
+    ]) {
+      const r = runCli(["patrol-summary"], {
+        REPOSITORY: "kubestellar/docs",
+        PATROL_STATUS: status,
+        RUN_COUNT: count,
+        PATROL_ACTION: action,
+      });
+      expect(r.code, `${status}+${action}`).toBe(status === "query_error" ? 1 : 0);
+      // the record is emitted on every arm (the query_error exit
+      // happens after emission, the mode's own contract)
+      expect(r.out, `${status}+${action}`).toMatch(/PATROL_SUMMARY:/);
+    }
   });
 });
 
@@ -3348,8 +3605,11 @@ describe("CLI merged-fork-unvalidated-count", () => {
 // writer and a stubbed gh, so the case blocks execute under the
 // coverage instrument. The fixtures are the same makeFakeUnvalidatedGh
 // and liveness-stub shapes above; only the invocation seam differs.
-function runUnvalidatedSeam(gh, env) {
-  const out = {
+// The shared captured-stdout writer both in-process seams use (one
+// definition keeps the jscpd ratchet at its baseline: a restated copy
+// counts as a new clone).
+function makeCapturedWriter() {
+  return {
     chunks: [],
     write(chunk) {
       this.chunks.push(String(chunk));
@@ -3358,6 +3618,10 @@ function runUnvalidatedSeam(gh, env) {
       return this.chunks.join("");
     },
   };
+}
+
+function runUnvalidatedSeam(gh, env) {
+  const out = makeCapturedWriter();
   const code = cliMain("merged-fork-unvalidated-count", {
     REPOSITORY: "kubestellar/docs",
     NOW: "2026-12-11T07:00:00Z",
@@ -3484,6 +3748,174 @@ describe("merged-fork-unvalidated wiring drift pins", () => {
       // and the runbook's unwired caveat must be gone in the same PR
       // that lands the step
       expect(runbookText).not.toMatch(/The workflow half is unwired/);
+    }
+  });
+});
+
+// ── 8c. patrol-summary in-process seam for the coherence guards ────────────
+//
+// The spawn-based runCli cases above assert the same contracts but
+// v8 coverage does not attribute a spawned child's execution to the
+// entry module (#7764's attribution boundary), so the new guard
+// statements read as uncovered and drag the scripts/** union under
+// its 78/80 floor. The seam is the established pattern
+// (runUnvalidatedSeam above): call main() in-process with a captured
+// stdout writer, so the guard blocks execute under the coverage
+// instrument. process.exit cannot fire in-process (it would kill the
+// worker); main() returns its exit code instead on the guards' paths,
+// so the seam asserts the returned code and the stderr text.
+describe("patrol-summary coherence guards in-process seam", () => {
+  // The guards call process.exit(1) (the CLI entrypoint's contract),
+  // which vitest traps as an error: spy it with a sentinel throw so
+  // execution provably stops at the guard (the kb sibling's
+  // canary-summary main suite pattern), and capture stderr through a
+  // spy of the same stream the CLI writes its diagnostics to.
+  function runSummarySeam(env) {
+    const out = makeCapturedWriter();
+    const err = [];
+    const errSpy = vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
+      err.push(String(chunk));
+      return true;
+    });
+    const exitSpy = vi
+      .spyOn(process, "exit")
+      .mockImplementation((code) => {
+        throw new Error(`__PROCESS_EXIT_${code}__`);
+      });
+    try {
+      const code = cliMain("patrol-summary", {
+        REPOSITORY: "kubestellar/docs",
+        PATROL_STATUS: "pass",
+        RUN_COUNT: "0",
+        ...env,
+      }, out);
+      return { code, stdout: out.text(), stderr: err.join(""), exited: false };
+    } catch (e) {
+      const m = /__PROCESS_EXIT_(\d+)__/.exec(String(e && e.message));
+      if (m) {
+        return { code: Number(m[1]), stdout: out.text(), stderr: err.join(""), exited: true };
+      }
+      throw e;
+    } finally {
+      exitSpy.mockRestore();
+      errSpy.mockRestore();
+    }
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("the stuck pair rejections return 1 with the diagnostic and no record", () => {
+    for (const [status, count, action, pattern] of [
+      ["clean", "0", "issue", /a clean STUCK_STATUS requires STUCK_ACTION none, cancel_clean or unknown/],
+      ["stuck", "2", "none", /a stuck STUCK_STATUS requires a filing or sweeping STUCK_ACTION, not none/],
+      ["query_error", "unknown", "comment", /a query_error STUCK_STATUS requires the STUCK_ACTION literal unknown/],
+    ]) {
+      const res = runSummarySeam({
+        STUCK_STATUS: status,
+        STUCK_RUN_COUNT: count,
+        STUCK_ACTION: action,
+      });
+      expect(res.code, `${status}+${action}`).toBe(1);
+      expect(res.stderr, `${status}+${action}`).toMatch(pattern);
+      expect(res.stdout).not.toMatch(/PATROL_SUMMARY:/);
+    }
+  });
+
+  it("the unvalidated pair rejections return 1 with the diagnostic and no record", () => {
+    for (const [status, count, action, pattern] of [
+      ["clean", "0", "issue", /a clean UNVALIDATED_STATUS requires UNVALIDATED_ACTION none or unknown/],
+      ["detected", "2", "none", /a detected UNVALIDATED_STATUS requires a filing UNVALIDATED_ACTION, not none/],
+      ["query_error", "unknown", "comment", /a query_error UNVALIDATED_STATUS requires the UNVALIDATED_ACTION literal unknown/],
+    ]) {
+      const res = runSummarySeam({
+        UNVALIDATED_STATUS: status,
+        UNVALIDATED_RUN_COUNT: count,
+        UNVALIDATED_ACTION: action,
+      });
+      expect(res.code, `${status}+${action}`).toBe(1);
+      expect(res.stderr, `${status}+${action}`).toMatch(pattern);
+      expect(res.stdout).not.toMatch(/PATROL_SUMMARY:/);
+    }
+  });
+
+  it("the run-wide vocabulary and coherence guards return 1 before any emission", () => {
+    const typo = runSummarySeam({ PATROL_ACTION: "coment" });
+    expect(typo.code).toBe(1);
+    expect(typo.stderr).toMatch(/invalid PATROL_ACTION 'coment'/);
+    expect(typo.stdout).not.toMatch(/PATROL_SUMMARY:/);
+
+    const pass = runSummarySeam({ PATROL_ACTION: "issue" });
+    expect(pass.code).toBe(1);
+    expect(pass.stderr).toMatch(
+      /a pass PATROL_STATUS requires PATROL_ACTION none, clean_window or unknown/,
+    );
+
+    const burst = runSummarySeam({
+      PATROL_STATUS: "burst",
+      RUN_COUNT: "3",
+      PATROL_ACTION: "none",
+    });
+    expect(burst.code).toBe(1);
+    expect(burst.stderr).toMatch(
+      /a burst PATROL_STATUS requires a filing PATROL_ACTION/,
+    );
+
+    const dead = runSummarySeam({
+      PATROL_STATUS: "query_error",
+      RUN_COUNT: "unknown",
+      PATROL_ACTION: "comment",
+    });
+    expect(dead.code).toBe(1);
+    expect(dead.stderr).toMatch(
+      /a query_error PATROL_STATUS requires PATROL_ACTION none, skipped or unknown/,
+    );
+  });
+
+  it("the fallback-pair rules return 1 on the numeric ride and 0 on both-unknown", () => {
+    const ride = runSummarySeam({ STUCK_STATUS: "unknown", STUCK_RUN_COUNT: "5" });
+    expect(ride.code).toBe(1);
+    expect(ride.stderr).toMatch(
+      /STUCK_STATUS 'unknown' pairs only with STUCK_RUN_COUNT 'unknown' \(got '5'/,
+    );
+
+    const rideUnvalidated = runSummarySeam({
+      UNVALIDATED_STATUS: "unknown",
+      UNVALIDATED_RUN_COUNT: "7",
+    });
+    expect(rideUnvalidated.code).toBe(1);
+    expect(rideUnvalidated.stderr).toMatch(
+      /UNVALIDATED_STATUS 'unknown' pairs only with UNVALIDATED_RUN_COUNT 'unknown' \(got '7'/,
+    );
+
+    const ok = runSummarySeam({
+      STUCK_STATUS: "unknown",
+      STUCK_RUN_COUNT: "unknown",
+    });
+    expect(ok.code).toBe(0);
+    expect(ok.stdout).toMatch(/PATROL_SUMMARY:/);
+  });
+
+  it("the live canary record and every wired run-wide pair stay green through the seam", () => {
+    const live = runSummarySeam(LIVE_CANARY_RECORD_ENV);
+    expect(live.code).toBe(0);
+    expect(live.stdout).toMatch(/"stuck_action":"issue"/);
+
+    for (const [status, count, action, expected] of [
+      ["burst", "3", "issue", 0],
+      ["burst", "3", "comment", 0],
+      ["pass", "0", "clean_window", 0],
+      ["query_error", "unknown", "skipped", 1],
+      ["query_error", "unknown", "unknown", 1],
+    ]) {
+      const res = runSummarySeam({
+        PATROL_STATUS: status,
+        RUN_COUNT: count,
+        PATROL_ACTION: action,
+      });
+      expect(res.code, `${status}+${action}`).toBe(expected);
+      expect(res.stdout, `${status}+${action}`).toMatch(/PATROL_SUMMARY:/);
     }
   });
 });
