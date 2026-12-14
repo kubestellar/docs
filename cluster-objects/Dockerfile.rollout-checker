@@ -1,5 +1,5 @@
 # Dockerfile.rollout-checker
-FROM docker.io/alpine/kubectl:1.37.2@sha256:06c6e028a77b54849182acb93e77f91f6312db02c6232e053212add91309349a
+FROM docker.io/alpine/kubectl:1.37.3@sha256:b35b0e25edaaa9ca3c2d2bd08a19a26983d82dfb82ab9e287f3c9610d0b5eb3d
 
 # Install runtime dependencies and OCI CLI (all dependencies hash-pinned)
 RUN apk add --no-cache python3 py3-pip bash jq curl gettext \
