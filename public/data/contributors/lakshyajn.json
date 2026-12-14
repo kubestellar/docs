@@ -1,6 +1,6 @@
 {
   "login": "lakshyajn",
-  "generated_at": "2026-12-13T22:15:41.526Z",
+  "generated_at": "2026-12-14T02:20:37.381Z",
   "total_issues_opened": 4,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/162354839?v=4",
@@ -100,7 +100,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "docs(agents): require a changelog fragment for user-facing changes in AGENTS.md",
+        "url": "https://github.com/kubestellar/console/pull/25829",
+        "repo": "console",
+        "topic_match": "md, no., agents"
+      }
+    ],
     "stretch": [
       {
         "name": "Observability & Logs",

@@ -1,18 +1,18 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-13T22:14:38.859Z",
+  "generated_at": "2026-12-14T02:19:54.619Z",
   "total_issues_opened": 4546,
-  "total_prs_opened": 9053,
+  "total_prs_opened": 9054,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6387100,
+  "total_points": 6387300,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 41.6,
-    "avg_per_day": 27.97,
+    "avg_per_day": 27.96,
     "by_day_of_week": [
-      1441,
+      1442,
       1963,
       2559,
       2601,
@@ -22,7 +22,7 @@
     ],
     "by_hour_of_day": [
       519,
-      669,
+      670,
       726,
       380,
       353,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-13T19:23:14.000Z"
+    "last_issue_at": "2026-12-14T01:24:11.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 201,
+      "issue_count": 200,
       "recent_issue": {
         "title": "[Auto-QA] Dependencies with major version updates available",
         "url": "https://github.com/kubestellar/console/issues/25820",
@@ -66,7 +66,7 @@
         "console-marketplace"
       ],
       "open_count": 1,
-      "closed_count": 200,
+      "closed_count": 199,
       "pool_size": 300
     },
     {
@@ -205,6 +205,21 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "fragment, changelog, agents",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "docs(agents): require a changelog fragment for user-facing changes in AGENTS.md",
+        "url": "https://github.com/kubestellar/console/pull/25829",
+        "created_at": "2026-12-14T01:24:11Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 0,
       "pool_size": 300
     },
     {
@@ -425,7 +440,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 60
+      "issue_count": 61
     }
   ],
   "repo_breakdown": [
@@ -434,7 +449,7 @@
       "bug_issues": 608,
       "feature_issues": 1565,
       "other_issues": 1720,
-      "prs_opened": 6170,
+      "prs_opened": 6171,
       "prs_merged": 5729
     },
     {
