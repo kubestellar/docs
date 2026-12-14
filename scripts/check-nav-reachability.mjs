@@ -58,7 +58,7 @@ export const NAV_REACHABILITY_ALLOWLIST = {
   "contributing/license-inc.md": "byte-identical twin of license.md (nav lists license-inc.md)",
   "contributing/onboarding-inc.md": "byte-identical twin of onboarding.md (nav lists onboarding-inc.md)",
   "contributing/security/security-inc.md": "byte-identical twin of security.md (nav lists security-inc.md)",
-  "contributing/code-of-conduct.md": "nav lists coc-inc.md; this is the CONTRIBUTINGKS preamble twin",
+  "contributing/code-of-conduct.md": "nav lists coc-inc.md; the CONTRIBUTINGKS preamble page (differs from coc-inc.md's CNCF text by design)",
   "contributing/governance.md": "nav lists governance-inc.md",
   "contributing/license.md": "nav lists license-inc.md",
   "contributing/onboarding.md": "nav lists onboarding-inc.md",

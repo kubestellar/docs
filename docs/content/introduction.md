@@ -1,128 +1,54 @@
-# Welcome to KubeStellar
+# KubeStellar Project Documentation 
 
-KubeStellar is a Kubernetes-native multi-cluster orchestration platform that enables organizations to deploy and manage applications consistently across multiple Kubernetes clusters, cloud providers, and edge environments through a unified control plane.
+> **Looking for KubeFlex, BindingPolicy, WECs, ITSs, or the "Post Office" model?** Those are part of a separate project ([`kubestellar/kubestellar`](https://github.com/kubestellar/kubestellar)) and are **not** included in the KubeStellar Console. See [What is KubeStellar Console?](what-is-console.md) for details, or [Legacy Components](legacy-components.md) for pointers to the original project.
 
-Designed for scalability and flexibility, KubeStellar simplifies multi-cluster application delivery while preserving the familiar Kubernetes experience.
+Multi-cluster configuration management for edge, multi-cloud, and hybrid cloud environments.
 
----
+Enabled via  ***[KubeStellar Console](console/readme.md)***, a modern, AI-powered multi-cluster management interface that provides real-time monitoring, intelligent insights, and a customizable dashboard experience for managing Kubernetes clusters at scale.
 
-## Why KubeStellar?
+<div className="flex flex-wrap gap-2 my-4">
+  <a href="https://artifacthub.io/packages/search?repo=kubestellar" target="_blank" rel="noopener noreferrer">
+    <img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/kubestellar" alt="Artifact Hub" />
+  </a>
+  <a href="https://github.com/kubestellar/kubestellar/releases" target="_blank" rel="noopener noreferrer">
+    <img src="https://img.shields.io/github/release/kubestellar/kubestellar/all.svg?style=flat-square" alt="GitHub release" />
+  </a>
+</div>
 
-Managing applications across multiple Kubernetes clusters introduces challenges such as workload placement, configuration management, and operational consistency. KubeStellar addresses these challenges with a declarative, Kubernetes-native approach that enables centralized management without sacrificing cluster independence.
+> **KubeStellar** is a CNCF sandbox project that simplifies the deployment and configuration of applications across multiple Kubernetes clusters, providing a seamless single-cluster experience with the tools you already know.
 
-With KubeStellar, you can:
+## Documentation Overview
 
-- Deploy applications across multiple Kubernetes clusters from a single control plane.
-- Define placement policies that automatically determine where workloads should run.
-- Customize deployments for individual clusters without maintaining multiple copies of manifests.
-- Operate consistently across cloud, on-premises, hybrid, and edge environments.
-- Continue using familiar Kubernetes APIs, tooling, and workflows.
+### KubeStellar Console
 
----
+Most users will wish to explore the demo and documentation for KubeStellar Console and the KubeStellar-MCP plugin for multicluster management and workload deployment. KubeStellar Console is a standalone project — it is not related to and does not include any components from the original `kubestellar/kubestellar` repository (KubeFlex, WECs, ITSs, BindingPolicy, etc.).
 
-## Key Capabilities
+- [What is KubeStellar Console?](what-is-console.md): Short overview of what the Console is — and what it isn't
+- [KubeStellar Console Documentation](console/readme.md): Architecture, Features, Installation and Configuration
+- [KubeStellar-MCP Documentation](kubestellar-mcp/overview/intro.md): More details about the Claude Code-enabled plugin for app-centric deployment management
+- [KubeStellar Console Demo](https://console.kubestellar.io): Live online demo of the KubeStellar Console UI/UX
 
-| Capability | Description |
-|------------|-------------|
-| **Multi-Cluster Deployment** | Deploy and manage workloads across multiple Kubernetes clusters from a unified control plane. |
-| **Policy-Based Placement** | Automatically schedule workloads using flexible placement policies and cluster selection rules. |
-| **Cluster Customization** | Apply cluster-specific configuration while maintaining a single source of application manifests. |
-| **Edge and Hybrid Cloud Support** | Manage applications consistently across cloud, on-premises, and edge infrastructure. |
-| **Kubernetes-Native Architecture** | Built entirely on standard Kubernetes APIs and declarative resource definitions. |
-| **Scalable Operations** | Simplify large-scale application management across distributed Kubernetes environments. |
+### Core KubeStellar Components
 
----
+In-depth documentation for the foundational components that power KubeStellar's multi-cluster capabilities.
 
-## Architecture Overview
+- [KubeStellar](/docs/user-guide/guide-overview): The multi-cluster configuration management engine at the heart of the project
+- [KubeFlex](kubeflex/readme.md): A flexible and scalable platform for running Kubernetes control plane APIs with multi-tenancy support
+- [KubeStellar A2A](a2a/intro.md): Agent-to-agent orchestration for agentic multi-cluster management
+- [kubectl-multi](multi-plugin/overview/introduction.md): A kubectl plugin for multi-cluster operations with KubeStellar
 
-KubeStellar separates application management from workload execution, allowing platform teams to define application deployment policies centrally while individual clusters remain independently managed.
+### Community and Support Information
 
-A typical KubeStellar deployment includes:
+- [Contributing](contributing/index.md): Guidelines and documentation for contributing to the KubeStellar project and its documentation
+- [Community](community/index.md): Resources for joining and engaging with the KubeStellar open-source community and maintainers
+- [News](news/index.md): Announcements and KubeStellar in the news
 
-- A centralized management plane
-- One or more workload clusters
-- Policy-based workload placement
-- Automated synchronization between management and workload clusters
 
-This architecture enables scalable, secure, and consistent application delivery across distributed Kubernetes environments.
 
----
+## License
 
-## Get Started
-
-Choose the documentation that best matches your use case.
-
-| Documentation | Description |
-|---------------|-------------|
-| **KubeStellar Core** | Learn how to install, configure, and operate the KubeStellar platform. |
-| **Quick Start Guide** | Deploy your first multi-cluster application in just a few steps. |
-| **Architecture** | Understand the architecture, core concepts, and design principles behind KubeStellar. |
-| **User Guide** | Explore features, configuration options, and operational workflows. |
-| **Reference Documentation** | Detailed API, configuration, and command reference. |
+KubeStellar is licensed under the Apache 2.0 License.
 
 ---
 
-## Components
-
-KubeStellar consists of several projects that work together to provide a complete multi-cluster management solution.
-
-| Component | Purpose |
-|-----------|---------|
-| **KubeStellar Core** | Primary multi-cluster orchestration platform. |
-| **kubectl-multi Plugin** | Extend kubectl with multi-cluster management capabilities. |
-| **KubeFlex** | Flexible Kubernetes control plane management. |
-| **Console** | Web-based interface for managing KubeStellar environments. |
-| **A2A (Application-to-Application)** | Application-level multi-cluster communication and management. |
-
----
-
-## Documentation
-
-Explore the documentation to learn more about KubeStellar.
-
-- Installation Guide
-- Quick Start
-- Architecture
-- User Guide
-- API Reference
-- Contributing Guide
-- Community
-- Release Notes
-
----
-
-## Community
-
-KubeStellar is an open-source project, and contributions from the community are welcome.
-
-Whether you're reporting bugs, improving documentation, proposing new features, or contributing code, your participation helps improve the project.
-
-- GitHub Repository
-- GitHub Issues
-- Slack Community
-- Mailing List
-
----
-
-## Next Steps
-
-If you are new to KubeStellar, we recommend the following learning path:
-
-1. Install KubeStellar using the **Installation Guide**.
-2. Complete the **Quick Start** tutorial.
-3. Learn the core concepts in the **Architecture** documentation.
-4. Explore advanced deployment scenarios in the **User Guide**.
-5. Join the community and contribute to the project.
-
----
-
-## Need Help?
-
-If you encounter issues or have questions:
-
-- Search existing GitHub Issues.
-- Join the KubeStellar Slack community.
-- Ask questions on the mailing list.
-- Reach out through the community channels.
-
-We are always happy to help new users get started with KubeStellar.
+*KubeStellar is a [CNCF sandbox project](https://www.cncf.io/sandbox-projects/) focused on making multi-cluster Kubernetes as simple as single-cluster operations.*
