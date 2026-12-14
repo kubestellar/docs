@@ -17,6 +17,7 @@ on:
       - "scripts/check-internal-links.ts"
       - "scripts/check-internal-links-helpers.ts"
       - "scripts/check-news-twins.mjs"
+      - "scripts/check-content-twins.mjs"
       - "src/app/docs/page-map.ts"
       - "src/app/docs/**"
       - "src/lib/nav.ts"
@@ -30,6 +31,7 @@ on:
       - "scripts/check-internal-links.ts"
       - "scripts/check-internal-links-helpers.ts"
       - "scripts/check-news-twins.mjs"
+      - "scripts/check-content-twins.mjs"
       - "src/app/docs/page-map.ts"
       - "src/app/docs/**"
       - "src/lib/nav.ts"
@@ -77,3 +79,12 @@ jobs:
       # cannot silently serve divergent content on the two routes (#7748).
       - name: Check news twin drift
         run: node scripts/check-news-twins.mjs
+
+      # docs/content keeps byte-identical twin files by design outside the
+      # news section too (flat /docs/<name> route vs nav-listed route). The
+      # pair list is derived from the nav-reachability allowlist's twin
+      # reasons, so a new intentional duplicate is covered the moment it is
+      # documented there (#7970). Same PR filters as the news-twin step
+      # above: it already fires on docs/content/** and the scripts.
+      - name: Check content twin drift
+        run: node scripts/check-content-twins.mjs
