@@ -1,13 +1,13 @@
 {
   "login": "ayushdwivedi-stack",
-  "generated_at": "2026-12-14T14:18:50.027Z",
+  "generated_at": "2026-12-14T18:18:12.763Z",
   "total_issues_opened": 0,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/230009748?v=4",
-  "total_points": 200,
-  "level": "Observer",
-  "level_rank": 1,
-  "rank": 163,
+  "total_points": 700,
+  "level": "Explorer",
+  "level_rank": 2,
+  "rank": 112,
   "cadence": {
     "avg_per_week": 0.1,
     "avg_per_day": 1,
@@ -114,7 +114,7 @@
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 1,
-      "prs_merged": 0
+      "prs_merged": 1
     }
   ]
 }

@@ -1,18 +1,18 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-14T14:17:38.739Z",
+  "generated_at": "2026-12-14T18:17:29.354Z",
   "total_issues_opened": 4546,
-  "total_prs_opened": 9055,
+  "total_prs_opened": 9056,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6388500,
+  "total_points": 6389200,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 41.3,
-    "avg_per_day": 27.95,
+    "avg_per_day": 27.93,
     "by_day_of_week": [
-      1443,
+      1444,
       1963,
       2559,
       2601,
@@ -38,7 +38,7 @@
       699,
       663,
       469,
-      532,
+      533,
       670,
       967,
       801,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-14T05:29:35.000Z"
+    "last_issue_at": "2026-12-14T17:13:19.000Z"
   },
   "topics": [
     {
@@ -71,7 +71,7 @@
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 35,
+      "issue_count": 34,
       "recent_issue": {
         "title": "🌱 k3s: AppArmor signal DENIED for SIGURG on kernel 6.17 with profile stacking",
         "url": "https://github.com/kubestellar/console-kb/pull/4091",
@@ -81,7 +81,7 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 35,
+      "closed_count": 34,
       "pool_size": 300
     },
     {
@@ -205,6 +205,21 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "playwright, runner, large",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "ci(playwright): run E2E on larger hosted runner (console-playwright-large)",
+        "url": "https://github.com/kubestellar/console/pull/25866",
+        "created_at": "2026-12-14T17:13:19Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -440,7 +455,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 62
+      "issue_count": 63
     }
   ],
   "repo_breakdown": [
@@ -449,8 +464,8 @@
       "bug_issues": 608,
       "feature_issues": 1565,
       "other_issues": 1720,
-      "prs_opened": 6171,
-      "prs_merged": 5730
+      "prs_opened": 6172,
+      "prs_merged": 5731
     },
     {
       "repo": "console-kb",
