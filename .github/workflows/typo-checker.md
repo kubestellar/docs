@@ -23,7 +23,19 @@ on:
 
 permissions: read-all
 
-network: defaults
+# Network policy (kubestellar/docs#7964's workflow half): the defaults
+# baseline allows no package registry of any ecosystem, so every nightly
+# run burned ~5 of ~9 agent minutes on doomed codespell/cspell installs
+# before falling back to a weaker hand-rolled scan (run 49224660787:
+# 25 of 25 registry CONNECTs denied). Widened to the python ecosystem
+# for codespell - the pure-python package, the smallest install, and
+# the one every failing run reached for first (the runbook's
+# recommendation). See
+# runbooks/typo-checker-network-coverage.md for the evidence trail.
+network:
+  allowed:
+    - defaults
+    - python # codespell (pypi.org, files.pythonhosted.org)
 
 safe-outputs:
   report-failure-as-issue: false
