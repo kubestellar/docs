@@ -1,6 +1,6 @@
 {
   "login": "shlok0803",
-  "generated_at": "2026-12-14T10:16:28.625Z",
+  "generated_at": "2026-12-14T14:18:50.023Z",
   "total_issues_opened": 1,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/333798806?v=4",
@@ -48,7 +48,7 @@
     ],
     "current_streak_weeks": 0,
     "longest_streak_weeks": 1,
-    "trend": "ramping_up",
+    "trend": "slowing_down",
     "first_issue_at": "2026-11-16T13:39:44.000Z",
     "last_issue_at": "2026-11-16T14:07:46.000Z"
   },
