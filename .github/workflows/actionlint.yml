@@ -7,12 +7,14 @@ on:
       - '.github/workflows/**'
       - '.github/actions/**'
       - 'scripts/**.sh'
+      - 'scripts/lib/**'
   pull_request:
     branches: [main]
     paths:
       - '.github/workflows/**'
       - '.github/actions/**'
       - 'scripts/**.sh'
+      - 'scripts/lib/**'
   schedule:
     - cron: '0 13 * * 1'
   workflow_dispatch:
@@ -104,3 +106,34 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: Run shellcheck on scripts/*.sh
         run: shellcheck -x -P scripts scripts/*.sh
+
+  shell-suites:
+    # Run every scripts/test_*.sh regression suite (issue #8015): seven
+    # suites guarded no CI surface at all, so the update-version shell
+    # twin went red on main for 9 hours after #8010 landed its lib
+    # dependency with zero signal anywhere (its vitest twin was taught
+    # the fixture in the same PR). Lives beside the shellcheck job -
+    # same path filter, same ubuntu runner - so a scripts/** PR that
+    # changes script behaviour now runs the suites that pin it.
+    name: run scripts/test_*.sh suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Run every scripts/test_*.sh suite
+        run: |
+          status=0
+          for t in scripts/test_*.sh; do
+            echo "::group::$t"
+            if ! bash "$t"; then
+              echo "::error::$t failed"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"
