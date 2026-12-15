@@ -1,21 +1,25 @@
 ---
-title: Testing
-description: Recommended tests and local checks for kubestellar-mcp contributors
+title: "Testing"
+description: "Recommended tests and local checks for kubestellar-mcp contributors"
 ---
+
+> Source: the "Testing approach" section of [`kubestellar/kubestellar-mcp/docs/ARCHITECTURE.md`](https://github.com/kubestellar/kubestellar-mcp/blob/main/docs/ARCHITECTURE.md)
 
 # Testing
 
+## Overview
+
 The repository is mostly covered by Go unit tests colocated with the implementation.
 
-## What is tested
+### What is tested
 
 - Cobra command behavior in `pkg/cmd/...` and `pkg/deploy/cmd/...`
 - kubeconfig and cluster discovery logic in `pkg/cluster/` and `pkg/multicluster/`
 - MCP request handling and tool execution in `pkg/mcp/server/` and `pkg/deploy/mcp/`
 - GitOps helpers in `pkg/gitops/`
-- Claude prompt and client helpers in `pkg/ai/claude/`
+- Claude prompt/client helpers in `pkg/ai/claude/`
 
-## Recommended local checks
+### Recommended local checks
 
 Run these before sending changes for review:
 

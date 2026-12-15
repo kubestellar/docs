@@ -27,6 +27,15 @@
     - App Status: commands/app-status.md
     - Delete: commands/delete.md
     - Deploy: commands/deploy.md
+    - K8s Analyze: commands/k8s-analyze.md
+    - K8s Audit Kubeconfig: commands/k8s-audit-kubeconfig.md
+    - K8s Health: commands/k8s-health.md
+    - K8s Issues: commands/k8s-issues.md
+    - K8s Ownership: commands/k8s-ownership.md
+    - K8s RBAC: commands/k8s-rbac.md
+    - K8s Security: commands/k8s-security.md
+    - K8s Upgrade: commands/k8s-upgrade.md
+    - K8s Upgrade Check: commands/k8s-upgrade-check.md
     - GitOps Drift: commands/gitops-drift.md
     - GitOps Sync: commands/gitops-sync.md
     - Helm Install: commands/helm-install.md
