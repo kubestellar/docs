@@ -62,7 +62,14 @@ Which workflows were exposed: the five with threat detection enabled above.
 #7798 but call neither script (the Link Checker disables threat detection
 because its all-domains egress cannot run inside the AWF sandbox; see
 [`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)),
-so they are unaffected. Exposure was about *when the workflow next ran*, not
+so they are unaffected. They stay unaffected through later pin moves too:
+[#7983](https://github.com/kubestellar/docs/pull/7983) (dependabot, "bump
+github/gh-aw-actions/setup from 1.4.6 to 1.4.8", the same two files) moved
+their `setup` pin to the v1.4.8 compiler-emitted SHA
+`77d9990c6365a3aec005be071518ac236abafce5` - the same pin the five
+recompiled locks use - without changing what either workflow calls, so this
+unaffected-pair record tracks the pin, not the version. Exposure was about
+*when the workflow next ran*, not
 when the bump merged: `daily-team-status.lock.yml` and `devstats.lock.yml`
 were `disabled_manually` at the Actions level (see
 [`gh-aw-workflow-disabled-monitoring.md`](gh-aw-workflow-disabled-monitoring.md)),
