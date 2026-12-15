@@ -1,83 +1,86 @@
 ---
-title: Adding a New Tool
-description: Contributor workflow for adding a new kubestellar-mcp tool
+title: "Adding a New Tool"
+description: "Contributor workflow for adding a new kubestellar-mcp tool"
 ---
+
+> Source: the "How to add a new tool" section of [`kubestellar/kubestellar-mcp/docs/ARCHITECTURE.md`](https://github.com/kubestellar/kubestellar-mcp/blob/main/docs/ARCHITECTURE.md)
 
 # Adding a New Tool
 
+## Overview
+
 Start by deciding which MCP server owns the capability:
 
-- Add diagnostics, RBAC, security, and upgrade tools to `pkg/mcp/server/`.
-- Add deployment and app-operation tools to `pkg/deploy/mcp/`.
+- add diagnostics, RBAC, security, and upgrade tools to `pkg/mcp/server/`
+- add deployment and app-operation tools to `pkg/deploy/mcp/`
 
-## Step 1: choose the implementation file
+### Step 1: choose the domain sub-package
 
-Keep handlers grouped by domain.
+Every tool domain lives in its own sub-package, owning its schemas, handlers, and tests:
 
-- Add diagnostics logic to `diagnostics.go` or a new domain-specific file in `pkg/mcp/server/`.
-- Add deploy, GitOps, Helm, or kubectl logic to the matching `pkg/deploy/mcp/tools_*.go` file.
+- add diagnostics logic to `pkg/mcp/server/diagnostics/` or a new domain-specific sub-package under `pkg/mcp/server/`
+- add deploy/GitOps/Helm/kubectl logic to the matching `pkg/deploy/mcp/{app,deploy,gitops,helm,kubectl,kustomize,labels}/` sub-package
 
-## Step 2: add the tool schema to the tool list
+### Step 2: define the tool and add it to the domain's catalog
 
-Expose the tool to MCP clients by adding it to the tool catalog in the relevant server file:
+Expose the tool to MCP clients by adding it to your domain sub-package's catalog entry point:
 
-- `pkg/mcp/server/server.go` → `handleToolsList`
-- `pkg/deploy/mcp/server.go` → `handleListTools`
+- for `kubestellar-ops` domains, add the schema and handler to the package's `Register(reg *handlers.Registry)` (`pkg/mcp/server/drift/register.go`, `rbac/register.go`, `policy/register.go`, `workloads/register.go`, `diagnostics/register.go`) or its `Tools() []handlers.ToolDef` (`pkg/mcp/server/cluster/register.go`); a plain new domain may instead call the package-level `RegisterTool(schema, handler)` from `pkg/mcp/server/tool_registry.go` in a new `tools_<domain>_registry.go` wiring file, the way `upgrades.go` bridges `pkg/mcp/tools/upgrades`
+- for `kubestellar-deploy` domains, add the `tooldef.ToolDef` to the package's `Tools(...)` constructor (`pkg/deploy/mcp/app/register.go` and its siblings), which binds the domain's dependencies at construction
 
 At this stage define:
 
-- The tool name.
-- A clear description.
-- The JSON input schema.
-- Required fields.
+- the tool name
+- a clear description
+- the JSON input schema
+- required fields
 
-## Step 3: wire the dispatcher
+### Step 3: register the domain with the server
 
-Add a new `case` in the tool dispatch switch:
+Registration is the only dispatch wiring; there is no per-tool switch in either server.
 
-- `pkg/mcp/server/server.go` → `handleToolsCall`
-- `pkg/deploy/mcp/server.go` → `handleToolCall`
+- for `kubestellar-ops`, the domain bridge files (`pkg/mcp/server/tools_<domain>_registry.go`, `cluster_tools.go`, `upgrades.go`) call the domain's `Register`/`Tools` from `init()`, which adds it to the package-level `handlers.Registry` that `handleToolsCall` looks the tool up in by name
+- for `kubestellar-deploy`, the server's `toolDefs()` (`pkg/deploy/mcp/registry.go`) concatenates each domain's `Tools(...)` via the `<domain>_adapter.go` files; a new domain adds one adapter method and one `append` line there, and `handleToolCall` dispatches by looking the name up in that registry
 
 This is what connects the public MCP tool name to your Go handler.
 
-## Step 4: implement the handler
+### Step 4: implement the handler
 
-Implementation conventions differ slightly by binary.
+Implementation conventions differ slightly by binary:
 
-### `kubestellar-ops`
+#### `kubestellar-ops`
 
-- Implement a method on `*Server`.
-- Accept `context.Context` when the tool performs Kubernetes I/O.
-- Use `getClientForCluster`, `discoverer`, or shared helpers.
-- Return a readable text summary and whether the call should be marked as an error.
+- implement a plain function with the `handlers.ToolHandler` signature: `func(ctx context.Context, d *handlers.Deps, args map[string]interface{}) (string, bool)`; handlers never receive `*Server`
+- use `d.GetClientForCluster`, `d.GetDynamicClientForCluster`, `d.GetRESTConfigForCluster`, `d.Discoverer`, or shared helpers
+- return a readable text summary and whether the call should be marked as an error
 
-### `kubestellar-deploy`
+#### `kubestellar-deploy`
 
-- Implement a method on `*Server`.
-- Unmarshal the raw arguments into a typed request struct.
-- Use `Executor`, `Selector`, `ClientManager`, and `pkg/gitops` helpers as needed.
-- Return a structured response object and an `error`.
+- implement a plain function in the domain sub-package that receives its dependencies (typically an `Executor`) as arguments and returns a structured response object and an `error`
+- unmarshal the raw arguments into a typed request struct
+- use `Executor`, `Selector`, `ClientManager`, and `pkg/gitops` helpers as needed
+- the domain's `Tools(...)` constructor binds the handler into the `tooldef.ToolDef`; handlers are not methods on `*Server`
 
-## Step 5: add tests
+### Step 5: add tests
 
-Add focused unit tests beside the implementation.
+Add focused unit tests beside the implementation, in the domain sub-package.
 
 Examples already in the repo:
 
 - `pkg/mcp/server/tools_test.go`
-- `pkg/mcp/server/diagnostics_test.go`
-- `pkg/deploy/mcp/tools_app_test.go`
-- `pkg/deploy/mcp/tools_gitops_test.go`
+- `pkg/mcp/server/diagnostics/diagnostics_test.go`
+- `pkg/deploy/mcp/app/app_test.go`
+- `pkg/deploy/mcp/adapters_wiring_test.go` (pins every domain adapter the registry concatenates)
 
 Favor the existing testing style:
 
-- Exercise the handler directly.
-- Inject fakes or stubs for cluster discovery, kube clients, or manifest readers where supported.
-- Assert both success output and error cases.
+- exercise the handler directly
+- inject fakes/stubs for cluster discovery, kube clients, or manifest readers where supported
+- assert both success output and error cases
 
-## Step 6: update user-facing docs when needed
+### Step 6: update user-facing docs when needed
 
 If the tool changes the user experience, update the relevant files:
 
-- `README.md` or `docs/` for developer and operator guidance.
-- Matching markdown in `commands/` if the Claude Code command descriptions should surface the new workflow.
+- `README.md` or `docs/index.md` tool tables — `make docs-check` fails CI until every registered tool appears in them, so add the row in the same PR
+- matching markdown in `commands/` if the Claude Code command descriptions should surface the new workflow (same check: every `commands/<name>.md` needs its slash-command table row)

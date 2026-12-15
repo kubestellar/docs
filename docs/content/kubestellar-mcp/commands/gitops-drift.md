@@ -42,4 +42,5 @@ Use `detect_drift` with:
 
 - **missing**: Resource exists in git but not in cluster
 - **modified**: Resource exists in both but fields differ
+- **error**: The drift check itself failed (API error, RBAC denial) — the resource's cluster state is unknown, so it is not drift; fix the check before reconciling
 - **extra**: Resource exists in cluster but not in git (not yet implemented)
