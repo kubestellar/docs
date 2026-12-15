@@ -192,6 +192,13 @@ docs live under [`runbooks/`](./runbooks/):
   option-A ruling's docs site); the runbook records the bump
   procedure (re-derive the digest from the new release's checksums
   file) and the standing-check caveat.
+- [`runbooks/prow-presubmit-slow-runner-timeouts.md`](./runbooks/prow-presubmit-slow-runner-timeouts.md) —
+  diagnosing the external Prow presubmit
+  `pull-kubestellar-docs-test` failing on 5s vitest test timeouts on
+  its 1-CPU/2Gi `node:20` pod while the same head passes GitHub
+  Actions: the shared-CI class behind incident #8000, the repo-side
+  `testTimeout` headroom that answers it, and what only a Prow owner
+  can fix.
 - [`runbooks/typo-checker-network-coverage.md`](./runbooks/typo-checker-network-coverage.md) -
   the nightly Typo Checker's degraded-coverage surface, both halves
   landed (issue #7964): the workflow now declares `network.allowed`

@@ -15,7 +15,7 @@
  * regression the gate exists to catch, which is the workflow's job, not the
  * unit suite's).
  */
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -25,6 +25,26 @@ import {
   sweepContentTree,
   reportMdxCompileObservability,
 } from "./check-mdx-compile-helpers";
+
+// The renderer-pipeline tests in this file drive nextra's compileMdx
+// in-process (a ~4s cold start per worker: shiki grammar/theme
+// loading, warmed by the beforeAll below) and walk synthetic fixture
+// trees, which is fine on an idle box but can exceed vitest's 5000ms
+// default per test under the full-suite worker contention CI runs
+// (isolate mode spawns ~222 workers; the prow
+// `pull-kubestellar-docs-test` container gives the suite 1 CPU).
+// Prow builds in the 2026-12-08..15 window (#7888, #7916, #7917)
+// failed this file's tests on exactly that timeout -
+// `TestTimeoutError: Test timed out in 5000ms` with the rest of the
+// suite green - while their PRs touched nothing here. The cold start
+// already carries its own 120s beforeAll budget and the pipeline its
+// carry a 20s ceiling; this raises the file-level default so the
+// fixture-walking tests no longer race the 5s budget on a slow
+// runner. Same remedy as scripts/update-version.test.ts (#8003, the
+// #6923 class): raise this file's timeout above the default rather
+// than the global vitest.config.ts, so no other test's timeout is
+// softened. Tracked in #8000.
+vi.setConfig({ testTimeout: 30000 });
 
 function tmpdir(files: Record<string, string>): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mdx-sweep-test-"));
