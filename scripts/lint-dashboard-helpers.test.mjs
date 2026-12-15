@@ -1,8 +1,8 @@
 /**
- * Unit tests for scripts/lint-dashboard-helpers.mjs — the pure classification
+ * Unit tests for scripts/lint-dashboard-helpers.mjs - the pure classification
  * layer extracted from scripts/lint-dashboard.mjs. These tests exercise the
- * metric extraction, PromQL guard-regex, and dashboard/alert shape checks
- * without touching disk.
+ * metric extraction, PromQL guard-regex, dashboard/alert shape checks, and
+ * the CI-observability record builders (issue #8009) without touching disk.
  */
 import { describe, it, expect } from "vitest";
 import {
@@ -11,6 +11,9 @@ import {
   exprReferencesKnownMetric,
   validateDashboard,
   validateAlerts,
+  buildLintSummaryRecord,
+  renderSummaryMarkdown,
+  DASHBOARD_LINT_STATUSES,
 } from "./lint-dashboard-helpers.mjs";
 
 describe("extractDeclaredMetrics", () => {
@@ -282,5 +285,142 @@ describe("validateAlerts", () => {
     };
     const { errors } = validateAlerts(doc, pattern, ["docs_ok"]);
     expect(errors).toEqual(['Alert "X" has an empty/missing expr']);
+  });
+});
+
+describe("buildLintSummaryRecord (issue #8009)", () => {
+  const counts = {
+    panels: 7,
+    targets: 7,
+    alertRules: 8,
+    declaredMetrics: 4,
+    errors: 0,
+  };
+
+  it("marks a clean run status=pass with the validated-surface counts", () => {
+    const record = buildLintSummaryRecord(counts);
+    expect(record).toEqual({
+      event: "dashboard_lint_summary",
+      success: true,
+      status: "pass",
+      panels: 7,
+      targets: 7,
+      alert_rules: 8,
+      metrics: 4,
+      errors: 0,
+    });
+  });
+
+  it("marks a run with any recorded error status=fail and success=false", () => {
+    const record = buildLintSummaryRecord({ ...counts, errors: 2 });
+    expect(record.status).toBe("fail");
+    expect(record.success).toBe(false);
+    // The record reports the outcome, it never changes it: the counts
+    // of what was checked still ride the record on a red run.
+    expect(record.panels).toBe(7);
+    expect(record.alert_rules).toBe(8);
+  });
+
+  it("keeps a parse failure disjoint from a check failure (parse_error, never fail)", () => {
+    const record = buildLintSummaryRecord({
+      panels: 0,
+      targets: 0,
+      alertRules: 0,
+      declaredMetrics: 4,
+      errors: 1,
+      parseError: true,
+    });
+    expect(record.status).toBe("parse_error");
+    expect(record.success).toBe(false);
+  });
+
+  it("emits only bounded fields: no panel titles, alert names, paths, or error strings", () => {
+    const record = buildLintSummaryRecord({ ...counts, errors: 3 });
+    expect(Object.keys(record).sort()).toEqual([
+      "alert_rules",
+      "errors",
+      "event",
+      "metrics",
+      "panels",
+      "status",
+      "success",
+      "targets",
+    ]);
+    for (const value of Object.values(record)) {
+      expect(
+        typeof value === "number" || typeof value === "boolean" || typeof value === "string"
+      ).toBe(true);
+    }
+  });
+
+  it("derives status from the closed vocabulary only", () => {
+    for (const errors of [0, 1, 5]) {
+      for (const parseError of [true, false]) {
+        const record = buildLintSummaryRecord({ ...counts, errors, parseError });
+        expect(DASHBOARD_LINT_STATUSES).toContain(record.status);
+      }
+    }
+  });
+
+  it("defaults parseError to false so the two-arg shape stays pass/fail", () => {
+    const record = buildLintSummaryRecord({ ...counts, errors: 1 });
+    expect(record.status).toBe("fail");
+  });
+});
+
+describe("renderSummaryMarkdown (issue #8009)", () => {
+  it("renders the summary table for a clean run", () => {
+    const md = renderSummaryMarkdown(
+      buildLintSummaryRecord({
+        panels: 7,
+        targets: 7,
+        alertRules: 8,
+        declaredMetrics: 4,
+        errors: 0,
+      })
+    );
+    expect(md).toContain("### Dashboard / Alert-Rule Lint");
+    expect(md).toContain("✅ pass");
+    expect(md).toContain("| 7 | 7 | 8 | 4 | 0 |");
+  });
+
+  it("renders the fail marker with the error count when checks failed", () => {
+    const md = renderSummaryMarkdown(
+      buildLintSummaryRecord({
+        panels: 7,
+        targets: 7,
+        alertRules: 8,
+        declaredMetrics: 4,
+        errors: 2,
+      })
+    );
+    expect(md).toContain("❌ fail");
+    expect(md).toContain("| 7 | 7 | 8 | 4 | 2 |");
+  });
+
+  it("renders the parse_error marker disjoint from fail", () => {
+    const md = renderSummaryMarkdown(
+      buildLintSummaryRecord({
+        panels: 0,
+        targets: 0,
+        alertRules: 0,
+        declaredMetrics: 4,
+        errors: 1,
+        parseError: true,
+      })
+    );
+    expect(md).toContain("💥 parse_error");
+    expect(md).not.toContain("❌ fail");
+  });
+
+  it("is a deterministic pure function of the record", () => {
+    const record = buildLintSummaryRecord({
+      panels: 3,
+      targets: 5,
+      alertRules: 2,
+      declaredMetrics: 1,
+      errors: 0,
+    });
+    expect(renderSummaryMarkdown(record)).toBe(renderSummaryMarkdown(record));
   });
 });
