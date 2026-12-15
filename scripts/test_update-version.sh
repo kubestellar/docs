@@ -42,9 +42,20 @@ set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCRIPT_SOURCE="$REPO_ROOT/scripts/update-version.js"
+# The runner requires the CI-observability record builders
+# (scripts/lib/update-version-summary.cjs, landed in #8010) relative to
+# its own __dirname, so the fixture tree must carry the lib module
+# beside the copied script or every case dies at require time with
+# MODULE_NOT_FOUND - the same fixture dependency the vitest suite
+# (scripts/update-version.test.ts, SUMMARY_LIB_SRC) already carries.
+SUMMARY_LIB_SOURCE="$REPO_ROOT/scripts/lib/update-version-summary.cjs"
 
 if [ ! -f "$SCRIPT_SOURCE" ]; then
   echo "FAIL (setup): script not found at $SCRIPT_SOURCE"
+  exit 1
+fi
+if [ ! -f "$SUMMARY_LIB_SOURCE" ]; then
+  echo "FAIL (setup): summary lib not found at $SUMMARY_LIB_SOURCE"
   exit 1
 fi
 if ! command -v node >/dev/null 2>&1; then
@@ -60,6 +71,8 @@ trap 'rm -rf "$work_root"' EXIT
 # make_fixture <dir>
 #   Builds a minimal scratch tree at $dir:
 #     $dir/scripts/update-version.js            (real script, verbatim copy)
+#     $dir/scripts/lib/update-version-summary.cjs (the lib module the
+#                                      script requires at startup)
 #     $dir/src/config/versions/data/kubestellar.ts (a shrunken but structurally
 #                                      identical constant block that
 #                                      exercises every regex the
@@ -70,8 +83,9 @@ trap 'rm -rf "$work_root"' EXIT
 # ---------------------------------------------------------------
 make_fixture() {
   local dir="$1"
-  mkdir -p "$dir/scripts" "$dir/src/config/versions/data" "$dir/public/config"
+  mkdir -p "$dir/scripts/lib" "$dir/src/config/versions/data" "$dir/public/config"
   cp "$SCRIPT_SOURCE" "$dir/scripts/update-version.js"
+  cp "$SUMMARY_LIB_SOURCE" "$dir/scripts/lib/update-version-summary.cjs"
 
   cat >"$dir/src/config/versions/data/kubestellar.ts" <<'TS'
 // Test fixture — do not use in production.
