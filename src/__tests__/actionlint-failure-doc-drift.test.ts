@@ -26,7 +26,15 @@
  *      breakdown, the `workflow_dispatch` re-run), and the README
  *      index row exists and states the same headline fact (no
  *      `if: failure()` step), so the index cannot drift into
- *      advertising a runbook whose subject changed.
+ *      advertising a runbook whose subject changed. The job
+ *      inventory and the trigger path filters are pinned both
+ *      directions: #8016 added the `shell-suites` job and the
+ *      `scripts/lib/**` filter entry without touching this runbook,
+ *      leaving its "two jobs" triage step stale on main with this
+ *      suite green - so the job set the workflow carries and the
+ *      paths that reach it are now asserted against the runbook's
+ *      own claims, and a fourth job (or a removed filter entry)
+ *      fails here in the same change.
  *   4. The "every other scheduled workflow" claims the finding
  *      falsified stay corrected: `healthz-monitor-failure-monitoring.md`
  *      and `slo.md` no longer assert an unqualified pattern, and
@@ -99,6 +107,39 @@ describe("actionlint-failure-monitoring runbook drift", () => {
     expect(runbook).toContain("gh workflow run actionlint.yml");
     expect(runbook).toMatch(/lint workflows/);
     expect(runbook).toMatch(/lint shell scripts/);
+    expect(runbook).toMatch(/run scripts\/test_\*\.sh suites/);
+  });
+
+  it("pins the workflow's job inventory to the runbook's triage step (a fourth job must update both)", () => {
+    // The runbook's step 2 walks the failing job by name, so the job
+    // count it states and the jobs the workflow carries must agree.
+    // #8016 added `shell-suites` without touching this runbook: the
+    // triage step said "two jobs" for a three-job workflow, and no
+    // assertion here caught it (the suite stayed green while the
+    // runbook went stale). This pin fires in the same PR as the next
+    // job addition instead.
+    const jobsBlock = workflow.split(/^jobs:\n/m).pop()!;
+    const jobIds = [...jobsBlock.matchAll(/^  ([a-z][a-z0-9-]*):$/gm)].map(
+      (m) => m[1]
+    );
+    expect(jobIds, "the job-id scan matched nothing - check the workflow's job indentation").toEqual(
+      ["actionlint", "shellcheck", "shell-suites"]
+    );
+    expect(runbook).toMatch(/three jobs/);
+    expect(runbook).not.toMatch(/two jobs/);
+  });
+
+  it("pins the workflow's path filters to the runbook's scope (scripts/lib/** reaches the suites job)", () => {
+    // The Scope section states which diffs trigger the workflow. The
+    // `scripts/lib/**` entry is load-bearing for the #8010 class: a
+    // lib change that breaks a shell suite's fixture reaches the
+    // suites job only through this filter line.
+    const pushPaths = workflow.match(/push:\n    branches: \[main\]\n    paths:\n((?:      - '[^\n]+'\n)+)/);
+    expect(pushPaths, "the push path-filter block was not found - check the workflow's trigger shape").toBeTruthy();
+    expect(pushPaths![1]).toContain("'.github/workflows/**'");
+    expect(pushPaths![1]).toContain("'scripts/**.sh'");
+    expect(pushPaths![1]).toContain("'scripts/lib/**'");
+    expect(runbook).toMatch(/scripts\/lib\/\*\*/);
   });
 
   it("points the spec at the folded finding and names the push constraint", () => {
