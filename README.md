@@ -206,6 +206,12 @@ docs live under [`runbooks/`](./runbooks/):
   install succeeds where every pre-widening run hit the firewall's
   `TCP_DENIED`; the runbook records the historical blackout state,
   the evidence trail, the misdiagnosis, and the by-hand backstop.
+- [`runbooks/dashboard-lint-ci-record.md`](./runbooks/dashboard-lint-ci-record.md) -
+  reading the `dashboard-lint` CI record: the gate that validates the
+  repo's own observability artifacts emits one bounded
+  `DASHBOARD_LINT_SUMMARY` line per run (issue #8009); how to read the
+  legs, what each red `status` means, and why the count legs are the
+  #6891-class drift signal.
 - [`runbooks/api-error-rate-latency.md`](./runbooks/api-error-rate-latency.md) —
   diagnosing the docs API error-rate / latency alerts
   (`cluster-objects/alerts.yaml`).
