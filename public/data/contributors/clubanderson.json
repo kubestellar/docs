@@ -1,19 +1,19 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-15T06:22:25.677Z",
-  "total_issues_opened": 4547,
+  "generated_at": "2026-12-15T10:16:48.023Z",
+  "total_issues_opened": 4550,
   "total_prs_opened": 9056,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6389250,
+  "total_points": 6389550,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 41.1,
+    "avg_per_week": 41.3,
     "avg_per_day": 27.9,
     "by_day_of_week": [
       1444,
-      1964,
+      1967,
       2559,
       2601,
       2241,
@@ -28,7 +28,7 @@
       354,
       369,
       1790,
-      608,
+      611,
       407,
       262,
       233,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-15T04:46:02.000Z"
+    "last_issue_at": "2026-12-15T07:29:32.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 199,
       "recent_issue": {
-        "title": "[Auto-QA] Dependencies with major version updates available",
-        "url": "https://github.com/kubestellar/console/issues/25820",
-        "created_at": "2026-12-13T19:23:14Z"
+        "title": "[Auto-QA] Touch targets may be too small for mobile",
+        "url": "https://github.com/kubestellar/console/issues/25885",
+        "created_at": "2026-12-15T07:29:32Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
-      "closed_count": 199,
+      "open_count": 3,
+      "closed_count": 196,
       "pool_size": 300
     },
     {
@@ -456,14 +456,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 64
+      "issue_count": 67
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 608,
-      "feature_issues": 1565,
+      "feature_issues": 1568,
       "other_issues": 1721,
       "prs_opened": 6172,
       "prs_merged": 5731

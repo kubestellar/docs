@@ -1,6 +1,6 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-15T06:22:57.397Z",
+  "generated_at": "2026-12-15T10:17:33.273Z",
   "total_issues_opened": 0,
   "total_prs_opened": 101,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
@@ -464,14 +464,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "Apply cluster filter to GPU namespace allocations before grouping",
-        "url": "https://github.com/kubestellar/console/pull/25814",
-        "repo": "console",
-        "topic_match": "cluster, gitops, usegitops"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Networking & Services",
