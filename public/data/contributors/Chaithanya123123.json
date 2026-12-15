@@ -1,6 +1,6 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-15T10:17:38.187Z",
+  "generated_at": "2026-12-15T14:18:57.700Z",
   "total_issues_opened": 0,
   "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
@@ -86,12 +86,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "docs(components): add GPUUtilization reference page",
-        "url": "https://github.com/kubestellar/console/pull/25787",
-        "repo": "console",
-        "topic_match": "gpu, allocations, namespace"
-      },
       {
         "title": "docs: document EPP Routing card",
         "url": "https://github.com/kubestellar/console/pull/25338",

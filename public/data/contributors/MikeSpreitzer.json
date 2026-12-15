@@ -1,6 +1,6 @@
 {
   "login": "MikeSpreitzer",
-  "generated_at": "2026-12-15T10:17:37.385Z",
+  "generated_at": "2026-12-15T14:18:56.838Z",
   "total_issues_opened": 115,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/14296719?v=4",
@@ -452,12 +452,6 @@
         "url": "https://github.com/kubestellar/docs/issues/7787",
         "repo": "docs",
         "topic_match": "maintainer, alternatively, forensic"
-      },
-      {
-        "title": "docs(components): add GPUUtilization reference page",
-        "url": "https://github.com/kubestellar/console/pull/25787",
-        "repo": "console",
-        "topic_match": "gpu, gpus, taint"
       }
     ],
     "stretch": [
