@@ -1,6 +1,6 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-14T18:18:08.575Z",
+  "generated_at": "2026-12-14T22:16:52.552Z",
   "total_issues_opened": 0,
   "total_prs_opened": 101,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
@@ -48,7 +48,7 @@
     ],
     "current_streak_weeks": 0,
     "longest_streak_weeks": 7,
-    "trend": "steady",
+    "trend": "slowing_down",
     "first_issue_at": "2026-10-15T20:33:57.000Z",
     "last_issue_at": "2026-12-02T05:07:57.000Z"
   },

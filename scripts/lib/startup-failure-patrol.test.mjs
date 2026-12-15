@@ -29,7 +29,7 @@
  * exercised through child-process spawning with a stubbed `gh` binary,
  * the same fixture discipline console's suite established).
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { spawnSync } from "node:child_process";
 import {
   mkdtempSync,
@@ -61,6 +61,7 @@ import {
   PATROL_SUMMARY_ROWS,
   STUCK_ACTION_VOCABULARY,
   UNVALIDATED_ACTION_VOCABULARY,
+  PATROL_ACTION_VOCABULARY,
   hasMorePages,
   pageRunCount,
   pageWindowTotal,
@@ -562,6 +563,14 @@ describe("patrol-summary vocabulary and record", () => {
       "none",
       "issue",
       "comment",
+      "unknown",
+    ]);
+    expect(PATROL_ACTION_VOCABULARY).toEqual([
+      "none",
+      "issue",
+      "comment",
+      "clean_window",
+      "skipped",
       "unknown",
     ]);
   });
@@ -1482,6 +1491,254 @@ describe("CLI body and summary modes", () => {
       /invalid UNVALIDATED_ACTION 'cancel_clean' \(expected none\|issue\|comment\|unknown\)/
     );
     expect(unvalidated.out).not.toMatch(/PATROL_SUMMARY:/);
+  });
+});
+
+
+// ── 8b. status/action pair coherence (issue #7973) ─────────────────────────
+//
+// The orphan-branch residual PR #7937's adoption battery found and
+// the ops/dec13-pair-coherence-7938 branch fixed but never landed:
+// the patrol-summary mode validated each action leg against its own
+// vocabulary yet accepted an incoherent STATUS/ACTION pair, so the
+// workflow mutation that moves an action write onto the wrong exit
+// path (or a typo'd binding) emitted a record nothing can interpret
+// and exited 0. clean+issue, stuck+none and query_error+comment were
+// all green on main while this suite's cases were red-first against
+// it; the same battery closed the class on the mcp sibling (#1595)
+// and the kb sibling (#4197). The run-wide PATROL_ACTION leg gets
+// the same guards here (the tap sibling's #1028/#1029 shape): its
+// vocabulary was documented but read raw, so a typo rode the record
+// verbatim.
+// The env of the live 2026-12-14 canary record (run 49253630374),
+// shared by the spawn-based case and the in-process seam case (one
+// definition keeps the jscpd ratchet at its baseline).
+const LIVE_CANARY_RECORD_ENV = {
+  PATROL_STATUS: "pass",
+  RUN_COUNT: "1",
+  STUCK_STATUS: "stuck",
+  STUCK_RUN_COUNT: "27",
+  STUCK_ACTION: "issue",
+  UNVALIDATED_STATUS: "clean",
+  UNVALIDATED_RUN_COUNT: "0",
+  UNVALIDATED_ACTION: "none",
+};
+
+describe("patrol-summary status/action pair coherence", () => {
+  const BASE = {
+    REPOSITORY: "kubestellar/docs",
+    PATROL_STATUS: "pass",
+    RUN_COUNT: "0",
+  };
+
+  // One loop over both arms' rejection shapes keeps the jscpd
+  // ratchet at its baseline (a restated copy counts as a new clone).
+  // The stuck arm's clean row also accepts the sweep word (a sweep
+  // that cleared the window is a MEASURED clean exit).
+  for (const [name, statusKey, countKey, actionKey, status, count, action, pattern] of [
+    ["stuck: clean + issue", "STUCK_STATUS", "STUCK_RUN_COUNT", "STUCK_ACTION", "clean", "0", "issue",
+      /a clean STUCK_STATUS requires STUCK_ACTION none, cancel_clean or unknown \(got 'issue'/],
+    ["stuck: stuck + none", "STUCK_STATUS", "STUCK_RUN_COUNT", "STUCK_ACTION", "stuck", "2", "none",
+      /a stuck STUCK_STATUS requires a filing or sweeping STUCK_ACTION, not none/],
+    ["stuck: query_error + comment", "STUCK_STATUS", "STUCK_RUN_COUNT", "STUCK_ACTION", "query_error", "unknown", "comment",
+      /a query_error STUCK_STATUS requires the STUCK_ACTION literal unknown/],
+    ["unvalidated: clean + issue", "UNVALIDATED_STATUS", "UNVALIDATED_RUN_COUNT", "UNVALIDATED_ACTION", "clean", "0", "issue",
+      /a clean UNVALIDATED_STATUS requires UNVALIDATED_ACTION none or unknown \(got 'issue'/],
+    ["unvalidated: detected + none", "UNVALIDATED_STATUS", "UNVALIDATED_RUN_COUNT", "UNVALIDATED_ACTION", "detected", "2", "none",
+      /a detected UNVALIDATED_STATUS requires a filing UNVALIDATED_ACTION, not none/],
+    ["unvalidated: query_error + comment", "UNVALIDATED_STATUS", "UNVALIDATED_RUN_COUNT", "UNVALIDATED_ACTION", "query_error", "unknown", "comment",
+      /a query_error UNVALIDATED_STATUS requires the UNVALIDATED_ACTION literal unknown/],
+  ]) {
+    it(`rejects the incoherent pair ${name} before any emission`, () => {
+      const r = runCli(["patrol-summary"], {
+        ...BASE,
+        [statusKey]: status,
+        [countKey]: count,
+        [actionKey]: action,
+      });
+      expect(r.code).toBe(1);
+      expect(r.out).toMatch(pattern);
+      // the guard fires before emission: a partial record is worse
+      // than none (it reads as a run that happened)
+      expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+    });
+  }
+
+  // The fallback pair the workflow binding arms deliver on a skipped
+  // or dead step is BOTH legs or neither; an unknown status riding a
+  // numeric count is the one pair the steps below can never produce
+  // (a successful query prints a status, a dead one exits before any
+  // output) - the same broken hand-off the count cross-checks reject.
+  for (const [name, statusKey, countKey] of [
+    ["stuck", "STUCK_STATUS", "STUCK_RUN_COUNT"],
+    ["unvalidated", "UNVALIDATED_STATUS", "UNVALIDATED_RUN_COUNT"],
+  ]) {
+    it(`rejects a ${name} unknown status riding a numeric count (both legs or neither)`, () => {
+      const r = runCli(["patrol-summary"], {
+        ...BASE,
+        [statusKey]: "unknown",
+        [countKey]: "5",
+      });
+      expect(r.code).toBe(1);
+      expect(r.out).toMatch(
+        new RegExp(`${statusKey} 'unknown' pairs only with ${countKey} 'unknown' \\(got '5'`),
+      );
+      expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+    });
+
+    it(`keeps the ${name} fallback pair (unknown/unknown) green as the absent measurement`, () => {
+      const r = runCli(["patrol-summary"], {
+        ...BASE,
+        [statusKey]: "unknown",
+        [countKey]: "unknown",
+      });
+      expect(r.code).toBe(0);
+      expect(r.out).toMatch(/PATROL_SUMMARY:/);
+    });
+  }
+
+  it("keeps every coherent pair green: all-clean, the live canary record, and the sweep word", () => {
+    // The live shape of today's canary run 49253630374: a stuck
+    // window whose arm filed the tracker, an unvalidated clean
+    // window, and the run-wide action unbound.
+    const live = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      ...LIVE_CANARY_RECORD_ENV,
+    });
+    expect(live.code).toBe(0);
+    expect(live.out).toMatch(/"stuck_action":"issue"/);
+    expect(live.out).toMatch(/"unvalidated_action":"none"/);
+
+    // a measured clean window with its arm's own did-nothing word
+    const clean = runCli(["patrol-summary"], {
+      ...BASE,
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "none",
+      UNVALIDATED_STATUS: "clean",
+      UNVALIDATED_RUN_COUNT: "0",
+      UNVALIDATED_ACTION: "none",
+    });
+    expect(clean.code).toBe(0);
+
+    // the sweep that healed the queue is a MEASURED clean exit
+    const swept = runCli(["patrol-summary"], {
+      ...BASE,
+      STUCK_STATUS: "clean",
+      STUCK_RUN_COUNT: "0",
+      STUCK_ACTION: "cancel_clean",
+    });
+    expect(swept.code).toBe(0);
+    expect(swept.out).toMatch(/"stuck_action":"cancel_clean"/);
+  });
+
+  it("an unknown status keeps any in-vocabulary action (the one-sided rule)", () => {
+    // The unbound status is not a measured anything, so it cannot
+    // pin the action leg - the same one-sided rule the count checks
+    // carry. Without it, a by-hand run binding only an action (or a
+    // sibling port) would be refused for no measurement reason.
+    for (const action of ["none", "issue", "comment", "cancel_clean"]) {
+      const r = runCli(["patrol-summary"], {
+        ...BASE,
+        STUCK_ACTION: action,
+      });
+      expect(r.code).toBe(0);
+    }
+  });
+
+  it("rejects an out-of-vocabulary PATROL_ACTION (the run-wide leg reads through the shared constant)", () => {
+    // The tap sibling's #1028 class: the run-wide action leg's
+    // vocabulary was documented but never read, so a typo'd binding
+    // emitted verbatim as a plausible-looking value. The guard fires
+    // before any emission, the fail-fast contract every other leg
+    // carries.
+    const r = runCli(["patrol-summary"], {
+      ...BASE,
+      PATROL_ACTION: "coment",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      /invalid PATROL_ACTION 'coment' \(expected none\|issue\|comment\|clean_window\|skipped\|unknown\)/,
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    // a sibling vocabulary word is not this record's word
+    const sibling = runCli(["patrol-summary"], {
+      ...BASE,
+      PATROL_ACTION: "cancel_clean",
+    });
+    expect(sibling.code).toBe(1);
+    expect(sibling.out).toMatch(/invalid PATROL_ACTION 'cancel_clean'/);
+  });
+
+  it("rejects the run-wide incoherent pairs: pass+filing, burst+none, query_error+filing", () => {
+    // A pass window only reaches the arm that filed nothing (none,
+    // the clean-window resolution word, or no binding): the burst
+    // filing steps are gated on a non-zero count and never ran.
+    const pass = runCli(["patrol-summary"], {
+      ...BASE,
+      PATROL_ACTION: "issue",
+    });
+    expect(pass.code).toBe(1);
+    expect(pass.out).toMatch(
+      /a pass PATROL_STATUS requires PATROL_ACTION none, clean_window or unknown \(got 'issue'/,
+    );
+    expect(pass.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    // A burst window always reaches a filing arm: none is the
+    // invisible-filing shape the run-wide leg exists to prevent.
+    const burst = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "burst",
+      RUN_COUNT: "3",
+      PATROL_ACTION: "none",
+    });
+    expect(burst.code).toBe(1);
+    expect(burst.out).toMatch(
+      /a burst PATROL_STATUS requires a filing PATROL_ACTION \(issue or comment\), not 'none'/,
+    );
+
+    // A dead list query never reaches a filing step; the live
+    // binding's fallback arm names it skipped.
+    const dead = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "query_error",
+      RUN_COUNT: "unknown",
+      PATROL_ACTION: "comment",
+    });
+    expect(dead.code).toBe(1);
+    expect(dead.out).toMatch(
+      /a query_error PATROL_STATUS requires PATROL_ACTION none, skipped or unknown \(got 'comment'/,
+    );
+  });
+
+  it("keeps every wired run-wide pair green, including the binding's own fallback arm", () => {
+    // The patrol workflow's own summary step binding, exercised on
+    // every reachable exit path: the burst filings, the clean-window
+    // resolution, the unbound canary leg, and the dead-list-query
+    // fallback (the check step is skipped when the list step fails,
+    // so the ternary's last arm names it skipped - a query_error run
+    // must not be refused for the word its own wiring delivers).
+    for (const [status, count, action] of [
+      ["burst", "3", "issue"],
+      ["burst", "3", "comment"],
+      ["pass", "0", "clean_window"],
+      ["pass", "0", "none"],
+      ["pass", "1", "unknown"],
+      ["query_error", "unknown", "skipped"],
+      ["query_error", "unknown", "unknown"],
+    ]) {
+      const r = runCli(["patrol-summary"], {
+        REPOSITORY: "kubestellar/docs",
+        PATROL_STATUS: status,
+        RUN_COUNT: count,
+        PATROL_ACTION: action,
+      });
+      expect(r.code, `${status}+${action}`).toBe(status === "query_error" ? 1 : 0);
+      // the record is emitted on every arm (the query_error exit
+      // happens after emission, the mode's own contract)
+      expect(r.out, `${status}+${action}`).toMatch(/PATROL_SUMMARY:/);
+    }
   });
 });
 
@@ -3467,14 +3724,18 @@ describe("canary summary record drift pins", () => {
 // endpoint reports zero jobs - the signature a fork PR's never-approved
 // workflows leave when tide merges the PR anyway (created at push time,
 // flipped to failure at merge time, zero jobs, 404 logs). What a
-// regression here would hide: the two-stage query shape (candidates
-// page + per-run jobs count), the clean/detected/query_error polarity
-// (a dead query at either stage must never read as a clean window),
-// the page-cap refusal (never silently truncate), and the wiring
+// regression here would hide: the three-stage query shape (candidates
+// page + per-run jobs count + per-zero-job-run pulls head comparison,
+// issue #7953), the clean/detected/query_error polarity
+// (a dead candidates or jobs query must never read as a clean window;
+// a dead pulls lookup counts the run instead), the page-cap refusal
+// (never silently truncate), and the wiring
 // drift pins holding the runbook to the workflow's real state.
 import {
   buildUnvalidatedCandidatesUrl,
   buildRunJobsCountUrl,
+  buildPullsByHeadUrl,
+  UNVALIDATED_CANDIDATES_JQ,
   unvalidatedStatus,
   DEFAULT_UNVALIDATED_WINDOW_HOURS,
 } from "./startup-failure-patrol.mjs";
@@ -3509,6 +3770,22 @@ describe("merged-fork-unvalidated query shape", () => {
     );
   });
 
+  it("the candidates projection carries head_repository for the fork fallback", () => {
+    expect(UNVALIDATED_CANDIDATES_JQ).toContain(".head_repository.full_name");
+    expect(UNVALIDATED_CANDIDATES_JQ).toContain(".head_sha");
+  });
+
+  it("buildPullsByHeadUrl builds the head fallback query and refuses a missing identity", () => {
+    expect(
+      buildPullsByHeadUrl("kubestellar/docs", "tunnabri-ops/docs", "fix/7933-compose-a-pr"),
+    ).toBe(
+      "repos/kubestellar/docs/pulls?head=tunnabri-ops:fix/7933-compose-a-pr&state=all",
+    );
+    expect(buildPullsByHeadUrl("kubestellar/docs", "", "fix/7933")).toBeNull();
+    expect(buildPullsByHeadUrl("kubestellar/docs", "tunnabri-ops/docs", "")).toBeNull();
+    expect(buildPullsByHeadUrl("kubestellar/docs", undefined, "fix/7933")).toBeNull();
+  });
+
   it("the default window is 26h, independent of the stuck threshold and the liveness window", () => {
     expect(DEFAULT_UNVALIDATED_WINDOW_HOURS).toBe(26);
     expect(DEFAULT_UNVALIDATED_WINDOW_HOURS).not.toBe(DEFAULT_STUCK_THRESHOLD_HOURS);
@@ -3531,15 +3808,30 @@ describe("merged-fork-unvalidated status vocabulary", () => {
 });
 
 /**
- * A fake gh for the two-stage mode: the candidates query returns a
- * page with the given runs (id, head_branch, html_url TSV lines plus
- * the marker lines), and each run's jobs query returns the jobs count
- * mapped from its id. jobsById keys are ids, values the printed
+ * A fake gh for the three-stage mode (issue #7953): the candidates
+ * query returns a page with the given runs (id, head_sha, head_branch,
+ * head_repository, html_url TSV lines plus the marker lines - the
+ * five-field projection UNVALIDATED_CANDIDATES_JQ now emits), each
+ * run's jobs query returns the jobs count mapped from its id, and a
+ * zero-job run's pulls query (`commits/<head_sha>/pulls`) returns the
+ * fixture for that head sha. jobsById keys are ids, values the printed
  * total_count. exitCode applies to the candidates query only (the
- * dead-first-stage path); jobsFailFor applies to the jobs query of
- * the listed ids (the dead-second-stage path).
+ * dead-first-stage path).
+ * pullsBySha keys are run head shas, values the pulls body for that
+ * sha (an array/object is JSON-stringified, a string is written raw,
+ * so an unparsable body is one fixture line away); when omitted, each
+ * run's sha defaults to a single merged PR whose head.sha is the run's
+ * own sha (the true-class final-head shape) - pass an explicit map
+ * (even `{}`) to serve superseded, unmerged, ambiguous, or no fixture
+ * at all (the dead-lookup path, which the mode counts).
+ * pullsByHead keys are `<owner>:<branch>` head params, values the
+ * body for the fork fallback (`pulls?head=<owner>:<branch>&state=all`,
+ * reached only when the commits answer for the run's sha is `[]`);
+ * omitted means no fallback fixture (a dead fallback lookup, which
+ * the mode counts). Fixture files are keyed by the head param with
+ * `:` and `/` flattened to `_`, mirrored in the stub below.
  */
-function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0) {
+function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0, pullsBySha = undefined, pullsByHead = undefined) {
   const gh = join(dir, "gh");
   // The candidates page is written to a fixture file and cat'd (the
   // makeFakeGh convention): a bash printf '%s' cannot carry real
@@ -3549,7 +3841,9 @@ function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0) {
     [
       "# window_total " + String(runs.length),
       "# page_runs " + String(runs.length),
-      ...runs.map((r) => [r.id, r.head_branch || "", r.html_url || ""].join("\t")),
+      ...runs.map((r) =>
+        [r.id, r.head_sha || "", r.head_branch || "", r.head_repository || "", r.html_url || ""].join("\t"),
+      ),
       "",
     ].join("\n");
   writeFileSync(join(dir, "candidates-page"), page);
@@ -3563,6 +3857,40 @@ function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0) {
   for (const [id, count] of Object.entries(jobsById)) {
     writeFileSync(join(jobsDir, id), String(count));
   }
+  // One per-head-sha fixture file for the pulls stage, the jobs shape
+  // one tier up: the pulls stage reads the file whose name is the head
+  // sha carved out of the commits/<sha>/pulls URL. A missing file is
+  // the dead-lookup path (exit 3, counted by the mode).
+  const pullsDir = join(dir, "pulls");
+  mkdirSync(pullsDir, { recursive: true });
+  const pullsFixtures =
+    pullsBySha ??
+    Object.fromEntries(
+      runs
+        .filter((r) => r.head_sha)
+        .map((r) => [
+          r.head_sha,
+          [{ number: 1, state: "closed", merged: true, head: { sha: r.head_sha } }],
+        ]),
+    );
+  for (const [sha, body] of Object.entries(pullsFixtures)) {
+    writeFileSync(
+      join(pullsDir, sha),
+      typeof body === "string" ? body : JSON.stringify(body),
+    );
+  }
+  // One per-head-param fixture file for the fork fallback, the pulls
+  // shape one tier over: the stub extracts the `head=` value and
+  // flattens `:`/`/` to `_` (see the JS sanitization above), so a
+  // missing file is the dead-fallback path (exit 3, counted).
+  const pullsByHeadDir = join(dir, "pulls-by-head");
+  mkdirSync(pullsByHeadDir, { recursive: true });
+  for (const [headParam, body] of Object.entries(pullsByHead ?? {})) {
+    writeFileSync(
+      join(pullsByHeadDir, headParam.replace(/[:/]/g, "_")),
+      typeof body === "string" ? body : JSON.stringify(body),
+    );
+  }
   writeFileSync(
     gh,
     [
@@ -3571,6 +3899,37 @@ function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0) {
       'if [ "$1" != "api" ]; then',
       '  echo "unexpected gh invocation: $*" >&2',
       "  exit 99",
+      "fi",
+      // stage 3b: the fork fallback (pulls?head=<owner>:<branch>) -
+      // checked before the commits shape; flatten the head param's
+      // `:`/`/` to `_` to mirror the fixture filenames above
+      'if [[ "$2" == *"/pulls?head="* ]]; then',
+      '  printf \'%s\\n\' "$*" > "' + join(dir, "gh.pulls-head-argv") + '"',
+      '  HEAD_PARAM="${2##*head=}"',
+      '  HEAD_PARAM="${HEAD_PARAM%%&*}"',
+      '  SAFE_HEAD="$(printf \'%s\' "$HEAD_PARAM" | tr \':/\' \'__\')"',
+      '  FIXTURE="' + pullsByHeadDir + '/${SAFE_HEAD}"',
+      '  if [ ! -f "$FIXTURE" ]; then',
+      '    echo "no pulls-by-head fixture for $HEAD_PARAM" >&2',
+      "    exit 3",
+      "  fi",
+      '  cat "$FIXTURE"',
+      "  exit 0",
+      "fi",
+      // stage 3: the pulls head comparison (commits/<sha>/pulls) -
+      // strip the trailing /pulls first, then the last path segment
+      // is the head sha
+      'if [[ "$2" == *"/commits/"*"/pulls" ]]; then',
+      '  printf \'%s\\n\' "$*" > "' + join(dir, "gh.pulls-argv") + '"',
+      "  PULLS_URL=\"${2%/pulls}\"",
+      '  HEAD_SHA="${PULLS_URL##*/}"',
+      '  FIXTURE="' + pullsDir + '/${HEAD_SHA}"',
+      '  if [ ! -f "$FIXTURE" ]; then',
+      '    echo "no pulls fixture for $HEAD_SHA" >&2',
+      "    exit 3",
+      "  fi",
+      '  cat "$FIXTURE"',
+      "  exit 0",
       "fi",
       // stage 2: the per-run jobs count (any URL with a /jobs segment)
       'if [[ "$2" == *"/jobs"* ]]; then',
@@ -3610,9 +3969,9 @@ describe("CLI merged-fork-unvalidated-count", () => {
       const gh = makeFakeUnvalidatedGh(
         dir,
         [
-          { id: "48921598881", head_branch: "fix/issue-7915", html_url: "https://example/run1" },
-          { id: "48921598987", head_branch: "fix/issue-7915", html_url: "https://example/run2" },
-          { id: "48909231321", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
+          { id: "48921598881", head_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", head_branch: "fix/issue-7915", html_url: "https://example/run1" },
+          { id: "48921598987", head_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", head_branch: "fix/issue-7915", html_url: "https://example/run2" },
+          { id: "48909231321", head_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
         ],
         { "48921598881": 0, "48921598987": 0, "48909231321": 1 },
       );
@@ -3640,6 +3999,13 @@ describe("CLI merged-fork-unvalidated-count", () => {
         /repos\/kubestellar\/docs\/actions\/runs\/\d+\/jobs\?per_page=1/,
       );
       expect(jobsArgv).toContain("--jq .total_count");
+      // the third-stage query shape (issue #7953): one pulls call per
+      // zero-job candidate, keyed by the run's head sha (the argv file
+      // holds the last such call)
+      const pullsArgv = readFileSync(join(dir, "gh.pulls-argv"), "utf8");
+      expect(pullsArgv).toContain(
+        "repos/kubestellar/docs/commits/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/pulls",
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -3805,11 +4171,11 @@ describe("CLI merged-fork-unvalidated-count", () => {
 // coverage instrument. The fixtures are the same makeFakeUnvalidatedGh
 // and liveness-stub shapes above; only the invocation seam differs.
 // The captured stdout writer every in-process seam uses: v8 coverage
-// attributes only the vitest worker's execution, so the seam calls
+// attributes only the vitest worker's execution, so the seams call
 // main() in-process with a recording writer instead of spawning the
 // CLI child. Shared once so the seam runners cannot drift (the jscpd
 // ratchet counts a restated copy as a new clone).
-function captureStdout() {
+function makeCapturedWriter() {
   return {
     chunks: [],
     write(chunk) {
@@ -3822,7 +4188,7 @@ function captureStdout() {
 }
 
 function runUnvalidatedSeam(gh, env) {
-  const out = captureStdout();
+  const out = makeCapturedWriter();
   const code = cliMain("merged-fork-unvalidated-count", {
     REPOSITORY: "kubestellar/docs",
     NOW: "2026-12-11T07:00:00Z",
@@ -3839,8 +4205,8 @@ describe("merged-fork-unvalidated-count in-process seam", () => {
       const gh = makeFakeUnvalidatedGh(
         dir,
         [
-          { id: "48921598881", head_branch: "fix/issue-7915", html_url: "https://example/run1" },
-          { id: "48909231321", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
+          { id: "48921598881", head_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", head_branch: "fix/issue-7915", html_url: "https://example/run1" },
+          { id: "48909231321", head_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", head_branch: "scanner/fix-7910", html_url: "https://example/run3" },
         ],
         { "48921598881": 0, "48909231321": 3 },
       );
@@ -3854,6 +4220,211 @@ describe("merged-fork-unvalidated-count in-process seam", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  // The third stage's polarity, both ways (issue #7953, red-first):
+  // exclusion needs positive evidence - a superseded head (the PR's
+  // current head.sha differs, the approved-mid-flight shape) or a PR
+  // that closed unmerged never counts - while every dead, unparsable,
+  // or ambiguous pulls answer counts the run (a dead PR lookup never
+  // reads as excluded). One loop body over every shape; a restated
+  // copy per shape would count as a new jscpd clone. The fork shapes
+  // carry the live #7935 evidence: commits/<sha>/pulls answers [] for
+  // fork-PR heads, the pulls list shape reports merged_at (merged is
+  // null there, never a boolean), and only the
+  // pulls?head=<owner>:<branch> fallback recovers the PR.
+  const SUPERSEDED_SHA = "1111111111111111111111111111111111111111";
+  const FINAL_SHA = "2222222222222222222222222222222222222222";
+  const FORK_SHA = "3333333333333333333333333333333333333333";
+  const finalHeadPr = { number: 7936, state: "closed", merged: true, head: { sha: FINAL_SHA } };
+  const forkRun = {
+    head_sha: FORK_SHA,
+    head_branch: "fix/7933-compose-a-pr",
+    head_repository: "tunnabri-ops/docs",
+  };
+  const forkHeadParam = "tunnabri-ops:fix/7933-compose-a-pr";
+  const forkClosedUnmerged = {
+    number: 7935,
+    state: "closed",
+    merged_at: null,
+    head: { sha: FORK_SHA },
+  };
+  const forkClosedMerged = {
+    ...forkClosedUnmerged,
+    merged_at: "2026-12-13T08:43:41Z",
+  };
+  const finalRun = { head_sha: FINAL_SHA, head_branch: "fix/issue-7936" };
+  const finalByMergedAt = (mergedAt) => ({
+    number: 7936,
+    state: "closed",
+    merged_at: mergedAt,
+    head: { sha: FINAL_SHA },
+  });
+  for (const [name, runFields, pullsBySha, pullsByHead, expectedCount, expectFallback] of [
+    [
+      "a zero-job failure at a superseded head with a green final head counts 0",
+      { head_sha: SUPERSEDED_SHA, head_branch: "fix/issue-7936" },
+      { [SUPERSEDED_SHA]: [finalHeadPr] },
+      undefined,
+      "0",
+      false,
+    ],
+    [
+      "a zero-job failure at the final head counts 1",
+      finalRun,
+      { [FINAL_SHA]: [finalHeadPr] },
+      undefined,
+      "1",
+      false,
+    ],
+    [
+      "a dead pulls lookup counts the run (1), never reads as excluded",
+      finalRun,
+      {},
+      undefined,
+      "1",
+      false,
+    ],
+    [
+      "an unparsable pulls body counts the run (1)",
+      finalRun,
+      { [FINAL_SHA]: "not json" },
+      undefined,
+      "1",
+      false,
+    ],
+    [
+      "an ambiguous multi-PR pulls answer counts the run (1)",
+      finalRun,
+      { [FINAL_SHA]: [finalHeadPr, { ...finalHeadPr, number: 7937 }] },
+      undefined,
+      "1",
+      false,
+    ],
+    [
+      "a zero-job failure on a PR that closed unmerged counts 0",
+      finalRun,
+      { [FINAL_SHA]: [{ ...finalHeadPr, merged: false }] },
+      undefined,
+      "0",
+      false,
+    ],
+    [
+      "a closed-unmerged PR by merged_at null (no merged boolean) counts 0",
+      finalRun,
+      { [FINAL_SHA]: [finalByMergedAt(null)] },
+      undefined,
+      "0",
+      false,
+    ],
+    [
+      "a closed-merged PR by merged_at timestamp counts 1",
+      finalRun,
+      { [FINAL_SHA]: [finalByMergedAt("2026-12-13T08:43:41Z")] },
+      undefined,
+      "1",
+      false,
+    ],
+    [
+      "fork head: empty commits answer + fallback closed-unmerged counts 0",
+      forkRun,
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: [forkClosedUnmerged] },
+      "0",
+      true,
+    ],
+    [
+      "fork head: empty commits answer + fallback closed-merged at final head counts 1",
+      forkRun,
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: [forkClosedMerged] },
+      "1",
+      true,
+    ],
+    [
+      "fork head: empty commits answer + fallback superseded head counts 0",
+      forkRun,
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: [{ ...forkClosedMerged, head: { sha: SUPERSEDED_SHA } }] },
+      "0",
+      true,
+    ],
+    [
+      "fork head: empty commits answer + dead fallback counts 1",
+      forkRun,
+      { [FORK_SHA]: [] },
+      {},
+      "1",
+      true,
+    ],
+    [
+      "fork head: empty commits answer + unparsable fallback counts 1",
+      forkRun,
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: "not json" },
+      "1",
+      true,
+    ],
+    [
+      "fork head: empty commits answer + ambiguous fallback counts 1",
+      forkRun,
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: [forkClosedMerged, { ...forkClosedMerged, number: 7946 }] },
+      "1",
+      true,
+    ],
+    [
+      "fork head without head_repository: empty commits answer counts 1 (no fallback)",
+      { ...forkRun, head_repository: "" },
+      { [FORK_SHA]: [] },
+      { [forkHeadParam]: [forkClosedUnmerged] },
+      "1",
+      false,
+    ],
+    [
+      "a missing head sha counts 1 without any pulls lookup",
+      { ...forkRun, head_sha: "" },
+      {},
+      { [forkHeadParam]: [forkClosedUnmerged] },
+      "1",
+      false,
+    ],
+  ]) {
+    it(name, () => {
+      const dir = mkdtempSync(join(tmpdir(), "unvalidated-head-"));
+      try {
+        const gh = makeFakeUnvalidatedGh(
+          dir,
+          [{ id: "48921598881", ...runFields, html_url: "https://example/run1" }],
+          { "48921598881": 0 },
+          0,
+          pullsBySha,
+          pullsByHead,
+        );
+        const res = runUnvalidatedSeam(gh, {});
+        expect(res.code).toBe(0);
+        expect(res.stdout.trim().split("\n")).toEqual([
+          `run_count=${expectedCount}`,
+          expectedCount === "0" ? "status=clean" : "status=detected",
+        ]);
+        if (expectFallback) {
+          const fallbackArgv = readFileSync(join(dir, "gh.pulls-head-argv"), "utf8");
+          expect(fallbackArgv).toContain(
+            `repos/kubestellar/docs/pulls?head=${forkHeadParam}&state=all`,
+          );
+        } else {
+          expect(existsSync(join(dir, "gh.pulls-head-argv"))).toBe(false);
+        }
+        // The missing-head-sha shape makes no pulls lookup at all (no
+        // commits/<sha>/pulls with an empty segment, no fallback by
+        // branch): it counts by the dead-lookup polarity alone.
+        if (runFields.head_sha === "") {
+          expect(existsSync(join(dir, "gh.pulls-argv"))).toBe(false);
+        }
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  }
 
   // The clean window comes in two shapes (one fixture per shape, one
   // loop body: every candidate having jobs, and an empty candidates
@@ -3896,7 +4467,7 @@ describe("merged-fork-unvalidated-count in-process seam", () => {
 // coverage instrument. Exit-1 paths stay with the spawned CLI tests
 // (the in-process process.exit would kill the worker).
 function runStuckSeam(mode, gh, env) {
-  const out = captureStdout();
+  const out = makeCapturedWriter();
   const code = cliMain(mode, {
     REPOSITORY: "kubestellar/docs",
     NOW: NOW.toISOString(),
@@ -4068,6 +4639,174 @@ describe("merged-fork-unvalidated wiring drift pins", () => {
       // and the runbook's unwired caveat must be gone in the same PR
       // that lands the step
       expect(runbookText).not.toMatch(/The workflow half is unwired/);
+    }
+  });
+});
+
+// ── 8c. patrol-summary in-process seam for the coherence guards ────────────
+//
+// The spawn-based runCli cases above assert the same contracts but
+// v8 coverage does not attribute a spawned child's execution to the
+// entry module (#7764's attribution boundary), so the new guard
+// statements read as uncovered and drag the scripts/** union under
+// its 78/80 floor. The seam is the established pattern
+// (runUnvalidatedSeam above): call main() in-process with a captured
+// stdout writer, so the guard blocks execute under the coverage
+// instrument. process.exit cannot fire in-process (it would kill the
+// worker); main() returns its exit code instead on the guards' paths,
+// so the seam asserts the returned code and the stderr text.
+describe("patrol-summary coherence guards in-process seam", () => {
+  // The guards call process.exit(1) (the CLI entrypoint's contract),
+  // which vitest traps as an error: spy it with a sentinel throw so
+  // execution provably stops at the guard (the kb sibling's
+  // canary-summary main suite pattern), and capture stderr through a
+  // spy of the same stream the CLI writes its diagnostics to.
+  function runSummarySeam(env) {
+    const out = makeCapturedWriter();
+    const err = [];
+    const errSpy = vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
+      err.push(String(chunk));
+      return true;
+    });
+    const exitSpy = vi
+      .spyOn(process, "exit")
+      .mockImplementation((code) => {
+        throw new Error(`__PROCESS_EXIT_${code}__`);
+      });
+    try {
+      const code = cliMain("patrol-summary", {
+        REPOSITORY: "kubestellar/docs",
+        PATROL_STATUS: "pass",
+        RUN_COUNT: "0",
+        ...env,
+      }, out);
+      return { code, stdout: out.text(), stderr: err.join(""), exited: false };
+    } catch (e) {
+      const m = /__PROCESS_EXIT_(\d+)__/.exec(String(e && e.message));
+      if (m) {
+        return { code: Number(m[1]), stdout: out.text(), stderr: err.join(""), exited: true };
+      }
+      throw e;
+    } finally {
+      exitSpy.mockRestore();
+      errSpy.mockRestore();
+    }
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("the stuck pair rejections return 1 with the diagnostic and no record", () => {
+    for (const [status, count, action, pattern] of [
+      ["clean", "0", "issue", /a clean STUCK_STATUS requires STUCK_ACTION none, cancel_clean or unknown/],
+      ["stuck", "2", "none", /a stuck STUCK_STATUS requires a filing or sweeping STUCK_ACTION, not none/],
+      ["query_error", "unknown", "comment", /a query_error STUCK_STATUS requires the STUCK_ACTION literal unknown/],
+    ]) {
+      const res = runSummarySeam({
+        STUCK_STATUS: status,
+        STUCK_RUN_COUNT: count,
+        STUCK_ACTION: action,
+      });
+      expect(res.code, `${status}+${action}`).toBe(1);
+      expect(res.stderr, `${status}+${action}`).toMatch(pattern);
+      expect(res.stdout).not.toMatch(/PATROL_SUMMARY:/);
+    }
+  });
+
+  it("the unvalidated pair rejections return 1 with the diagnostic and no record", () => {
+    for (const [status, count, action, pattern] of [
+      ["clean", "0", "issue", /a clean UNVALIDATED_STATUS requires UNVALIDATED_ACTION none or unknown/],
+      ["detected", "2", "none", /a detected UNVALIDATED_STATUS requires a filing UNVALIDATED_ACTION, not none/],
+      ["query_error", "unknown", "comment", /a query_error UNVALIDATED_STATUS requires the UNVALIDATED_ACTION literal unknown/],
+    ]) {
+      const res = runSummarySeam({
+        UNVALIDATED_STATUS: status,
+        UNVALIDATED_RUN_COUNT: count,
+        UNVALIDATED_ACTION: action,
+      });
+      expect(res.code, `${status}+${action}`).toBe(1);
+      expect(res.stderr, `${status}+${action}`).toMatch(pattern);
+      expect(res.stdout).not.toMatch(/PATROL_SUMMARY:/);
+    }
+  });
+
+  it("the run-wide vocabulary and coherence guards return 1 before any emission", () => {
+    const typo = runSummarySeam({ PATROL_ACTION: "coment" });
+    expect(typo.code).toBe(1);
+    expect(typo.stderr).toMatch(/invalid PATROL_ACTION 'coment'/);
+    expect(typo.stdout).not.toMatch(/PATROL_SUMMARY:/);
+
+    const pass = runSummarySeam({ PATROL_ACTION: "issue" });
+    expect(pass.code).toBe(1);
+    expect(pass.stderr).toMatch(
+      /a pass PATROL_STATUS requires PATROL_ACTION none, clean_window or unknown/,
+    );
+
+    const burst = runSummarySeam({
+      PATROL_STATUS: "burst",
+      RUN_COUNT: "3",
+      PATROL_ACTION: "none",
+    });
+    expect(burst.code).toBe(1);
+    expect(burst.stderr).toMatch(
+      /a burst PATROL_STATUS requires a filing PATROL_ACTION/,
+    );
+
+    const dead = runSummarySeam({
+      PATROL_STATUS: "query_error",
+      RUN_COUNT: "unknown",
+      PATROL_ACTION: "comment",
+    });
+    expect(dead.code).toBe(1);
+    expect(dead.stderr).toMatch(
+      /a query_error PATROL_STATUS requires PATROL_ACTION none, skipped or unknown/,
+    );
+  });
+
+  it("the fallback-pair rules return 1 on the numeric ride and 0 on both-unknown", () => {
+    const ride = runSummarySeam({ STUCK_STATUS: "unknown", STUCK_RUN_COUNT: "5" });
+    expect(ride.code).toBe(1);
+    expect(ride.stderr).toMatch(
+      /STUCK_STATUS 'unknown' pairs only with STUCK_RUN_COUNT 'unknown' \(got '5'/,
+    );
+
+    const rideUnvalidated = runSummarySeam({
+      UNVALIDATED_STATUS: "unknown",
+      UNVALIDATED_RUN_COUNT: "7",
+    });
+    expect(rideUnvalidated.code).toBe(1);
+    expect(rideUnvalidated.stderr).toMatch(
+      /UNVALIDATED_STATUS 'unknown' pairs only with UNVALIDATED_RUN_COUNT 'unknown' \(got '7'/,
+    );
+
+    const ok = runSummarySeam({
+      STUCK_STATUS: "unknown",
+      STUCK_RUN_COUNT: "unknown",
+    });
+    expect(ok.code).toBe(0);
+    expect(ok.stdout).toMatch(/PATROL_SUMMARY:/);
+  });
+
+  it("the live canary record and every wired run-wide pair stay green through the seam", () => {
+    const live = runSummarySeam(LIVE_CANARY_RECORD_ENV);
+    expect(live.code).toBe(0);
+    expect(live.stdout).toMatch(/"stuck_action":"issue"/);
+
+    for (const [status, count, action, expected] of [
+      ["burst", "3", "issue", 0],
+      ["burst", "3", "comment", 0],
+      ["pass", "0", "clean_window", 0],
+      ["query_error", "unknown", "skipped", 1],
+      ["query_error", "unknown", "unknown", 1],
+    ]) {
+      const res = runSummarySeam({
+        PATROL_STATUS: status,
+        RUN_COUNT: count,
+        PATROL_ACTION: action,
+      });
+      expect(res.code, `${status}+${action}`).toBe(expected);
+      expect(res.stdout, `${status}+${action}`).toMatch(/PATROL_SUMMARY:/);
     }
   });
 });

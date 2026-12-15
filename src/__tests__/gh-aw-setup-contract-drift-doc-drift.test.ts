@@ -27,7 +27,10 @@
  *      Link Checker and agentics-maintenance workflows pin the same
  *      action but call neither script (threat detection disabled), and
  *      every affected lock's metadata records the recompiled compiler
- *      v1.4.8.
+ *      v1.4.8. The pair's pin moved to the v1.4.8 compiler-emitted SHA
+ *      in #7983, so either pin satisfies the claim - what must not
+ *      drift is that the pair pins a known action SHA and calls
+ *      neither detection script.
  *   3. The measured incident (run 47999287263 failing "Prepare threat
  *      detection files", green predecessor 47761280508, the #7798
  *      origin, the v1.4.0 revert SHA) stays cited, so a future edit
@@ -136,12 +139,23 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
   it("the unaffected claim matches the manifest facts", () => {
     // Claim 2: the two unaffected workflows pin the same action but
     // call neither script, and every affected lock's metadata records
-    // the recompiled compiler v1.4.8.
+    // the recompiled compiler v1.4.8. The pair's pin moved from the
+    // v1.4.6 bump SHA to the v1.4.8 compiler-emitted SHA in #7983
+    // (the same dependabot line that touched them in #7798), so this
+    // accepts either pin - the same dual-accept shape Claim 1 uses -
+    // and the runbook records whichever state is on disk.
     for (const file of UNAFFECTED_FILES) {
       const content = read(join(WORKFLOWS_DIR, file));
-      expect(content).toContain(
+      const pinsV148 = content.includes(
+        "github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5"
+      );
+      const pinsV146 = content.includes(
         "github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514"
       );
+      expect(
+        pinsV148 || pinsV146,
+        `${file} pins neither the v1.4.8 compiler-emitted SHA nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
+      ).toBe(true);
       expect(content).not.toContain("prepare_threat_detection_files.sh");
       expect(content).not.toContain("install_threat_detect_binary.sh");
     }

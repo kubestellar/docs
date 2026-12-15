@@ -839,16 +839,12 @@ For development and production, you may need these environment variables:
 
 ```sh
 # .env.local (optional)
-GITHUB_TOKEN=ghp_your_token_here  # For higher GitHub API rate limits
-GH_TOKEN=ghp_your_token_here      # Alternative name
-GITHUB_PAT=ghp_your_token_here    # Alternative name
+GITHUB_TOKEN=ghp_your_token_here  # For higher GitHub API rate limits when running the data-generation scripts by hand
 ```
 
-**When is GITHUB_TOKEN needed?**
+`GITHUB_TOKEN` is the one name this repository's code reads. It is needed only when you run the data-generation scripts by hand - `scripts/generate-leaderboard.mjs`, `scripts/generate-contributor-profiles.mjs`, `scripts/generate-acmm-history.mjs`, and `scripts/add-repo-breakdown.mjs` (all through `scripts/lib/github-fetch.mjs`). Those scripts hit the GitHub REST API, whose unauthenticated limit is 60 requests/hour versus 5000 with a token.
 
-- When fetching content frequently during development
-- To avoid GitHub API rate limiting (60 requests/hour without token, 5000 with token)
-- Not required for basic local development
+The docs site itself and `npm run dev` never call the GitHub API: the page renderer (`src/app/docs/[...slug]/page.tsx`), `src/app/docs/page-map.ts`, and `src/lib/nav.ts` read content from the local checkout, so no token is needed for local development. (`GH_TOKEN` appears in the runbooks only as the workflow-provided `${{ github.token }}` runtime token of CI jobs, never as a contributor-set local variable; no code reads `GITHUB_PAT`.)
 
 ### Key Files Summary
 

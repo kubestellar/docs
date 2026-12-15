@@ -34,9 +34,11 @@ Manage labels on resources across multiple clusters.
 ## Supported Resource Types
 
 - Deployments, StatefulSets, DaemonSets
-- Services, ConfigMaps, Secrets
+- Services, ConfigMaps
 - Pods, Namespaces, Nodes
 - PersistentVolumes, PersistentVolumeClaims
+
+Sensitive kinds (RBAC: `Role`/`RoleBinding`/`ClusterRole`/`ClusterRoleBinding`; credentials: `Secret`/`ServiceAccount`; admission control: `Mutating`/`ValidatingWebhookConfiguration`, `Mutating`/`ValidatingAdmissionPolicy`/`...Binding`; and `CertificateSigningRequest`/`PodSecurityPolicy`) are blocked — see `pkg/deploy/mcp/manifest_util.go`'s `sensitiveKinds` map, the same list shared with `kubectl_apply` / `delete_resource`.
 
 ## Implementation
 
@@ -61,6 +63,7 @@ Manage labels on resources across multiple clusters.
 **Add labels:**
 
 ```json
+
 {
   "kind": "Deployment",
   "name": "api",
@@ -70,15 +73,18 @@ Manage labels on resources across multiple clusters.
     "owner": "andy"
   }
 }
+
 ```
 
 **Remove labels:**
 
 ```json
+
 {
   "kind": "Deployment",
   "name": "api",
   "namespace": "default",
   "labels": ["deprecated", "old-owner"]
 }
+
 ```

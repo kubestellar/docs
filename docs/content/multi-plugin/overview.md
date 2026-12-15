@@ -16,7 +16,7 @@ kubectl-multi is a kubectl plugin written in Go that automatically discovers Kub
 - **Familiar syntax**: Uses the same command structure as kubectl
 
 
-## how to install 
+## How to Install 
 
 ### Downloading step for Linux
 
@@ -35,7 +35,7 @@ sudo mv kubectl-multi /usr/local/bin/kubectl-multi
 
 
 
-#to test 
+# To test 
 kubectl-multi -v
 
 ```
@@ -76,8 +76,6 @@ kubectl multi get pods -A
 
 
 ## Documentation
-
-Complete documentation for kubectl-multi:
 
 - **[Installation Guide](installation_guide.md)** - How to install and set up kubectl-multi
 - **[Usage Guide](usage_guide.md)** - Detailed usage examples and commands

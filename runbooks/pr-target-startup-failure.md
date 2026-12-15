@@ -565,6 +565,39 @@ probe answer; `STUCK_ACTION` only — the unvalidated class has no
 sweep), and
 `unknown` is the absent binding, never `none`.
 
+Since issue
+[#7973](https://github.com/kubestellar/docs/issues/7973) each action
+leg is also **pair-checked against its own status** before anything
+is emitted (the coherence the mcp sibling's
+[#1595](https://github.com/kubestellar/kubestellar-mcp/issues/1595)
+and the kb sibling's
+[#4197](https://github.com/kubestellar/console-kb/issues/4197)
+reviews forced on their records, and the tap sibling's
+[#1028](https://github.com/kubestellar/homebrew-tap/issues/1028)
+forced on the run-wide leg): the workflow writes each action word on
+the exit path its own measurement selected, so a measured status pins
+what its arm's action leg may say. A `clean` stuck window accepts
+only `none`, `cancel_clean` or `unknown`; a `stuck`/`detected`
+window rejects `none` (the arm that measured a window and recorded
+doing nothing is the invisible-filing shape the action leg exists to
+prevent); a `query_error` window requires the literal `unknown`
+(the step exits before any write); and an `unknown` status keeps any
+in-vocabulary action (the one-sided rule, so an unbound status is
+never refused for a measurement it did not make). The
+`unknown`/`unknown` fallback pair the binding arms deliver when a
+step is skipped or dies stays green, while an `unknown` status riding
+a numeric count is rejected as a half-captured measurement. The
+run-wide `action` leg carries the same guards against
+`PATROL_STATUS` (`pass` pairs with `none`/`clean_window`/`unknown`,
+`burst` with a filing word never `none`, `query_error` with
+`none`/`skipped`/`unknown` — the binding's own fallback arm names
+the skipped-after-dead-list state), and its vocabulary is the shared
+`PATROL_ACTION_VOCABULARY` constant, so a typo'd binding fails the
+step instead of riding the record verbatim. Every wired run today
+emits only coherent pairs (verified on the 2026-12-14 canary run
+49253630374), so the guards protect against the next workflow
+mutation, not a behavior change to any live record.
+
 The action legs' workflow half landed with the script half (the
 workflows-capable scanner lane pushing onto the same change, the same
 coordination the console #25737 workflow half used): the summary step
@@ -849,16 +882,29 @@ homebrew-tap #860/#962).
 The tested script half is landed: the `merged-fork-unvalidated-count`
 mode of `scripts/startup-failure-patrol.mjs` counts the window's
 `pull_request` runs concluded `failure` whose jobs endpoint reports
-zero jobs — a two-stage query (the candidates page
-`status=failure&event=pull_request&created=<since>..*`, then one
-`repos/<repo>/actions/runs/<id>/jobs` total_count per candidate) —
-prints `run_count=<N>` plus the status vocabulary line (`clean` /
-`detected` / `query_error`), exits 0 whether the count is zero or
-non-zero (a non-zero count is the detected state; the alarm branch
-belongs to the caller), and exits 1 on a failed or unparsable query
-at either stage, a capped candidate walk, or a malformed
+zero jobs at the PR's final head — a three-stage query (the candidates
+page `status=failure&event=pull_request&created=<since>..*`, then one
+`repos/<repo>/actions/runs/<id>/jobs` total_count per candidate, then
+one `repos/<repo>/commits/<head_sha>/pulls` per zero-job candidate,
+issue #7953) — prints `run_count=<N>` plus the status vocabulary line
+(`clean` / `detected` / `query_error`), exits 0 whether the count is
+zero or non-zero (a non-zero count is the detected state; the alarm
+branch belongs to the caller), and exits 1 on a failed or unparsable
+candidates or jobs query, a capped candidate walk, or a malformed
 `UNVALIDATED_WINDOW_HOURS` so a dead query can never read as a clean
-window. The workflow half is wired too: the canary's "Check for
+window. The third stage carries the opposite polarity by contract: a
+zero-job failure counts only at the PR's head (`run.head_sha` equals
+the PR's current `head.sha`), so a run at a superseded pre-approval
+head — and any run on a PR that closed unmerged, whose content never
+landed — does not count, while a failed, unparsable, or ambiguous
+pulls lookup counts the run: a dead PR lookup never reads as excluded.
+An empty `commits/<head_sha>/pulls` answer — the fork-PR head shape,
+where that endpoint returns `[]` — falls back to
+`repos/<repo>/pulls?head=<owner>:<branch>&state=all` from the
+candidate's projected `head_repository`/`head_branch`, with the same
+single-PR classification applied to its answer; a counted run whose
+PR association still cannot be resolved asserts no merge outcome.
+The workflow half is wired too: the canary's "Check for
 merged-without-validation runs" step
 (`.github/workflows/alert-canary.yml`) runs the mode on every daily
 canary run, deduplicates onto the stable
@@ -873,11 +919,14 @@ REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs merged-fork-
 ```
 
 A non-zero count is the record, not an alarm to fix by re-running:
-the PR already merged, so the runs cannot start now. Triage the merged
-content instead — re-run the validation the merge skipped
-(checkout the merge commit, run the suite) and, if the content broke
-something, fix forward. The prevention is upstream of the detector:
-leave `/ok-to-test` (or "Approve and run" in the Actions tab) BEFORE
+for a run whose PR is confirmed merged, the runs cannot start now.
+Triage the merged content instead — re-run the validation the merge
+skipped (checkout the merge commit, run the suite) and, if the
+content broke something, fix forward. For a counted run whose PR
+association could not be resolved, first confirm its PR's outcome —
+do not assert a merge until the PR is identified. The prevention is
+upstream of the detector: leave `/ok-to-test` (or "Approve and run" in
+the Actions tab) BEFORE
 `lgtm`/`approve` on a fork PR, or make tide's merge query exclude PRs
 still carrying `needs-ok-to-test` (an org-level prow config change,
 kubestellar/infra — an owner decision, not a repository edit). The
