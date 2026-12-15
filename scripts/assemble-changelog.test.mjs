@@ -36,7 +36,7 @@
  *  11. The real tree passes --check after this PR's fold (the folded
  *      CHANGELOG.md and the emptied changelog.d/ agree).
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -47,6 +47,23 @@ import { dirname } from "node:path";
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(SCRIPT_DIR, "..");
 const SCRIPT_PATH = join(SCRIPT_DIR, "assemble-changelog.mjs");
+
+// The sandbox pipeline tests in this file spawn real child processes
+// (`execFileSync("node", [SCRIPT_PATH, ...])`, up to three per test
+// against a freshly built temp fixture tree, plus the real-tree
+// --check run), which is cheap on an idle box but can exceed vitest's
+// 5000ms default under the full-suite worker contention CI runs
+// (isolate mode spawns ~222 workers; the prow
+// `pull-kubestellar-docs-test` container gives the suite 1 CPU).
+// Prow builds 2132394980691351552 (#7911, 2026-12-12) and others in
+// the December window failed this file's tests on exactly that
+// timeout - `TestTimeoutError: Test timed out in 5000ms` with the rest
+// of the suite green - while their PRs touched nothing here. Same
+// remedy as scripts/update-version.test.ts (#8003, the #6923 class):
+// raise this file's timeout above the default rather than the global
+// vitest.config.ts, so no other test's timeout is softened. Tracked
+// in #8000.
+vi.setConfig({ testTimeout: 30000 });
 
 import {
   parseFragment,
