@@ -31,6 +31,11 @@ import { join } from "node:path";
 
 const REPO_ROOT = join(__dirname, "..");
 const SCRIPT_SRC = join(REPO_ROOT, "scripts", "update-version.js");
+// The runner requires the CI-observability record builders
+// (scripts/lib/update-version-summary.cjs) relative to its own __dirname,
+// so the fixture tree must carry the lib module beside the copied script
+// or every spawn dies at require time.
+const SUMMARY_LIB_SRC = join(REPO_ROOT, "scripts", "lib", "update-version-summary.cjs");
 
 // Every test here spawns real child processes (`runScript` calls
 // `spawnSync(process.execPath, ...)`, up to four per test against a
@@ -153,6 +158,8 @@ function makeFixtureDir(): string {
   mkdirSync(join(dir, "src", "config", "versions", "data"), { recursive: true });
   mkdirSync(join(dir, "public", "config"), { recursive: true });
   copyFileSync(SCRIPT_SRC, join(dir, "scripts", "update-version.js"));
+  mkdirSync(join(dir, "scripts", "lib"), { recursive: true });
+  copyFileSync(SUMMARY_LIB_SRC, join(dir, "scripts", "lib", "update-version-summary.cjs"));
   writeFileSync(join(dir, "src", "config", "versions", "data", "kubestellar.ts"), fixtureKubestellarDataTs());
   writeFileSync(join(dir, "src", "config", "versions", "data", "a2a.ts"), fixtureA2aDataTs());
   writeFileSync(join(dir, "src", "config", "versions", "lookup.ts"), fixtureLookupTs());
@@ -780,3 +787,179 @@ describe("update-version.js — regex-metacharacter safety", () => {
   });
 });
 
+
+/**
+ * CI-observability record (UPDATE_VERSION_SUMMARY): the runner emits one
+ * bounded JSON line on stdout on every exit path — validation failures,
+ * successful updates, and idempotent no-ops — plus the step-summary
+ * table when $GITHUB_STEP_SUMMARY is set. The builders are unit-tested
+ * separately (scripts/lib/update-version-summary.test.mjs); these
+ * subprocess cases pin the runner's wiring: the line appears, it parses,
+ * its legs match what the run actually did, and a step-summary path
+ * failure never changes the exit code.
+ */
+describe("update-version.js — UPDATE_VERSION_SUMMARY record", () => {
+  test("a successful non-latest addition emits status=updated with the two rewritten surfaces", () => {
+    const dir = makeFixtureDir();
+    try {
+      const res = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+      ]);
+      expect(res.status).toBe(0);
+      const line = res.stdout
+        .split("\n")
+        .find((l) => l.startsWith("UPDATE_VERSION_SUMMARY "));
+      expect(line).toBeDefined();
+      const record = JSON.parse(line!.slice("UPDATE_VERSION_SUMMARY ".length));
+      expect(record).toEqual({
+        event: "update_version_summary",
+        success: true,
+        status: "updated",
+        data_changed: 1,
+        lookup_changed: 0,
+        shared_changed: 1,
+        drift_pin_changed: 0,
+        warnings: 0,
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("an idempotent re-run emits status=noop with all surfaces at zero", () => {
+    const dir = makeFixtureDir();
+    try {
+      runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+      ]);
+      const res = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+      ]);
+      expect(res.status).toBe(0);
+      const line = res.stdout
+        .split("\n")
+        .find((l) => l.startsWith("UPDATE_VERSION_SUMMARY "));
+      expect(line).toBeDefined();
+      const record = JSON.parse(line!.slice("UPDATE_VERSION_SUMMARY ".length));
+      expect(record.status).toBe("noop");
+      expect(record.data_changed).toBe(0);
+      expect(record.lookup_changed).toBe(0);
+      expect(record.shared_changed).toBe(0);
+      expect(record.warnings).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("a usage-validation exit still emits the record (all-zero legs, exit 1 unchanged)", () => {
+    const dir = makeFixtureDir();
+    try {
+      const res = runScript(dir, []);
+      expect(res.status).toBe(1);
+      const line = res.stdout
+        .split("\n")
+        .find((l) => l.startsWith("UPDATE_VERSION_SUMMARY "));
+      expect(line).toBeDefined();
+      const record = JSON.parse(line!.slice("UPDATE_VERSION_SUMMARY ".length));
+      expect(record.status).toBe("noop");
+      expect(record.success).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("the --set-latest pin-arm miss emits status=partial with the warning count (the 2026-12-13 live shape)", () => {
+    // No src/__tests__ fixture written: the --set-latest run repoints
+    // every config surface while the pin arm warns that the drift test
+    // file is missing — the same warned-and-updated shape the live
+    // kubestellar-mcp v0.9.27 run carried (run 49070716842) when the pin
+    // was console-scoped and held no v0.9.26 pair to rewrite. The
+    // existing suite pins that this warns rather than fails; this case
+    // pins that the record says partial instead of updated.
+    const dir = makeFixtureDir();
+    try {
+      const res = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.31.0",
+        "--branch", "docs/0.31.0",
+        "--set-latest",
+      ]);
+      expect(res.status).toBe(0);
+      expect(res.stderr).toContain("skipping drift-test pin update");
+      const line = res.stdout
+        .split("\n")
+        .find((l) => l.startsWith("UPDATE_VERSION_SUMMARY "));
+      expect(line).toBeDefined();
+      const record = JSON.parse(line!.slice("UPDATE_VERSION_SUMMARY ".length));
+      // Surfaces rewritten AND a warn-and-continue arm fired: partial.
+      expect(record.status).toBe("partial");
+      expect(record.warnings).toBeGreaterThanOrEqual(1);
+      expect(record.data_changed).toBe(1);
+      expect(record.lookup_changed).toBe(1);
+      expect(record.shared_changed).toBe(1);
+      // The record reports; it never changes the outcome.
+      expect(record.success).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("a step-summary path under GITHUB_STEP_SUMMARY receives the appended table", () => {
+    const dir = makeFixtureDir();
+    try {
+      const summaryPath = join(dir, "step-summary.md");
+      writeFileSync(summaryPath, "existing content\n");
+      const res = spawnSync(
+        process.execPath,
+        [
+          join(dir, "scripts", "update-version.js"),
+          "--project", "kubestellar",
+          "--version", "0.31.0",
+          "--branch", "docs/0.31.0",
+        ],
+        {
+          cwd: dir,
+          encoding: "utf8",
+          env: { ...process.env, GITHUB_STEP_SUMMARY: summaryPath },
+        }
+      );
+      expect(res.status).toBe(0);
+      const md = readFileSync(summaryPath, "utf8");
+      expect(md).toContain("existing content\n");
+      expect(md).toContain("### Version Config Update");
+      expect(md).toContain("| ✏️ | — | ✏️ | — | 0 |");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("an unwritable step-summary path does not fail the run (append-only is observability, never a gate)", () => {
+    const dir = makeFixtureDir();
+    try {
+      const res = spawnSync(
+        process.execPath,
+        [
+          join(dir, "scripts", "update-version.js"),
+          "--project", "kubestellar",
+          "--version", "0.31.0",
+          "--branch", "docs/0.31.0",
+        ],
+        {
+          cwd: dir,
+          encoding: "utf8",
+          env: { ...process.env, GITHUB_STEP_SUMMARY: join(dir, "no", "such", "dir", "s.md") },
+        }
+      );
+      expect(res.status).toBe(0);
+      expect(res.stdout).toContain("UPDATE_VERSION_SUMMARY ");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

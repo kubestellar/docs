@@ -19,10 +19,67 @@
  * step). This script still updates shared.json directly so that CI release
  * workflows remain self-contained, but the generate script is the canonical
  * mechanism for keeping the files in sync.
+ *
+ * CI observability: every exit path emits one bounded
+ * `UPDATE_VERSION_SUMMARY {...}` JSON line on stdout (ahead of
+ * process.exit — the record-first contract), plus the step-summary table
+ * when $GITHUB_STEP_SUMMARY is set. The record carries which config
+ * surfaces changed and how many warn-and-continue arms fired, so a green
+ * no-op run, a green everything-updated run, and a green run whose
+ * keep-in-step arms missed are distinguishable without reading the raw
+ * step log (the same gap class ACMM_HISTORY_SUMMARY closed for
+ * generate-acmm-history.mjs). The builders live in
+ * scripts/lib/update-version-summary.cjs, unit-tested beside this runner.
  */
 
 const fs = require('fs');
 const path = require('path');
+const {
+  buildSummaryRecord,
+  renderSummaryMarkdown,
+} = require('./lib/update-version-summary.cjs');
+
+// CI-observability legs for the UPDATE_VERSION_SUMMARY record: which of
+// the four config surfaces this run rewrote, and how many
+// warn-and-continue arms fired (a regex miss or missing file the script
+// skips rather than failing the sync — the drift test and the
+// shared-config drift gate stay the gate, the record only reports).
+const summaryLegs = {
+  dataChanged: 0,
+  lookupChanged: 0,
+  sharedChanged: 0,
+  driftPinChanged: 0,
+  warnings: 0,
+};
+
+/** Count one warn-and-continue arm firing (the record's `warnings` leg). */
+function countWarning() {
+  summaryLegs.warnings++;
+}
+
+/**
+ * Emit the bounded UPDATE_VERSION_SUMMARY record (stdout JSON line plus
+ * the step-summary table when $GITHUB_STEP_SUMMARY is set) and exit with
+ * the given code. Every process.exit in this script goes through here so
+ * the record rides every exit path, including the validation failures
+ * (a run that exits 1 on bad arguments reports all-zero surfaces, so a
+ * dead invocation cannot read as a measured no-op). A step-summary
+ * append failure must never fail the script: the stdout line is still
+ * the record.
+ */
+function emitSummaryAndExit(code) {
+  const summary = buildSummaryRecord(summaryLegs);
+  console.log(`UPDATE_VERSION_SUMMARY ${JSON.stringify(summary)}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    try {
+      fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, renderSummaryMarkdown(summary));
+    } catch {
+      // Read-only filesystem or missing path in a fork run: the stdout
+      // line above is still the record.
+    }
+  }
+  process.exit(code);
+}
 
 // Parse command line arguments
 const args = process.argv.slice(2);
@@ -47,7 +104,7 @@ if (!project || !version || !branch) {
   console.error('');
   console.error('Optional:');
   console.error('  --set-latest  Update "latest" label and currentVersion');
-  process.exit(1);
+  emitSummaryAndExit(1);
 }
 
 // Project-specific version constant names
@@ -75,7 +132,7 @@ const constName = versionConstants[project];
 if (!constName) {
   console.error(`Unknown project: ${project}`);
   console.error(`Valid projects: ${Object.keys(versionConstants).join(', ')}`);
-  process.exit(1);
+  emitSummaryAndExit(1);
 }
 
 // Escape special regex characters to prevent regex injection
@@ -90,14 +147,16 @@ const versionsPath = dataFile
   : path.join(__dirname, '../src/config/versions/data', `${project}.ts`);
 if (!fs.existsSync(versionsPath)) {
   console.error(`File not found: ${versionsPath}`);
-  process.exit(1);
+  countWarning();
+  emitSummaryAndExit(1);
 }
 
 // Read the PROJECTS registry (holds currentVersion for each project).
 const lookupPath = path.join(__dirname, '../src/config/versions/lookup.ts');
 if (!fs.existsSync(lookupPath)) {
   console.error(`File not found: ${lookupPath}`);
-  process.exit(1);
+  countWarning();
+  emitSummaryAndExit(1);
 }
 
 let content = fs.readFileSync(versionsPath, 'utf8');
@@ -150,6 +209,7 @@ if (setLatest) {
     console.log(`  Updated latest label to v${version}`);
   } else {
     console.warn(`  Warning: Could not find latest label pattern in ${constName}`);
+    countWarning();
   }
 
   // Update the "latest" entry's branch to point to the frozen version branch
@@ -163,6 +223,7 @@ if (setLatest) {
     console.log(`  Updated latest branch to ${branch}`);
   } else {
     console.warn(`  Warning: Could not find latest branch pattern in ${constName}`);
+    countWarning();
   }
 
   // Update currentVersion in the project config (lives in lookup.ts's PROJECTS registry)
@@ -178,6 +239,7 @@ if (setLatest) {
     console.log(`  Updated currentVersion to ${version}`);
   } else {
     console.warn(`  Warning: Could not find currentVersion for ${project}`);
+    countWarning();
   }
 
   // Keep the doc-drift test's latest-pair pin travelling with the repoint
@@ -197,6 +259,7 @@ if (setLatest) {
   );
   if (!fs.existsSync(driftTestPath)) {
     console.warn(`  Warning: ${driftTestPath} not found, skipping drift-test pin update`);
+    countWarning();
   } else if (!previousLatestVersion) {
     // First release (previous latest pointed at main) or unreadable
     // previous latest: nothing to rewrite the pin from.
@@ -224,6 +287,7 @@ if (setLatest) {
       console.warn(
         `  Warning: Could not find the drift test's latest-pair pin label for v${previousLatestVersion} (skipping)`
       );
+      countWarning();
     }
     if (driftTestContent.includes(oldBranchForm)) {
       driftTestContent = driftTestContent.split(oldBranchForm).join(newBranchForm);
@@ -232,9 +296,11 @@ if (setLatest) {
       console.warn(
         `  Warning: Could not find the drift test's latest-pair pin branch for ${previousLatestBranch} (skipping)`
       );
+      countWarning();
     }
     if (driftTestContent !== driftTestOriginal) {
       fs.writeFileSync(driftTestPath, driftTestContent);
+      summaryLegs.driftPinChanged = 1;
       console.log(`  ✅ Updated ${driftTestPath}`);
     } else {
       console.log(`  No changes needed for ${driftTestPath}`);
@@ -299,7 +365,7 @@ if (setLatest && previousLatestVersion) {
       console.log(`  Added version entry after latest for ${version}`);
     } else {
       console.error(`  Error: Could not find insertion point for new version`);
-      process.exit(1);
+      emitSummaryAndExit(1);
     }
   }
 }
@@ -307,6 +373,7 @@ if (setLatest && previousLatestVersion) {
 // Write updated content
 if (content !== originalContent) {
   fs.writeFileSync(versionsPath, content);
+  summaryLegs.dataChanged = 1;
   console.log(`\n✅ Updated ${versionsPath}`);
 } else {
   console.log(`\nNo changes needed for ${versionsPath}`);
@@ -314,6 +381,7 @@ if (content !== originalContent) {
 
 if (lookupContent !== originalLookupContent) {
   fs.writeFileSync(lookupPath, lookupContent);
+  summaryLegs.lookupChanged = 1;
   console.log(`✅ Updated ${lookupPath}`);
 } else {
   console.log(`No changes needed for ${lookupPath}`);
@@ -462,8 +530,17 @@ if (fs.existsSync(sharedJsonPath)) {
     // Only stamp the file when version metadata actually changed.
     sharedConfig.updatedAt = new Date().toISOString();
     fs.writeFileSync(sharedJsonPath, JSON.stringify(sharedConfig, null, 2) + '\n');
+    summaryLegs.sharedChanged = 1;
     console.log(`✅ Updated ${sharedJsonPath}`);
   }
 } else {
   console.log(`\nWarning: ${sharedJsonPath} not found, skipping shared config update`);
+  countWarning();
 }
+
+// The CI-observability record: emitted through the shared exit helper so
+// it rides the run's single exit path (record-first — the counts above
+// are already on the legs). Exit code 0 either way: the record reports
+// the outcome, it never changes it (the drift test and the shared-config
+// drift gate stay the gate for the warn-and-continue arms).
+emitSummaryAndExit(0);

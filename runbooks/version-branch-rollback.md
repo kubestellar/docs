@@ -168,6 +168,48 @@ console release is newer than the entry in `src/config/versions.ts` on
 means the workflow ran and reported success but produced no PR — expected
 when there is no new stable console release to sync, not a bug.
 
+## The sync run's structured record (`UPDATE_VERSION_SUMMARY`)
+
+Every `scripts/update-version.js` invocation — the daily sync's two calls
+and `create-version-branch.yml`'s one — emits one bounded
+`UPDATE_VERSION_SUMMARY {...}` JSON line on stdout on every exit path,
+plus the step-summary table when `$GITHUB_STEP_SUMMARY` is set. The
+builders live in `scripts/lib/update-version-summary.cjs` (unit-tested
+beside the runner suite). The record makes the three green worlds
+distinguishable from the Actions list without opening the raw log:
+
+| `status` | Meaning | Action |
+| --- | --- | --- |
+| `updated` | At least one config surface changed, no warn-and-continue arm fired. | None; the PR (or the pushed commit) carries the change. |
+| `noop` | Every surface already held the requested state; nothing was written. | None; this is the daily sync's common case between releases. |
+| `partial` | Something changed **and** a warn-and-continue arm fired (a regex miss or a missing file the script skips rather than failing the sync). | Read the step log's `Warning:` lines. A `drift_pin_changed: 0` with `warnings > 0` on a `--set-latest` run means the version-branch drift test's latest-pair pin (see below) may now be out of step with the config — check whether the next sync PR is red on "Run unit tests" before assuming the run was clean. |
+
+The legs: `data_changed` / `lookup_changed` / `shared_changed` /
+`drift_pin_changed` (0 or 1 each, one per config surface: the project's
+`data/<project>.ts`, `lookup.ts`, `shared.json`, and the drift test's
+pin) and `warnings` (the count of warn-and-continue arms that fired).
+Every field is a number, boolean, or one of the three status words — no
+project names, versions, branches, paths, or warning texts.
+
+The `partial` status exists because the pin-rewrite arm
+(`docs#7880`) warns and continues on every miss by design: the drift
+test stays the gate, the arm only keeps the pin's literal in step with
+the repoint. The live example is the 2026-12-13 `kubestellar-mcp`
+v0.9.27 run (run 49070716842): all three config surfaces updated, the
+pin arm warned twice because the pin is console-scoped and holds no
+`v0.9.26` pair to rewrite — a benign `partial`. A `partial` on a
+`console` `--set-latest` run with `drift_pin_changed: 0` is the shape
+that fired live on the 0.4.1 sync (#7877) and left the PR red; the
+record surfaces it the moment the run completes instead of at PR-check
+time.
+
+To check the record by hand:
+
+```bash
+gh run view --repo kubestellar/docs --job <job-id> --log \
+  | grep "UPDATE_VERSION_SUMMARY"
+```
+
 ## Detecting a frozen version branch
 
 The freeze produces no failed run and no issue (every daily sync ends
