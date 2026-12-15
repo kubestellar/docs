@@ -16,7 +16,7 @@
  *
  * Filed under kubestellar/docs#6842.
  */
-import { describe, test, expect, beforeAll, afterAll } from "vitest";
+import { describe, test, expect, beforeAll, afterAll, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import {
   mkdtempSync,
@@ -31,6 +31,22 @@ import { join } from "node:path";
 
 const REPO_ROOT = join(__dirname, "..");
 const SCRIPT_SRC = join(REPO_ROOT, "scripts", "update-version.js");
+
+// Every test here spawns real child processes (`runScript` calls
+// `spawnSync(process.execPath, ...)`, up to four per test against a
+// freshly built temp fixture tree), which is cheap on an idle box but
+// can exceed vitest's 5000ms default under the full-suite worker
+// contention CI runs (isolate mode spawns ~222 workers on the prow
+// `pull-kubestellar-docs-test` container's 1 CPU). Prow build
+// 2132608202108309504 (PR #7987, 2026-12-14) failed this file's
+// "re-running for an existing non-latest version..." test on exactly
+// that timeout — `TestTimeoutError: Test timed out in 5000ms` with the
+// other 2465 tests green — while the PR touched nothing here. Same
+// remedy as src/__tests__/AcmmLeaderboardPage.test.tsx (the #6923
+// class): raise this file's timeout above the default rather than the
+// global vitest.config.ts, so no other test's timeout is softened.
+// Tracked in #8002.
+vi.setConfig({ testTimeout: 30000 });
 
 // Minimal per-project data-file fixtures: the {PROJECT}_VERSIONS table that
 // update-version.js reads/writes for a given project.
