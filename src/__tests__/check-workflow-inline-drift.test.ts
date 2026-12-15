@@ -28,7 +28,7 @@
  * directly. The both-directions pin at the end of this file holds
  * this docstring and the CHANGELOG entry to that truth.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -38,6 +38,19 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..", "..");
 const GATE = join(REPO_ROOT, "scripts", "check_workflow_inline_drift.py");
+
+// Every test here spawns a real python3 interpreter against the gate
+// (`runGate`), and five of the thirteen call sites run it against
+// REPO_ROOT, parsing every workflow YAML in the tree with a cold
+// interpreter — cheap on an idle box but able to exceed vitest's
+// 5000ms default under the full-suite worker contention the Prow
+// presubmit runs (~222 isolate-mode workers on a 1 CPU container; the
+// same head passes the GitHub Actions 4-core runner). Same remedy as
+// scripts/update-version.test.ts (#8003, the #6923 class): raise this
+// file's timeout above the default rather than the global
+// vitest.config.ts, so no other test's timeout is softened.
+// Tracked in #8007.
+vi.setConfig({ testTimeout: 30000 });
 
 function runGate(root: string) {
   return spawnSync("python3", [GATE, "--root", root], {

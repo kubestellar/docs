@@ -16,7 +16,7 @@
  *     `npm test` (the Vitest workflow's path filters cover scripts/**)
  *     instead of shipping silently.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -29,6 +29,18 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..");
 const CONTENT_ROOT = join(REPO_ROOT, "docs", "content");
+
+// The real-tree describe below runs the actual CLI
+// (`execFileSync(process.execPath, [check-nav-reachability.mjs])`),
+// which walks every docs/content file in a cold module graph — cheap
+// on an idle box but able to exceed vitest's 5000ms default under the
+// full-suite worker contention the Prow presubmit runs (~222
+// isolate-mode workers on a 1 CPU container; the same head passes the
+// GitHub Actions 4-core runner). Same remedy as scripts/update-version
+// .test.ts (#8003, the #6923 class): raise this file's timeout above
+// the default rather than the global vitest.config.ts, so no other
+// test's timeout is softened. Tracked in #8007.
+vi.setConfig({ testTimeout: 30000 });
 
 // Fixture names use a "fixture-" prefix that does not exist in the real
 // tree, so the synthetic files can share the real CONTENT_ROOT (the

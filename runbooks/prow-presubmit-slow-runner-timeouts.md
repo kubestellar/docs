@@ -47,7 +47,23 @@ Each subprocess-heavy suite raises its own per-file timeout with
 `scripts/update-version.test.ts` (#8002, PR #8003), then
 `scripts/assemble-changelog.test.mjs` and
 `scripts/check-mdx-compile-helpers.test.ts` (issue
-[#8000](https://github.com/kubestellar/docs/issues/8000)). The value is
+[#8000](https://github.com/kubestellar/docs/issues/8000)), and finally
+the six spawn-based suites that had not yet fired the default —
+`scripts/jscpd-ratchet.test.mjs`,
+`scripts/lib/startup-failure-patrol-step-summary.test.mjs`,
+`scripts/lib/burst-tracker-close-audit-step-summary.test.mjs`,
+`scripts/check-nav-reachability.test.mjs`,
+`scripts/verify-site-health.test.ts` and
+`src/__tests__/check-workflow-inline-drift.test.ts` (issue
+[#8007](https://github.com/kubestellar/docs/issues/8007), which closed
+the coverage-by-observation gap: the class is the 5s default meeting a
+real child process, so every spawn-based suite carries the headroom,
+not only the ones that already fired). Three suites cover their slow
+paths with narrower per-describe or per-test budgets instead and need
+no file-level value: `scripts/knip-gate-membership.test.ts` (240s on
+the one graph-walking test), `scripts/check-leaderboard-regression.test.ts`
+and `scripts/lib/burst-tracker-close-audit.test.mjs` (30s describe
+blocks over their spawned-CLI arms). The value is
 set per file, not in the global `vitest.config.ts`, so no other test's
 timeout is softened. It is not CI-gated because the Prow pod's bash
 command sets no `CI` env var — an env-gated timeout would leave the

@@ -50,7 +50,7 @@
  * complements the main patrol suite; it does not modify it (the main
  * file is under active parallel development, see issue #7894's PR).
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import {
   mkdtempSync,
@@ -68,6 +68,19 @@ import { main } from "../startup-failure-patrol.mjs";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..", "..");
 const CLI = join(REPO_ROOT, "scripts", "startup-failure-patrol.mjs");
+
+// The spawned-CLI describe below runs the real patrol CLI
+// (`spawnSync("node", [CLI, "patrol-summary"], ...)`), which loads the
+// module graph a second time per call — cheap on an idle box, but it
+// can exceed vitest's 5000ms default under the full-suite worker
+// contention the Prow presubmit runs (~222 isolate-mode workers on a
+// 1 CPU container; the same head passes the GitHub Actions 4-core
+// runner). The parent suite of this seam,
+// scripts/lib/startup-failure-patrol.test.mjs, already carries this
+// headroom for the same class (#8003). Same remedy: raise this file's
+// timeout above the default rather than the global vitest.config.ts,
+// so no other test's timeout is softened. Tracked in #8007.
+vi.setConfig({ testTimeout: 30000 });
 
 /** Captures writes into a string (the main() seam's stdout). */
 function capture() {
