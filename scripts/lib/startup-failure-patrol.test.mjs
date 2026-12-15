@@ -93,6 +93,23 @@ const RUNBOOK = join(REPO_ROOT, "runbooks", "pr-target-startup-failure.md");
 
 const NOW = new Date("2026-12-08T12:00:00Z");
 
+// The CLI-spawning tests in this file launch real child processes
+// (`spawnSync("node", [CLI, ...])`, and each CLI run invokes the bash
+// `gh` stub once per query stage), which costs ~50ms on an idle box
+// but exceeds vitest's 5000ms default under the full-suite worker
+// contention CI runs (isolate mode spawns ~222 workers; the prow
+// `pull-kubestellar-docs-test` container gives the suite 1 CPU).
+// Two December 2026 prow builds failed this file's tests on exactly
+// that timeout while their PRs touched nothing here: #7952 build
+// 2132551940788195328 (stuck-queued-count) and #7990 build
+// 2132645806291816448 (merged-fork-unvalidated-count), both
+// `TestTimeoutError: Test timed out in 5000ms` with the rest of the
+// suite green. Same remedy as src/__tests__/AcmmLeaderboardPage.test.tsx
+// (the #6923 class): raise this file's timeout above the default
+// rather than the global vitest.config.ts, so no other test's timeout
+// is softened. Tracked in #8002.
+vi.setConfig({ testTimeout: 30000 });
+
 function runCli(args, env, stdin = "") {
   const res = spawnSync("node", [CLI, ...args], {
     encoding: "utf8",
