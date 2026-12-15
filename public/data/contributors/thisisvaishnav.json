@@ -1,6 +1,6 @@
 {
   "login": "thisisvaishnav",
-  "generated_at": "2026-12-15T14:18:57.709Z",
+  "generated_at": "2026-12-15T18:18:39.162Z",
   "total_issues_opened": 4,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/206579146?v=4",
@@ -84,7 +84,7 @@
       "pool_size": 8
     },
     {
-      "name": "requisite, page, installation",
+      "name": "requisite, installation, page",
       "issue_count": 1,
       "recent_issue": {
         "title": "doc: Pre-requisites page returns 404 and lacks installation guide",

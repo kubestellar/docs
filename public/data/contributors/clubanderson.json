@@ -1,19 +1,19 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-15T14:18:04.692Z",
-  "total_issues_opened": 4552,
-  "total_prs_opened": 9056,
+  "generated_at": "2026-12-15T18:17:48.437Z",
+  "total_issues_opened": 4553,
+  "total_prs_opened": 9059,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6389750,
+  "total_points": 6391900,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 41.4,
+    "avg_per_week": 41.7,
     "avg_per_day": 27.89,
     "by_day_of_week": [
       1444,
-      1969,
+      1973,
       2559,
       2601,
       2241,
@@ -35,8 +35,8 @@
       294,
       307,
       663,
-      699,
-      663,
+      701,
+      665,
       469,
       533,
       670,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-15T13:27:55.000Z"
+    "last_issue_at": "2026-12-15T15:03:34.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 199,
+      "issue_count": 197,
       "recent_issue": {
         "title": "[Auto-QA] ARIA label and role gaps detected",
         "url": "https://github.com/kubestellar/console/issues/25907",
@@ -66,7 +66,7 @@
         "console-marketplace"
       ],
       "open_count": 3,
-      "closed_count": 196,
+      "closed_count": 194,
       "pool_size": 300
     },
     {
@@ -115,23 +115,6 @@
       "pool_size": 300
     },
     {
-      "name": "checkout, ci, filter",
-      "issue_count": 5,
-      "recent_issue": {
-        "title": "🌱 ci: run vitest when scripts/ changes",
-        "url": "https://github.com/kubestellar/docs/pull/7610",
-        "created_at": "2026-11-11T15:05:27Z"
-      },
-      "repos": [
-        "docs",
-        "console-marketplace",
-        "console-kb"
-      ],
-      "open_count": 0,
-      "closed_count": 5,
-      "pool_size": 300
-    },
-    {
       "name": "live, synthetic, red",
       "issue_count": 4,
       "recent_issue": {
@@ -144,6 +127,22 @@
       ],
       "open_count": 0,
       "closed_count": 4,
+      "pool_size": 300
+    },
+    {
+      "name": "direction, ruling, patrol",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "feat(scripts): gate scripts/ import direction and invert the reverse imports (issue #4248)",
+        "url": "https://github.com/kubestellar/console-kb/pull/4253",
+        "created_at": "2026-12-15T15:03:34Z"
+      },
+      "repos": [
+        "console-kb",
+        "console-marketplace"
+      ],
+      "open_count": 1,
+      "closed_count": 2,
       "pool_size": 300
     },
     {
@@ -178,6 +177,22 @@
       "pool_size": 300
     },
     {
+      "name": "filter, ci, job",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "🌱 ci: run vitest when scripts/ changes",
+        "url": "https://github.com/kubestellar/docs/pull/7610",
+        "created_at": "2026-11-11T15:05:27Z"
+      },
+      "repos": [
+        "docs",
+        "console-marketplace"
+      ],
+      "open_count": 0,
+      "closed_count": 3,
+      "pool_size": 300
+    },
+    {
       "name": "jscpd, baseline, ratchet",
       "issue_count": 2,
       "recent_issue": {
@@ -206,6 +221,21 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "shellcheck, lint, record",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "feat(lint): add and wire the LINT_SUMMARY record for actionlint.yml and shellcheck.yml (issue #1376)",
+        "url": "https://github.com/kubestellar/console-marketplace/pull/1384",
+        "created_at": "2026-12-15T15:01:48Z"
+      },
+      "repos": [
+        "console-marketplace"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -456,7 +486,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 69
+      "issue_count": 73
     }
   ],
   "repo_breakdown": [
@@ -473,8 +503,8 @@
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2132,
-      "prs_merged": 1786
+      "prs_opened": 2133,
+      "prs_merged": 1787
     },
     {
       "repo": "docs",
@@ -488,9 +518,9 @@
       "repo": "console-marketplace",
       "bug_issues": 11,
       "feature_issues": 19,
-      "other_issues": 145,
-      "prs_opened": 96,
-      "prs_merged": 88
+      "other_issues": 146,
+      "prs_opened": 98,
+      "prs_merged": 90
     }
   ]
 }

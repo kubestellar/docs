@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T14:10:26.361Z",
-  "git_hash": "fda185d",
+  "generated_at": "2026-12-15T18:11:19.246Z",
+  "git_hash": "e1af627",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-28",
@@ -20,15 +20,15 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6389750,
+      "total_points": 6391900,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
         "bug_issues": 752,
         "feature_issues": 1590,
-        "other_issues": 2198,
-        "prs_opened": 9021,
-        "prs_merged": 8182
+        "other_issues": 2199,
+        "prs_opened": 9024,
+        "prs_merged": 8185
       },
       "bonus_points": 50,
       "weekly_activity": [
@@ -43,9 +43,9 @@
         44,
         36,
         46,
-        9
+        13
       ],
-      "recent_activity_score": 308.04,
+      "recent_activity_score": 312.04,
       "rank": 1
     },
     {
@@ -1250,6 +1250,36 @@
       "rank": 41
     },
     {
+      "login": "Chaithanya123123",
+      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
+      "total_points": 4900,
+      "level": "Navigator",
+      "level_rank": 3,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 7,
+        "prs_merged": 7
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        2
+      ],
+      "recent_activity_score": 5.97,
+      "rank": 42
+    },
+    {
       "login": "Shreya2005-2005",
       "avatar_url": "https://avatars.githubusercontent.com/u/217235943?v=4",
       "total_points": 4550,
@@ -1277,7 +1307,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 42
+      "rank": 43
     },
     {
       "login": "DavidDiaz0317",
@@ -1307,7 +1337,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 43
+      "rank": 44
     },
     {
       "login": "Anvesha-Khandelwal",
@@ -1337,36 +1367,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 44
-    },
-    {
-      "login": "Chaithanya123123",
-      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-      "total_points": 4200,
-      "level": "Navigator",
-      "level_rank": 3,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 6,
-        "prs_merged": 6
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        5,
-        1
-      ],
-      "recent_activity_score": 4.97,
       "rank": 45
     },
     {
