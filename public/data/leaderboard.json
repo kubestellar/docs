@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T22:08:33.752Z",
-  "git_hash": "767f371",
+  "generated_at": "2026-12-15T02:13:20.261Z",
+  "git_hash": "cbf4ab9",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-28",
@@ -41,11 +41,11 @@
         182,
         222,
         44,
-        34,
-        43,
+        36,
+        46,
         3
       ],
-      "recent_activity_score": 298.4,
+      "recent_activity_score": 302.04,
       "rank": 1
     },
     {
@@ -1130,6 +1130,36 @@
       "rank": 37
     },
     {
+      "login": "flaviomartil",
+      "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
+      "total_points": 5800,
+      "level": "Pilot",
+      "level_rank": 4,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 4,
+        "prs_opened": 8,
+        "prs_merged": 8
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12,
+        0
+      ],
+      "recent_activity_score": 9.52,
+      "rank": 38
+    },
+    {
       "login": "Creativeklvn",
       "avatar_url": "https://avatars.githubusercontent.com/u/216730209?v=4",
       "total_points": 5750,
@@ -1157,7 +1187,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 38
+      "rank": 39
     },
     {
       "login": "lightyagami2109",
@@ -1187,7 +1217,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 39
+      "rank": 40
     },
     {
       "login": "Shruti2110-coder",
@@ -1217,36 +1247,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 40
-    },
-    {
-      "login": "flaviomartil",
-      "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
-      "total_points": 5300,
-      "level": "Pilot",
-      "level_rank": 4,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 4,
-        "prs_opened": 8,
-        "prs_merged": 7
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        12,
-        0
-      ],
-      "recent_activity_score": 9.52,
       "rank": 41
     },
     {
@@ -2802,11 +2802,11 @@
         0,
         0,
         0,
-        4,
-        2,
+        6,
+        3,
         0
       ],
-      "recent_activity_score": 5.29,
+      "recent_activity_score": 7.34,
       "rank": 93
     },
     {
@@ -2922,11 +2922,11 @@
         0,
         0,
         0,
-        5,
+        6,
         0,
         0
       ],
-      "recent_activity_score": 3.15,
+      "recent_activity_score": 3.78,
       "rank": 97
     },
     {
@@ -2953,10 +2953,10 @@
         0,
         0,
         0,
-        2,
+        3,
         0
       ],
-      "recent_activity_score": 1.59,
+      "recent_activity_score": 2.38,
       "rank": 98
     },
     {
@@ -3313,10 +3313,10 @@
         0,
         0,
         0,
-        1,
+        2,
         0
       ],
-      "recent_activity_score": 0.79,
+      "recent_activity_score": 1.59,
       "rank": 110
     },
     {
@@ -3522,11 +3522,11 @@
         0,
         0,
         0,
-        2,
+        3,
         0,
         0
       ],
-      "recent_activity_score": 1.26,
+      "recent_activity_score": 1.89,
       "rank": 117
     },
     {
@@ -3702,11 +3702,11 @@
         0,
         0,
         0,
-        2,
+        3,
         0,
         0
       ],
-      "recent_activity_score": 1.26,
+      "recent_activity_score": 1.89,
       "rank": 123
     },
     {
@@ -4002,11 +4002,11 @@
         0,
         0,
         0,
-        2,
+        3,
         0,
         0
       ],
-      "recent_activity_score": 1.26,
+      "recent_activity_score": 1.89,
       "rank": 133
     },
     {
@@ -4212,11 +4212,11 @@
         0,
         0,
         0,
-        3,
+        4,
         0,
         0
       ],
-      "recent_activity_score": 1.89,
+      "recent_activity_score": 2.52,
       "rank": 140
     },
     {
@@ -4302,11 +4302,11 @@
         0,
         0,
         0,
-        2,
+        3,
         0,
         0
       ],
-      "recent_activity_score": 1.26,
+      "recent_activity_score": 1.89,
       "rank": 143
     },
     {
@@ -4992,11 +4992,11 @@
         0,
         0,
         0,
-        2,
+        3,
         0,
         0
       ],
-      "recent_activity_score": 1.26,
+      "recent_activity_score": 1.89,
       "rank": 166
     },
     {
@@ -5202,11 +5202,11 @@
         0,
         0,
         0,
-        3,
+        4,
         0,
         0
       ],
-      "recent_activity_score": 1.89,
+      "recent_activity_score": 2.52,
       "rank": 173
     },
     {

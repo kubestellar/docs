@@ -1,13 +1,13 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-14T22:16:59.066Z",
+  "generated_at": "2026-12-15T02:20:48.519Z",
   "total_issues_opened": 4,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
-  "total_points": 5300,
+  "total_points": 5800,
   "level": "Pilot",
   "level_rank": 4,
-  "rank": 41,
+  "rank": 38,
   "cadence": {
     "avg_per_week": 1,
     "avg_per_day": 7.31,
@@ -94,8 +94,8 @@
       "repos": [
         "docs"
       ],
-      "open_count": 1,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 12
     },
     {
@@ -244,7 +244,7 @@
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 5,
-      "prs_merged": 4
+      "prs_merged": 5
     },
     {
       "repo": "console",
