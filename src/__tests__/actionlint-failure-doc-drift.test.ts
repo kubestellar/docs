@@ -119,7 +119,7 @@ describe("actionlint-failure-monitoring runbook drift", () => {
     // runbook went stale). This pin fires in the same PR as the next
     // job addition instead.
     const jobsBlock = workflow.split(/^jobs:\n/m).pop()!;
-    const jobIds = [...jobsBlock.matchAll(/^  ([a-z][a-z0-9-]*):$/gm)].map(
+    const jobIds = [...jobsBlock.matchAll(/^ {2}([a-z][a-z0-9-]*):$/gm)].map(
       (m) => m[1]
     );
     expect(jobIds, "the job-id scan matched nothing - check the workflow's job indentation").toEqual(
@@ -134,7 +134,7 @@ describe("actionlint-failure-monitoring runbook drift", () => {
     // `scripts/lib/**` entry is load-bearing for the #8010 class: a
     // lib change that breaks a shell suite's fixture reaches the
     // suites job only through this filter line.
-    const pushPaths = workflow.match(/push:\n    branches: \[main\]\n    paths:\n((?:      - '[^\n]+'\n)+)/);
+    const pushPaths = workflow.match(/push:\n {4}branches: \[main\]\n {4}paths:\n((?: {6}- '[^\n]+'\n)+)/);
     expect(pushPaths, "the push path-filter block was not found - check the workflow's trigger shape").toBeTruthy();
     expect(pushPaths![1]).toContain("'.github/workflows/**'");
     expect(pushPaths![1]).toContain("'scripts/**.sh'");
