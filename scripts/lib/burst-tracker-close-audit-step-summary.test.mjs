@@ -46,7 +46,7 @@
  * (dropped write, rewrite-instead-of-append, swallowed append failure)
  * before landing.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import {
   appendFileSync,
@@ -66,6 +66,19 @@ import { runCli } from "../check-burst-tracker-closes.mjs";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..", "..");
 const CLI = join(REPO_ROOT, "scripts", "check-burst-tracker-closes.mjs");
+
+// The spawned-CLI describe below runs the real audit CLI
+// (`spawnSync("node", [CLI, "--audit", ...], ...)`), the same shape the
+// parent suite scripts/lib/burst-tracker-close-audit.test.mjs guards
+// with a describe-level 30s for (it fired the 5s default in Prow job
+// 2130812791051784192): a cold module-graph load per call is cheap on
+// an idle box but can exceed the default under the full-suite worker
+// contention the Prow presubmit runs (~222 isolate-mode workers on a
+// 1 CPU container; the same head passes the GitHub Actions 4-core
+// runner). Same remedy as #8003/#8004: raise this file's timeout above
+// the default rather than the global vitest.config.ts, so no other
+// test's timeout is softened. Tracked in #8007.
+vi.setConfig({ testTimeout: 30000 });
 
 /** The default appendFile seam: a real append, matching the CLI's own. */
 const appendTo = (path, content) => appendFileSync(path, content);

@@ -14,7 +14,7 @@
  * that writes a fixed jscpd-report.json (the only jscpd artifact the
  * runner reads), so every test is deterministic and fast.
  */
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -41,6 +41,18 @@ const RUNNER_SOURCE = readFileSync(
 const JSCPD_VERSION = RUNNER_SOURCE.match(
   /export const JSCPD_VERSION = "(\d+\.\d+\.\d+)";/
 )?.[1];
+
+// Every runner test here spawns a real child process
+// (`runRunner`/`spawnSync(process.execPath, [RUNNER], ...)`), which is
+// cheap on an idle box but can exceed vitest's 5000ms default under the
+// full-suite worker contention the Prow presubmit runs (isolate mode
+// spawns ~222 workers on the `pull-kubestellar-docs-test` container's
+// 1 CPU; the same head passes the GitHub Actions 4-core runner). Same
+// remedy as scripts/update-version.test.ts (#8003, the #6923 class):
+// raise this file's timeout above the default rather than the global
+// vitest.config.ts, so no other test's timeout is softened.
+// Tracked in #8007.
+vi.setConfig({ testTimeout: 30000 });
 
 /** jscpd JSON-report shape the runner reads (report.statistics.total.clones). */
 function makeReport(clones) {

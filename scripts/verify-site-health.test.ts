@@ -12,13 +12,24 @@
  *
  * Filed under kubestellar/docs#6842.
  */
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, vi } from "vitest";
 import { spawn } from "node:child_process";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { AddressInfo } from "node:net";
 import { join } from "node:path";
 
 const SCRIPT_PATH = join(__dirname, "verify-site-health.sh");
+
+// Every test here spawns a real bash subprocess (`runScript`) against a
+// local HTTP server — cheap on an idle box, but a cold bash + curl
+// start under the full-suite worker contention the Prow presubmit runs
+// (~222 isolate-mode workers on a 1 CPU container) can exceed vitest's
+// 5000ms default while the same head passes the GitHub Actions 4-core
+// runner. Same remedy as scripts/update-version.test.ts (#8003, the
+// #6923 class): raise this file's timeout above the default rather
+// than the global vitest.config.ts, so no other test's timeout is
+// softened. Tracked in #8007.
+vi.setConfig({ testTimeout: 30000 });
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void;
 
