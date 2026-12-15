@@ -1,5 +1,5 @@
 /**
- * Unit tests for scripts/lint-dashboard-helpers.mjs — the pure classification
+ * Unit tests for scripts/lint-dashboard-helpers.mjs - the pure classification
  * layer extracted from scripts/lint-dashboard.mjs. These tests exercise the
  * metric extraction, PromQL guard-regex, dashboard/alert shape checks, and
  * the CI-observability record builders (issue #8009) without touching disk.

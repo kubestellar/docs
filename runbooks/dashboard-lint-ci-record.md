@@ -16,7 +16,7 @@ runbooks a red one points at) is documented in
 ## The record
 
 Since issue [#8009](https://github.com/kubestellar/docs/issues/8009) every run
-of the gate leaves one bounded, grep-able line on stdout — emitted on every
+of the gate leaves one bounded, grep-able line on stdout - emitted on every
 exit path, ahead of the exit itself, so a failing run still leaves its record
 behind:
 
@@ -26,7 +26,7 @@ DASHBOARD_LINT_SUMMARY {"event":"dashboard_lint_summary","success":true,"status"
 
 Plus, when `$GITHUB_STEP_SUMMARY` is set (CI), a short Markdown table appended
 to the run page's Summary tab. Every field is a number or a closed-vocabulary
-word — no panel titles, alert names, error strings, or file paths — the same
+word - no panel titles, alert names, error strings, or file paths - the same
 cardinality discipline `JSCPD_RATCHET_SUMMARY` (#7724) and
 `ACMM_HISTORY_SUMMARY` (#7774) carry.
 
@@ -35,7 +35,7 @@ cardinality discipline `JSCPD_RATCHET_SUMMARY` (#7724) and
 | Leg | Meaning |
 |---|---|
 | `success` | Mirrors the exit code: false iff the run recorded any error. The record reports the outcome; it never changes it. |
-| `status` | `pass`, `fail` (a shape/metric check failed), or `parse_error` (an artifact could not be parsed at all — kept disjoint from `fail` so a malformed dashboard.json is distinguishable at a glance from a renamed metric). |
+| `status` | `pass`, `fail` (a shape/metric check failed), or `parse_error` (an artifact could not be parsed at all - kept disjoint from `fail` so a malformed dashboard.json is distinguishable at a glance from a renamed metric). |
 | `panels` / `targets` | The dashboard.json surface actually validated: panels, and the PromQL target expressions inside them. |
 | `alert_rules` | Rules across alerts.yaml's groups. |
 | `metrics` | The declared-metric allow-list (the `name: "..."` literals in `src/lib/metrics.ts`) everything else was checked against. |
@@ -52,7 +52,7 @@ dashboard drift can recur unnoticed (the class that produced #6891, #6928 and
 
 The workflow's `paths:` filter means the job only fires on
 `cluster-objects/*.yaml`, `cluster-objects/dashboard.json`, `src/lib/metrics.ts`
-and the two script files — a PR that touches none of those runs no
+and the two script files - a PR that touches none of those runs no
 dashboard-lint at all, which is correct (nothing to re-validate) but was,
 before the record, indistinguishable in the Actions list from a run that
 checked and passed. The record line is the fact "this run validated N panels
@@ -74,13 +74,13 @@ gh run view <run-id> --repo kubestellar/docs --log | grep DASHBOARD_LINT_SUMMARY
 ## A red record
 
 1. `status=parse_error`: an artifact is malformed (JSON.parse or the YAML load
-   threw). The ✖ line above the record names the file; fix the artifact — the
+   threw). The ✖ line above the record names the file; fix the artifact - the
    parse failure is never a metrics.ts problem.
 2. `status=fail` with `metrics=0`: `src/lib/metrics.ts` no longer carries any
    `name: "..."` literals. This is the extractDeclaredMetrics contract
    (`src/lib/metrics.ts`'s own comment block names it): the declaration shape
    changed and the allow-list derivation broke with it.
-3. `status=fail` with a normal `metrics` count: a real drift — a panel target
+3. `status=fail` with a normal `metrics` count: a real drift - a panel target
    or alert rule references a metric name the live registry does not declare.
    Read the ✖ lines (they name the panel/alert and the declared list), then
    use [`api-error-rate-latency.md`](api-error-rate-latency.md) (the

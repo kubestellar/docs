@@ -4,7 +4,7 @@
  * emission the runbook documents (issue #8009).
  *
  * The dashboard-lint CI job (the gate that validates this repository's
- * own observability artifacts — cluster-objects/dashboard.json and
+ * own observability artifacts - cluster-objects/dashboard.json and
  * cluster-objects/alerts.yaml against src/lib/metrics.ts) left no
  * structured record before #8009: no CI_OBSERVABILITY line, no
  * *_SUMMARY JSON record, zero bytes in the Summary tab (verified on
@@ -78,7 +78,7 @@ describe("dashboard-lint record runbook drift (issue #8009)", () => {
     expect(runner).toContain("process.env.GITHUB_STEP_SUMMARY");
     expect(
       runner,
-      "the step-summary append must stay inside a try/catch — a failed append (a read-only filesystem in a fork run) must not fail the lint"
+      "the step-summary append must stay inside a try/catch - a failed append (a read-only filesystem in a fork run) must not fail the lint"
     ).toMatch(/try\s*\{[\s\S]*?appendFileSync[\s\S]*?\}\s*catch/);
   });
 
@@ -92,7 +92,7 @@ describe("dashboard-lint record runbook drift (issue #8009)", () => {
     expect(exit, "the runner's failing exit is missing").toBeGreaterThan(-1);
     expect(
       emit,
-      "the DASHBOARD_LINT_SUMMARY line must be emitted before process.exit(1) — a record emitted after the exit vanishes on every failing run"
+      "the DASHBOARD_LINT_SUMMARY line must be emitted before process.exit(1) - a record emitted after the exit vanishes on every failing run"
     ).toBeLessThan(exit);
   });
 

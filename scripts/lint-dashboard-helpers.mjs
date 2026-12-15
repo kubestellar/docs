@@ -26,7 +26,7 @@ export function extractDeclaredMetrics(metricsSource) {
  * Build a RegExp that matches any of the declared metric names, allowing
  * the implicit PromQL histogram suffixes `_bucket`, `_sum`, `_count`.
  * Returns null when no metric names are declared (caller must treat that as
- * an error separately — matching the runner's `No metric names found` fail).
+ * an error separately - matching the runner's `No metric names found` fail).
  */
 export function buildKnownMetricPattern(declaredMetrics) {
   if (!declaredMetrics || declaredMetrics.length === 0) return null;
@@ -47,7 +47,7 @@ export function exprReferencesKnownMetric(expr, knownPattern) {
 }
 
 /**
- * Validate a parsed dashboard.json object. Returns { errors: string[] } —
+ * Validate a parsed dashboard.json object. Returns { errors: string[] } -
  * empty array means the dashboard is well-formed.
  *
  * Rules (mirror the runner exactly):
@@ -147,7 +147,7 @@ export const DASHBOARD_LINT_STATUSES = ["pass", "fail", "parse_error"];
  *
  * Field discipline (the same cardinality rules the sibling summaries
  * carry): every field is a number or a value from the closed status
- * vocabulary above — no panel titles, alert names, error strings, or
+ * vocabulary above - no panel titles, alert names, error strings, or
  * file paths. The counts are the drift signal: a silently-dropped
  * panel, rule, or declared metric changes a count before the next
  * #6891-class dashboard drift incident can recur unnoticed.
@@ -175,7 +175,7 @@ export const DASHBOARD_LINT_STATUSES = ["pass", "fail", "parse_error"];
  *   alert_rules: number,
  *   metrics: number,
  *   errors: number
- * }} summary — `success` mirrors the runner's exit code (false iff the
+ * }} summary - `success` mirrors the runner's exit code (false iff the
  *   run recorded any error); the record reports the outcome, it never
  *   changes it.
  */
@@ -204,7 +204,7 @@ export function buildLintSummaryRecord({
  * Render the Markdown block appended to $GITHUB_STEP_SUMMARY.
  * Deterministic pure function of the summary record; the runner only
  * decides whether to call it based on env presence (and a failed
- * append must never fail the lint — the MDX compile sweep's try/catch
+ * append must never fail the lint - the MDX compile sweep's try/catch
  * shape).
  *
  * @param {ReturnType<typeof buildLintSummaryRecord>} summary

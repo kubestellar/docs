@@ -7,7 +7,7 @@
  * malformed JSON/YAML) at PR time, before anyone tries to import the
  * dashboard or apply the PrometheusRule.
  *
- * No network calls, no external services — pure static-file checks.
+ * No network calls, no external services - pure static-file checks.
  *
  * The classification logic lives in scripts/lint-dashboard-helpers.mjs so
  * it can be unit-tested independently of disk I/O. This runner just wires
@@ -15,7 +15,7 @@
  *
  * CI observability (issue #8009): the runner emits one bounded
  * `DASHBOARD_LINT_SUMMARY {...}` JSON line on stdout on every exit path
- * (pass and fail, ahead of process.exit — the record-first contract the
+ * (pass and fail, ahead of process.exit - the record-first contract the
  * patrol-summary mode carries), and appends a short Markdown table to
  * $GITHUB_STEP_SUMMARY when that variable is set. Same convention as
  * scripts/jscpd-ratchet.mjs (JSCPD_RATCHET_SUMMARY) and
@@ -114,7 +114,7 @@ try {
 // The CI-observability record: emitted on every exit path, ahead of
 // the exit itself, so a failing run still leaves its record behind
 // (the record-first contract). The counts ride the record on a red run
-// too. A step-summary append failure must not fail the lint — the
+// too. A step-summary append failure must not fail the lint - the
 // summary is observability, never a gate (the MDX compile sweep's
 // try/catch shape).
 const summary = buildLintSummaryRecord({

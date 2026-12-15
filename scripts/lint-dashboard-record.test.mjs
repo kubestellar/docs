@@ -1,11 +1,11 @@
 /**
  * Integration tests for the dashboard-lint runner's CI-observability
- * record (issue #8009) — the runner-side side effects the pure helper
+ * record (issue #8009) - the runner-side side effects the pure helper
  * suite (scripts/lint-dashboard-helpers.test.mjs) cannot pin: the
  * `DASHBOARD_LINT_SUMMARY {...}` stdout line on every exit path, the
  * Markdown append to $GITHUB_STEP_SUMMARY, and the exit codes.
  *
- * Pattern: scripts/jscpd-ratchet.test.mjs — the runner is spawned as a
+ * Pattern: scripts/jscpd-ratchet.test.mjs - the runner is spawned as a
  * real child against a temp tree (a repo root with its own
  * cluster-objects/ + src/lib/metrics.ts), so no fixture ever touches
  * the real tree, and each tree shape is the exact world the workflow
