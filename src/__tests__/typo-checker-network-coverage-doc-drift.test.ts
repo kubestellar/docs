@@ -34,11 +34,16 @@
  *      whose subject changed.
  *   4. The `_typos.toml` pointer honesty: the prompt's issue-body
  *      template points responders at `_typos.toml`, and the runbook
- *      names what that file is (crate-ci/typos configuration) and that
- *      no sandbox-side tool reads it while the registry blackout
- *      stands. If the workflow half lands with the `rust` ecosystem
- *      (the `typos` CLI), the runbook's consumer note must flip in the
- *      same change.
+ *      names what that file is (crate-ci/typos configuration) and
+ *      which state its consumer is in. The `python`-ecosystem widening
+ *      unblocked the PyPI-published `typos` wheel (the original guard
+ *      here anticipated only a `rust`-ecosystem flip and missed that
+ *      path), so since the Dec 16 run (49731604068) the file HAS a
+ *      sandbox-side consumer; the runbook's consumer note must state
+ *      the landed state, and any future ecosystem change (adding
+ *      node/rust, or narrowing python back out) must re-derive the
+ *      consumer claim in the same change, whichever ecosystem it
+ *      touches.
  *
  * All claims are about files on disk; pure filesystem reads, no network
  * and no GitHub API calls. Mirrors the doc-drift test pattern this
@@ -176,13 +181,33 @@ describe("typo-checker-network-coverage runbook drift", () => {
   it("_typos.toml pointer honesty: the runbook names its consumer state", () => {
     // Claim 4: the prompt's issue-body template points responders at
     // _typos.toml. The landed widening is the `python` ecosystem
-    // (codespell via pip), not `rust`, so the file still has no
-    // sandbox-side consumer; the runbook keeps recording that fact so
-    // a responder who edits it knows it changes nothing at runtime.
-    // If the `rust`-ecosystem variant ever lands, this note flips
-    // with the runbook (the file gains its consumer).
-    expect(unwrapped(runbook)).toContain("a file no sandbox-side tool reads");
+    // (codespell via pip), and it turned out to unblock the `typos`
+    // CLI too (the crate ships a PyPI wheel), so the file HAS a
+    // sandbox-side consumer since the Dec 16 run (49731604068) ran
+    // `typos --format brief --config _typos.toml` over the corpus;
+    // the runbook keeps recording that landed state so a responder
+    // who edits the file knows it changes the nightly scan. The
+    // original guard here anticipated only the `rust`-ecosystem flip
+    // condition and missed this one; the lesson is recorded in the
+    // test comment below.
+    expect(unwrapped(runbook)).toContain(
+      "gained one when the `python` ecosystem entry unblocked"
+    );
+    expect(runbook).toContain("typos --format brief --config");
+    expect(runbook).toContain("49731604068");
+    expect(unwrapped(runbook)).not.toContain(
+      "a file no sandbox-side tool reads"
+    );
+    // The historical anchor stays: the file dates from the workflow's
+    // birth in #1252, named wherever its consumer history is told.
     expect(runbook).toContain("#1252");
+    // ANY future ecosystem decision (adding node/rust, or narrowing
+    // python back out) must re-check this consumer claim in the same
+    // change, regardless of which ecosystem it touches: the consumer
+    // follows whichever registry can install the CLI, not the one the
+    // change was named for. The declared-policy suite (claim 1) fails
+    // first on the ecosystem edit; this assertion then forces the
+    // consumer note to be re-derived rather than kept half-true.
   });
 
   it("README index row agrees with the runbook's headline", () => {

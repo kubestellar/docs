@@ -7,9 +7,13 @@ Applies to `.github/workflows/typo-checker.lock.yml` (compiled from
 (`cron: "0 6 * * *"`) that scans every documentation file for typos and
 maintains the `typos`-labeled issue. This runbook covers the workflow's
 **degraded-coverage** surface: runs that end green while the agent
-scanned with a weaker method than the prompt intends, because its
-sandbox cannot reach any package registry. It is a different surface
-from the ones covered by
+scanned with a weaker method than the prompt intends. That was the
+state while the sandbox could not reach any package registry (the
+pre-2026-12-14 `network: defaults` policy); the declared policy was
+widened on 2026-12-14 and the runs since then install real
+spell-checkers, so the present-tense sections below now describe what
+to check for a healthy run and what a regression back to the blackout
+looks like. It is a different surface from the ones covered by
 [`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)
 (red runs and `report-failure-as-issue: false`, which applies to this
 workflow too) and
@@ -84,8 +88,9 @@ The runner image itself offers no escape hatch: the bundled
 (no `hunspell`, no `codespell`, no `cspell`, no `/usr/share/dict`), and
 the Dec-14 agent measured the dictionary as incomplete for validation
 purposes (the word "only" is absent from it). So even the
-dictionary-only fallback the agent improvises each night is knowingly
-weaker than a real spell-checker, and the agent says so in its output.
+dictionary-only fallback the pre-widening agent improvised each night
+was knowingly weaker than a real spell-checker, and the agent said so
+in its output.
 
 ## The cost
 
@@ -94,39 +99,57 @@ weaker than a real spell-checker, and the agent says so in its output.
   install/registry-inspection steps (install codespell and backoff,
   retry via pip and check npm, inspect package registries, check local
   dictionaries and npm access) consumed about 5 minutes - over half the
-  run - before any spelling analysis began. The same shape recurs every
-  night.
+  run - before any spelling analysis began. That shape was the
+  pre-widening steady state; it ended with the policy change (the first
+  post-widening run, Dec 15 [run 49476365618], installed codespell on
+  its first attempt, and the Dec 16 run [49731604068] installed `typos
+  1.53.0` and ran the whole corpus with `_typos.toml` - no doomed
+  install steps in either window).
 - **Signal quality**: the fallback (a curated misspelling list, a
   doubled-word check, and a corpus-frequency edit-distance pass) is
   high-precision but low-recall by the agent's own assessment. Dec-11
   found 4 real typos on it; Dec-14 found zero. Neither equals what
   `codespell` or `typos` would cover.
-- **Documentation debt**: the limitation lives only in ephemeral run
-  output (a closed tracker's scan note, a run-log noop message), so no
-  responder reading the Actions tab or the open `typos` issue learns
-  why the scan is weaker than the prompt implies. The prompt's own
-  issue-body template points responders at `_typos.toml` as "the domain
-  dictionary" - a file no sandbox-side tool reads (it is configuration
-  for the `typos` CLI, which is never installed; it dates from the
-  workflow's birth in #1252).
+- **Documentation debt**: the pre-widening limitation lived only in
+  ephemeral run output (a closed tracker's scan note, a run-log noop
+  message), so no responder reading the Actions tab or the open `typos`
+  issue learned why the scan was weaker than the prompt implies. The
+  prompt's issue-body template points responders at `_typos.toml` as
+  "the domain dictionary" - a file that had no sandbox-side consumer
+  during the blackout (it is configuration for the `typos` CLI, which
+  the runs could not install; it dates from the workflow's birth in
+  #1252) and gained one when the `python` ecosystem entry unblocked the
+  PyPI-published `typos` wheel: the Dec 16 run (49731604068) ran
+  `/tmp/gh-aw/agent/venv/bin/typos --format brief --config
+  _typos.toml` over the whole corpus, so the file now has a
+  sandbox-side reader and editing it changes the nightly scan.
 
 ## Detecting the state by hand
 
 1. Open the [Typo Checker run
    history](https://github.com/kubestellar/docs/actions/workflows/typo-checker.lock.yml)
    and open the most recent scheduled run's `agent` job log.
-2. Search the log for `codespell`, `cspell`, or `typos-cli`: a
-   fresh run re-attempts at least one of them and fails (pip with `No
-matching distribution found`, cargo with the `awf-sni-guard.invalid`
-   certificate error, npm with a timeout). The firewall log in the same
-   run's `conclusion` job records the denials
-   (`firewall.http_access host=pypi.org:443 ... decision=TCP_DENIED`).
+2. Check whether the spell-checker install succeeded. The healthy
+   post-widening shape (first seen Dec 15 [run 49476365618], the first
+   scheduled run after #7967's lock landed): a venv `pip install -q
+   codespell` or `pip install -q typos` completes on the first
+   attempt and the agent then runs the tool over the corpus (the Dec 16
+   run 49731604068's noop message self-reports "Checked 372
+   .md/.mdx/.yml/.yaml files with typos 1.53.0 using _typos.toml"). If
+   a fresh run instead shows a failed install (pip with `No matching
+   distribution found`, cargo with the `awf-sni-guard.invalid`
+   certificate error, npm with a timeout), the registry policy has
+   regressed or the registry itself is unreachable: the firewall log in
+   the same run's `conclusion` job records the denials
+   (`firewall.http_access host=pypi.org:443 ... decision=TCP_DENIED`),
+   which is the pre-widening signature this section was written for.
 3. Read the terminal safe-output: the noop message (no findings) or the
-   tracker body's scan note (findings) states the fallback method the
-   agent used and its limitation. Treat "blocked by TLS interception"
-   or "pip failed TLS verification" in those notes as the firewall, not
-   an infrastructure fault: nothing outside the workflow needs fixing
-   when you see them.
+   tracker body's scan note (findings) states the method the agent
+   used. A scan note naming a fallback ("hand-rolled pass",
+   "dictionary-only") on a run whose installs failed is the degraded
+   state; treat "blocked by TLS interception" or "pip failed TLS
+   verification" in those notes as the firewall, not an infrastructure
+   fault: nothing outside the workflow needs fixing when you see them.
 
 ## The by-hand backstop
 
@@ -142,12 +165,17 @@ typos --config _typos.toml
 
 `_typos.toml` is a `crate-ci/typos` configuration file; using it with
 `codespell` requires translating its `[default.extend-words]` block
-into codespell's ignore list, so prefer `typos` when available. A
-`workflow_dispatch` run of the Typo Checker now DOES get the python
-registry (the network policy is compiled into the lock, not per-run,
-and the lock now carries the widened allowlist), so re-dispatching is a
-valid way to verify the codespell install succeeds - but the scheduled
-run alone is enough; nothing requires a dispatch.
+into codespell's ignore list, so prefer `typos` when available. The
+backstop mattered while the sandbox could not install either tool;
+since the widening, the scheduled run itself installs and runs them
+(the Dec 16 run ran `typos --config _typos.toml` in-sandbox), so the
+by-hand form is now the offline fallback for triaging a specific miss,
+not the only full-dictionary pass. A `workflow_dispatch` run of the
+Typo Checker gets the same python registry (the network policy is
+compiled into the lock, not per-run, and the lock now carries the
+widened allowlist), so re-dispatching is also a valid way to verify the
+install succeeds - but the scheduled run alone is enough; nothing
+requires a dispatch.
 
 ## The fix (landed 2026-12-14, the workflow half of #7964)
 
@@ -191,6 +219,12 @@ directions so neither half can drift silently. The workflow half (the
 change this section records: the source's frontmatter now declares
 `defaults` + `python`, and the compiled lock bakes the 41-domain
 allowlist into its firewall config and `GH_AW_ALLOWED_DOMAINS`. The
-first nightly run after the landing should install codespell and drop
-the doomed-install steps from its window; the falsifiable prediction
-for it is in the issue thread.
+falsifiable prediction made in the issue thread was that the first
+nightly run after the landing would install codespell and drop the
+doomed-install steps from its window; that prediction resolved true:
+the first post-widening scheduled run (Dec 15, [run 49476365618])
+installed codespell on its first attempt, and the next (Dec 16, [run
+49731604068]) installed the `typos` CLI itself from PyPI and ran the
+corpus with `_typos.toml` as its config - the `python` ecosystem entry
+unblocked both spell-checkers, because the `typos` crate ships a PyPI
+wheel as well as the cargo install the pre-widening runs died on.
