@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { DocsNavbar, DocsFooter, DocsBanner } from '@/components/docs/index'
 import { DocsProvider } from '@/components/docs/DocsProvider'
 import { MobileOverlay } from '@/components/docs/MobileOverlay'
+import GoogleAnalytics from '@/components/GoogleAnalytics'
 import { Inter, JetBrains_Mono } from "next/font/google"
 import { Suspense } from 'react'
 import { ThemeProvider } from "next-themes"
@@ -69,6 +70,15 @@ export default async function DocsLayout({ children }: Props) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}>
+        {/* The /docs subtree has its own root layout (the App Router runs
+            one per route subtree), so the [locale] layout's mount does not
+            reach it: without this mount, no /docs page ever loaded gtag.js
+            and every docs-surface GA4 event (docs_search,
+            docs_version_switch, docs_source_action_click) was a silent
+            no-op — issue #8019. Same placement as [locale]/layout.tsx
+            (inside <body>, before the providers); the component gates
+            itself on isProductionDeploy() so PR previews stay excluded. */}
+        <GoogleAnalytics />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <DocsProvider>
             <div className="flex flex-col min-h-screen">
