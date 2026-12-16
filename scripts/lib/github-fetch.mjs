@@ -161,7 +161,12 @@ export async function fetchLinkedPages(
       // cannot succeed until the window resets, so the walk aborts with the
       // documented spent-quota class (see the runbook's "Fetch-PAT quota
       // exhaustion") instead of burning maxAttempts per remaining page.
-      const remaining = Number(res.headers.get("x-ratelimit-remaining"));
+      // The header must be PRESENT and numeric: `Number(null)` is 0 (not
+      // NaN), so a null `headers.get` (absent header, the mocked-walk and
+      // proxy-stripped shapes) would otherwise read as a spent quota.
+      const remainingHeader = res.headers.get("x-ratelimit-remaining");
+      const remaining =
+        remainingHeader === null || remainingHeader === "" ? NaN : Number(remainingHeader);
       if (Number.isFinite(remaining) && remaining <= rateLimitFloor) {
         throw new Error(
           `${RATE_LIMIT_EXHAUSTED_MARKER} ${remaining}) after ${allItems.length} item(s); ` +

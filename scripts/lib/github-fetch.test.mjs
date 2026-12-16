@@ -429,6 +429,27 @@ describe("fetchLinkedPages", () => {
     expect(items).toEqual([{ id: 1 }]);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+
+  it("treats an absent x-ratelimit-remaining header as unlimited, not spent (#8041)", async () => {
+    // Number(null) is 0, not NaN: a naive Number(headers.get(...)) reads
+    // an absent header as a spent quota and aborts every walk whose
+    // responses carry no quota header (the mocked-walk shape, and any
+    // proxy that strips it). The two pre-existing mockFetchLinkedPages
+    // tests (short-page cursor walk, 502-retry walk) pin this by
+    // construction: their header stubs return null for the quota name.
+    vi.stubGlobal(
+      "fetch",
+      mockFetchLinkedPages([
+        { body: [{ id: 1 }], next: '<https://api.github.com/second>; rel="next"' },
+        { body: [{ id: 2 }], next: null },
+      ])
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 });
+
+    expect(items).toEqual([{ id: 1 }, { id: 2 }]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("ghFetch", () => {
