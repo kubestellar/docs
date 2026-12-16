@@ -1,0 +1,1 @@
+- The ROADMAP.md Current State drift guard now derives the Content row's page counts from the tree (total content pages, the console sub-count and the news route-file count), so the row's numbers can no longer silently drift when pages are added or removed (#8031).
