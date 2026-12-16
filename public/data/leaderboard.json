@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-16T14:08:16.309Z",
-  "git_hash": "fb3bbc3",
+  "generated_at": "2026-12-16T18:08:30.866Z",
+  "git_hash": "3cfd3dd",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-28",
@@ -20,15 +20,15 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6397750,
+      "total_points": 6399150,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
         "bug_issues": 753,
         "feature_issues": 1591,
         "other_issues": 2202,
-        "prs_opened": 9033,
-        "prs_merged": 8192
+        "prs_opened": 9035,
+        "prs_merged": 8194
       },
       "bonus_points": 50,
       "weekly_activity": [
@@ -43,9 +43,9 @@
         44,
         36,
         48,
-        27
+        29
       ],
-      "recent_activity_score": 327.63,
+      "recent_activity_score": 329.63,
       "rank": 1
     },
     {
@@ -892,14 +892,14 @@
     {
       "login": "Chaithanya123123",
       "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-      "total_points": 8400,
+      "total_points": 8800,
       "level": "Pilot",
       "level_rank": 4,
       "breakdown": {
         "bug_issues": 0,
         "feature_issues": 0,
         "other_issues": 0,
-        "prs_opened": 12,
+        "prs_opened": 14,
         "prs_merged": 12
       },
       "weekly_activity": [
@@ -914,9 +914,9 @@
         0,
         0,
         5,
-        7
+        9
       ],
-      "recent_activity_score": 10.97,
+      "recent_activity_score": 12.97,
       "rank": 30
     },
     {
