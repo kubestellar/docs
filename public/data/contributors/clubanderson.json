@@ -1,20 +1,20 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-16T10:14:31.857Z",
-  "total_issues_opened": 4556,
-  "total_prs_opened": 9067,
+  "generated_at": "2026-12-16T14:15:09.573Z",
+  "total_issues_opened": 4558,
+  "total_prs_opened": 9068,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6396700,
+  "total_points": 6397750,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 41.3,
-    "avg_per_day": 27.88,
+    "avg_per_week": 40.9,
+    "avg_per_day": 27.87,
     "by_day_of_week": [
       1444,
       1975,
-      2568,
+      2571,
       2601,
       2241,
       1564,
@@ -33,8 +33,8 @@
       262,
       233,
       294,
-      307,
-      663,
+      308,
+      665,
       701,
       665,
       469,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-16T06:26:47.000Z"
+    "last_issue_at": "2026-12-16T13:21:37.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 190,
+      "issue_count": 188,
       "recent_issue": {
-        "title": "[Auto-QA] State management patterns need improvement",
-        "url": "https://github.com/kubestellar/console/issues/25913",
-        "created_at": "2026-12-15T19:22:46Z"
+        "title": "[Auto-QA] INVENTORY.md references missing component files",
+        "url": "https://github.com/kubestellar/console/issues/25966",
+        "created_at": "2026-12-16T13:21:37Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
       "open_count": 1,
-      "closed_count": 189,
+      "closed_count": 187,
       "pool_size": 300
     },
     {
@@ -100,17 +100,17 @@
       "pool_size": 300
     },
     {
-      "name": "hivecommons, hive, bot",
-      "issue_count": 11,
+      "name": "hive, hivecommons, bot",
+      "issue_count": 12,
       "recent_issue": {
-        "title": "🐛 1 test failure(s) in Coverage Suite run #5544",
-        "url": "https://github.com/kubestellar/console/issues/25943",
-        "created_at": "2026-12-16T05:30:27Z"
+        "title": "🐛 14 test failure(s) in Coverage Suite run #5550",
+        "url": "https://github.com/kubestellar/console/issues/25964",
+        "created_at": "2026-12-16T12:44:06Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 11,
       "pool_size": 300
     },
@@ -220,6 +220,21 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "ga, stellar, owner",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "📖 record Stellar as GA per the owner decision",
+        "url": "https://github.com/kubestellar/console/pull/25965",
+        "created_at": "2026-12-16T13:02:41Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -545,17 +560,17 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 84
+      "issue_count": 87
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
-      "bug_issues": 608,
+      "bug_issues": 609,
       "feature_issues": 1571,
-      "other_issues": 1723,
-      "prs_opened": 6174,
-      "prs_merged": 5733
+      "other_issues": 1724,
+      "prs_opened": 6175,
+      "prs_merged": 5734
     },
     {
       "repo": "console-kb",

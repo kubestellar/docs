@@ -1,20 +1,20 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-16T10:15:22.600Z",
+  "generated_at": "2026-12-16T14:16:11.175Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 11,
+  "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-  "total_points": 7200,
+  "total_points": 8400,
   "level": "Pilot",
   "level_rank": 4,
-  "rank": 35,
+  "rank": 30,
   "cadence": {
-    "avg_per_week": 0.9,
-    "avg_per_day": 1.92,
+    "avg_per_week": 1,
+    "avg_per_day": 2.04,
     "by_day_of_week": [
       1,
       1,
-      4,
+      5,
       1,
       0,
       1,
@@ -31,7 +31,7 @@
       2,
       0,
       0,
-      0,
+      1,
       0,
       0,
       1,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-10T13:55:28.000Z",
-    "last_issue_at": "2026-12-16T07:38:55.000Z"
+    "last_issue_at": "2026-12-16T10:57:48.000Z"
   },
   "topics": [
     {
       "name": "gpu, card, 📌",
-      "issue_count": 9,
+      "issue_count": 10,
       "recent_issue": {
-        "title": "fix(llmd): label the green end of the heatmap legend as best",
-        "url": "https://github.com/kubestellar/console/pull/25953",
-        "created_at": "2026-12-16T07:38:55Z"
+        "title": "fix(llmd): keep the nightly E2E details open on the way to the panel",
+        "url": "https://github.com/kubestellar/console/pull/25960",
+        "created_at": "2026-12-16T10:57:48Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 8,
-      "pool_size": 11
+      "open_count": 0,
+      "closed_count": 10,
+      "pool_size": 12
     },
     {
       "name": "deployments, cfc85e561, defining",
@@ -81,7 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 11
+      "pool_size": 12
     },
     {
       "name": "postscript, v0, release",
@@ -96,7 +96,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 11
+      "pool_size": 12
     }
   ],
   "suggestions": {
@@ -181,7 +181,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 11
+      "issue_count": 12
     }
   ],
   "repo_breakdown": [
@@ -190,8 +190,8 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 11,
-      "prs_merged": 10
+      "prs_opened": 12,
+      "prs_merged": 12
     }
   ]
 }
