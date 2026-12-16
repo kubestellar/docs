@@ -29,7 +29,8 @@
     "audit": "npm audit --audit-level=moderate",
     "update-deps": "npm update && npm audit fix",
     "patrol:startup-failures": "node scripts/startup-failure-patrol.mjs",
-    "duplication-check": "node scripts/jscpd-ratchet.mjs"
+    "duplication-check": "node scripts/jscpd-ratchet.mjs",
+    "format:ratchet": "node scripts/prettier-ratchet.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

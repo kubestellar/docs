@@ -29,3 +29,11 @@ coverage/
 # OS
 .DS_Store
 Thumbs.db
+
+# Vendored copies are formatted upstream, not here (issue #8039's
+# ratchet reads this ignore; vendor/ files are third-party sources).
+vendor/
+
+# Per-PR agent session notes churn every landing and are not style
+# surfaces; excluding them keeps the ratchet's new-file signal clean.
+.claude/
