@@ -64,7 +64,7 @@ This repository includes comprehensive documentation such as:
 This documentation site is built with [Nextra](https://nextra.site/) — a Next.js-based static site generator optimized for documentation. The site uses:
 
 - **Nextra** - Documentation framework with MDX support
-- **Next.js 15** - React framework for production
+- **Next.js 16** - React framework for production
 - **Tailwind CSS** - Utility-first styling
 - **TypeScript** - Type-safe development
 
