@@ -66,7 +66,12 @@ jobs:
         # guard and break it). The count is also written to
         # $GITHUB_OUTPUT before the alarm branch (#7918's record half)
         # so the summary step's liveness leg survives this step's
-        # exit 1 on a dead patrol.
+        # exit 1 on a dead patrol, and the step also writes its own
+        # patrol_action word on every non-error exit path (#8022, the
+        # run-wide action leg - the #7932 class's third and last
+        # instance) so the summary step's PATROL_ACTION binding never
+        # reads the absent-measurement literal for a window this step
+        # measured.
         id: patrol-liveness
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,6 +82,12 @@ jobs:
           echo "Startup-failure patrol runs in the last 24h: $COUNT"
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           if [ "$COUNT" -gt 0 ]; then
+            # A MEASURED live window is a measured none (issue #8022,
+            # the run-wide action leg - the #7932 class's third and
+            # last instance): written ahead of the exit 0 it precedes
+            # so the summary step's PATROL_ACTION binding reads it,
+            # never the absent-measurement literal.
+            echo "patrol_action=none" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # The window is DETECTED (a dead patrol): mark it for the
@@ -102,8 +113,14 @@ jobs:
           export CANARY_RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           node scripts/startup-failure-patrol.mjs patrol-liveness-body > "$BODY_FILE"
           if [ -n "$EXISTING" ]; then
+            # The alarm branch's filing is named in the record (issue
+            # #8022, the run-wide action leg): the write precedes the
+            # gh write it names, the one-pass-capture-before-the-alarm
+            # shape the stuck and unvalidated arms' action writes use.
+            echo "patrol_action=comment" >> "$GITHUB_OUTPUT"
             gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE"
           else
+            echo "patrol_action=issue" >> "$GITHUB_OUTPUT"
             gh label create "workflow-failure" --repo "$REPOSITORY" \
               --description "Automated: a workflow-failure class the alert gates cannot see" \
               --color "d93f0b" 2>/dev/null || true
@@ -356,6 +373,7 @@ jobs:
           UNVALIDATED_STATUS: ${{ steps.unvalidated.outputs.status || 'unknown' }}
           UNVALIDATED_RUN_COUNT: ${{ steps.unvalidated.outputs.count || 'unknown' }}
           UNVALIDATED_ACTION: ${{ steps.unvalidated.outputs.unvalidated_action || 'unknown' }}
+          PATROL_ACTION: ${{ steps.patrol-liveness.outputs.patrol_action || 'unknown' }}
         # One greppable structured line on every exit path (the canary
         # is the only detector for a dark patrol, so its own outcome
         # must not be silent either), delegated to the tested
@@ -369,9 +387,13 @@ jobs:
         # belongs to that step, the same detected-stays-info polarity
         # the stuck step's status output carries), the stuck legs
         # carry the run-that-never-starts window from the stuck
-        # step's outputs, and the unvalidated legs carry the
+        # step's outputs, the unvalidated legs carry the
         # merged-without-validation window from the unvalidated
-        # step's outputs. The || 'unknown'
+        # step's outputs, and the run-wide action leg (#8022) carries
+        # the liveness arm's own filing word from its patrol_action
+        # output (none on the measured live window, comment/issue on
+        # the detected window's tracker filing, unknown only when the
+        # step never wrote one - a dead query). The || 'unknown'
         # defaults on every binding are the absent-measurement
         # polarity: a step that never ran leaves its leg at 'unknown',
         # never 'clean' (a dead query or a dropped step - the record

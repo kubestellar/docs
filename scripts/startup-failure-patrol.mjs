@@ -201,8 +201,10 @@
  *                     invisible-filing shape), a "query_error"
  *                     status requires the literal unknown, and an
  *                     unknown action keeps every status (the one-
- *                     sided rule, so the canary's unbound leg is
- *                     never refused)
+ *                     sided rule, so a caller that binds no leg is
+ *                     never refused - the canary binds this leg since
+ *                     issue #8022, its PATROL_ACTION falling back to
+ *                     "unknown" only on a dead query)
  *   STUCK_STATUS    - patrol-summary only: the stuck-queued window's
  *                     verdict from the canary's "Check for stuck
  *                     queued runs" step (#7910's wiring, issue #7918's
@@ -1475,9 +1477,11 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // burst window always reaches a filing arm (never none - the
       // invisible-filing shape); a query_error status never reached
       // any filing step. An unknown action keeps every status (the
-      // one-sided rule), so a caller that binds no PATROL_ACTION - the
-      // canary's summary step, which measures three windows but owns
-      // none of the burst arm's filings - is never refused.
+      // one-sided rule), so a caller that binds no PATROL_ACTION is
+      // never refused (the canary's summary step binds the liveness
+      // arm's own filing word since issue #8022, and its fallback
+      // reads unknown only on a dead query, where the step never
+      // wrote one).
       const patrolAction = env.PATROL_ACTION === undefined || env.PATROL_ACTION === '' ? 'unknown' : env.PATROL_ACTION
       if (!PATROL_ACTION_VOCABULARY.includes(patrolAction)) {
         process.stderr.write(
