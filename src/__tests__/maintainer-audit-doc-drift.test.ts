@@ -163,6 +163,44 @@ describe("maintainer-audit-monitoring runbook drift", () => {
     expect(fetchAlertSourceBlock).toMatch(
       /needs\.fetch-data\.result\s*==\s*'failure'/
     );
+    // The sibling's conditional lives at the STEP level, not the job
+    // level: the compiled `agent` job needs `fetch-failure-alert`, and
+    // a job-level failure-only `if:` skips the sibling on every
+    // successful fetch, which transitively skips `agent` (and with it
+    // detection, safe_outputs, send_email and conclusion) while the
+    // run still reads green — the success-path skip chain #8037
+    // closed. The job must carry `if: always()` so the needs edge is
+    // always satisfied, and the condition belongs to the step.
+    expect(fetchAlertBlock).toMatch(/^ {4}if: always\(\)\s*$/m);
+    const fetchAlertStep = fetchAlertBlock.match(
+      /- name: Create issue on fetch failure\n[^]*?(?=\n {6}- name:|\n {4}[a-z0-9_-]+:|$)/
+    );
+    expect(fetchAlertStep).toBeTruthy();
+    expect(fetchAlertStep?.[0]).toMatch(
+      /^ {8}if: needs\.fetch-data\.result == 'failure'\s*$/m
+    );
+    expect(fetchAlertBlock).not.toMatch(
+      /if: always\(\) && needs\.fetch-data\.result == 'failure'/
+    );
+    // And in the .md source the same always-conclude shape must hold,
+    // or the next recompile reintroduces the regression.
+    expect(fetchAlertSourceBlock).toMatch(/^ {4}if: always\(\)\s*$/m);
+    const fetchAlertSourceStep = fetchAlertSourceBlock.match(
+      /- name: Create issue on fetch failure\n[^]*?(?=\n {4}[a-z0-9_-]+:|$)/
+    );
+    expect(fetchAlertSourceStep?.[0]).toMatch(
+      /^ {8}if: needs\.fetch-data\.result == 'failure'\s*$/m
+    );
+    expect(fetchAlertSourceBlock).not.toMatch(
+      /if: always\(\) && needs\.fetch-data\.result == 'failure'/
+    );
+    // And the runbook's manual-detection step 2 must teach the green
+    // child is not healthy on its conclusion alone (#8037).
+    expect(runbook).toContain(
+      "runs must show `agent` and `send_email` as `success`"
+    );
+    expect(runbook).toContain("success-path skip chain");
+    expect(runbook).toMatch(/#8037/);
     // And the runbook must record the fix as landed, not still-open.
     expect(runbook).toContain(
       "Known gap: the dispatch alert cannot see child-run failures"
