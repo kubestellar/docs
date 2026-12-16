@@ -19,6 +19,8 @@ import {
   REST_PAGE_DELAY_MS,
   REST_PAGE_MAX_ATTEMPTS,
   RETRYABLE_STATUS,
+  REST_RATE_LIMIT_FLOOR,
+  RATE_LIMIT_EXHAUSTED_MARKER,
 } from "./github-fetch.mjs";
 
 describe("classifyIssueLabels", () => {
@@ -99,6 +101,11 @@ describe("REST constants", () => {
       expect(RETRYABLE_STATUS.has(status)).toBe(false);
     }
     expect(REST_PAGE_MAX_ATTEMPTS).toBeGreaterThanOrEqual(2);
+  });
+
+  it("exposes a quota floor and the spent-quota error marker (#8041)", () => {
+    expect(REST_RATE_LIMIT_FLOOR).toBeGreaterThanOrEqual(0);
+    expect(RATE_LIMIT_EXHAUSTED_MARKER).toContain("rate limit exhausted");
   });
 });
 
@@ -346,6 +353,89 @@ describe("fetchLinkedPages", () => {
     await expect(
       fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 })
     ).rejects.toThrow(/GitHub API 404/);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("aborts the walk with the spent-quota class when the next page would exceed the quota floor (#8041)", async () => {
+    // The live failure class: the token's hourly quota is spent mid-walk
+    // (run 49916711420 died at page 48 of kubestellar/console). The page
+    // itself succeeded, but x-ratelimit-remaining hit the floor, so asking
+    // for the next page (or retrying it) cannot succeed until the window
+    // resets. The walk must stop here with a classable error, not burn
+    // maxAttempts retries per remaining page.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url) => ({
+        ok: true,
+        json: async () => [{ id: url.endsWith("first") ? 1 : 2 }],
+        headers: {
+          get: (name) => {
+            if (name === "link") {
+              return url.endsWith("first")
+                ? '<https://api.github.com/second>; rel="next"'
+                : null;
+            }
+            if (name === "x-ratelimit-remaining") {
+              // The page that still has a next link reports the floor.
+              return url.endsWith("first") ? "1" : "5000";
+            }
+            return null;
+          },
+        },
+      }))
+    );
+
+    await expect(
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 })
+    ).rejects.toThrow(/rate limit exhausted for this token/);
+    // Only the first page was requested: no retry, no next page.
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps walking while the quota stays above the floor", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url) => ({
+        ok: true,
+        json: async () => [{ id: url.endsWith("first") ? 1 : 2 }],
+        headers: {
+          get: (name) => {
+            if (name === "link") {
+              return url.endsWith("first")
+                ? '<https://api.github.com/second>; rel="next"'
+                : null;
+            }
+            if (name === "x-ratelimit-remaining") return "4999";
+            return null;
+          },
+        },
+      }))
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 });
+
+    expect(items).toEqual([{ id: 1 }, { id: 2 }]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not consult the quota on the final page (no next link)", async () => {
+    // remaining=0 on a page with no next link means the walk already
+    // finished; that page's items must not be thrown away.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => [{ id: 1 }],
+        headers: {
+          get: (name) =>
+            name === "x-ratelimit-remaining" ? "0" : null,
+        },
+      }))
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/only`, {}, { delayMs: 0 });
+
+    expect(items).toEqual([{ id: 1 }]);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
