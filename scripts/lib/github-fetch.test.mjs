@@ -356,6 +356,28 @@ describe("fetchLinkedPages", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  // A two-page walk whose first page carries a next link; `remainingByPage`
+  // maps each URL to the x-ratelimit-remaining value its response reports.
+  function mockQuotaAwareWalk(remainingByPage) {
+    return vi.fn(async (url) => ({
+      ok: true,
+      json: async () => [{ id: url.endsWith("first") ? 1 : 2 }],
+      headers: {
+        get: (name) => {
+          if (name === "link") {
+            return url.endsWith("first")
+              ? '<https://api.github.com/second>; rel="next"'
+              : null;
+          }
+          if (name === "x-ratelimit-remaining") {
+            return remainingByPage[url];
+          }
+          return null;
+        },
+      },
+    }));
+  }
+
   it("aborts the walk with the spent-quota class when the next page would exceed the quota floor (#8041)", async () => {
     // The live failure class: the token's hourly quota is spent mid-walk
     // (run 49916711420 died at page 48 of kubestellar/console). The page
@@ -365,24 +387,7 @@ describe("fetchLinkedPages", () => {
     // maxAttempts retries per remaining page.
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (url) => ({
-        ok: true,
-        json: async () => [{ id: url.endsWith("first") ? 1 : 2 }],
-        headers: {
-          get: (name) => {
-            if (name === "link") {
-              return url.endsWith("first")
-                ? '<https://api.github.com/second>; rel="next"'
-                : null;
-            }
-            if (name === "x-ratelimit-remaining") {
-              // The page that still has a next link reports the floor.
-              return url.endsWith("first") ? "1" : "5000";
-            }
-            return null;
-          },
-        },
-      }))
+      mockQuotaAwareWalk({ [`${API_BASE}/first`]: "1" })
     );
 
     await expect(
@@ -395,21 +400,7 @@ describe("fetchLinkedPages", () => {
   it("keeps walking while the quota stays above the floor", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (url) => ({
-        ok: true,
-        json: async () => [{ id: url.endsWith("first") ? 1 : 2 }],
-        headers: {
-          get: (name) => {
-            if (name === "link") {
-              return url.endsWith("first")
-                ? '<https://api.github.com/second>; rel="next"'
-                : null;
-            }
-            if (name === "x-ratelimit-remaining") return "4999";
-            return null;
-          },
-        },
-      }))
+      mockQuotaAwareWalk({ [`${API_BASE}/first`]: "4999", "https://api.github.com/second": "4998" })
     );
 
     const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 });
