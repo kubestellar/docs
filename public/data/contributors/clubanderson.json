@@ -1,20 +1,20 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-16T02:15:53.057Z",
-  "total_issues_opened": 4554,
-  "total_prs_opened": 9060,
+  "generated_at": "2026-12-16T06:17:52.011Z",
+  "total_issues_opened": 4556,
+  "total_prs_opened": 9065,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6392700,
+  "total_points": 6394600,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 41.2,
-    "avg_per_day": 27.89,
+    "avg_per_week": 41.6,
+    "avg_per_day": 27.88,
     "by_day_of_week": [
       1444,
       1975,
-      2559,
+      2566,
       2601,
       2241,
       1564,
@@ -23,11 +23,11 @@
     "by_hour_of_day": [
       519,
       670,
-      726,
-      380,
+      729,
+      381,
       354,
-      369,
-      1790,
+      370,
+      1792,
       611,
       407,
       262,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-15T19:26:13.000Z"
+    "last_issue_at": "2026-12-16T06:13:27.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 198,
+      "issue_count": 192,
       "recent_issue": {
         "title": "[Auto-QA] State management patterns need improvement",
         "url": "https://github.com/kubestellar/console/issues/25913",
@@ -66,27 +66,27 @@
         "console-marketplace"
       ],
       "open_count": 1,
-      "closed_count": 197,
+      "closed_count": 191,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 32,
+      "issue_count": 34,
       "recent_issue": {
-        "title": "🌱 k3s: AppArmor signal DENIED for SIGURG on kernel 6.17 with profile stacking",
-        "url": "https://github.com/kubestellar/console-kb/pull/4091",
-        "created_at": "2026-12-08T06:17:47Z"
+        "title": "🌱 headlamp: WIP: Add Devices sidebar section for Dynamic Resource Allocation APIs",
+        "url": "https://github.com/kubestellar/console-kb/pull/4276",
+        "created_at": "2026-12-16T06:13:27Z"
       },
       "repos": [
         "console-kb"
       ],
-      "open_count": 0,
+      "open_count": 2,
       "closed_count": 32,
       "pool_size": 300
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 29,
+      "issue_count": 28,
       "recent_issue": {
         "title": "📖 Sync console docs versions",
         "url": "https://github.com/kubestellar/docs/pull/7960",
@@ -96,22 +96,22 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 29,
+      "closed_count": 28,
       "pool_size": 300
     },
     {
-      "name": "hivecommons, hive, v6",
-      "issue_count": 9,
+      "name": "hivecommons, hive, bot",
+      "issue_count": 11,
       "recent_issue": {
-        "title": "🐛 3 test failure(s) in Coverage Suite run #5505",
-        "url": "https://github.com/kubestellar/console/issues/25763",
-        "created_at": "2026-12-12T13:26:02Z"
+        "title": "🐛 1 test failure(s) in Coverage Suite run #5544",
+        "url": "https://github.com/kubestellar/console/issues/25943",
+        "created_at": "2026-12-16T05:30:27Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
-      "closed_count": 9,
+      "open_count": 1,
+      "closed_count": 10,
       "pool_size": 300
     },
     {
@@ -177,6 +177,21 @@
       "pool_size": 300
     },
     {
+      "name": "fragment, changelog, weekly",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🐛 fix: gate weekly releases on changelog pre-flight to prevent release race",
+        "url": "https://github.com/kubestellar/console/pull/25933",
+        "created_at": "2026-12-16T02:16:40Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2,
+      "pool_size": 300
+    },
+    {
       "name": "jscpd, baseline, ratchet",
       "issue_count": 2,
       "recent_issue": {
@@ -205,6 +220,36 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "coherence, filing, staleness",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 Fix canary coherence guard for scheduled-staleness window (Fixes #4263)",
+        "url": "https://github.com/kubestellar/console-kb/pull/4266",
+        "created_at": "2026-12-16T02:22:56Z"
+      },
+      "repos": [
+        "console-kb"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 300
+    },
+    {
+      "name": "index, stable, helm",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 fix: build stable-only Helm index in staging directory",
+        "url": "https://github.com/kubestellar/console/pull/25932",
+        "created_at": "2026-12-16T02:11:40Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -244,21 +289,6 @@
         "title": "ci(playwright): run E2E on larger hosted runner (console-playwright-large)",
         "url": "https://github.com/kubestellar/console/pull/25866",
         "created_at": "2026-12-14T17:13:19Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 300
-    },
-    {
-      "name": "fragment, changelog, agents",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "docs(agents): require a changelog fragment for user-facing changes in AGENTS.md",
-        "url": "https://github.com/kubestellar/console/pull/25829",
-        "created_at": "2026-12-14T01:24:11Z"
       },
       "repos": [
         "console"
@@ -434,7 +464,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "docs(components): reference the Hardware Leaderboard card",
+        "url": "https://github.com/kubestellar/console/pull/25944",
+        "repo": "console",
+        "topic_match": "leaderboard, contributor, profile"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
@@ -515,7 +552,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 75
+      "issue_count": 82
     }
   ],
   "repo_breakdown": [
@@ -523,16 +560,16 @@
       "repo": "console",
       "bug_issues": 608,
       "feature_issues": 1571,
-      "other_issues": 1721,
-      "prs_opened": 6172,
-      "prs_merged": 5731
+      "other_issues": 1723,
+      "prs_opened": 6174,
+      "prs_merged": 5733
     },
     {
       "repo": "console-kb",
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2134,
+      "prs_opened": 2137,
       "prs_merged": 1788
     },
     {

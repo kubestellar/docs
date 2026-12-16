@@ -1,6 +1,6 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-16T02:16:47.899Z",
+  "generated_at": "2026-12-16T06:18:33.119Z",
   "total_issues_opened": 0,
   "total_prs_opened": 101,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
@@ -464,7 +464,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(tests): mock the Deployments issue hooks in their defining module",
+        "url": "https://github.com/kubestellar/console/pull/25946",
+        "repo": "console",
+        "topic_match": "mock, flagging, button"
+      }
+    ],
     "stretch": [
       {
         "name": "Networking & Services",
