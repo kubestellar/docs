@@ -1,0 +1,1 @@
+- The footer newsletter form now fires a bounded `newsletter_subscribe` GA4 event (status: "unavailable") on submit, making the site's one persistent conversion surface measurable in both footer render surfaces while every comparable form already carries bounded events (#8030).
