@@ -222,7 +222,10 @@ one pull request.
 Every PR that makes a user- or operator-visible change ships one fragment
 file in [`changelog.d/`](./changelog.d/) named
 `<category>-<slug>.md`, where `<category>` is one of `added`, `changed`,
-`deprecated`, `fixed`, `removed`, or `security`. The fragment body is one
+`deprecated`, `fixed`, `improved`, `removed`, or `security` (the full set
+`scripts/assemble-changelog.mjs` accepts; `improved-` folds under the
+**Fixed** subsection, since Keep a Changelog has no "Improved" section).
+The fragment body is one
 bullet describing the change (prose is fine; it is normalized).
 
 After adding the fragment, run the fold in the same PR:
