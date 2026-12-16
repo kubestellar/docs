@@ -3730,6 +3730,39 @@ describe("canary summary record drift pins", () => {
     expect(runbookText).toMatch(/stuck_action=cancel_clean/);
     expect(runbookText).toMatch(/stuck_action=none/);
   });
+
+  // Issue #8022, the #7932 class's third instance on this canary:
+  // the liveness arm's filing is invisible in the record. The
+  // #7937 wiring bound the stuck and unvalidated action legs but
+  // left the first arm unbound, so the summary step binds no
+  // PATROL_ACTION and every canary run reads the run-wide
+  // action "unknown" (live: 49506421437 green with
+  // status "pass"; 49253630374 with the stuck arm's filing bound
+  // around it). While the binding is absent, the runbook must keep
+  // naming the liveness arm's gap and carry the replacement binding
+  // verbatim; the moment it lands, the caveat must flip in the same
+  // PR - the same both-directions shape the two pins above use.
+  it("the liveness arm's action leg is pinned to the wiring state in both directions (issue #8022)", () => {
+    const text = existsSync(CANARY) ? readFileSync(CANARY, "utf8") : "";
+    const bindsPatrolAction = /PATROL_ACTION: \$\{\{ steps\.patrol-liveness\.outputs\.patrol_action \|\| 'unknown' \}\}/.test(text);
+    if (bindsPatrolAction) {
+      // landed: the not-yet-bound caveat must be gone
+      expect(runbookText).not.toMatch(/action leg is \*\*not yet bound\*\*/);
+      return;
+    }
+    // unlanded: the runbook names the liveness arm's gap, the live
+    // unknown readings, and the replacement binding verbatim
+    expect(runbookText).toMatch(/The liveness arm is the third and last instance/);
+    expect(runbookText).toMatch(/action leg is \*\*not yet bound\*\*/);
+    expect(runbookText).toMatch(
+      /PATROL_ACTION: \$\{\{ steps\.patrol-liveness\.outputs\.patrol_action \|\| 'unknown' \}\}/
+    );
+    // and the liveness step's own action-output writes are specced,
+    // the same three words the other arms' pins assert
+    expect(runbookText).toMatch(/patrol_action=none/);
+    expect(runbookText).toMatch(/patrol_action=comment/);
+    expect(runbookText).toMatch(/patrol_action=issue/);
+  });
 });
 
 // ── The merged-without-validation observer (issue #7929: fork PRs ──────────
