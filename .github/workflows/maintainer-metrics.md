@@ -148,16 +148,26 @@ jobs:
   # `fetch-data`, so a failed `fetch-data` skips `agent` and with it
   # `conclusion` - the 42-run Oct 26-Nov 30 outage filed zero issues
   # through that hole (#7749). This job sees exactly that failure class.
+  # The job itself must ALWAYS conclude success on the happy path (the
+  # `if: always()` shape, the condition moved to the step): the compiled
+  # `agent` job needs this job, and GitHub Actions skips a job that needs
+  # a skipped job unless its own `if:` says otherwise - a job-level
+  # `needs.fetch-data.result == 'failure'` condition skips this job on
+  # every SUCCESSFUL fetch, which transitively skips `agent`, `detection`,
+  # `safe_outputs`, `send_email` and `conclusion`, so the run reads green
+  # while delivering zero metrics emails (kubestellar/docs#8037, live on
+  # the 2026-12-14 batch).
   fetch-failure-alert:
     name: fetch-failure-alert
     needs:
       - fetch-data
-    if: always() && needs.fetch-data.result == 'failure'
+    if: always()
     runs-on: ubuntu-latest
     permissions:
       issues: write
     steps:
       - name: Create issue on fetch failure
+        if: needs.fetch-data.result == 'failure'
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GH_AUDIT_TOKEN || github.token }}

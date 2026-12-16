@@ -105,7 +105,18 @@ the fallback when the alerts themselves look wrong:
    runs**, not just that 7 exist. Seven red runs behind a green
    orchestrator was the signature of the pre-fix gap; with the
    verification step landed, that state now turns the orchestrator red
-   too.
+   too. A green conclusion alone is still not health: the dispatched
+   runs must show `agent` and `send_email` as `success` (not
+   `skipped`) — an all-skipped downstream behind a green run is the
+   success-path skip chain this runbook's sibling-fix closed
+   ([#8037](https://github.com/kubestellar/docs/issues/8037): the
+   v1.4.8 recompile wired `fetch-failure-alert` into the compiled
+   `agent` job's `needs`, and the sibling's job-level failure-only
+   `if:` skipped it — and with it `agent`, `detection`,
+   `safe_outputs`, `send_email` and `conclusion` — on every
+   successful fetch, so the weekly batch read green while delivering
+   zero metrics emails, live from the 2026-12-14 batch until the
+   fix).
 3. For a red child run, check which job failed before anything else: a
    `Fetch GitHub Data` failure now trips the `fetch-failure-alert` job
    (check for its `[maintainer-metrics-failure]` issue; if that job was
