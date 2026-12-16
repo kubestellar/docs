@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-16T18:08:30.866Z",
-  "git_hash": "3cfd3dd",
+  "generated_at": "2026-12-16T22:06:55.524Z",
+  "git_hash": "f4e8c4f",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-28",
@@ -20,15 +20,15 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6399150,
+      "total_points": 6400200,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
         "bug_issues": 753,
         "feature_issues": 1591,
-        "other_issues": 2202,
-        "prs_opened": 9035,
-        "prs_merged": 8194
+        "other_issues": 2205,
+        "prs_opened": 9037,
+        "prs_merged": 8195
       },
       "bonus_points": 50,
       "weekly_activity": [
@@ -43,9 +43,9 @@
         44,
         36,
         48,
-        29
+        34
       ],
-      "recent_activity_score": 329.63,
+      "recent_activity_score": 334.63,
       "rank": 1
     },
     {
@@ -860,6 +860,36 @@
       "rank": 28
     },
     {
+      "login": "Chaithanya123123",
+      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
+      "total_points": 9800,
+      "level": "Pilot",
+      "level_rank": 4,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 14,
+        "prs_merged": 14
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        9
+      ],
+      "recent_activity_score": 12.97,
+      "rank": 29
+    },
+    {
       "login": "Ram04102007",
       "avatar_url": "https://avatars.githubusercontent.com/u/229876746?v=4",
       "total_points": 8850,
@@ -887,36 +917,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 29
-    },
-    {
-      "login": "Chaithanya123123",
-      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-      "total_points": 8800,
-      "level": "Pilot",
-      "level_rank": 4,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 14,
-        "prs_merged": 12
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        5,
-        9
-      ],
-      "recent_activity_score": 12.97,
       "rank": 30
     },
     {
@@ -2120,6 +2120,36 @@
       "rank": 70
     },
     {
+      "login": "jay23606",
+      "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
+      "total_points": 1800,
+      "level": "Explorer",
+      "level_rank": 2,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 4,
+        "prs_merged": 2
+      },
+      "weekly_activity": [
+        0,
+        0,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1
+      ],
+      "recent_activity_score": 4.09,
+      "rank": 71
+    },
+    {
       "login": "mandeepsingh2007",
       "avatar_url": "https://avatars.githubusercontent.com/u/177451296?v=4",
       "total_points": 1800,
@@ -2147,7 +2177,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 71
+      "rank": 72
     },
     {
       "login": "sicaario",
@@ -2177,7 +2207,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 72
+      "rank": 73
     },
     {
       "login": "Va16hav07",
@@ -2207,7 +2237,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 73
+      "rank": 74
     },
     {
       "login": "ParthKshirsagar7",
@@ -2237,7 +2267,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 74
+      "rank": 75
     },
     {
       "login": "shubhamkumar9199",
@@ -2267,7 +2297,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 75
+      "rank": 76
     },
     {
       "login": "tushar743-ui",
@@ -2297,36 +2327,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 76
-    },
-    {
-      "login": "jay23606",
-      "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
-      "total_points": 1600,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 3,
-        "prs_merged": 2
-      },
-      "weekly_activity": [
-        0,
-        0,
-        12,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        0
-      ],
-      "recent_activity_score": 3.09,
       "rank": 77
     },
     {
