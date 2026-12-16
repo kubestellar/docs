@@ -621,47 +621,46 @@ legs use). The unvalidated step writes `unvalidated_action=none` on
 its clean exit and `unvalidated_action=comment`/`unvalidated_action=issue`
 on its alarm branches, the same placement.
 
-The liveness arm is the third and last instance of the class, and its
-action leg is **not yet bound** (issue
-[#8022](https://github.com/kubestellar/docs/issues/8022)): the
-canary's `Check startup-failure patrol ran in last 24h` step files
-the burst tracker on the DETECTED dead-patrol window (comment or new
-issue, the same dedup shape the other arms use) and writes
-`detected=true` - which is what keys the record's
-`status:"burst"` - but writes no action output, and the summary step
-binds no `PATROL_ACTION`. So every canary run reads the run-wide
-`action:"unknown"` regardless of what the liveness arm did: the
-green windows (live: run
-[49506421437](https://github.com/kubestellar/docs/actions/runs/49506421437),
-2026-12-15, `status:"pass"` with the stuck arm's `cancel_clean` and
-the unvalidated arm's `none` bound around it) read the
-absent-measurement literal where the measured `none` belongs, and a
-detected window's record would carry no comment-vs-issue word for
-its own filing - the exact invisible-filing shape the action legs
-exist to prevent, live since the #7937 wiring left this arm out (run
-[49253630374](https://github.com/kubestellar/docs/actions/runs/49253630374),
-2026-12-14, read `action:"unknown"` on a run whose stuck arm filed
-[#7963](https://github.com/kubestellar/docs/issues/7963)). The
-script's run-wide guard is already ready for the binding: `pass`
-pairs with `none`/`clean_window`/`unknown` and `burst` with a filing
-word, so nothing reddens today - the gap is silent, which is why it
-is filed rather than waiting for a red run. The replacement is the
-same explicit-output shape the other two arms use - three one-line
-writes in the liveness step's run block (`patrol_action=none` before
-the `exit 0` on the live window, `patrol_action=comment` before the
-comment branch, `patrol_action=issue` before the new-issue branch; a
-dead query needs no write, the step dies before any output and the
-binding's `|| 'unknown'` fallback carries the absent-measurement
-literal) plus one binding in the summary step's env map:
+The liveness arm was the third and last instance of the class (issue
+[#8022](https://github.com/kubestellar/docs/issues/8022)), and its
+action leg is now bound, the same explicit-output shape the other
+two arms use: the liveness step writes `patrol_action=none` before
+the live window's `exit 0` (a MEASURED live window is a measured
+`none`, never the absent-measurement literal), `patrol_action=comment`
+before the alarm branch's comment on the existing tracker, and
+`patrol_action=issue` before its new-issue branch, each write ahead
+of the exit it precedes, so the summary step's binding reads it (the
+same one-pass-capture-before-the-alarm shape the measurement legs
+use). A dead query needs no write: the mode exits 1 inside the
+`$( )` under `set -euo pipefail`, the step dies before any output,
+and the binding's `|| 'unknown'` fallback carries the
+absent-measurement literal, the same polarity every other action
+leg has. The summary step binds the run-wide leg beside the other
+action bindings:
 
 ```yaml
     PATROL_ACTION: ${{ steps.patrol-liveness.outputs.patrol_action || 'unknown' }}
 ```
 
-This needs `.github/workflows/` write access to land (issue #8022
-carries the verbatim block for a workflows-capable lane); the moment
-the binding lands, this caveat must flip to the landed state in the
-same PR.
+Every pair the wiring can produce is coherent with the #7973 guard:
+`pass`+`none` (the measured live window), `burst`+`comment`/`issue`
+(the detected window's filing), `query_error`+`unknown` (the dead
+query). Before the binding landed, every canary run read the run-wide
+`action:"unknown"` regardless of what the liveness arm did: the
+green windows read the absent-measurement literal where the measured
+`none` belongs (live: run
+[49506421437](https://github.com/kubestellar/docs/actions/runs/49506421437),
+2026-12-15, `status:"pass"` with the stuck arm's `cancel_clean` and
+the unvalidated arm's `none` bound around it), and a detected
+window's record carried no comment-vs-issue word for its own filing
+(run
+[49253630374](https://github.com/kubestellar/docs/actions/runs/49253630374),
+2026-12-14, read `action:"unknown"` on a run whose stuck arm filed
+[#7963](https://github.com/kubestellar/docs/issues/7963)) - the
+exact invisible-filing shape the action legs exist to prevent, live
+from the #7937 wiring until this one closed it. The binding landed
+with the runbook half in the same PR, the same coordination the
+console #25737 workflow half used.
 
 The workflow half landed with the script half (the workflows-capable
 scanner lane pushing onto this PR, the same coordination the console
@@ -684,6 +683,7 @@ shape):
     UNVALIDATED_STATUS: ${{ steps.unvalidated.outputs.status || 'unknown' }}
     UNVALIDATED_RUN_COUNT: ${{ steps.unvalidated.outputs.count || 'unknown' }}
     UNVALIDATED_ACTION: ${{ steps.unvalidated.outputs.unvalidated_action || 'unknown' }}
+    PATROL_ACTION: ${{ steps.patrol-liveness.outputs.patrol_action || 'unknown' }}
   run: node scripts/startup-failure-patrol.mjs patrol-summary
 ```
 
