@@ -1,15 +1,22 @@
-# Runbook: Detecting a Silently-Failed actionlint / shellcheck Run
+# Runbook: Detecting a Silently-Failed actionlint / shellcheck / shell-suites Run
 
 ## Scope
 
 Applies to `.github/workflows/actionlint.yml`, which lints the repository's
-workflow files (actionlint) and shell scripts (shellcheck) on
-`.github/workflows/**`, `.github/actions/**` and `scripts/**.sh` diffs, and
-runs a weekly catch-all scheduled leg (`cron: '0 13 * * 1'`, Monday 13:00
-UTC). The workflow was added by
+workflow files (actionlint) and shell scripts (shellcheck), runs the
+`scripts/test_*.sh` regression suites (`run scripts/test_*.sh suites`, added
+by [#8016](https://github.com/kubestellar/docs/pull/8016) on 2026-12-15 for
+[#8015](https://github.com/kubestellar/docs/issues/8015)), on
+`.github/workflows/**`, `.github/actions/**`, `scripts/**.sh` and
+`scripts/lib/**` diffs, and runs a weekly catch-all scheduled leg
+(`cron: '0 13 * * 1'`, Monday 13:00 UTC). The workflow was added by
 [#7612](https://github.com/kubestellar/docs/pull/7612) on 2026-12-04,
 applying the ruling recorded in
-[#7611](https://github.com/kubestellar/docs/issues/7611).
+[#7611](https://github.com/kubestellar/docs/issues/7611). The
+`scripts/lib/**` filter entry and the suites job landed together: before
+them, a `scripts/lib/` change that broke a shell suite's fixture (the
+[#8010](https://github.com/kubestellar/docs/pull/8010) class) reached no
+job in this workflow at all.
 
 ## Known gap (folded [operations] finding on [#7760](https://github.com/kubestellar/docs/issues/7760))
 
@@ -55,11 +62,16 @@ seven-day recurrence.
    signal. Note that the schedule only fires on Mondays at 13:00 UTC, so
    the newest `schedule` row is normally up to seven days old.
 
-2. The run has two jobs; read the failing one. `lint workflows` is
+2. The run has three jobs; read the failing one. `lint workflows` is
    actionlint itself - a new actionlint release or an Actions platform
    change can fail it without any repository diff. `lint shell scripts`
    runs the distro shellcheck from `apt-get install`, which can also
-   change under the workflow.
+   change under the workflow. `run scripts/test_*.sh suites` runs every
+   `scripts/test_*.sh` regression suite with no `npm ci` (each suite is
+   self-contained: fixtures copy the scripts they drive, and the two
+   node-driven runners need only node builtins and repo-local modules),
+   so a failure there names the suite in an `::error::` log line - the
+   guarded scripts broke, not the runner.
 
 3. Re-run manually once triaged, rather than waiting for the next Monday
    13:00 UTC cron: Actions tab → "actionlint" → "Run workflow", or
