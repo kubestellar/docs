@@ -1,6 +1,6 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-15T22:15:32.985Z",
+  "generated_at": "2026-12-16T02:16:53.844Z",
   "total_issues_opened": 0,
   "total_prs_opened": 7,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
@@ -100,14 +100,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs: document EPP Routing card",
-        "url": "https://github.com/kubestellar/console/pull/25338",
-        "repo": "console",
-        "topic_match": "gpu, allocations, namespace"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Security & RBAC",

@@ -1,6 +1,6 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-15T22:15:28.667Z",
+  "generated_at": "2026-12-16T02:16:47.899Z",
   "total_issues_opened": 0,
   "total_prs_opened": 101,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
@@ -313,7 +313,7 @@
       "pool_size": 101
     },
     {
-      "name": "crash, unhashable, registry",
+      "name": "crash, unhashable, regi",
       "issue_count": 1,
       "recent_issue": {
         "title": "fix: reject non-string registry ids and verdict single-file demo-data cards",
@@ -464,14 +464,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "[Auto-QA] Refresh icon animation consistency issues",
-        "url": "https://github.com/kubestellar/console/issues/25906",
-        "repo": "console",
-        "topic_match": "refresh, standardize, update"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Networking & Services",

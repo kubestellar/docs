@@ -1,6 +1,6 @@
 {
   "login": "Jayant-kernel",
-  "generated_at": "2026-12-15T22:15:32.975Z",
+  "generated_at": "2026-12-16T02:16:53.830Z",
   "total_issues_opened": 0,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/212013719?v=4",
@@ -175,14 +175,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs: document EPP Routing card",
-        "url": "https://github.com/kubestellar/console/pull/25338",
-        "repo": "console",
-        "topic_match": "epp, llm, health"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Security & RBAC",
