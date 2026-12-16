@@ -1,20 +1,20 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-16T06:17:52.011Z",
+  "generated_at": "2026-12-16T10:14:31.857Z",
   "total_issues_opened": 4556,
-  "total_prs_opened": 9065,
+  "total_prs_opened": 9067,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6394600,
+  "total_points": 6396700,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 41.6,
+    "avg_per_week": 41.3,
     "avg_per_day": 27.88,
     "by_day_of_week": [
       1444,
       1975,
-      2566,
+      2568,
       2601,
       2241,
       1564,
@@ -27,7 +27,7 @@
       381,
       354,
       370,
-      1792,
+      1794,
       611,
       407,
       262,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 50,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-16T06:13:27.000Z"
+    "last_issue_at": "2026-12-16T06:26:47.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 192,
+      "issue_count": 190,
       "recent_issue": {
         "title": "[Auto-QA] State management patterns need improvement",
         "url": "https://github.com/kubestellar/console/issues/25913",
@@ -66,22 +66,22 @@
         "console-marketplace"
       ],
       "open_count": 1,
-      "closed_count": 191,
+      "closed_count": 189,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 34,
+      "issue_count": 36,
       "recent_issue": {
-        "title": "🌱 headlamp: WIP: Add Devices sidebar section for Dynamic Resource Allocation APIs",
-        "url": "https://github.com/kubestellar/console-kb/pull/4276",
-        "created_at": "2026-12-16T06:13:27Z"
+        "title": "🌱 traefik: Access log for TCP routers",
+        "url": "https://github.com/kubestellar/console-kb/pull/4280",
+        "created_at": "2026-12-16T06:26:47Z"
       },
       "repos": [
         "console-kb"
       ],
-      "open_count": 2,
-      "closed_count": 32,
+      "open_count": 1,
+      "closed_count": 35,
       "pool_size": 300
     },
     {
@@ -110,8 +110,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 10,
+      "open_count": 0,
+      "closed_count": 11,
       "pool_size": 300
     },
     {
@@ -464,14 +464,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs(components): reference the Hardware Leaderboard card",
-        "url": "https://github.com/kubestellar/console/pull/25944",
-        "repo": "console",
-        "topic_match": "leaderboard, contributor, profile"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
@@ -552,7 +545,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 82
+      "issue_count": 84
     }
   ],
   "repo_breakdown": [
@@ -569,8 +562,8 @@
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2137,
-      "prs_merged": 1788
+      "prs_opened": 2139,
+      "prs_merged": 1791
     },
     {
       "repo": "docs",
