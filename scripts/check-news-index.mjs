@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+
+/**
+ * Fails when a news article file in docs/content/news/ is not referenced
+ * by a relative link from the news index (index.md, whose twin
+ * latest-news.md must stay byte-identical per check-news-twins.mjs).
+ *
+ * The index is the only reader-facing listing of news articles - the
+ * sidebar nav carries a handful of entries - so an article that ships
+ * without an index row is unreachable except by knowing its URL. That
+ * drift class has shipped green four times (#5002, #7753, #7770, #7772)
+ * because no existing gate compares the index against the file set:
+ * check-news-twins.mjs compares twin pairs, check-content-twins.mjs
+ * compares declared pairs, and check-internal-links.mjs only verifies
+ * that links resolve - never that articles are listed.
+ *
+ * Usage:
+ *   node scripts/check-news-index.mjs
+ */
+
+import { readFileSync, readdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const NEWS_DIR = join(__dirname, "..", "docs", "content", "news");
+
+// Files that are not articles and must not be indexed. The alias half of
+// each byte-identical twin pair (latest-news.md, reviews-and-
+// testimonials.md, marketplace-and-kb-launch.md) is covered by listing
+// its canonical sibling: check-news-twins.mjs already fails if the two
+// drift, so listing one twin proves the route; requiring both would make
+// the index carry duplicate links.
+const NON_ARTICLES = new Set([
+  "index.md",
+  "latest-news.md",
+  "reviews-and-testimonials.md",
+  "marketplace-and-kb-launch.md",
+  "nav.yaml",
+]);
+
+// The index twins are the only files whose relative links count as
+// listings; the alias is checked for identity by check-news-twins.mjs.
+const INDEX_FILE = "index.md";
+
+// A relative markdown link to ./<name>.md counts as a listing. External
+// links (http...) and non-.md targets are irrelevant to completeness.
+const RELATIVE_LINK = /\]\((\.\/[^\s)]+\.md)\)/g;
+
+export function findUnlistedArticles(
+  readFile = (p) => readFileSync(p, "utf8"),
+  listDir = (p) => readdirSync(p),
+  newsDir = NEWS_DIR,
+) {
+  const indexContent = readFile(join(newsDir, INDEX_FILE));
+  const listed = new Set();
+  for (const match of indexContent.matchAll(RELATIVE_LINK)) {
+    listed.add(match[1].replace(/^\.\//, ""));
+  }
+
+  const unlisted = [];
+  for (const name of listDir(newsDir)) {
+    if (!name.endsWith(".md")) continue;
+    if (NON_ARTICLES.has(name)) continue;
+    if (!listed.has(name)) {
+      unlisted.push(name);
+    }
+  }
+  // Deterministic order for stable output and tests.
+  unlisted.sort();
+  return unlisted;
+}
+
+function main() {
+  const unlisted = findUnlistedArticles();
+  if (unlisted.length > 0) {
+    console.error(
+      "News articles missing from the index (docs/content/news/index.md):",
+    );
+    for (const name of unlisted) {
+      console.error(`  docs/content/news/${name}`);
+    }
+    console.error(
+      "Add a bullet linking ./<file> to the right month section in index.md, " +
+        "then copy index.md over latest-news.md (they must stay identical).",
+    );
+    process.exit(1);
+  }
+  console.log("OK: every news article is listed on the index.");
+}
+
+// Run main only when executed directly, not when imported by tests.
+if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+  main();
+}
