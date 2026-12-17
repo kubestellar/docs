@@ -23,6 +23,7 @@ Stay up to date with the latest announcements, press releases, and community new
 
 ## April 2026
 
+- **[KubeStellar Reviews and Testimonials](./reviews.md)** — Comments and reviews from actual KubeStellar Console users: what people building on it say about the AI Missions, the Arcade, the UI, and multi-cluster monitoring.
 - **[Mission Control: Install, Fix, Orbit, and Mission Control](./mission-control-overview.md)** — A guided tour of every mission type in KubeStellar Console: **Install Missions** for one-click CNCF project deployment, **Fix Missions** for diagnose-and-repair workflows, **Orbit Missions** for recurring maintenance on a cadence, and **Mission Control** for orchestrating them all across your fleet — all surfaced through the AI Missions sidebar.
 - **[I Purposely Built a Codebase That Teaches Itself](https://kubestellar.medium.com/i-purposely-built-a-codebase-that-teaches-itself-dbf34915b148)** *(Medium)* — Andy Anderson on the AI Codebase Maturity Model: how the KubeStellar Console codebase is structured so AI agents can read it, understand it, and improve it without human hand-holding.
 
@@ -30,6 +31,7 @@ Stay up to date with the latest announcements, press releases, and community new
 
 ## March 2026
 
+- **[KubeStellar Console Marketplace & Knowledge Base Launch](./marketplace-kb-launch.md)** — The community-driven Marketplace and Knowledge Base: dashboards, monitoring cards, themes, and 400+ AI Mission prompts for installing, configuring, and repairing CNCF open source projects across multi-cluster Kubernetes.
 - **[Compliance Excellence: Recommended Policies, Framework Context, and Drill-Down Modals](./compliance-excellence-and-drill-down-modals.md)** — New AI-powered Recommended Policies card, contextual framework descriptions on all compliance cards, 5 new drill-down detail modals across Insights/Compliance/Deploy dashboards, and progressive streaming for compliance hooks.
 - **[Community Meeting Demos](./community-meeting-demos-march-2026.md)** — Watch live demos of KubeStellar Console from the latest community meetings, including AI Missions, marketplace, and multi-cluster deployments.
 - **[Solving Complex Cluster Issues with AI Missions](./ai-missions-solving-cluster-problems.md)** — How AI Missions help you diagnose RBAC drift, resource quota bottlenecks, and GitOps drift across all your clusters at once.
