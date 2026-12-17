@@ -1,0 +1,102 @@
+name: Prettier Ratchet
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      # The ratchet's surface is every path prettier reads, not just
+      # src/: the committed baseline spans 8 top-level areas (src,
+      # scripts, runbooks, public, .github, e2e, changelog.d, root
+      # files), so a src-only filter here would fail open for most of
+      # the guarded surface - the exact dropped-gate shape (issue
+      # #8039) this workflow re-homes. The extension list must carry
+      # every extension prettier parses (ts/tsx/js/mjs/cjs/json/md/
+      # yaml/yml/css/scss/html), not only the ones already in the
+      # baseline: an unformatted new file of a missing type never
+      # triggers the workflow, which is the same fail-open hole with
+      # an extension shape (cluster-objects/*.yaml,
+      # .clusterfuzzlite/project.yaml, .markdownlint-cli2.yaml and
+      # root *.cjs/*.css are prettier-readable outside the covered
+      # directories). The extension entries are any-depth globs
+      # (**/*.yaml and siblings): GitHub path-filter `*` does not
+      # cross `/`, so root-anchored `*.yaml` misses
+      # cluster-objects/alerts.yaml and .clusterfuzzlite/project.yaml
+      # while `**/*.yaml` matches both plus every covered-directory
+      # file (this repo's own convention: markdownlint-cli2.yml uses
+      # docs/**/*.md).
+      - "src/**"
+      - "scripts/**"
+      - "runbooks/**"
+      - "e2e/**"
+      - "public/**"
+      - ".github/**"
+      - "changelog.d/**"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.cjs"
+      - "**/*.json"
+      - "**/*.md"
+      - "**/*.yaml"
+      - "**/*.yml"
+      - "**/*.css"
+      - "**/*.scss"
+      - "**/*.html"
+      - ".prettierrc.json"
+      - ".prettierignore"
+      - "prettier-baseline.json"
+      - "package.json"
+      - ".github/workflows/prettier-ratchet.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "runbooks/**"
+      - "e2e/**"
+      - "public/**"
+      - ".github/**"
+      - "changelog.d/**"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.cjs"
+      - "**/*.json"
+      - "**/*.md"
+      - "**/*.yaml"
+      - "**/*.yml"
+      - "**/*.css"
+      - "**/*.scss"
+      - "**/*.html"
+      - ".prettierrc.json"
+      - ".prettierignore"
+      - "prettier-baseline.json"
+      - "package.json"
+      - ".github/workflows/prettier-ratchet.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: read-all # default read; no write permissions needed
+
+jobs:
+  prettier-ratchet:
+    name: Prettier ratchet
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prettier ratchet (issue #8039)
+        run: npm run format:ratchet
