@@ -1,6 +1,6 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-17T06:19:41.376Z",
+  "generated_at": "2026-12-17T10:14:40.371Z",
   "total_issues_opened": 0,
   "total_prs_opened": 101,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
@@ -313,7 +313,7 @@
       "pool_size": 101
     },
     {
-      "name": "crash, unhashable, regi",
+      "name": "crash, unhashable, registry",
       "issue_count": 1,
       "recent_issue": {
         "title": "fix: reject non-string registry ids and verdict single-file demo-data cards",
