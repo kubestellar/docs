@@ -473,4 +473,81 @@ describe("pr-target-startup-failure runbook drift", () => {
     expect(sectionText).toMatch(/filed the burst tracker as predicted/);
     expect(sectionText).toMatch(/detector-replay/);
   });
+
+  // 12. The event-caller class section (issue #8062): the five
+  // event-triggered reusable-caller workflows sit outside every
+  // startup-failure detector (list-runs is pull_request_target-only
+  // by design, the liveness windows watch the patrol itself, the
+  // stuck window holds runs that never concluded, and no workflow_run
+  // arm can observe a startup_failure source). The section recording
+  // the class, its two never-filed instances and the by-hand
+  // backstop must stay; while no workflow invokes the mode, the
+  // manual-only caveat must stay too.
+  it("records the event-caller class section, its mode and its watch table (issue #8062)", () => {
+    expect(runbook).toContain(
+      "Event-triggered reusable callers (the five-file class)"
+    );
+    expect(runbook).toContain("event-caller-failure-count");
+    expect(runbook).toContain("EVENT_CALLER_WATCH_TABLE");
+    // the five files are named so an index-only reader can see the
+    // class membership without opening the lib
+    for (const file of [
+      "add-help-wanted.yml",
+      "assignment-helper.yml",
+      "copilot-dco.yml",
+      "feedback.yml",
+      "label-helper.yml",
+    ]) {
+      expect(runbook).toContain(file);
+    }
+  });
+
+  it("anchors the event-caller class's two recorded instances (issue #8062)", () => {
+    // The June window: 28 label-helper + 3 feedback runs over 41.8
+    // hours on the stale 1a04a3fd infra pin, never filed at the time
+    // (#6171 named only greetings.yml)
+    expect(runbook).toContain("2026-06-26T07:30:11Z");
+    expect(runbook).toContain("2026-06-28T01:16:10Z");
+    expect(runbook).toContain("41.8 hours");
+    expect(runbook).toContain("1a04a3fd");
+    // the Dec 7 tail: 2 assignment-helper runs inside the org-wide
+    // burst window, beside the #7904 zombie (whose id is the
+    // live-verified queued run, not the issue's draft guess)
+    expect(runbook).toContain("2026-12-07T19:31:39Z");
+    expect(runbook).toContain("47900981729");
+    expect(runbook).toContain("47900676838");
+  });
+
+  it("the event-caller by-hand backstop command stays runnable verbatim from any checkout (issue #8062)", () => {
+    expect(runbook).toMatch(
+      /REPOSITORY=kubestellar\/docs node scripts\/startup-failure-patrol\.mjs event-caller-failure-count/
+    );
+  });
+
+  it("event-caller workflow-half state pin: the caveat and the workflow agree (issue #8062)", () => {
+    // The both-direction pin the stuck-queued and unvalidated
+    // sections carry, applied to the event-caller leg: while no
+    // workflow invokes the mode the runbook must keep its manual-only
+    // caveat; the moment a canary step lands, the caveat must flip in
+    // the same PR.
+    const invokees = readdirSync(WORKFLOWS_DIR)
+      .filter((f) => f.endsWith(".yml") || f.endsWith(".yaml"))
+      .filter((f) =>
+        /event-caller-failure-count/.test(readFileSync(join(WORKFLOWS_DIR, f), "utf8"))
+      );
+    if (invokees.length === 0) {
+      // the same caveat sentence the main suite's event-caller wiring
+      // drift pins key on, so the two suites cannot disagree about
+      // which sentence is the flip marker
+      expect(runbook).toMatch(/waits on a\s+workflows-capable lane/);
+    } else {
+      expect(runbook).not.toMatch(/waits on a\s+workflows-capable lane/);
+      for (const wf of invokees) {
+        const text = readFileSync(join(WORKFLOWS_DIR, wf), "utf8");
+        expect(text).toMatch(/event-caller-failure-count/);
+        // the alarm branch: a detected count must red the canary job
+        expect(text).toMatch(/exit 1/);
+      }
+    }
+  });
 });

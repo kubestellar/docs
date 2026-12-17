@@ -1031,9 +1031,10 @@ kubestellar-mcp #1712 and homebrew-tap #1108 carry):
    [#6120](https://github.com/kubestellar/docs/pull/6120) (merged
    2026-06-28T01:31:43Z) and the window closed with it.
 2. **2026-12-07T19:31:39Z and 19:32:13Z: 2 `assignment-helper.yml`
-   runs** (`issue_comment` on main, both `startup_failure` with zero
-   jobs), inside the org-wide burst tail — the same 19:2xZ window
-   whose label-helper zombie run 47900771092 (created 19:29:27Z)
+   runs**, ids 47900981729 and 47901026350 (`issue_comment` on main,
+   both `startup_failure` with zero jobs), inside the org-wide burst
+   tail — the same 19:2xZ window whose Label Helper zombie run
+   47900676838 (created 19:28:18Z, still `queued` today)
    became [#7904](https://github.com/kubestellar/docs/issues/7904)'s
    founding instance. The zombie got a detector; the concluded
    `startup_failure` runs beside it got nothing, because the class
