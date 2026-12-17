@@ -115,13 +115,19 @@ describe("emitTwinsObservability", () => {
   });
 
   it("skips the append entirely when no summary path is set", () => {
+    // The env is stubbed, not deleted: CI sets $GITHUB_STEP_SUMMARY for
+    // every vitest run, and the emitter's default parameter would read
+    // it - the case under test is the explicitly-empty argument, so the
+    // test must hold under either ambient value.
     const appends = [];
+    vi.stubEnv("GITHUB_STEP_SUMMARY", "/tmp/ambient-step-summary.md");
     emitTwinsObservability(
       { check: "content-twins", pairs: 9, drifts: 0 },
       (p, text) => appends.push([p, text]),
-      undefined,
+      "",
       () => {}
     );
+    vi.unstubAllEnvs();
     expect(appends).toHaveLength(0);
   });
 
