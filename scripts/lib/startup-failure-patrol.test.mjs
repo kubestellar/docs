@@ -4623,6 +4623,571 @@ describe("stuck-queued modes in-process seam", () => {
   });
 });
 
+// ── event-caller-failure-count (issue #8062, the event-triggered
+// reusable-caller class, the docs port of the org-wide finding
+// console-kb #4311 / console #26039 / kubestellar-mcp #1712 /
+// homebrew-tap #1108) ─────────────────────────────────────────────
+//
+// The five workflows that delegate their entire job body to a
+// kubestellar/infra reusable at a pinned SHA (add-help-wanted,
+// assignment-helper, copilot-dco, feedback, label-helper) fire on
+// `issues`, `issue_comment` and `pull_request` events, so no other
+// detector can see them fail at startup: list-runs filters to the
+// `pull_request_target` burst event server-side, the liveness window
+// counts the patrol itself, the stuck-queued window holds runs that
+// never concluded, the unvalidated window reads plain-`failure`
+// `pull_request` runs, and a `workflow_run` arm never starts for a
+// `startup_failure` source (console-kb#3980). The class has two
+// confirmed real-world instances here (33 runs, no tracker ever
+// filed): the 2026-06-26T07:30:11Z..2026-06-28T01:16:10Z window (28
+// label-helper + 3 feedback runs, 41.8 hours, the stale `1a04a3fd`
+// infra pin - the #6171 class on files #6171 never named) and the
+// two 2026-12-07 assignment-helper runs in the org-burst tail.
+// These cases pin the mode's contract: the watch table (both
+// directions, derived from the workflows directory), the query shape
+// (repository-wide, status=startup_failure, BOTH window bounds
+// server-side, per_page=100, the name filter riding the --jq
+// projection), the walk's raw-count pagination and page-cap
+// fatality, the exit polarity (a non-zero count is the DETECTED
+// state and still exits 0 - the alarm branch is the caller's; a
+// dead or unparsable query or a malformed window exits 1 with no
+// count line), and the status vocabulary.
+import {
+  buildEventCallerFailureUrl,
+  buildEventCallerJq,
+  eventCallerStatus,
+  EVENT_CALLER_WATCH_TABLE,
+  EVENT_CALLER_WATCH_NAMES,
+  EVENT_CALLER_MAX_PAGES,
+  DEFAULT_EVENT_CALLER_WINDOW_HOURS,
+} from "./startup-failure-patrol.mjs";
+
+/**
+ * A fake gh for the event-caller walk: every `gh api` call returns
+ * the same fixture page (the marker line plus the projected id
+ * lines), the argv recorded to <dir>/gh.argv so the query shape is
+ * assertable, and a per-page call log at <dir>/gh.calls so
+ * pagination is assertable. exitCode applies to every call (the
+ * dead-query path); the watch-table membership itself is served by
+ * the fixture's pre-projected shape (the mode's --jq projection
+ * runs server-side in the real API - the stub hands the mode what
+ * the projection WOULD have produced, the same fixture discipline
+ * the burst tests use for RUNS_JQ).
+ */
+function makeFakeEventCallerGh(dir, page, exitCode = 0) {
+  const gh = join(dir, "gh");
+  const body = Array.isArray(page)
+    ? ["# page_runs " + String(page.length), ...page.map(String), ""].join("\n")
+    : String(page);
+  writeFileSync(join(dir, "page"), body);
+  writeFileSync(
+    gh,
+    [
+      "#!/bin/bash",
+      'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.calls") + '"',
+      'if [ "$1" != "api" ]; then',
+      '  echo "unexpected gh invocation: $*" >&2',
+      "  exit 99",
+      "fi",
+      'cat "' + join(dir, "page") + '"',
+      "exit " + exitCode,
+      "",
+    ].join("\n")
+  );
+  chmodSync(gh, 0o755);
+  return gh;
+}
+
+function runEventCallerCli(gh, env) {
+  return runLivenessCliWithMode("event-caller-failure-count", gh, env);
+}
+
+describe("event-caller query shape", () => {
+  it("buildEventCallerFailureUrl targets the repository-wide runs endpoint, the status, both window bounds and the page", () => {
+    expect(
+      buildEventCallerFailureUrl(
+        "kubestellar/docs",
+        "2026-06-26T07:30:00Z",
+        1,
+        "2026-06-27T09:30:00Z",
+      )
+    ).toBe(
+      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-06-26T07:30:00Z..2026-06-27T09:30:00Z&per_page=100"
+    );
+    expect(
+      buildEventCallerFailureUrl(
+        "kubestellar/docs",
+        "2026-06-26T07:30:00Z",
+        3,
+        "2026-06-27T09:30:00Z",
+      )
+    ).toBe(
+      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-06-26T07:30:00Z..2026-06-27T09:30:00Z&per_page=100&page=3"
+    );
+  });
+
+  it("the open-ended default exists only for callers with no clock (tests pinning the lower bound alone)", () => {
+    expect(buildEventCallerFailureUrl("kubestellar/docs", "2026-06-26T07:30:00Z")).toBe(
+      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-06-26T07:30:00Z..*&per_page=100"
+    );
+  });
+
+  it("no workflow filter and no window_total marker: the count is the projected id lines, not a server total", () => {
+    // no /actions/workflows/ segment: the class is defined by the
+    // NAME set the projection carries, not one workflow file
+    expect(buildEventCallerFailureUrl("kubestellar/docs", "2026-06-26T07:30:00Z", 1, "2026-06-27T09:30:00Z"))
+      .not.toContain("/actions/workflows/");
+    // and the projection emits no window_total marker: the response's
+    // server-computed total_count counts EVERY workflow name, watched
+    // or not, so emitting it would invite reading the wrong number as
+    // the mode's count
+    const jq = buildEventCallerJq(EVENT_CALLER_WATCH_NAMES);
+    expect(jq).not.toContain("window_total");
+  });
+
+  it("buildEventCallerJq inlines the watch table's names as the membership select over the page marker", () => {
+    const jq = buildEventCallerJq(EVENT_CALLER_WATCH_NAMES);
+    expect(jq).toContain('"# page_runs "');
+    expect(jq).toContain("@tsv".replace("@tsv", "(.id | tostring)"));
+    for (const name of EVENT_CALLER_WATCH_NAMES) {
+      expect(jq).toContain(`.name == ${JSON.stringify(name)}`);
+    }
+  });
+
+  it("buildEventCallerJq is a valid jq program a real jq executes (markers plus watched ids)", () => {
+    // The CLI stubs never run jq (the fake gh serves pre-projected
+    // pages), so a jq break in the projection would pass every
+    // stubbed test and die only inside a real patrol run. Execute
+    // the program with the real jq when the binary is present (CI
+    // images carry it; a local checkout without jq skips this arm).
+    let jqBin;
+    try {
+      jqBin = realpathSync("/usr/bin/jq");
+    } catch {
+      return;
+    }
+    const sample = JSON.stringify({
+      total_count: 60,
+      workflow_runs: [
+        { id: 16786, name: "Label Helper", created_at: "2026-06-28T01:16:10Z" },
+        { id: 5114, name: "Greetings", created_at: "2026-06-28T01:16:05Z" },
+        { id: 16784, name: "Feedback Wanted", created_at: "2026-06-27T07:57:00Z" },
+      ],
+    });
+    const res = spawnSync(jqBin, ["-r", "-c", buildEventCallerJq(EVENT_CALLER_WATCH_NAMES)], {
+      encoding: "utf8",
+      input: sample,
+    });
+    if (res.error) return;
+    expect(res.status, `jq rejected the event-caller projection: ${res.stderr}`).toBe(0);
+    expect((res.stdout || "").split("\n").filter(l => l !== "")).toEqual([
+      "# page_runs 3",
+      "16786",
+      "16784",
+    ]);
+  });
+
+  it("the watch table pins the five files with their Actions-API names, and the defaults are independent constants", () => {
+    expect(EVENT_CALLER_WATCH_TABLE).toEqual([
+      { file: "add-help-wanted.yml", name: "Add Help Wanted Label" },
+      { file: "assignment-helper.yml", name: "Assignment Helper" },
+      { file: "copilot-dco.yml", name: "Copilot DCO" },
+      { file: "feedback.yml", name: "Feedback Wanted" },
+      { file: "label-helper.yml", name: "Label Helper" },
+    ]);
+    expect(DEFAULT_EVENT_CALLER_WINDOW_HOURS).toBe(26);
+    expect(EVENT_CALLER_MAX_PAGES).toBe(10);
+  });
+});
+
+describe("event-caller status vocabulary", () => {
+  it("only a well-formed 0 reads as clean; a positive count reads as detected; unknown never reads as a window", () => {
+    expect(eventCallerStatus(0)).toBe("clean");
+    expect(eventCallerStatus("0")).toBe("clean");
+    expect(eventCallerStatus(1)).toBe("detected");
+    expect(eventCallerStatus("31")).toBe("detected");
+    expect(eventCallerStatus("unknown")).toBe("query_error");
+    expect(eventCallerStatus("")).toBe("query_error");
+    expect(eventCallerStatus(undefined)).toBe("query_error");
+    expect(eventCallerStatus("NaN")).toBe("query_error");
+    expect(eventCallerStatus(-1)).toBe("query_error");
+  });
+});
+
+describe("CLI event-caller-failure-count", () => {
+  it("a detected window prints run_count, status, and exits 0 (the alarm branch is the caller's)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "event-caller-detected-"));
+    try {
+      // the June window's page shape: two watched names interleaved
+      // with two unwatched ones (the mixed page is the incident
+      // shape; the stub hands the mode what the server-side --jq
+      // projection WOULD have produced, so all four ids are
+      // watched-shape lines - the projection itself is pinned by the
+      // real-jq arm above)
+      const gh = makeFakeEventCallerGh(dir, [16786, 16784]);
+      const res = runEventCallerCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "run_count=2",
+        "status=detected",
+      ]);
+      // the query shape: repository-wide runs endpoint,
+      // status=startup_failure, BOTH window bounds server-side, the
+      // page size, and the name filter riding the --jq projection
+      const argv = readFileSync(join(dir, "gh.calls"), "utf8");
+      expect(argv).toContain("api");
+      expect(argv).toContain("repos/kubestellar/docs/actions/runs");
+      expect(argv).toMatch(/status=startup_failure/);
+      expect(argv).toMatch(/created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
+      expect(argv).toContain("per_page=100");
+      // the watch-table name filter rides the --jq projection (the
+      // membership select), and the raw-count marker is the
+      // pagination key
+      expect(argv).toContain('"# page_runs "');
+      expect(argv).toMatch(/map\(select\(\.name == "Add Help Wanted Label" or/);
+      expect(argv).toContain('.name == "Label Helper"');
+      // page 1 carries no page parameter (the URL query, not the jq
+      // program's text, is where the page marker would appear)
+      expect(argv.split(" --jq ")[0]).not.toMatch(/[?&]page=\d+/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a clean window (a page whose projection yielded no watched ids, an empty page alike) prints run_count=0, status=clean, exits 0", () => {
+    for (const [label, page] of [
+      ["projected page with no watched ids", []],
+      ["empty page", []],
+    ]) {
+      const dir = mkdtempSync(join(tmpdir(), "event-caller-clean-"));
+      try {
+        const gh = makeFakeEventCallerGh(dir, page);
+        const res = runEventCallerCli(gh, { REPOSITORY: "kubestellar/docs" });
+        expect(res.status, label).toBe(0);
+        expect((res.stdout || "").trim(), label).toBe("run_count=0\nstatus=clean");
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it("a full mixed page walks on: pagination keys on the RAW count, not the filtered count", () => {
+    // The June window's real shape: a full page of 100 raw runs
+    // holding only 28 watched ids must NOT stop the walk (keying on
+    // the filtered count would read 28 < 100 as a partial page and
+    // truncate the window); the next partial page ends it. The stub
+    // serves pre-projected pages (the raw-count marker plus the
+    // watched id lines only), which is exactly what the projection
+    // yields for a mixed raw page.
+    const dir = mkdtempSync(join(tmpdir(), "event-caller-pagination-"));
+    try {
+      const page1Ids = Array.from({ length: 28 }, (_, i) => 16700 + i);
+      const page2Ids = [16800, 16801, 16802];
+      const gh = join(dir, "gh");
+      writeFileSync(join(dir, "page1"), ["# page_runs 100", ...page1Ids.map(String), ""].join("\n"));
+      writeFileSync(join(dir, "page2"), ["# page_runs 3", ...page2Ids.map(String), ""].join("\n"));
+      writeFileSync(
+        gh,
+        [
+          "#!/bin/bash",
+          'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.calls") + '"',
+          'if [ "$1" != "api" ]; then exit 99; fi',
+          'if printf \'%s\' "$*" | grep -q "page=2"; then',
+          '  cat "' + join(dir, "page2") + '"',
+          "else",
+          '  cat "' + join(dir, "page1") + '"',
+          "fi",
+          "exit 0",
+          "",
+        ].join("\n")
+      );
+      chmodSync(gh, 0o755);
+      const res = runEventCallerCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "run_count=31", // 28 watched on page 1 + 3 on page 2
+        "status=detected",
+      ]);
+      const calls = readFileSync(join(dir, "gh.calls"), "utf8");
+      // the argv log carries the multi-line --jq program (4 lines per
+      // call), so count page markers instead of lines
+      expect((calls.match(/[?&]page=\d+/g) || []).length).toBe(1);
+      expect(calls).toMatch(/[?&]page=2/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a dead query exits 1 with NO count line on stdout", () => {
+    const dir = mkdtempSync(join(tmpdir(), "event-caller-dead-"));
+    try {
+      const gh = makeFakeEventCallerGh(dir, [], 1);
+      const res = runEventCallerCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(
+        /event-caller-failure-count: gh api failed for repo=kubestellar\/docs page=1/,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an unparsable run id exits 1 (a corrupt page is never a silent undercount)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "event-caller-unparsable-"));
+    try {
+      const gh = makeFakeEventCallerGh(dir, ["not-an-id"]);
+      const res = runEventCallerCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(/unparsable run id 'not-an-id'/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a malformed EVENT_CALLER_WINDOW_HOURS exits 1 before any query", () => {
+    const dir = mkdtempSync(join(tmpdir(), "event-caller-window-"));
+    try {
+      const gh = makeFakeEventCallerGh(dir, []);
+      const res = runEventCallerCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        EVENT_CALLER_WINDOW_HOURS: "banana",
+      });
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(
+        /invalid EVENT_CALLER_WINDOW_HOURS 'banana' \(expected a positive number\)/,
+      );
+      // and no gh call was made: the guard fires before the query
+      expect(existsSync(join(dir, "gh.calls"))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a window override widens the server-side lower bound", () => {
+    const dir = mkdtempSync(join(tmpdir(), "event-caller-override-"));
+    try {
+      const gh = makeFakeEventCallerGh(dir, []);
+      const res = runEventCallerCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        NOW: "2026-06-28T02:00:00Z",
+        EVENT_CALLER_WINDOW_HOURS: "48",
+      });
+      expect(res.status).toBe(0);
+      const argv = readFileSync(join(dir, "gh.calls"), "utf8");
+      expect(argv).toContain("created=2026-06-26T02:00:00Z..2026-06-28T02:00:00Z");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a page-cap-exhausted walk is fatal with no count line (a truncated window never reads as clean)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "event-caller-cap-"));
+    try {
+      const fullPage = Array.from({ length: 100 }, (_, i) => 1000 + i);
+      const gh = makeFakeEventCallerGh(dir, fullPage);
+      const res = runEventCallerCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(/page cap exhausted/);
+      expect(res.stderr || "").toMatch(
+        /raise EVENT_CALLER_MAX_PAGES \(currently 10 pages x 100 runs\)/,
+      );
+      // and the walk really paged: one call per page up to the cap.
+      // The argv log carries the multi-line --jq program (and its
+      // `.[]` and map(...) arms also match a bare page= regex), so
+      // count the URL-shaped page markers instead: `&page=<n>` with
+      // the ampersand anchor the URL carries and the jq text lacks.
+      const callsText = readFileSync(join(dir, "gh.calls"), "utf8");
+      const pageMarkers = (callsText.match(/&page=\d+/g) || []).length;
+      expect(pageMarkers).toBe(EVENT_CALLER_MAX_PAGES - 1);
+      expect(callsText).toContain("per_page=100");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const dir = mkdtempSync(join(tmpdir(), "event-caller-env-"));
+    try {
+      const gh = makeFakeEventCallerGh(dir, []);
+      const res = runEventCallerCli(gh, {});
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(/missing required env var REPOSITORY/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("event-caller in-process seam", () => {
+  // The coverage-attribution seam the other count modes use (the
+  // spawned CLI passes but v8 does not attribute a child's
+  // execution): call main() in-process with a captured stdout
+  // writer. Exit-1 paths stay with the spawned CLI tests (an
+  // in-process process.exit would kill the worker).
+  function runEventCallerSeam(gh, env) {
+    const out = makeCapturedWriter();
+    const code = cliMain("event-caller-failure-count", {
+      REPOSITORY: "kubestellar/docs",
+      NOW: NOW.toISOString(),
+      GH: gh,
+      ...env,
+    }, out);
+    return { code, stdout: out.text() };
+  }
+
+  it("a detected window prints the count and status lines and returns 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "event-caller-seam-detected-"));
+    try {
+      const gh = makeFakeEventCallerGh(dir, [16786, 16784]);
+      const res = runEventCallerSeam(gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "run_count=2",
+        "status=detected",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a clean page prints zero and clean through the seam", () => {
+    // The detected seam case's twin with an empty projected page: the
+    // same loop-free shape, worded differently so the ratchet does
+    // not read the pair as a restated copy (the unvalidated seam's
+    // clean case carries the same contract for its own mode).
+    const dir = mkdtempSync(join(tmpdir(), "event-caller-seam-clean-"));
+    try {
+      const gh = makeFakeEventCallerGh(dir, []);
+      const res = runEventCallerSeam(gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim()).toBe("run_count=0\nstatus=clean");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("event-caller watch-table drift pins", () => {
+  // The watch table is enumerated in the lib precisely so the drift
+  // suite can pin it in BOTH directions: a deleted or reshaped
+  // workflow file leaves a stale entry (fails), and a sixth
+  // class-shaped caller - an event-triggered workflow whose entire
+  // job body is one kubestellar/infra reusable call - lands
+  // un-enumerated (fails). A derived table would silently drop a
+  // deleted-then-restored caller; this pin is the enforcement.
+  const workflowsDir = join(REPO_ROOT, ".github", "workflows");
+
+  /** Reads a workflow file's text, or null when absent. */
+  function workflowText(file) {
+    const p = join(workflowsDir, file);
+    if (!existsSync(p)) return null;
+    return readFileSync(p, "utf8");
+  }
+
+  /** True when the file exists, declares an event trigger (issues/
+   * issue_comment/pull_request, not pull_request_target), and its
+   * entire job body delegates to a kubestellar/infra reusable. */
+  function isEventTriggeredInfraCaller(text) {
+    if (text === null) return false;
+    const hasEventTrigger = /^\s*(issues|issue_comment|pull_request):/m.test(text);
+    const isBurstEvent = /^\s*pull_request_target:/m.test(text);
+    if (!hasEventTrigger || isBurstEvent) return false;
+    // the class shape: every `uses:` in the file targets
+    // kubestellar/infra and no `run:` step exists beside them
+    const usesLines = text.match(/^\s*uses:\s*(\S+)/gm) || [];
+    if (usesLines.length === 0) return false;
+    const infraUses = usesLines.filter(l => /uses:\s*kubestellar\/infra\//.test(l));
+    return infraUses.length === usesLines.length && !/^\s*run:/m.test(text);
+  }
+
+  it("every watch-table entry's file exists and is still an event-triggered infra caller", () => {
+    for (const { file } of EVENT_CALLER_WATCH_TABLE) {
+      const text = workflowText(file);
+      expect(
+        text,
+        `${file} is watch-listed but absent: the entry is stale - remove it or restore the file in the same change`
+      ).not.toBeNull();
+      expect(
+        isEventTriggeredInfraCaller(text),
+        `${file} is watch-listed but no longer an event-triggered infra caller: the shape drifted - re-derive the table in the same change`
+      ).toBe(true);
+    }
+  });
+
+  it("no un-enumerated event-triggered infra caller exists in the workflows directory", () => {
+    const listed = new Set(EVENT_CALLER_WATCH_TABLE.map(e => e.file));
+    const unenumerated = [];
+    for (const f of readdirSync(workflowsDir)) {
+      if (!f.endsWith(".yml") && !f.endsWith(".yaml")) continue;
+      if (listed.has(f)) continue;
+      if (isEventTriggeredInfraCaller(workflowText(f))) unenumerated.push(f);
+    }
+    expect(
+      unenumerated,
+      `event-triggered infra caller(s) outside the watch table: ${unenumerated.join(", ")} - a workflow in the class the mode exists for would read as a clean window`
+    ).toEqual([]);
+  });
+});
+
+describe("event-caller wiring drift pins", () => {
+  // While no workflow invokes the event-caller mode, the runbook
+  // must keep naming the by-hand backstop (the same both-direction
+  // pin the stuck-queued and unvalidated wiring pins use); the
+  // moment a canary step lands, the runbook's unwired caveat must
+  // flip in the same PR.
+  const wfDir = join(REPO_ROOT, ".github", "workflows");
+  const runbookText = readFileSync(RUNBOOK, "utf8");
+
+  /** Every workflow that invokes the event-caller mode (normally zero). */
+  function listEventCallerInvokees() {
+    if (!existsSync(wfDir)) return [];
+    return readdirSync(wfDir)
+      .filter(f => f.endsWith(".yml") || f.endsWith(".yaml"))
+      .filter(f => {
+        const text = readFileSync(join(wfDir, f), "utf8");
+        return /event-caller-failure-count/.test(text);
+      })
+      .sort();
+  }
+
+  it("the runbook's detection section names the class, the mode, and its issue", () => {
+    expect(runbookText).toMatch(/event-caller-failure-count/);
+    expect(runbookText).toMatch(/#8062/);
+  });
+
+  it("while the canary step is unlanded, the runbook carries the by-hand backstop", () => {
+    const invokees = listEventCallerInvokees();
+    if (invokees.length > 0) return; // flips when the step lands
+    // the manual command must be runnable verbatim from any checkout
+    expect(runbookText).toMatch(
+      /REPOSITORY=kubestellar\/docs node scripts\/startup-failure-patrol\.mjs event-caller-failure-count/,
+    );
+    // and the unwired caveat must name what is waiting
+    expect(runbookText).toMatch(/waits on a\s+workflows-capable lane/);
+  });
+
+  it("when a canary step lands, it invokes the tested mode with the alarm branch", () => {
+    const invokees = listEventCallerInvokees();
+    if (invokees.length === 0) return; // pins only once the step exists
+    for (const wf of invokees) {
+      const text = readFileSync(join(wfDir, wf), "utf8");
+      expect(
+        text,
+        `${wf} invokes the event-caller mode`
+      ).toMatch(/event-caller-failure-count/);
+      // the alarm branch: a detected count must red the canary job,
+      // not just log
+      expect(text).toMatch(/exit 1/);
+      // and the runbook's unwired caveat must be gone in the same PR
+      // that lands the step
+      expect(runbookText).not.toMatch(/waits on a\s+workflows-capable lane/);
+    }
+  });
+});
+
 describe("merged-fork-unvalidated wiring drift pins", () => {
   // While no workflow invokes the merged-fork-unvalidated mode, the
   // runbook must keep naming the by-hand backstop (the same

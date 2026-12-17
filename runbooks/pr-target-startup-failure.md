@@ -979,6 +979,146 @@ mode must keep the alarm branch (a detected count reds the canary
 job, not just logs), and the not-yet-wired caveat cannot come back
 unless the invocation goes away.
 
+### Event-triggered reusable callers (the five-file class)
+
+The shadow class of all three above: the five **event-triggered
+workflows that delegate their entire job body to a
+`kubestellar/infra` reusable at a pinned SHA** —
+`add-help-wanted.yml` ("Add Help Wanted Label", `issues: labeled`),
+`assignment-helper.yml` ("Assignment Helper", `issue_comment:
+created`), `copilot-dco.yml` ("Copilot DCO", `pull_request`),
+`feedback.yml` ("Feedback Wanted", `pull_request: closed`) and
+`label-helper.yml` ("Label Helper", `issue_comment: created`). When
+one of them cannot even start (a stale infra pin, a callee contract
+change, a permissions reshape that blocks the reusable call), every
+triggering event produces a run that concludes `startup_failure`
+with zero jobs — and **no detector in this repository can see it**:
+
+- the patrol's `list-runs` filters to the `pull_request_target`
+  event server-side in its `--jq` projection, by design for the
+  burst class — an `issues`, `issue_comment` or `pull_request`
+  `startup_failure` is dropped from the TSV before any alarm branch
+  sees it;
+- the canary's liveness window counts the patrol workflow's own
+  runs — an event-triggered workflow has no cadence to be late
+  against;
+- the stuck-queued window holds runs that never *concluded* — a
+  `startup_failure` run has concluded, so it is not in that window;
+- the merged-fork-unvalidated window reads `pull_request` runs
+  concluded plain `failure` — these conclude `startup_failure`;
+- and a `workflow_run`-triggered arm can never observe a
+  `startup_failure` source at all (GitHub never starts the
+  downstream run for such a source — the console-kb#3980 proof the
+  burst class already cites), so no watch list is the vehicle for
+  this class at any conclusion.
+
+**Two confirmed real-world instances in this repository, 33 runs
+total, and no issue was ever filed for any of them** (issue
+[#8062](https://github.com/kubestellar/docs/issues/8062), the docs
+port of the org-wide class console-kb #4311, console #26039,
+kubestellar-mcp #1712 and homebrew-tap #1108 carry):
+
+1. **2026-06-26T07:30:11Z through 2026-06-28T01:16:10Z (41.8
+   hours): 28 `label-helper.yml` runs plus 3 `feedback.yml` runs**,
+   every one `startup_failure` with zero jobs. The workflows carried
+   the stale `1a04a3fd` infra pin — the same class as the greetings
+   breakage [#6171](https://github.com/kubestellar/docs/issues/6171)
+   filed on July 2, but #6171 named only `greetings.yml`; the 31
+   runs on these files were never filed, never tracked, and appear
+   in no runbook. `label-helper.yml` is the repository's labeling
+   automation: for 41.8 hours every comment on every issue and PR
+   failed to apply its labels, silently. The pin was refreshed by PR
+   [#6120](https://github.com/kubestellar/docs/pull/6120) (merged
+   2026-06-28T01:31:43Z) and the window closed with it.
+2. **2026-12-07T19:31:39Z and 19:32:13Z: 2 `assignment-helper.yml`
+   runs** (`issue_comment` on main, both `startup_failure` with zero
+   jobs), inside the org-wide burst tail — the same 19:2xZ window
+   whose label-helper zombie run 47900771092 (created 19:29:27Z)
+   became [#7904](https://github.com/kubestellar/docs/issues/7904)'s
+   founding instance. The zombie got a detector; the concluded
+   `startup_failure` runs beside it got nothing, because the class
+   concluded instead of hanging.
+
+The failure mode is structural, not historical: all five files are
+near-identical across the kubestellar repos (every sibling finding
+cited above carries the same table), so a future infra pin bump, a
+callee contract change, or another permissions reshape lands each of
+these workflows back in the June 26 shape — green in the Actions
+tab's default view (old runs pushed off page one by newer triggers;
+`label-helper.yml` runs ~20k times), silent everywhere else, and the
+only detection a human or agent happening to query run conclusions
+(the June window took 41.8 hours of that luck and never got a
+tracker). Verified 2026-12-17: the five workflows hold zero
+`startup_failure` runs since 2026-12-10 and their newest runs are
+`success`/`skipped` — which is when the detector should land, before
+the next instance.
+
+The tested script half is landed (issue
+[#8062](https://github.com/kubestellar/docs/issues/8062)): the
+`event-caller-failure-count` mode of
+`scripts/startup-failure-patrol.mjs` counts the watch table's five
+workflows' runs that concluded `startup_failure` in a 26-hour window
+(`EVENT_CALLER_WINDOW_HOURS`, overridable), querying the
+repository-wide runs endpoint with the status and **both window
+bounds stated server-side** (`created=<since>..<until>`, the upper
+bound the walk's own clock — an open-ended page would serve the
+repository's *newest* matching runs, not the window's, so a
+historical by-hand query would page through every newer run first
+and count zero watched names; measured live on the June window
+before the bound was chosen) and the watch-table name filter riding
+the `--jq` projection (`EVENT_CALLER_WATCH_TABLE` →
+`buildEventCallerJq`) — the same split the burst mode's `RUNS_JQ`
+established. The walk pages on each page's RAW run count (a full
+mixed page is the incident shape — the June window interleaved Label
+Helper with Greetings runs), stops on the first partial page, and a
+page-cap-exhausted walk is FATAL (a truncated window must never read
+as a clean one — the homebrew-tap #905 contract the capped walks
+here already carry). It prints `run_count=<N>` and
+`status=<clean|detected|query_error>`; a non-zero count is the
+DETECTED state and still exits 0 (the alarm branch belongs to the
+caller), and a failed or unparsable query or a malformed window
+exits 1 with NO count line, so a dead query can never read as a
+clean window. The watch table is enumerated in the lib
+(`EVENT_CALLER_WATCH_TABLE`, names verified against
+`/actions/workflows`) and pinned both directions by the drift suite
+(`event-caller watch-table drift pins`): a deleted or reshaped
+workflow file leaves a stale entry (fails), and a sixth
+event-triggered infra caller lands un-enumerated (fails).
+
+The workflow half — a "Check for event-caller startup failures" step
+in `.github/workflows/alert-canary.yml` (the stuck step's shape one
+window over: one pass over the mode's two-line output, count and
+status written to `$GITHUB_OUTPUT` before any alarm branch, dedup
+against a stable tracker title through the tested `select-tracker`
+mode, filing or commenting on a detected window, exit 1 so the
+canary run reds) plus `EVENT_CALLER_*` legs in the `patrol-summary`
+record with the same absent-measurement polarity the stuck legs
+carry — waits on a workflows-capable lane, because this repository's
+canary wiring lives in `.github/workflows/`. Until it lands, the
+by-hand backstop is the verbatim command:
+
+```bash
+REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs event-caller-failure-count
+```
+
+A non-zero count is the alarm. The manual triage shape is the
+runbook's own: confirm the zero-jobs signature on one run
+(`gh api repos/kubestellar/docs/actions/runs/<run-id>/jobs --jq
+'.total_count'` returns 0), diff the workflow file's `uses:` pin
+against the infra repository's current ref, and check the workflow's
+`permissions:` block against the callee's needs before editing — the
+recorded June instance was pin drift fixed by the next infra sync;
+the sibling repositories' July instances were permissions reshapes.
+The two recorded windows here resolved by pin refresh and the
+org-burst tail respectively, with no workflow edit needed.
+
+The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
+(`event-caller wiring drift pins`) hold this section to the wiring
+state in both directions: the workflow that invokes the mode must
+keep the alarm branch (a detected count reds the canary job, not
+just logs), and the unwired caveat cannot come back unless the
+invocation goes away.
+
 ## Triage
 
 1. **Do not edit any workflow file in response to the burst.** The affected

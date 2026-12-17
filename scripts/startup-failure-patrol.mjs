@@ -171,6 +171,48 @@
  *     unvalidated-merge issue) belongs to the caller. A failed or
  *     unparsable candidates or jobs query exits 1 with no count line,
  *     so a dead query can never read as a clean window.
+ *   node scripts/startup-failure-patrol.mjs event-caller-failure-count
+ *     The event-triggered reusable-caller observer (issue #8062, the
+ *     docs port of the org-wide class console-kb #4311, console
+ *     #26039, kubestellar-mcp #1712 and homebrew-tap #1108 carry):
+ *     counts the five event-triggered workflows that delegate their
+ *     entire job body to a kubestellar/infra reusable at a pinned
+ *     SHA (add-help-wanted, assignment-helper, copilot-dco,
+ *     feedback, label-helper - the watch table
+ *     EVENT_CALLER_WATCH_TABLE, verified against /actions/workflows)
+ *     whose runs concluded `startup_failure` in the
+ *     EVENT_CALLER_WINDOW_HOURS window (default 26). No existing
+ *     detector can see this class: the patrol's list-runs filters to
+ *     the `pull_request_target` burst event server-side by design,
+ *     the canary's liveness window counts the patrol's own runs, the
+ *     stuck-queued window holds runs that never concluded, the
+ *     unvalidated window reads plain-`failure` `pull_request` runs,
+ *     and a `workflow_run`-triggered arm can never observe a
+ *     `startup_failure` source at all (console-kb#3980). The class
+ *     has two confirmed real-world instances here (33 runs, no
+ *     tracker ever filed): the 2026-06-26T07:30:11Z..2026-06-28T01:16:10Z
+ *     stale-pin window (28 label-helper + 3 feedback runs, 41.8
+ *     hours, the #6171 class on files #6171 never named) and the
+ *     2026-12-07T19:31:39Z/19:32:13Z assignment-helper tail. Queries
+ *     the repository-wide runs endpoint with status=startup_failure
+ *     and a server-side `created=<since>..<until>` window (BOTH
+ *     bounds server-side: an open-ended page serves the repository's
+ *     newest matching runs, so a historical by-hand run would page
+ *     through every newer run first and count zero watched names),
+ *     with the watch-table name filter riding the --jq projection
+ *     (the RUNS_JQ split, one filter over), pages on each page's RAW
+ *     count (a full mixed page is the incident shape), stops on the
+ *     first partial page, and fails LOUDLY on a page-cap-exhausted
+ *     walk (a truncated window must never read as a clean one - the
+ *     tap #905 contract). Prints `run_count=<N>` plus
+ *     `status=<clean|detected|query_error>`; a non-zero count is the
+ *     DETECTED state and still exits 0 (the alarm branch belongs to
+ *     the caller); a failed or unparsable query or a malformed
+ *     EVENT_CALLER_WINDOW_HOURS exits 1 with no count line, so a
+ *     dead query can never read as a clean window. The workflow half
+ *     (a canary step and the record legs) waits on a
+ *     workflows-capable lane; the runbook's section is its spec
+ *     home.
  *
  * Required env vars (mirroring the alert workflow's context):
  *   REPOSITORY      - e.g. "kubestellar/docs"
@@ -300,6 +342,14 @@
  *                     rather than silently widening or narrowing the
  *                     window (the same contract every window env
  *                     carries)
+ *   EVENT_CALLER_WINDOW_HOURS - event-caller-failure-count only:
+ *                     the lookback window for the event-triggered
+ *                     reusable-caller class (default 26, a separate
+ *                     constant from LOOKBACK_HOURS and the other
+ *                     windows; see DEFAULT_EVENT_CALLER_WINDOW_HOURS).
+ *                     A malformed value exits 1 rather than silently
+ *                     widening or narrowing the window (the same
+ *                     contract every window env carries)
  *   STUCK_CANCEL_MAX_PAGES - stuck-queued-cancel and stuck-queued-
  *                     residue-count only: how many pages of stuck
  *                     run ids one sweep may cancel (and one
@@ -350,7 +400,13 @@
  * 1 on a failed or unparsable candidates or jobs query, a capped
  * candidate walk, or a malformed UNVALIDATED_WINDOW_HOURS, so a dead
  * query can never read as a clean window (a dead pulls lookup in the
- * third, head-comparison stage instead counts that run).
+ * third, head-comparison stage instead counts that run);
+ * event-caller-failure-count 0 on a successful walk whether the count
+ * is zero or non-zero (a non-zero count is the detected state, the
+ * alarm branch is the caller's) and 1 on a failed or unparsable
+ * query, a page-cap-exhausted walk, or a malformed
+ * EVENT_CALLER_WINDOW_HOURS, so a dead or truncated query can never
+ * read as a clean window.
  *
  * Stdout-only structured output: no exporter, metrics backend, or
  * off-box data flow is added. The query uses `gh api` with the
@@ -388,17 +444,23 @@ import {
   DEFAULT_POLICY_CUTOFF_ISO,
   POLICY_CUTOFF_ENV,
   buildStuckQueuedUrl,
+  buildEventCallerFailureUrl,
+  buildEventCallerJq,
   buildUnvalidatedCandidatesUrl,
   buildRunJobsCountUrl,
   buildPullsByHeadUrl,
   UNVALIDATED_CANDIDATES_JQ,
   unvalidatedStatus,
+  eventCallerStatus,
+  EVENT_CALLER_WATCH_NAMES,
+  EVENT_CALLER_MAX_PAGES,
   RUNS_JQ,
   MAX_BUFFER_BYTES,
   DEFAULT_LOOKBACK_HOURS,
   DEFAULT_LIVENESS_WINDOW_HOURS,
   DEFAULT_STUCK_THRESHOLD_HOURS,
   DEFAULT_UNVALIDATED_WINDOW_HOURS,
+  DEFAULT_EVENT_CALLER_WINDOW_HOURS,
   DEFAULT_STUCK_CANCEL_MAX_PAGES,
   STUCK_ACTION_VOCABULARY,
   UNVALIDATED_ACTION_VOCABULARY,
@@ -756,6 +818,32 @@ function unvalidatedWindowHours(env) {
   if (!Number.isFinite(parsed) || parsed <= 0) {
     process.stderr.write(
       `startup-failure-patrol.mjs: invalid UNVALIDATED_WINDOW_HOURS '${raw}' (expected a positive number)\n`,
+    )
+    process.exit(1)
+  }
+  return parsed
+}
+
+/**
+ * The window for `event-caller-failure-count`, from
+ * EVENT_CALLER_WINDOW_HOURS (default 26, a separate constant from
+ * LOOKBACK_HOURS and the other windows - see
+ * DEFAULT_EVENT_CALLER_WINDOW_HOURS). Malformed input fails loudly
+ * rather than silently widening or narrowing the window, the same
+ * contract lookbackHours, stuckThresholdHours and
+ * unvalidatedWindowHours carry: a NaN window read as "everything"
+ * would page the whole run history, and read as "nothing" would
+ * blind the mode to any real window.
+ * @param {object} env
+ * @returns {number}
+ */
+function eventCallerWindowHours(env) {
+  const raw = env.EVENT_CALLER_WINDOW_HOURS
+  if (raw === undefined || raw === '') return DEFAULT_EVENT_CALLER_WINDOW_HOURS
+  const parsed = Number(raw)
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: invalid EVENT_CALLER_WINDOW_HOURS '${raw}' (expected a positive number)\n`,
     )
     process.exit(1)
   }
@@ -1695,6 +1783,112 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       stdout.write(`status=${unvalidatedStatus(count)}\n`)
       return 0
     }
+    case 'event-caller-failure-count': {
+      // The event-triggered reusable-caller observer (issue #8062,
+      // the docs port of the org-wide class console-kb #4311,
+      // console #26039, kubestellar-mcp #1712 and homebrew-tap #1108
+      // carry): counts the watch table's five event-triggered
+      // workflows (add-help-wanted, assignment-helper, copilot-dco,
+      // feedback, label-helper - the entire-job-body infra reusable
+      // callers) whose runs concluded `startup_failure` in the
+      // EVENT_CALLER_WINDOW_HOURS window. No existing detector can
+      // see this class: list-runs filters to the
+      // `pull_request_target` burst event server-side by design, the
+      // canary's liveness window counts the patrol's own runs, the
+      // stuck-queued window holds runs that never concluded, the
+      // unvalidated window reads plain-`failure` `pull_request`
+      // runs, and a `workflow_run`-triggered arm can never observe a
+      // `startup_failure` source at all (console-kb#3980). The
+      // recorded instances: 28 label-helper + 3 feedback runs over
+      // 41.8 hours in June 2026 (the stale `1a04a3fd` infra pin, the
+      // #6171 class on files #6171 never named; no tracker was ever
+      // filed for any of them), plus the two Dec-7 assignment-helper
+      // runs in the org-wide burst tail.
+      const repository = requireEnv('REPOSITORY', env)
+      const ghBin = env.GH || 'gh'
+      const windowHours = eventCallerWindowHours(env)
+      const now = envNow(env)
+      const sinceIso = lookbackCutoff(windowHours, now)
+      // The upper bound is the walk's own clock, floored to the
+      // second: an open-ended `..*` page serves the repository's
+      // NEWEST matching runs, so with 2500+ startup_failure runs on
+      // record a historical by-hand run (NOW set to a past instant)
+      // would page through every newer run first and never reach its
+      // own window (measured live: the open-ended June-window query
+      // served December runs on page 1).
+      const untilIso = new Date(Math.floor(now.getTime() / 1000) * 1000)
+        .toISOString()
+        .replace(/\.\d{3}Z$/, 'Z')
+      let runCount = 0
+      for (let page = 1; page <= EVENT_CALLER_MAX_PAGES; page++) {
+        let pageOutput
+        try {
+          pageOutput = execFileSync(
+            ghBin,
+            [
+              'api',
+              buildEventCallerFailureUrl(repository, sinceIso, page, untilIso),
+              '--jq',
+              buildEventCallerJq(EVENT_CALLER_WATCH_NAMES),
+            ],
+            {
+              encoding: 'utf8',
+              maxBuffer: MAX_BUFFER_BYTES,
+              stdio: ['ignore', 'pipe', 'ignore'],
+            },
+          )
+        } catch (err) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: event-caller-failure-count: gh api failed for repo=${repository} page=${page} window=${sinceIso}..${untilIso}: ${err.message}\n`,
+          )
+          process.exit(1)
+        }
+        // The id lines are every non-marker, non-empty line of the
+        // projected page. An id that is not a number is an
+        // unparsable page (stub drift or a corrupt response), never
+        // a silent undercount: fail loudly with the page named.
+        const ids = pageOutput
+          .split('\n')
+          .filter((line) => line !== '' && !line.startsWith('#'))
+        for (const id of ids) {
+          if (!/^\d+$/.test(id)) {
+            process.stderr.write(
+              `startup-failure-patrol.mjs: event-caller-failure-count: unparsable run id '${id}' for repo=${repository} page=${page}\n`,
+            )
+            process.exit(1)
+          }
+        }
+        runCount += ids.length
+        // Pagination keys on the page's RAW count (before the name
+        // filter): a full mixed page is the incident shape - the
+        // June window interleaved Label Helper with Greetings runs -
+        // so keying on the filtered count would read any full mixed
+        // page as partial and stop the walk early, truncating the
+        // window. Stops on the first partial page.
+        const rawCount = pageRunCount(pageOutput)
+        if (!hasMorePages(rawCount)) break
+        if (page === EVENT_CALLER_MAX_PAGES) {
+          // Cap-exhausted walk: fatal, with the numbers the contract
+          // names. The watched-name count so far is deliberately NOT
+          // printed as run_count (the alarm contract reads run_count
+          // as a measured window; a capped one is a truncated
+          // measurement) - the tap #905 contract the capped-walk
+          // modes here already carry.
+          process.stderr.write(
+            `startup-failure-patrol.mjs: event-caller-failure-count: page cap exhausted for repo=${repository} window=${sinceIso}..${untilIso}: fetched ${page} full pages (${page * PER_PAGE} raw runs) without a partial page; raise EVENT_CALLER_MAX_PAGES (currently ${EVENT_CALLER_MAX_PAGES} pages x ${PER_PAGE} runs) so the mode reports the whole window - a truncated window must never read as a clean one\n`,
+          )
+          process.exit(1)
+        }
+      }
+      // A non-zero count is the DETECTED state and still exits 0: the
+      // alarm branch (filing the event-caller tracker, exiting 1 to
+      // red the caller) belongs to the caller, not this mode - the
+      // same polarity stuck-queued-count and merged-fork-unvalidated-count
+      // carry for their windows.
+      stdout.write(`run_count=${runCount}\n`)
+      stdout.write(`status=${eventCallerStatus(runCount)}\n`)
+      return 0
+    }
     case 'stuck-queued-cancel': {
       // The remediation half of the run-that-never-starts class
       // (issue #7925, the owner-approved self-heal): lists this
@@ -1953,7 +2147,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count)\n`,
       )
       process.exit(1)
   }
