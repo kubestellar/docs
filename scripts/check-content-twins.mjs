@@ -30,10 +30,11 @@
  *   node scripts/check-content-twins.mjs
  */
 
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { emitTwinsObservability } from "./lib/check-gates-observability.mjs";
 
 const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -48,7 +49,8 @@ const { TWIN_PAIRS_LIST } = await import("./check-news-twins.mjs");
 // "byte-identical twin of X" and "twin of X" both name the sibling,
 // and the reason may trail a qualifier ("content-wise") before the
 // parenthesised nav note.
-const TWIN_REASON = /(?:byte-identical )?twin of ([^(:]+?)(?:\s+content-wise)?\s*\(/;
+const TWIN_REASON =
+  /(?:byte-identical )?twin of ([^(:]+?)(?:\s+content-wise)?\s*\(/;
 
 /**
  * Parse the allowlist's twin reasons into [alias, canonical] pairs
@@ -59,7 +61,7 @@ const TWIN_REASON = /(?:byte-identical )?twin of ([^(:]+?)(?:\s+content-wise)?\s
 export function twinPairsFromAllowlist(
   allowlist = NAV_REACHABILITY_ALLOWLIST,
   contentRoot = CONTENT_ROOT,
-  readFile = (p) => readFileSync(p, "utf8"),
+  readFile = p => readFileSync(p, "utf8")
 ) {
   const pairs = [];
   for (const [alias, reason] of Object.entries(allowlist)) {
@@ -97,9 +99,9 @@ export function allTwinPairs(contentRoot = CONTENT_ROOT) {
 }
 
 export function findTwinDrifts(
-  readFile = (p) => readFileSync(p, "utf8"),
+  readFile = p => readFileSync(p, "utf8"),
   contentRoot = CONTENT_ROOT,
-  pairs,
+  pairs
 ) {
   const drifts = [];
   for (const [canonical, alias] of pairs ?? allTwinPairs()) {
@@ -113,25 +115,41 @@ export function findTwinDrifts(
 }
 
 function main() {
-  const drifts = findTwinDrifts();
+  const pairs = allTwinPairs();
+  const drifts = findTwinDrifts(undefined, CONTENT_ROOT, pairs);
+  // The bounded record rides every exit path (the same contract
+  // check-links' CI_OBSERVABILITY line carries): a green run reports the
+  // pair count it actually compared, a red run reports the drift count
+  // before its exit 1, and the step-summary append is best-effort only.
+  // allTwinPairs() is derived once here (not called twice) so the record
+  // and the drift walk cannot disagree about which pairs were compared.
+  emitTwinsObservability(
+    {
+      check: "content-twins",
+      pairs: pairs.length,
+      drifts: drifts.length,
+    },
+    appendFileSync
+  );
   if (drifts.length > 0) {
     console.error(
-      "Content twin files have drifted; both routes must serve identical content:",
+      "Content twin files have drifted; both routes must serve identical content:"
     );
     for (const { canonical, alias } of drifts) {
       console.error(`  docs/content/${canonical} != docs/content/${alias}`);
     }
     console.error(
-      "Copy the nav-listed canonical file over its alias (or edit both) and re-run.",
+      "Copy the nav-listed canonical file over its alias (or edit both) and re-run."
     );
     process.exit(1);
   }
-  console.log(
-    `OK: ${allTwinPairs().length} content twin pairs identical.`,
-  );
+  console.log(`OK: ${pairs.length} content twin pairs identical.`);
 }
 
 // Run main only when executed directly, not when imported by tests.
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === new URL(`file://${process.argv[1]}`).href
+) {
   main();
 }

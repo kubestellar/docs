@@ -141,13 +141,23 @@ export async function sweepContentTree(
   return { failures, filesChecked: files.length };
 }
 
-/** Bounded $GITHUB_STEP_SUMMARY table (same shape as the links gate). */
+/**
+ * Bounded CI-observability record for the sweep: one CI_OBSERVABILITY
+ * line on stdout (the job log's grep target, the same contract the links
+ * gate's line carries) plus the $GITHUB_STEP_SUMMARY table when that
+ * variable is set (same shape as the links gate). The stdout line is the
+ * record: a step-summary append failure (a read-only filesystem in a
+ * fork run) must not fail the sweep.
+ */
 export function reportMdxCompileObservability(
   stepSummaryPath: string | undefined,
   filesChecked: number,
   failureCount: number,
   outcome: "pass" | "fail"
 ): void {
+  console.log(
+    `CI_OBSERVABILITY check=mdx-compile files=${filesChecked} failures=${failureCount} status=${outcome}`
+  );
   if (!stepSummaryPath) return;
   try {
     fs.appendFileSync(
