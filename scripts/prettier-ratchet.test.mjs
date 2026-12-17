@@ -41,6 +41,24 @@ function makeStubNpx(dir, warnFiles, exitCode = 1) {
   chmodSync(path.join(dir, "npx"), 0o755);
 }
 
+// The shape real prettier emits on a GitHub Actions runner: prettier
+// 3.x force-enables stderr color when CI is truthy
+// (isStderrColorSupported = ... || Boolean(env.CI)), and its logger
+// colors the word inside the brackets, so every warn line arrives as
+// "[\033[33mwarn\033[39m] <path>" rather than plain "[warn]". The
+// ratchet guards this class two ways (the runner passes
+// --no-color/NO_COLOR and the parser strips the escapes); this stub
+// exercises the parser's half by emitting the colored bytes
+// regardless of the stub's own environment.
+function makeColoredStubNpx(dir, warnFiles, exitCode = 1) {
+  const lines = warnFiles
+    .map(f => `printf '[\\033[33mwarn\\033[39m] ${f}\\n'`)
+    .join("\n");
+  const script = `#!/bin/sh\necho "Checking formatting..."\n${lines}\nprintf '[\\033[33mwarn\\033[39m] Code style issues found in ${warnFiles.length} files.\\n'\nexit ${exitCode}\n`;
+  writeFileSync(path.join(dir, "npx"), script);
+  chmodSync(path.join(dir, "npx"), 0o755);
+}
+
 function makeWorkspace(warnFiles, baselineFiles) {
   const dir = mkdtempSync(path.join(os.tmpdir(), "prettier-ratchet-"));
   mkdirSync(path.join(dir, "bin"));
@@ -68,6 +86,10 @@ function runRunner(dir, args = [], env = {}) {
         ...process.env,
         PATH: `${path.join(dir, "bin")}${path.delimiter}${process.env.PATH}`,
         GITHUB_STEP_SUMMARY: env.GITHUB_STEP_SUMMARY,
+        // GitHub Actions sets CI=true on every runner; the runner test
+        // below relies on it reaching the spawned runner so the
+        // colored-output guard is exercised in the CI shape itself.
+        CI: env.CI,
       },
     }
   );
@@ -169,6 +191,70 @@ describe("prettier-ratchet runner", () => {
       const table = readFileSync(summaryPath, "utf8");
       expect(table).toContain("### Prettier Ratchet");
       expect(table).toContain("| Unformatted files | 1 |");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // The CI fail-open class (issue #8039 shape, found in review):
+  // prettier 3.x turns color ON when CI is truthy - and GitHub Actions
+  // sets CI=true on every runner - so an unguarded ratchet received
+  // "\x1b[33mwarn\x1b[39m <path>" lines, matched none of them, and
+  // reported zero unformatted files while exiting 0 regardless of
+  // regressions. The runner now pins the plain shape with --no-color
+  // (plus NO_COLOR in the child env) and the parser strips a colored
+  // prefix as well; these cases drive both halves under CI=true.
+  it("reads the unformatted set under CI=true with a color-emitting stub (no false all-clear)", () => {
+    const dir = makeWorkspace(
+      ["src/a.ts", "src/b.ts"],
+      ["src/a.ts", "src/b.ts"]
+    );
+    makeColoredStubNpx(path.join(dir, "bin"), ["src/a.ts", "src/b.ts"]);
+    try {
+      const run = runRunner(dir, [], { CI: "true" });
+      expect(run.status).toBe(0);
+      expect(run.stdout).toMatch(/"unformatted":2,"baseline":2/);
+      expect(run.stdout).not.toMatch(/"unformatted":0/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails on a new unformatted file under CI=true even when the stub emits colored warn lines", () => {
+    const dir = makeWorkspace(["src/a.ts", "src/new.ts"], ["src/a.ts"]);
+    makeColoredStubNpx(path.join(dir, "bin"), ["src/a.ts", "src/new.ts"]);
+    try {
+      const run = runRunner(dir, [], { CI: "true" });
+      expect(run.status).toBe(1);
+      expect(run.stderr).toContain("::error::Formatting regressed");
+      expect(run.stderr).toContain("src/new.ts");
+      expect(run.stdout).toMatch(/"status":"regression"/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("passes the real prettier argv through with --no-color so CI runners cannot recolor the output", () => {
+    // The runner's own guard: the spawned npx must carry --no-color
+    // (prettier's isStderrColorSupported honors it even with CI=true),
+    // so the plain-shape contract holds at the source, not only in
+    // the parser. The stub records its argv and the runner must
+    // succeed with the recorded shape.
+    const dir = makeWorkspace(["src/a.ts"], ["src/a.ts"]);
+    writeFileSync(
+      path.join(dir, "bin", "npx"),
+      '#!/bin/sh\nfor arg in "$@"; do printf "%s\\n" "$arg" >> ./argv.log; done\necho "[warn] src/a.ts"\nexit 1\n'
+    );
+    chmodSync(path.join(dir, "bin", "npx"), 0o755);
+    try {
+      const run = runRunner(dir, [], { CI: "true" });
+      expect(run.status).toBe(0);
+      const argv = readFileSync(path.join(dir, "argv.log"), "utf8")
+        .split("\n")
+        .filter(Boolean);
+      expect(argv).toContain("--no-color");
+      expect(argv).toContain("prettier");
+      expect(argv).toContain("--check");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -67,6 +67,17 @@ function read(p: string): string {
 // changelog.d 1, plus 12 root files (CHANGELOG.md, tsconfig.json,
 // ...). A path filter that misses any of these makes the ratchet
 // fail open for that whole area.
+//
+// The extension entries cover every extension prettier parses, not
+// only the ones already in the baseline (the baseline's own files are
+// all .ts/.tsx/.js/.mjs/.cjs/.json/.md/.yml/.css/.html). Prettier
+// also reads .yaml (cluster-objects/*.yaml,
+// .clusterfuzzlite/project.yaml, .markdownlint-cli2.yaml,
+// docs/content/**/nav.yaml - the docs/ tree is prettier-ignored so
+// only the first three matter), .scss and root-level .html files;
+// a filter missing any extension is the same fail-open hole with an
+// extension shape: an unformatted new file of that type never
+// triggers the workflow, so the ratchet never sees it.
 const BASELINE_SURFACE = [
   "src/**",
   "scripts/**",
@@ -75,6 +86,18 @@ const BASELINE_SURFACE = [
   ".github/**",
   "e2e/**",
   "changelog.d/**",
+  "*.ts",
+  "*.tsx",
+  "*.js",
+  "*.mjs",
+  "*.cjs",
+  "*.json",
+  "*.md",
+  "*.yaml",
+  "*.yml",
+  "*.css",
+  "*.scss",
+  "*.html",
   "prettier-baseline.json",
 ];
 

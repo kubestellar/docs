@@ -9,7 +9,15 @@ on:
       # scripts, runbooks, public, .github, e2e, changelog.d, root
       # files), so a src-only filter here would fail open for most of
       # the guarded surface - the exact dropped-gate shape (issue
-      # #8039) this workflow re-homes.
+      # #8039) this workflow re-homes. The extension list must carry
+      # every extension prettier parses (ts/tsx/js/mjs/cjs/json/md/
+      # yaml/yml/css/scss/html), not only the ones already in the
+      # baseline: an unformatted new file of a missing type never
+      # triggers the workflow, which is the same fail-open hole with
+      # an extension shape (cluster-objects/*.yaml,
+      # .clusterfuzzlite/project.yaml, .markdownlint-cli2.yaml and
+      # root *.cjs/*.css are prettier-readable outside the covered
+      # directories).
       - "src/**"
       - "scripts/**"
       - "runbooks/**"
@@ -21,8 +29,14 @@ on:
       - "*.tsx"
       - "*.js"
       - "*.mjs"
+      - "*.cjs"
       - "*.json"
       - "*.md"
+      - "*.yaml"
+      - "*.yml"
+      - "*.css"
+      - "*.scss"
+      - "*.html"
       - ".prettierrc.json"
       - ".prettierignore"
       - "prettier-baseline.json"
@@ -42,8 +56,14 @@ on:
       - "*.tsx"
       - "*.js"
       - "*.mjs"
+      - "*.cjs"
       - "*.json"
       - "*.md"
+      - "*.yaml"
+      - "*.yml"
+      - "*.css"
+      - "*.scss"
+      - "*.html"
       - ".prettierrc.json"
       - ".prettierignore"
       - "prettier-baseline.json"

@@ -137,4 +137,28 @@ describe("parseUnformattedFiles", () => {
     );
     expect(files).toEqual(["src/a.ts", "src/m.ts", "src/z.ts"]);
   });
+
+  // The GitHub Actions shape (found in review on the ratchet PR):
+  // prettier 3.x force-enables stderr color when CI is truthy
+  // (isStderrColorSupported = ... || Boolean(env.CI)), and its logger
+  // colors the word inside the brackets, so every warn line arrives
+  // as "[\x1b[33mwarn\x1b[39m] <path>" (picocolors yellow + reset),
+  // not plain "[warn] <path>". A parser that read only the plain
+  // shape returned ZERO files on every CI run, failing the ratchet
+  // open; the runner now passes --no-color and this parse strips the
+  // escapes defensively. The fixture bytes are the exact pair
+  // prettier's createLogFunc emits (colors.yellow("warn")).
+  it("reads ANSI-colored warn lines (the CI=true shape) instead of returning zero", () => {
+    const files = parseUnformattedFiles(
+      "Checking formatting...\n[\x1b[33mwarn\x1b[39m] src/b.ts\n[\x1b[33mwarn\x1b[39m] src/a.ts\n[\x1b[33mwarn\x1b[39m] Code style issues found in 2 files. Run Prettier with --write to fix.\n"
+    );
+    expect(files).toEqual(["src/a.ts", "src/b.ts"]);
+  });
+
+  it("reads the colored shape even when only some lines carry ANSI escapes", () => {
+    const files = parseUnformattedFiles(
+      "[warn] src/plain.ts\n[\x1b[33mwarn\x1b[39m] src/colored.ts\n"
+    );
+    expect(files).toEqual(["src/colored.ts", "src/plain.ts"]);
+  });
 });

@@ -63,10 +63,21 @@ function writeBaseline(files) {
 }
 
 function runPrettierCheck() {
-  const run = spawnSync("npx", ["prettier", "--check", "."], {
+  // --no-color / NO_COLOR: prettier 3.x force-enables ANSI color when
+  // the CI env var is truthy (isStderrColorSupported includes
+  // Boolean(env.CI)), and GitHub Actions sets CI=true on every runner,
+  // so without this flag every [warn] line arrives as
+  // "\x1b[33mwarn\x1b[39m <path>" - a shape parseUnformattedFiles
+  // could not read, making the ratchet report ZERO unformatted files
+  // and exit 0 on every CI run regardless of regressions (failing
+  // open, the issue #8039 class). The flag pins the output to the
+  // plain "[warn] <path>" shape; parseUnformattedFiles additionally
+  // strips a colored prefix defensively (see the helpers).
+  const run = spawnSync("npx", ["prettier", "--check", ".", "--no-color"], {
     cwd: REPO_ROOT,
     encoding: "utf8",
     maxBuffer: 32 * 1024 * 1024,
+    env: { ...process.env, NO_COLOR: "1" },
   });
   // Exit 1 means "unformatted files found" (expected on this repo);
   // exit 2 or a spawn error is a real failure.

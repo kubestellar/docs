@@ -114,12 +114,28 @@ export function renderSummaryMarkdown(record) {
  * file (and a trailing "Code style issues found..." summary line the
  * filter drops). Extracted so the parse is unit-testable.
  *
+ * ANSI-robustness: the runner spawns prettier with `--no-color` (see
+ * runPrettierCheck), but the parse also strips ANSI escapes before
+ * matching, because prettier 3.x force-enables color when the CI env
+ * var is truthy (internal/legacy-cli.mjs, isStderrColorSupported =
+ * ... || Boolean(env.CI)) - GitHub Actions sets CI=true on every
+ * runner, so a runner that ever loses the flag still receives
+ * `[\x1b[33mwarn\x1b[39m] <path>` lines (prettier's logger colors the
+ * word inside the brackets: `"[" + colors.yellow("warn") + "] "`)
+ * rather than plain `[warn] <path>` ones. Without the strip, that
+ * shape matched nothing and the ratchet read ZERO unformatted files -
+ * failing open on every CI run while green - the exact dropped-gate
+ * shape (issue #8039) the ratchet exists to prevent.
+ *
  * @param {string} output - combined stdout/stderr of the check run.
  * @returns {string[]} sorted file paths.
  */
 export function parseUnformattedFiles(output) {
   const files = [];
-  for (const line of output.split("\n")) {
+  for (const rawLine of output.split("\n")) {
+    // Strip SGR escapes (incl. the picocolors yellow/reset pair) so a
+    // colored "[warn]" prefix matches the plain shape.
+    const line = rawLine.replace(/\x1b\[[0-9;]*m/g, "");
     const match = line.match(/^\[warn\] (.+)$/);
     if (match && !line.includes("Code style issues found")) {
       files.push(match[1].trim());
