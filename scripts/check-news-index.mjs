@@ -19,11 +19,19 @@
  */
 
 import { readFileSync, readdirSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const NEWS_DIR = join(__dirname, "..", "docs", "content", "news");
+// Resolved from the working directory (the repo root when run as a
+// script or from vitest) so this module needs no __dirname machinery.
+const DEFAULT_NEWS_DIR = join(process.cwd(), "docs", "content", "news");
+
+function readFileOrThrow(p) {
+  try {
+    return readFileSync(p, "utf8");
+  } catch (err) {
+    throw new Error(`cannot read ${p}: ${err.message}`);
+  }
+}
 
 // Files that are not articles and must not be indexed. The alias half of
 // each byte-identical twin pair (latest-news.md, reviews-and-
@@ -48,9 +56,9 @@ const INDEX_FILE = "index.md";
 const RELATIVE_LINK = /\]\((\.\/[^\s)]+\.md)\)/g;
 
 export function findUnlistedArticles(
-  readFile = (p) => readFileSync(p, "utf8"),
-  listDir = (p) => readdirSync(p),
-  newsDir = NEWS_DIR,
+  readFile = p => readFileOrThrow(p),
+  listDir = p => readdirSync(p),
+  newsDir = DEFAULT_NEWS_DIR
 ) {
   const indexContent = readFile(join(newsDir, INDEX_FILE));
   const listed = new Set();
@@ -75,14 +83,14 @@ function main() {
   const unlisted = findUnlistedArticles();
   if (unlisted.length > 0) {
     console.error(
-      "News articles missing from the index (docs/content/news/index.md):",
+      "News articles missing from the index (docs/content/news/index.md):"
     );
     for (const name of unlisted) {
       console.error(`  docs/content/news/${name}`);
     }
     console.error(
       "Add a bullet linking ./<file> to the right month section in index.md, " +
-        "then copy index.md over latest-news.md (they must stay identical).",
+        "then copy index.md over latest-news.md (they must stay identical)."
     );
     process.exit(1);
   }
@@ -90,6 +98,6 @@ function main() {
 }
 
 // Run main only when executed directly, not when imported by tests.
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (process.argv[1] && process.argv[1].endsWith("check-news-index.mjs")) {
   main();
 }
