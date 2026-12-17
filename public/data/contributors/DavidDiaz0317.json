@@ -1,6 +1,6 @@
 {
   "login": "DavidDiaz0317",
-  "generated_at": "2026-12-17T14:14:54.888Z",
+  "generated_at": "2026-12-17T18:15:29.572Z",
   "total_issues_opened": 1,
   "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/183157248?v=4",
@@ -85,7 +85,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 Fix Node Status card: demo badge on live data + broken cluster filter",
+        "url": "https://github.com/kubestellar/console/pull/26037",
+        "repo": "console",
+        "topic_match": "live, canary, 📌"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

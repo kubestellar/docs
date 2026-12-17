@@ -1,6 +1,6 @@
 {
   "login": "bmvinay7",
-  "generated_at": "2026-12-17T14:14:54.842Z",
+  "generated_at": "2026-12-17T18:15:29.524Z",
   "total_issues_opened": 9,
   "total_prs_opened": 17,
   "avatar_url": "https://avatars.githubusercontent.com/u/171116665?v=4",
@@ -146,20 +146,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "Fix console-kb offline fallback: repoint sync script and land snapshot",
-        "url": "https://github.com/kubestellar/console/pull/25991",
-        "repo": "console",
-        "topic_match": "embed, c222ced, f75c"
-      },
-      {
-        "title": "🐛 fix(kb): restore embedded console-kb snapshot and guard embed root",
-        "url": "https://github.com/kubestellar/console/pull/26026",
-        "repo": "console",
-        "topic_match": "embed, c222ced, f75c"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Onboarding & Rewards",

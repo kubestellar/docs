@@ -1,6 +1,6 @@
 {
   "login": "waltforme",
-  "generated_at": "2026-12-17T14:14:55.065Z",
+  "generated_at": "2026-12-17T18:15:29.772Z",
   "total_issues_opened": 6,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/8633434?v=4",
@@ -115,7 +115,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(i18n): restore zh Resource Usage empty-state strings",
+        "url": "https://github.com/kubestellar/console/pull/26034",
+        "repo": "console",
+        "topic_match": "chinese, simplify, homepage"
+      }
+    ],
     "stretch": [
       {
         "name": "Security & RBAC",

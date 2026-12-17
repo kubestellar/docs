@@ -1,21 +1,21 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-17T14:14:04.011Z",
+  "generated_at": "2026-12-17T18:14:36.323Z",
   "total_issues_opened": 4562,
-  "total_prs_opened": 9073,
+  "total_prs_opened": 9075,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6401000,
+  "total_points": 6402200,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 40.4,
-    "avg_per_day": 27.85,
+    "avg_per_week": 40.5,
+    "avg_per_day": 27.82,
     "by_day_of_week": [
       1444,
       1975,
       2578,
-      2603,
+      2605,
       2241,
       1564,
       1230
@@ -39,7 +39,7 @@
       667,
       469,
       533,
-      670,
+      672,
       974,
       801,
       442,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-17T07:22:36.000Z"
+    "last_issue_at": "2026-12-17T18:07:40.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 184,
+      "issue_count": 182,
       "recent_issue": {
         "title": "[Auto-QA] Keyboard navigation gaps detected",
         "url": "https://github.com/kubestellar/console/issues/26014",
@@ -66,7 +66,7 @@
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 184,
+      "closed_count": 182,
       "pool_size": 300
     },
     {
@@ -80,8 +80,8 @@
       "repos": [
         "console-kb"
       ],
-      "open_count": 1,
-      "closed_count": 34,
+      "open_count": 0,
+      "closed_count": 35,
       "pool_size": 300
     },
     {
@@ -115,6 +115,21 @@
       "pool_size": 300
     },
     {
+      "name": "live, synthetic, red",
+      "issue_count": 5,
+      "recent_issue": {
+        "title": "🐛 Fix Node Status card: demo badge on live data + broken cluster filter",
+        "url": "https://github.com/kubestellar/console/pull/26037",
+        "created_at": "2026-12-17T18:07:40Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 4,
+      "pool_size": 300
+    },
+    {
       "name": "track, gitops, rfc",
       "issue_count": 5,
       "recent_issue": {
@@ -125,23 +140,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 2,
-      "closed_count": 3,
-      "pool_size": 300
-    },
-    {
-      "name": "live, synthetic, red",
-      "issue_count": 4,
-      "recent_issue": {
-        "title": "🌱 ci: make the live semantic gate advisory in Console Live Promote",
-        "url": "https://github.com/kubestellar/console/pull/24963",
-        "created_at": "2026-11-11T15:05:24Z"
-      },
-      "repos": [
-        "console"
-      ],
       "open_count": 0,
-      "closed_count": 4,
+      "closed_count": 5,
       "pool_size": 300
     },
     {
@@ -192,6 +192,21 @@
       "pool_size": 300
     },
     {
+      "name": "nodes, reference, component",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "📖 docs: add Cluster Upgrade Status component reference (Nodes suite)",
+        "url": "https://github.com/kubestellar/console/pull/26036",
+        "created_at": "2026-12-17T18:01:30Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 1,
+      "pool_size": 300
+    },
+    {
       "name": "chart, trivy, helm",
       "issue_count": 2,
       "recent_issue": {
@@ -236,21 +251,6 @@
       ],
       "open_count": 0,
       "closed_count": 2,
-      "pool_size": 300
-    },
-    {
-      "name": "reference, nodes, page",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "📖 Add TopPods component reference page (Nodes suite)",
-        "url": "https://github.com/kubestellar/console/pull/25975",
-        "created_at": "2026-12-16T15:08:37Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -591,7 +591,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 96
+      "issue_count": 98
     }
   ],
   "repo_breakdown": [
@@ -600,8 +600,8 @@
       "bug_issues": 609,
       "feature_issues": 1572,
       "other_issues": 1727,
-      "prs_opened": 6178,
-      "prs_merged": 5736
+      "prs_opened": 6180,
+      "prs_merged": 5737
     },
     {
       "repo": "console-kb",
@@ -609,7 +609,7 @@
       "feature_issues": 1,
       "other_issues": 149,
       "prs_opened": 2141,
-      "prs_merged": 1793
+      "prs_merged": 1794
     },
     {
       "repo": "docs",
