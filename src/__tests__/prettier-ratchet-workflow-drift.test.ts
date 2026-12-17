@@ -77,7 +77,11 @@ function read(p: string): string {
 // only the first three matter), .scss and root-level .html files;
 // a filter missing any extension is the same fail-open hole with an
 // extension shape: an unformatted new file of that type never
-// triggers the workflow, so the ratchet never sees it.
+// triggers the workflow, so the ratchet never sees it. The extension
+// entries are any-depth globs: GitHub path-filter `*` does not cross
+// `/`, so root-anchored `*.yaml` misses cluster-objects/alerts.yaml
+// and .clusterfuzzlite/project.yaml while `**/*.yaml` matches both
+// (markdownlint-cli2.yml's docs/**/*.md is the repo's own shape).
 const BASELINE_SURFACE = [
   "src/**",
   "scripts/**",
@@ -86,18 +90,18 @@ const BASELINE_SURFACE = [
   ".github/**",
   "e2e/**",
   "changelog.d/**",
-  "*.ts",
-  "*.tsx",
-  "*.js",
-  "*.mjs",
-  "*.cjs",
-  "*.json",
-  "*.md",
-  "*.yaml",
-  "*.yml",
-  "*.css",
-  "*.scss",
-  "*.html",
+  "**/*.ts",
+  "**/*.tsx",
+  "**/*.js",
+  "**/*.mjs",
+  "**/*.cjs",
+  "**/*.json",
+  "**/*.md",
+  "**/*.yaml",
+  "**/*.yml",
+  "**/*.css",
+  "**/*.scss",
+  "**/*.html",
   "prettier-baseline.json",
 ];
 
