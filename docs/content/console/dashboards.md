@@ -36,7 +36,7 @@ The main dashboard learns what you care about and shows those things first.
 
 ---
 
-## Dedicated Dashboards (29)
+## Dedicated Dashboards (32)
 
 ### Clusters Dashboard
 
@@ -588,6 +588,26 @@ Community dashboards, card presets, and themes:
 - Grid and list view toggle
 
 **Best for:** Extending your console with community content
+
+---
+
+### Multi-Tenancy Dashboard
+
+**Route:** `/multi-tenancy`
+
+Tenant isolation across your clusters, covering network isolation with OVN-Kubernetes, control-plane isolation with KubeFlex and K3s, and data-plane isolation with KubeVirt:
+
+- **Tenant Architecture**: interactive topology canvas for the multi-tenancy architecture, with node, zone, and connection layers
+- **Tenant Isolation Setup**: AI-powered setup wizard for configuring tenant isolation
+- **Multi-Tenancy Overview**: aggregated isolation status, with detected and health status for OVN-Kubernetes, KubeFlex, K3s, and KubeVirt across the control-plane, data-plane, and network isolation levels
+- **OVN-Kubernetes**: per-component status for the network isolation component
+- **KubeFlex**: per-component status for KubeFlex, part of control-plane isolation with K3s
+- **K3s**: per-component status for K3s, part of control-plane isolation with KubeFlex
+- **KubeVirt**: per-component status for the data-plane isolation component
+
+A collapsible **Isolation Status** stats block at the top summarizes tenants, isolation percentage, control planes, VMs, UDN networks, and component percentage. All seven cards are registered as live-data cards, the dashboard auto-refreshes every 60 seconds, and the layout supports drag-and-drop and adding cards.
+
+**Best for:** Teams running shared clusters who need to verify that tenant isolation is in place across the network, control-plane, and data-plane layers
 
 ---
 
