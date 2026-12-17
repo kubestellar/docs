@@ -6,6 +6,7 @@ Stay up to date with the latest announcements, press releases, and community new
 
 ## December 2026
 
+- **[Stellar, the Console's AI Operations Assistant, Is GA](./stellar-ga.md)** - The per-user AI operations assistant graduates: the owner recorded GA on December 16, 2026, after all four as-built review criteria were met with evidence, from verified event ingress to a threat model that names the autonomy boundary.
 - **[KubeStellar Console v0.4.0 — the AI-Native Observability Release](./kubestellar-console-v040-release.md)** — The v0.4 milestone gets its version number: llm-d inference-serving monitoring, Drasi reactive-pipeline dashboards, and kagent/kagenti agent lifecycle cards, plus nightly E2E coverage of all eight llm-d deployment guides and a nine-language UI.
 
 ---
