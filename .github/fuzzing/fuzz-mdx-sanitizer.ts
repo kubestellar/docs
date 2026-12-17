@@ -79,6 +79,16 @@ const SEEDS: string[] = [
   '<p class="foo" style="color:red" align="left">text</p>',
   '<script>'.repeat(50) + 'evil()' + '</script>'.repeat(50),
   '<scr' + 'ipt>nested</scr' + 'ipt>',
+  // Entity-encoded URL schemes (#8058): the MDX compiler decodes character
+  // references when emitting JSX attributes, so the raw-string scheme check
+  // must decode before matching or these payloads reach React as live URLs.
+  '<a href="&#106;avascript:alert(1)">link</a>',
+  '<a href="javascript&#58;alert(1)">link</a>',
+  '<a href="javascript&colon;alert(1)">link</a>',
+  '<a href="&#100;ata:text/html,x">link</a>',
+  '<a href="&#x6A;avascript:alert(1)">link</a>',
+  '<a href="jav&#9;ascript:alert(1)">link</a>',
+  '<svg><animate attributeName="href" values="javascript:alert(1)" /></svg>',
   '',
   'plain text with no HTML',
 ]

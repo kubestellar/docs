@@ -389,7 +389,6 @@
     "src/lib/radar.ts",
     "src/lib/rewriteImagePaths.ts",
     "src/lib/safeFsRead.ts",
-    "src/lib/sanitizeHtml.ts",
     "src/lib/transformMdx.ts",
     "src/lib/url.ts",
     "src/middleware.ts",

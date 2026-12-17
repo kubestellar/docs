@@ -10,47 +10,88 @@
 // Prevents bypass of multi-character patterns via nested/interleaved input
 // (e.g. <scr<script>ipt> → after one pass → <script>; loop catches the remainder).
 export function stripUntilStable(content: string, pattern: RegExp): string {
-  let prev = ''
+  let prev = "";
   while (content !== prev) {
-    prev = content
-    content = content.replace(pattern, '')
+    prev = content;
+    content = content.replace(pattern, "");
   }
-  return content
+  return content;
 }
 
 export function removeCommentPatterns(content: string): string {
-  let cleaned = content
+  let cleaned = content;
 
   // Remove all HTML comments — loop until stable to prevent partial-comment bypass
-  let prev = ''
+  let prev = "";
   while (cleaned !== prev) {
-    prev = cleaned
-    cleaned = cleaned.replace(/<!--[\s\S]*?-->/g, '')
+    prev = cleaned;
+    cleaned = cleaned.replace(/<!--[\s\S]*?-->/g, "");
   }
   // Remove any residual comment openers that were not closed (loop until stable)
-  prev = ''
+  prev = "";
   while (cleaned !== prev) {
-    prev = cleaned
-    cleaned = cleaned.replace(/<!--[\s\S]*/g, '')
+    prev = cleaned;
+    cleaned = cleaned.replace(/<!--[\s\S]*/g, "");
   }
 
   // Remove Jinja-style comments
-  cleaned = cleaned.replace(/\{#[\s\S]*?#\}/g, '')
+  cleaned = cleaned.replace(/\{#[\s\S]*?#\}/g, "");
 
   // Remove JSX-style comments that aren't valid
-  cleaned = cleaned.replace(/\{\/[^}]*\/\}/g, '')
+  cleaned = cleaned.replace(/\{\/[^}]*\/\}/g, "");
 
-  return cleaned
+  return cleaned;
 }
 
 // Escape HTML special characters so that extracted attribute values cannot
 // re-introduce HTML tags or break out of attribute context.
 function escapeAngle(s: string): string {
   return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Named HTML character references that can materialize a scheme separator
+// or a scheme-hiding control character once the browser (or the MDX
+// compiler, which decodes entities when it emits JSX attributes) resolves
+// them. Only these are decoded for the *check*; the original raw value is
+// re-emitted when it is safe, so legitimate URLs that contain other
+// entities (e.g. `&amp;` in a query string) render unchanged.
+const NAMED_URL_ENTITIES: Record<string, string> = {
+  amp: "&",
+  colon: ":",
+  semi: ";",
+  tab: "\t",
+  newline: "\n",
+  sol: "/",
+  bsol: "\\",
+};
+
+// Decode the character references that matter for scheme detection.
+// Numeric forms first (`&#106;` `&#x6A;`), then the named set above.
+// Loops until stable so an entity whose *replacement* spells further
+// entity syntax (e.g. `&amp;#106;` → `&#106;` → `j`) cannot hide a scheme
+// behind a partial decode.
+function decodeUrlEntities(u: string): string {
+  let prev = "";
+  let decoded = u;
+  while (decoded !== prev) {
+    prev = decoded;
+    decoded = decoded
+      .replace(/&#x([0-9a-f]+);/gi, (_, h: string) =>
+        String.fromCodePoint(parseInt(h, 16))
+      )
+      .replace(/&#([0-9]+);/g, (_, d: string) =>
+        String.fromCodePoint(parseInt(d, 10))
+      )
+      .replace(/&(amp|colon|semi|tab|newline|sol|bsol);/gi, (m: string) => {
+        const name = m.slice(1, -1).toLowerCase();
+        return NAMED_URL_ENTITIES[name] ?? m;
+      });
+  }
+  return decoded;
 }
 
 // Neutralize dangerous URL schemes in extracted attribute values.
@@ -65,15 +106,28 @@ function escapeAngle(s: string): string {
 // and any URL containing embedded control characters (CVE-style leading-tab
 // / newline / NUL scheme-hiding bypass). Returns '' on rejection so the
 // caller can drop the entry.
+//
+// The scheme check runs on the ENTITY-DECODED value, not the raw attribute
+// string: the MDX compiler decodes character references when it emits JSX
+// attributes (`<a href="&#106;avascript:alert(1)">` compiles to the prop
+// `href: "javascript:alert(1)"`), so a scheme spelled with `&#106;`,
+// `&#58;` or `&colon;` was invisible to a raw-string check and reached
+// React as a live URL (React blocks only `javascript:`; `data:` and
+// `vbscript:` pass through untouched). The raw value is returned when the
+// decoded one is safe, so entities in benign URLs survive.
 function safeUrl(u: string): string {
-  const trimmed = u.trim()
-  if (!trimmed) return ''
+  const trimmed = u.trim();
+  if (!trimmed) return "";
   // Reject any embedded ASCII control character (incl. \t \n \r NUL) —
   // browsers strip these before scheme parsing, so "ja\tvascript:..." would
   // execute as `javascript:` if we did not neutralize it here.
-  if (/[\x00-\x1F\x7F]/.test(trimmed)) return ''
-  if (/^(javascript|data|vbscript|file|blob):/i.test(trimmed)) return ''
-  return trimmed
+  if (/[\x00-\x1F\x7F]/.test(trimmed)) return "";
+  const decoded = decodeUrlEntities(trimmed);
+  // Control characters may also arrive encoded (&#9;, &tab;), so re-test
+  // after decoding.
+  if (/[\x00-\x1F\x7F]/.test(decoded)) return "";
+  if (/^(javascript|data|vbscript|file|blob):/i.test(decoded)) return "";
+  return trimmed;
 }
 
 /**
@@ -104,22 +158,25 @@ function safeUrl(u: string): string {
  * only the opening tag and leaving an orphaned </script> in the output.
  */
 function stripTagUntilClean(content: string, tagName: string): string {
-  const pairRe = new RegExp(`<${tagName}[^>]*>[\\s\\S]*?<\\/${tagName}[^>]*>`, 'gi')
-  const openerRe = new RegExp(`<${tagName}\\b[^>]*>`, 'gi')
-  const partialRe = new RegExp(`<${tagName}\\b[^>]*`, 'gi')
+  const pairRe = new RegExp(
+    `<${tagName}[^>]*>[\\s\\S]*?<\\/${tagName}[^>]*>`,
+    "gi"
+  );
+  const openerRe = new RegExp(`<${tagName}\\b[^>]*>`, "gi");
+  const partialRe = new RegExp(`<${tagName}\\b[^>]*`, "gi");
 
-  let prev = ''
+  let prev = "";
   while (content !== prev) {
-    prev = content
+    prev = content;
     // Pass 1: remove complete pairs until no more pairs exist
-    content = stripUntilStable(content, pairRe)
+    content = stripUntilStable(content, pairRe);
     // Pass 2: remove lone openers (those with no matching close tag remaining)
-    content = stripUntilStable(content, openerRe)
+    content = stripUntilStable(content, openerRe);
     // Pass 3: remove partial openers that never have a closing > at all
     // (e.g. <script type="tex — truncated at end of string)
-    content = stripUntilStable(content, partialRe)
+    content = stripUntilStable(content, partialRe);
   }
-  return content
+  return content;
 }
 
 /**
@@ -138,57 +195,63 @@ function stripTagUntilClean(content: string, tagName: string): string {
  * caught in subsequent iterations (Fixes: kubestellar/docs#6233).
  */
 function stripDangerousPatterns(content: string): string {
-  let prev = ''
+  let prev = "";
   while (content !== prev) {
-    prev = content
+    prev = content;
 
     // Remove <script> tags (complete pairs, then lone openers, then partials).
-    content = stripTagUntilClean(content, 'script')
+    content = stripTagUntilClean(content, "script");
 
     // Remove <style> tags (complete pairs, then lone openers).
-    content = stripTagUntilClean(content, 'style')
+    content = stripTagUntilClean(content, "style");
 
     // Remove <iframe> tags — included here so that iframe-spacer patterns like
     // <scri<iframe …>pt>…</script> are also caught in the same stability loop.
-    content = stripUntilStable(content, /<iframe[\s\S]*?<\/iframe>/gi)
-    content = stripUntilStable(content, /<iframe\b[^>]*\/?>/gi)
+    content = stripUntilStable(content, /<iframe[\s\S]*?<\/iframe>/gi);
+    content = stripUntilStable(content, /<iframe\b[^>]*\/?>/gi);
 
     // Remove <object> and <embed> tags. Like <iframe>, these can load and
     // execute attacker-controlled content (e.g. <object data="javascript:...">
     // or <embed src="data:text/html,<script>...">) and were previously left
     // untouched by this sanitizer while <script>/<style>/<iframe> were
     // stripped — a stored-XSS gap for contributor-supplied MDX.
-    content = stripUntilStable(content, /<object[\s\S]*?<\/object>/gi)
-    content = stripUntilStable(content, /<object\b[^>]*\/?>/gi)
-    content = stripUntilStable(content, /<embed[\s\S]*?<\/embed>/gi)
-    content = stripUntilStable(content, /<embed\b[^>]*\/?>/gi)
+    content = stripUntilStable(content, /<object[\s\S]*?<\/object>/gi);
+    content = stripUntilStable(content, /<object\b[^>]*\/?>/gi);
+    content = stripUntilStable(content, /<embed[\s\S]*?<\/embed>/gi);
+    content = stripUntilStable(content, /<embed\b[^>]*\/?>/gi);
 
     // Remove inline event handlers.
     content = stripUntilStable(
       content,
-      /\s+on\w+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>'"]+))?/gi,
-    )
+      /\s+on\w+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>'"]+))?/gi
+    );
   }
-  return content
+  return content;
 }
 
 // Sanitize HTML for MDX compatibility
 export function sanitizeHtmlForMdx(content: string): string {
-  let sanitized = content
+  let sanitized = content;
 
   // Strip null bytes and control characters (except \t, \n, \r)
-  sanitized = sanitized.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/gu, '')
+  sanitized = sanitized.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/gu, "");
 
   // Convert contributors table to a grid of contributor cards
-  sanitized = sanitized.replace(/<table>[\s\S]*?<\/table>/gi, (tableMatch) => {
-    const contributors: Array<{ name: string; github: string; avatar: string; profileUrl: string }> = []
-    const tdRegex = /<td[^>]*>[\s\S]*?<a href="([^"]+)"[^>]*><img src="([^"]+)"[^>]*\/?><br\s*\/?><sub><b>([^<]+)<\/b><\/sub><\/a>[\s\S]*?<\/td>/gi
+  sanitized = sanitized.replace(/<table>[\s\S]*?<\/table>/gi, tableMatch => {
+    const contributors: Array<{
+      name: string;
+      github: string;
+      avatar: string;
+      profileUrl: string;
+    }> = [];
+    const tdRegex =
+      /<td[^>]*>[\s\S]*?<a href="([^"]+)"[^>]*><img src="([^"]+)"[^>]*\/?><br\s*\/?><sub><b>([^<]+)<\/b><\/sub><\/a>[\s\S]*?<\/td>/gi;
 
-    let tdMatch
+    let tdMatch;
     while ((tdMatch = tdRegex.exec(tableMatch)) !== null) {
-      const profileUrl = safeUrl(tdMatch[1])
-      const avatar = safeUrl(tdMatch[2])
-      const name = tdMatch[3]
+      const profileUrl = safeUrl(tdMatch[1]);
+      const avatar = safeUrl(tdMatch[2]);
+      const name = tdMatch[3];
       // Drop contributor entries whose profile URL uses a rejected scheme
       // (javascript:, data:, vbscript:, file:, blob:, or contains embedded
       // control chars): rendering them as an anchor would give attacker
@@ -196,32 +259,35 @@ export function sanitizeHtmlForMdx(content: string): string {
       // avatar URL also drops the row — a broken <img> in the grid is a
       // less useful attacker gadget but still not something we want to
       // pass through unchecked.
-      if (!profileUrl || !avatar) continue
-      const githubMatch = profileUrl.match(/github\.com\/([^/]+)/)
-      const github = githubMatch ? githubMatch[1] : ''
+      if (!profileUrl || !avatar) continue;
+      const githubMatch = profileUrl.match(/github\.com\/([^/]+)/);
+      const github = githubMatch ? githubMatch[1] : "";
 
       // No `name && avatar` guard here: every capture group in tdRegex is
       // `+`-quantified (`[^"]+` for href and src, `[^<]+` for the name), so a cell
       // with an empty href, src or name fails to match and never reaches this line.
       // A guard would be unreachable, and coverage would flag it as such.
-      contributors.push({ name, github, avatar, profileUrl })
+      contributors.push({ name, github, avatar, profileUrl });
     }
 
-    if (contributors.length === 0) return ''
+    if (contributors.length === 0) return "";
 
-    const cards = contributors.map(c =>
-      `<a href="${escapeAngle(c.profileUrl)}" className="contributor-card" target="_blank" rel="noopener noreferrer">
+    const cards = contributors
+      .map(
+        c =>
+          `<a href="${escapeAngle(c.profileUrl)}" className="contributor-card" target="_blank" rel="noopener noreferrer">
         <img src="${escapeAngle(c.avatar)}" alt="${escapeAngle(c.name)}" />
         <span>${escapeAngle(c.name)}</span>
       </a>`
-    ).join('\n')
+      )
+      .join("\n");
 
-    return `<div className="contributors-grid">\n${cards}\n</div>`
-  })
+    return `<div className="contributors-grid">\n${cards}\n</div>`;
+  });
 
   // Remove leftover tr/td that aren't part of tables we converted
-  sanitized = sanitized.replace(/<tr>[\s\S]*?<\/tr>/gi, '')
-  sanitized = sanitized.replace(/<td[^>]*>[\s\S]*?<\/td>/gi, '')
+  sanitized = sanitized.replace(/<tr>[\s\S]*?<\/tr>/gi, "");
+  sanitized = sanitized.replace(/<td[^>]*>[\s\S]*?<\/td>/gi, "");
 
   // Neutralize dangerous URL schemes in any remaining navigational attribute
   // on any tag: href (including SVG's `xlink:href`, used on <a>/<use> for
@@ -234,6 +300,11 @@ export function sanitizeHtmlForMdx(content: string): string {
   // block `javascript:` navigation (same risk as the contributor-card case;
   // see safeUrl() above and #5842). Replace the attribute value in place
   // rather than dropping the tag, so legitimate markup is preserved.
+  //
+  // SMIL animation value attributes (`values`, `from`, `to`, `by`) are
+  // included: `<animate attributeName="href" values="javascript:...">` sets
+  // the target element's href at animation time, and React does not treat
+  // them as URL props, so nothing downstream would reject the scheme.
   //
   // Two-level replace: first match each opening tag, then sanitize EVERY
   // navigational attribute inside it. A single flat regex anchored on `<\w+`
@@ -250,94 +321,99 @@ export function sanitizeHtmlForMdx(content: string): string {
   // than a backreferenced (["'])([^"']*)\2 — the backreferenced form cannot
   // match a value containing the opposite quote char, so mixed-quote payloads
   // like href="javascript:alert('1')" would bypass sanitization entirely.
-  sanitized = sanitized.replace(/<\w+\b(?:[^>"']|"[^"]*"|'[^']*')*>/g, (tag) =>
+  sanitized = sanitized.replace(/<\w+\b(?:[^>"']|"[^"]*"|'[^']*')*>/g, tag =>
     tag.replace(
-      /(\s(?:xlink:href|href|action|formaction)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>"'][^\s>]*))/gi,
+      /(\s(?:xlink:href|href|action|formaction|values|from|to|by)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>"'][^\s>]*))/gi,
       (match, prefix, dquotedVal, squotedVal, unquotedVal) => {
         // A quoted value cannot contain its own quote char (each alternative
         // excludes it), so re-emitting with the same quote is safe; formerly-
         // unquoted values get re-emitted double-quoted, so escape any
         // quote/markup chars they carry to avoid breaking out of the new
         // attribute context.
-        const quote = dquotedVal !== undefined ? '"' : squotedVal !== undefined ? "'" : undefined
+        const quote =
+          dquotedVal !== undefined
+            ? '"'
+            : squotedVal !== undefined
+              ? "'"
+              : undefined;
         const safe =
           quote !== undefined
             ? safeUrl(dquotedVal !== undefined ? dquotedVal : squotedVal)
-            : escapeAngle(safeUrl(unquotedVal))
-        const q = quote || '"'
-        return `${prefix}${q}${safe || '#'}${q}`
-      },
-    ),
-  )
+            : escapeAngle(safeUrl(unquotedVal));
+        const q = quote || '"';
+        return `${prefix}${q}${safe || "#"}${q}`;
+      }
+    )
+  );
 
   // Remove all iframe tags — handles closed, self-closing, and unclosed <iframe> forms.
   // Use stripUntilStable for both patterns to prevent multi-character bypass via
   // nested/interleaved input (e.g. <i<iframe>frame ...) — CWE-116.
   // Iframe removal is included in the stripDangerousPatterns loop below so that
   // iframe-spacer patterns like <scri<iframe …>pt>…</script> are also caught.
-  sanitized = stripUntilStable(sanitized, /<iframe[\s\S]*?<\/iframe>/gi)
-  sanitized = stripUntilStable(sanitized, /<iframe\b[^>]*\/?>/gi)
+  sanitized = stripUntilStable(sanitized, /<iframe[\s\S]*?<\/iframe>/gi);
+  sanitized = stripUntilStable(sanitized, /<iframe\b[^>]*\/?>/gi);
 
   // Remove all <object>/<embed> tags up front too, for the same reason as
   // iframe above (also re-stripped in stripDangerousPatterns for spacer
   // resistance).
-  sanitized = stripUntilStable(sanitized, /<object[\s\S]*?<\/object>/gi)
-  sanitized = stripUntilStable(sanitized, /<object\b[^>]*\/?>/gi)
-  sanitized = stripUntilStable(sanitized, /<embed[\s\S]*?<\/embed>/gi)
-  sanitized = stripUntilStable(sanitized, /<embed\b[^>]*\/?>/gi)
+  sanitized = stripUntilStable(sanitized, /<object[\s\S]*?<\/object>/gi);
+  sanitized = stripUntilStable(sanitized, /<object\b[^>]*\/?>/gi);
+  sanitized = stripUntilStable(sanitized, /<embed[\s\S]*?<\/embed>/gi);
+  sanitized = stripUntilStable(sanitized, /<embed\b[^>]*\/?>/gi);
 
   // Normalize all img tags - handle both <img ...> and <img ... />
   sanitized = sanitized.replace(/<img\s+([^>]*?)\/?>/gi, (match, attrs) => {
-    const srcMatch = attrs.match(/src=["']([^"']+)["']/i)
-    const altMatch = attrs.match(/alt=["']([^"']*)["']/i)
-    const titleMatch = attrs.match(/title=["']([^"']*)["']/i)
+    const srcMatch = attrs.match(/src=["']([^"']+)["']/i);
+    const altMatch = attrs.match(/alt=["']([^"']*)["']/i);
+    const titleMatch = attrs.match(/title=["']([^"']*)["']/i);
 
-    const src = srcMatch ? srcMatch[1] : ''
-    if (!src) return ''
-    const alt = altMatch ? altMatch[1] : ''
+    const src = srcMatch ? srcMatch[1] : "";
+    if (!src) return "";
+    const alt = altMatch ? altMatch[1] : "";
 
-    return `<img src="${escapeAngle(src)}" alt="${escapeAngle(alt)}"${titleMatch ? ` title="${escapeAngle(titleMatch[1])}"` : ''} />`
-  })
+    return `<img src="${escapeAngle(src)}" alt="${escapeAngle(alt)}"${titleMatch ? ` title="${escapeAngle(titleMatch[1])}"` : ""} />`;
+  });
 
   // Fix self-closing tags
-  sanitized = sanitized.replace(/<br\s*\/?>/gi, '<br />')
-  sanitized = sanitized.replace(/<hr\s*\/?>/gi, '<hr />')
+  sanitized = sanitized.replace(/<br\s*\/?>/gi, "<br />");
+  sanitized = sanitized.replace(/<hr\s*\/?>/gi, "<hr />");
 
   // Remove other problematic attributes from remaining tags
-  sanitized = sanitized.replace(/\s+align=["']?[^"'\s>]+["']?/gi, '')
-  sanitized = sanitized.replace(/\s+width=["']?[^"'\s>]+["']?/gi, '')
-  sanitized = sanitized.replace(/\s+height=["']?[^"'\s>]+["']?/gi, '')
-  sanitized = sanitized.replace(/\s+frameborder=["']?[^"'\s>]+["']?/gi, '')
-  sanitized = sanitized.replace(/\s+allowfullscreen(?:=["'][^"']*["'])?/gi, '')
-  sanitized = sanitized.replace(/\s+scrolling=["']?[^"'\s>]+["']?/gi, '')
-  sanitized = sanitized.replace(/\sclass=/gi, ' className=')
+  sanitized = sanitized.replace(/\s+align=["']?[^"'\s>]+["']?/gi, "");
+  sanitized = sanitized.replace(/\s+width=["']?[^"'\s>]+["']?/gi, "");
+  sanitized = sanitized.replace(/\s+height=["']?[^"'\s>]+["']?/gi, "");
+  sanitized = sanitized.replace(/\s+frameborder=["']?[^"'\s>]+["']?/gi, "");
+  sanitized = sanitized.replace(/\s+allowfullscreen(?:=["'][^"']*["'])?/gi, "");
+  sanitized = sanitized.replace(/\s+scrolling=["']?[^"'\s>]+["']?/gi, "");
+  sanitized = sanitized.replace(/\sclass=/gi, " className=");
 
   // Remove style attributes that might cause issues
-  sanitized = sanitized.replace(/\s+style=["'][^"']*["']/gi, '')
+  sanitized = sanitized.replace(/\s+style=["'][^"']*["']/gi, "");
 
   // Strip all security-critical patterns (script, style tags, event handlers)
   // in a unified stability loop.  This prevents "spacer" exploits where one
   // removal reconstructs a pattern that an earlier removal already finished
   // processing (e.g. iframe or script fragments reassembling dangerous tags).
-  sanitized = stripDangerousPatterns(sanitized)
+  sanitized = stripDangerousPatterns(sanitized);
 
   // Remove <meta>, <link>, <base> tags
-  sanitized = sanitized.replace(/<meta\b[^>]*\/?>/gi, '')
-  sanitized = sanitized.replace(/<link\b[^>]*\/?>/gi, '')
-  sanitized = sanitized.replace(/<base\b[^>]*\/?>/gi, '')
+  sanitized = sanitized.replace(/<meta\b[^>]*\/?>/gi, "");
+  sanitized = sanitized.replace(/<link\b[^>]*\/?>/gi, "");
+  sanitized = sanitized.replace(/<base\b[^>]*\/?>/gi, "");
 
   // Remove CDATA sections
-  sanitized = sanitized.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '')
+  sanitized = sanitized.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "");
 
   // Remove processing instructions
-  sanitized = sanitized.replace(/<\?[\s\S]*?\?>/g, '')
+  sanitized = sanitized.replace(/<\?[\s\S]*?\?>/g, "");
 
   // Remove DOCTYPE declarations
-  sanitized = sanitized.replace(/<!DOCTYPE[^>]*>/gi, '')
+  sanitized = sanitized.replace(/<!DOCTYPE[^>]*>/gi, "");
 
   // Remove <sub> and other problematic inline tags that may have issues
-  sanitized = sanitized.replace(/<sub>/gi, '')
-  sanitized = sanitized.replace(/<\/sub>/gi, '')
+  sanitized = sanitized.replace(/<sub>/gi, "");
+  sanitized = sanitized.replace(/<\/sub>/gi, "");
 
-  return sanitized
+  return sanitized;
 }
