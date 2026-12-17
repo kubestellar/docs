@@ -12,7 +12,7 @@ This roadmap states where the docs site is going and why. It is not a commitment
 
 | Dimension | State |
 |-----------|-------|
-| Content | 233 markdown pages across 12 sections: `kubestellar` (core), `console` (44 pages), `kubestellar-mcp`, `a2a`, `kubeflex`, `community`, `contributing`, `news` (20 route files, 17 articles), `glossary`, `ui-docs`, `multi-plugin`, `common-subs` |
+| Content | 234 markdown pages across 12 sections: `kubestellar` (core), `console` (44 pages), `kubestellar-mcp`, `a2a`, `kubeflex`, `community`, `contributing`, `news` (21 route files, 19 articles), `glossary`, `ui-docs`, `multi-plugin`, `common-subs` |
 | Version branches | 46 `docs/console/*` branches (0.1.0 through 0.4.1), created per console release by the sync workflow (daily 05:17 UTC) |
 | Version currency | `docs/console/0.4.1` tracks `main` daily via the sync workflow's fast-forward of existing version branches (#7730 closed by #7866, landed Dec 9; a diverged branch is left as-is with a warning); the behind-count varies by time of day relative to the 05:17 UTC sync |
 | Changelog | one working mechanism: `changelog.d/` fragments fold into `CHANGELOG.md`'s [Unreleased] section via `scripts/assemble-changelog.mjs` (#7768 landed Dec 8, pinned by its vitest suite; the fold runs on the same PR that lands the fragment or the next fold) |
