@@ -19,6 +19,8 @@ import {
   REST_PAGE_DELAY_MS,
   REST_PAGE_MAX_ATTEMPTS,
   RETRYABLE_STATUS,
+  REST_RATE_LIMIT_FLOOR,
+  RATE_LIMIT_EXHAUSTED_MARKER,
 } from "./github-fetch.mjs";
 
 describe("classifyIssueLabels", () => {
@@ -99,6 +101,11 @@ describe("REST constants", () => {
       expect(RETRYABLE_STATUS.has(status)).toBe(false);
     }
     expect(REST_PAGE_MAX_ATTEMPTS).toBeGreaterThanOrEqual(2);
+  });
+
+  it("exposes a quota floor and the spent-quota error marker (#8041)", () => {
+    expect(REST_RATE_LIMIT_FLOOR).toBeGreaterThanOrEqual(0);
+    expect(RATE_LIMIT_EXHAUSTED_MARKER).toContain("rate limit exhausted");
   });
 });
 
@@ -347,6 +354,101 @@ describe("fetchLinkedPages", () => {
       fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 })
     ).rejects.toThrow(/GitHub API 404/);
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  // A two-page walk whose first page carries a next link; `remainingByPage`
+  // maps each URL to the x-ratelimit-remaining value its response reports.
+  function mockQuotaAwareWalk(remainingByPage) {
+    return vi.fn(async (url) => ({
+      ok: true,
+      json: async () => [{ id: url.endsWith("first") ? 1 : 2 }],
+      headers: {
+        get: (name) => {
+          if (name === "link") {
+            return url.endsWith("first")
+              ? '<https://api.github.com/second>; rel="next"'
+              : null;
+          }
+          if (name === "x-ratelimit-remaining") {
+            return remainingByPage[url];
+          }
+          return null;
+        },
+      },
+    }));
+  }
+
+  it("aborts the walk with the spent-quota class when the next page would exceed the quota floor (#8041)", async () => {
+    // The live failure class: the token's hourly quota is spent mid-walk
+    // (run 49916711420 died at page 48 of kubestellar/console). The page
+    // itself succeeded, but x-ratelimit-remaining hit the floor, so asking
+    // for the next page (or retrying it) cannot succeed until the window
+    // resets. The walk must stop here with a classable error, not burn
+    // maxAttempts retries per remaining page.
+    vi.stubGlobal(
+      "fetch",
+      mockQuotaAwareWalk({ [`${API_BASE}/first`]: "1" })
+    );
+
+    await expect(
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 })
+    ).rejects.toThrow(/rate limit exhausted for this token/);
+    // Only the first page was requested: no retry, no next page.
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps walking while the quota stays above the floor", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockQuotaAwareWalk({ [`${API_BASE}/first`]: "4999", "https://api.github.com/second": "4998" })
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 });
+
+    expect(items).toEqual([{ id: 1 }, { id: 2 }]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not consult the quota on the final page (no next link)", async () => {
+    // remaining=0 on a page with no next link means the walk already
+    // finished; that page's items must not be thrown away.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => [{ id: 1 }],
+        headers: {
+          get: (name) =>
+            name === "x-ratelimit-remaining" ? "0" : null,
+        },
+      }))
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/only`, {}, { delayMs: 0 });
+
+    expect(items).toEqual([{ id: 1 }]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("treats an absent x-ratelimit-remaining header as unlimited, not spent (#8041)", async () => {
+    // Number(null) is 0, not NaN: a naive Number(headers.get(...)) reads
+    // an absent header as a spent quota and aborts every walk whose
+    // responses carry no quota header (the mocked-walk shape, and any
+    // proxy that strips it). The two pre-existing mockFetchLinkedPages
+    // tests (short-page cursor walk, 502-retry walk) pin this by
+    // construction: their header stubs return null for the quota name.
+    vi.stubGlobal(
+      "fetch",
+      mockFetchLinkedPages([
+        { body: [{ id: 1 }], next: '<https://api.github.com/second>; rel="next"' },
+        { body: [{ id: 2 }], next: null },
+      ])
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 });
+
+    expect(items).toEqual([{ id: 1 }, { id: 2 }]);
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });
 

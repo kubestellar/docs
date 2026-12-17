@@ -82,6 +82,18 @@ API 502: ...&page=10X` in the stack trace, `{"message": "Server Error"}`
   affected run still shows up in the issue tracker as a filed
   `[contributor-profiles-failure]` issue.
 
+  Since the #8041 fix, `fetchLinkedPages` also watches the
+  `x-ratelimit-remaining` response header: once a page reports the quota at
+  or below the floor (`REST_RATE_LIMIT_FLOOR` in
+  `scripts/lib/github-fetch.mjs`) while more pages remain, the walk aborts
+  immediately with a one-line
+  `GitHub API rate limit exhausted for this token` error naming this
+  runbook, instead of requesting (and retrying) every remaining page against
+  a spent quota. Seeing that message instead of the 403 stack trace means
+  the same class arrived at the guard: the diagnosis steps below are
+  unchanged, and the abort also stops the walk from grinding the shared
+  PAT's window even lower for whichever consumer holds it next.
+
 ## Recovery
 
 - No rollback is required for a failed generation: profile changes from that

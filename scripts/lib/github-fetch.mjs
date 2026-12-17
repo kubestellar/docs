@@ -106,12 +106,31 @@ export const RETRYABLE_STATUS = new Set([403, 429, 500, 502, 503, 504]);
 export const REST_PAGE_MAX_ATTEMPTS = 3;
 /** Base delay for the exponential backoff between attempts (ms). */
 export const REST_RETRY_BASE_DELAY_MS = 1000;
+/**
+ * Response-header quota floor: once `x-ratelimit-remaining` drops to or
+ * below this, the walk aborts with the spent-quota error class instead of
+ * asking for more pages. A rate-limited 403/429 carries `remaining: 0`, so
+ * this mainly catches the walk that enters the window with a nearly spent
+ * quota (the leaderboard step, or anything else sharing the PAT, burned it
+ * earlier in the hour) and would otherwise die mid-walk three retries at a
+ * time (run 49916711420, issue #8041: the walk died at page 48 of
+ * kubestellar/console after burning every retry against a spent quota).
+ */
+export const REST_RATE_LIMIT_FLOOR = 1;
+/** Error marker included in the message thrown when the quota floor trips. */
+export const RATE_LIMIT_EXHAUSTED_MARKER =
+  "GitHub API rate limit exhausted for this token (x-ratelimit-remaining";
 
 /** Follow GitHub's next links, including cursor-based pagination for large datasets. */
 export async function fetchLinkedPages(
   url,
   headers,
-  { delayMs = REST_PAGE_DELAY_MS, maxAttempts = REST_PAGE_MAX_ATTEMPTS, retryBaseDelayMs = REST_RETRY_BASE_DELAY_MS } = {}
+  {
+    delayMs = REST_PAGE_DELAY_MS,
+    maxAttempts = REST_PAGE_MAX_ATTEMPTS,
+    retryBaseDelayMs = REST_RETRY_BASE_DELAY_MS,
+    rateLimitFloor = REST_RATE_LIMIT_FLOOR,
+  } = {}
 ) {
   const allItems = [];
   while (url) {
@@ -136,7 +155,27 @@ export async function fetchLinkedPages(
     allItems.push(...await res.json());
     const next = res.headers.get("link")?.split(",").find((link) => /;\s*rel="next"/.test(link));
     url = next?.match(/<([^>]+)>/)?.[1];
-    if (url && delayMs) await delay(delayMs);
+    if (url) {
+      // Quota floor: stop before requesting the next page when the response
+      // headers say the token is out of requests. Retrying a spent quota
+      // cannot succeed until the window resets, so the walk aborts with the
+      // documented spent-quota class (see the runbook's "Fetch-PAT quota
+      // exhaustion") instead of burning maxAttempts per remaining page.
+      // The header must be PRESENT and numeric: `Number(null)` is 0 (not
+      // NaN), so a null `headers.get` (absent header, the mocked-walk and
+      // proxy-stripped shapes) would otherwise read as a spent quota.
+      const remainingHeader = res.headers.get("x-ratelimit-remaining");
+      const remaining =
+        remainingHeader === null || remainingHeader === "" ? NaN : Number(remainingHeader);
+      if (Number.isFinite(remaining) && remaining <= rateLimitFloor) {
+        throw new Error(
+          `${RATE_LIMIT_EXHAUSTED_MARKER} ${remaining}) after ${allItems.length} item(s); ` +
+            `retrying cannot succeed until the quota window resets - ` +
+            `see runbooks/contributor-profiles-failure-monitoring.md, "Fetch-PAT quota exhaustion"`
+        );
+      }
+      if (delayMs) await delay(delayMs);
+    }
   }
   return allItems;
 }
