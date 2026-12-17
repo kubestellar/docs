@@ -34,6 +34,18 @@ Thumbs.db
 # ratchet reads this ignore; vendor/ files are third-party sources).
 vendor/
 
+# Contributor profiles are machine-written by the leaderboard
+# workflow's generate-contributor-profiles.mjs (JSON.stringify with
+# null, 2 expands small arrays one element per line), so every
+# generated file is unformatted by construction and the tree grows
+# on every new-contributor run (~daily) - the exact shape a
+# once-snapshotted baseline cannot tolerate (issue #8055, first hit
+# Abhinash-Singh.json at 626/625, main push run 50073163018).
+# Ignoring the generated tree keeps the ratchet's new-file signal
+# for every human-written surface; public/'s human-written files
+# (403.html, 404.html, public/data/*.json snapshots) stay guarded.
+public/data/contributors/
+
 # Per-PR agent session notes churn every landing and are not style
 # surfaces; excluding them keeps the ratchet's new-file signal clean.
 .claude/
