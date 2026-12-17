@@ -95,6 +95,20 @@ function runRunner(dir, args = [], env = {}) {
   );
 }
 
+/**
+ * Shared assertion block for the regression verdict: exit 1, the
+ * ::error:: annotation naming the regressed file, and the summary
+ * record's regression status. Extracted so the plain-stub and the
+ * CI-colored-stub regression tests assert the same contract without
+ * duplicating the block (jscpd minTokens 50 catches the copy).
+ */
+function expectRegression(run, file) {
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain("::error::Formatting regressed");
+  expect(run.stderr).toContain(file);
+  expect(run.stdout).toMatch(/"status":"regression"/);
+}
+
 describe("prettier-ratchet runner", () => {
   it("exits 0 and emits the summary line when the set matches the baseline", () => {
     const dir = makeWorkspace(
@@ -116,10 +130,7 @@ describe("prettier-ratchet runner", () => {
     const dir = makeWorkspace(["src/a.ts", "src/new.ts"], ["src/a.ts"]);
     try {
       const run = runRunner(dir);
-      expect(run.status).toBe(1);
-      expect(run.stderr).toContain("::error::Formatting regressed");
-      expect(run.stderr).toContain("src/new.ts");
-      expect(run.stdout).toMatch(/"status":"regression"/);
+      expectRegression(run, "src/new.ts");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -225,10 +236,7 @@ describe("prettier-ratchet runner", () => {
     makeColoredStubNpx(path.join(dir, "bin"), ["src/a.ts", "src/new.ts"]);
     try {
       const run = runRunner(dir, [], { CI: "true" });
-      expect(run.status).toBe(1);
-      expect(run.stderr).toContain("::error::Formatting regressed");
-      expect(run.stderr).toContain("src/new.ts");
-      expect(run.stdout).toMatch(/"status":"regression"/);
+      expectRegression(run, "src/new.ts");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
