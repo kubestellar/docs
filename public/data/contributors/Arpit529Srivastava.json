@@ -1,6 +1,6 @@
 {
   "login": "Arpit529Srivastava",
-  "generated_at": "2026-12-17T02:18:38.966Z",
+  "generated_at": "2026-12-17T06:19:44.148Z",
   "total_issues_opened": 156,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/151747267?v=4",
@@ -147,14 +147,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "[strategist] GitOps RFC Track 3 remaining scope: ApplicationSet-aware Mission Control grouped-rollout view",
-        "url": "https://github.com/kubestellar/console/issues/25986",
-        "repo": "console",
-        "topic_match": "applicationset, gitops, synchronization"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Marketplace & Operators",
