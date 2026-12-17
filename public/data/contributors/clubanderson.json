@@ -1,21 +1,21 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-17T18:14:36.323Z",
-  "total_issues_opened": 4562,
-  "total_prs_opened": 9075,
+  "generated_at": "2026-12-17T22:12:31.774Z",
+  "total_issues_opened": 4563,
+  "total_prs_opened": 9076,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6402200,
+  "total_points": 6403650,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 40.5,
-    "avg_per_day": 27.82,
+    "avg_per_week": 40.7,
+    "avg_per_day": 27.83,
     "by_day_of_week": [
       1444,
       1975,
       2578,
-      2605,
+      2607,
       2241,
       1564,
       1230
@@ -39,7 +39,7 @@
       667,
       469,
       533,
-      672,
+      674,
       974,
       801,
       442,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-17T18:07:40.000Z"
+    "last_issue_at": "2026-12-17T18:49:02.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 182,
+      "issue_count": 180,
       "recent_issue": {
         "title": "[Auto-QA] Keyboard navigation gaps detected",
         "url": "https://github.com/kubestellar/console/issues/26014",
@@ -66,7 +66,7 @@
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 182,
+      "closed_count": 180,
       "pool_size": 300
     },
     {
@@ -101,17 +101,17 @@
     },
     {
       "name": "hivecommons, hive, bot",
-      "issue_count": 11,
+      "issue_count": 12,
       "recent_issue": {
-        "title": "🐛 14 test failure(s) in Coverage Suite run #5550",
-        "url": "https://github.com/kubestellar/console/issues/25964",
-        "created_at": "2026-12-16T12:44:06Z"
+        "title": "🐛 3 test failure(s) in Coverage Suite run #5572",
+        "url": "https://github.com/kubestellar/console/issues/26040",
+        "created_at": "2026-12-17T18:49:02Z"
       },
       "repos": [
         "console"
       ],
       "open_count": 0,
-      "closed_count": 11,
+      "closed_count": 12,
       "pool_size": 300
     },
     {
@@ -125,8 +125,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 4,
+      "open_count": 0,
+      "closed_count": 5,
       "pool_size": 300
     },
     {
@@ -142,6 +142,21 @@
       ],
       "open_count": 0,
       "closed_count": 5,
+      "pool_size": 300
+    },
+    {
+      "name": "fragment, changelog, weekly",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "🐛 fixed: restore Chinese empty-state strings for Resource Usage card",
+        "url": "https://github.com/kubestellar/console/pull/26038",
+        "created_at": "2026-12-17T18:19:22Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3,
       "pool_size": 300
     },
     {
@@ -202,8 +217,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 1,
+      "open_count": 0,
+      "closed_count": 2,
       "pool_size": 300
     },
     {
@@ -216,21 +231,6 @@
       },
       "repos": [
         "console-kb",
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 2,
-      "pool_size": 300
-    },
-    {
-      "name": "fragment, changelog, weekly",
-      "issue_count": 2,
-      "recent_issue": {
-        "title": "🐛 fix: gate weekly releases on changelog pre-flight to prevent release race",
-        "url": "https://github.com/kubestellar/console/pull/25933",
-        "created_at": "2026-12-16T02:16:40Z"
-      },
-      "repos": [
         "console"
       ],
       "open_count": 0,
@@ -591,7 +591,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 98
+      "issue_count": 100
     }
   ],
   "repo_breakdown": [
@@ -599,9 +599,9 @@
       "repo": "console",
       "bug_issues": 609,
       "feature_issues": 1572,
-      "other_issues": 1727,
-      "prs_opened": 6180,
-      "prs_merged": 5737
+      "other_issues": 1728,
+      "prs_opened": 6181,
+      "prs_merged": 5739
     },
     {
       "repo": "console-kb",

@@ -1,6 +1,6 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-17T18:15:29.526Z",
+  "generated_at": "2026-12-17T22:13:11.173Z",
   "total_issues_opened": 0,
   "total_prs_opened": 17,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
@@ -115,14 +115,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "🐛 Fix Node Status card: demo badge on live data + broken cluster filter",
-        "url": "https://github.com/kubestellar/console/pull/26037",
-        "repo": "console",
-        "topic_match": "negate, notready, green"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Security & RBAC",
