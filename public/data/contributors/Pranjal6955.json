@@ -1,6 +1,6 @@
 {
   "login": "Pranjal6955",
-  "generated_at": "2026-12-16T14:15:57.800Z",
+  "generated_at": "2026-12-17T02:18:30.426Z",
   "total_issues_opened": 127,
   "total_prs_opened": 61,
   "avatar_url": "https://avatars.githubusercontent.com/u/181936109?v=4",
@@ -55,7 +55,7 @@
   "topics": [
     {
       "name": "describe, bug, unit",
-      "issue_count": 150,
+      "issue_count": 155,
       "recent_issue": {
         "title": "🌱 test(e2e): add enterprise compliance portal test suite and stable locators",
         "url": "https://github.com/kubestellar/console/pull/11901",
@@ -67,7 +67,7 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 150,
+      "closed_count": 155,
       "pool_size": 188
     },
     {
@@ -161,21 +161,6 @@
       "pool_size": 188
     },
     {
-      "name": "studio, preview, right",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "bug: Missing right padding in Preview panel (Console Studio)",
-        "url": "https://github.com/kubestellar/console/issues/11422",
-        "created_at": "2026-05-02T09:21:36Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 188
-    },
-    {
       "name": "upload, video, screenshots",
       "issue_count": 1,
       "recent_issue": {
@@ -212,36 +197,6 @@
         "title": "bug: Permanent WebSocket Client Reconnect Blackouts",
         "url": "https://github.com/kubestellar/console/issues/10169",
         "created_at": "2026-04-26T10:26:49Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 188
-    },
-    {
-      "name": "prediction, forcefully, invariably",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "bug: AI Prediction Loading Race Condition Masking Backend State",
-        "url": "https://github.com/kubestellar/console/issues/10164",
-        "created_at": "2026-04-26T10:22:02Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 188
-    },
-    {
-      "name": "contract, rest, suit",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "🌱 : Implement cross-stack API contract validation between Go and TypeScript",
-        "url": "https://github.com/kubestellar/console/pull/10010",
-        "created_at": "2026-04-25T08:48:21Z"
       },
       "repos": [
         "console"
@@ -296,42 +251,12 @@
       "pool_size": 188
     },
     {
-      "name": "uncancelable, hazard, activechatctxs",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "bug: Mission State Concurrency Hazard in activeChatCtxs",
-        "url": "https://github.com/kubestellar/console/issues/9619",
-        "created_at": "2026-04-23T08:26:21Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 188
-    },
-    {
       "name": "chunk, persistence, bottleneck",
       "issue_count": 1,
       "recent_issue": {
         "title": "bug: Severe Performance Bottleneck in Data Persistence",
         "url": "https://github.com/kubestellar/console/issues/9617",
         "created_at": "2026-04-23T08:23:15Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 188
-    },
-    {
-      "name": "shock, vulnerability, bill",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "bug: AI Token Exhaustion Vulnerability",
-        "url": "https://github.com/kubestellar/console/issues/9438",
-        "created_at": "2026-04-21T21:13:48Z"
       },
       "repos": [
         "console"
@@ -435,16 +360,16 @@
     "deepen": [],
     "stretch": [
       {
-        "name": "Deployments & GitOps",
-        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
-        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
-      },
-      {
         "name": "Marketplace & Operators",
         "path": "web/src/components/marketplace/, web/src/components/operators/",
         "description": "Plugin marketplace, operator management, extensions",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
       },
       {
         "name": "Charts & Visualizations",
