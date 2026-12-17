@@ -179,3 +179,45 @@ describe("prettier ratchet workflow wiring drift (issue #8039)", () => {
     expect(workflow).not.toContain("prettier --check");
   });
 });
+
+// The machine-generated contributor tree is excluded from the
+// ratchet's surface via .prettierignore (issue #8055): the leaderboard
+// workflow's generator (scripts/generate-contributor-profiles.mjs)
+// writes each profile with JSON.stringify(profile, null, 2), which
+// prettier reads as unformatted, so every leaderboard run that adds a
+// new contributor reddened main's push check through no human edit
+// (first hit: 9d8c44f7c, Abhinash-Singh.json at 626/625). The ignore
+// entry is the fix; these assertions keep it (and the baseline's
+// freedom from generated files) from drifting back.
+const PRETTIER_IGNORE = join(REPO_ROOT, ".prettierignore");
+
+describe("generated contributor profiles stay outside the ratchet (issue #8055)", () => {
+  it(".prettierignore carries the generated-tree entry", () => {
+    // Same shape as the vendor/ and .claude/ entries: a bare
+    // directory line. If this is removed, the next leaderboard run
+    // that adds a contributor re-reds main (the 9d8c44f7c shape).
+    const ignore = read(PRETTIER_IGNORE);
+    expect(
+      ignore
+        .split("\n")
+        .map(l => l.trim())
+        .filter(l => l.length > 0 && !l.startsWith("#")),
+      "expected a 'public/data/contributors/' entry in .prettierignore - without it every generated contributor profile counts as unformatted and the next new-contributor leaderboard run reds main (issue #8055)"
+    ).toContain("public/data/contributors/");
+  });
+
+  it("the committed baseline carries no generated contributor profile", () => {
+    // The ignore ratchets the baseline DOWN (625 -> 397 at landing);
+    // a hand-regeneration that re-admits generated files would grow
+    // the baseline with machine output, the opposite direction.
+    const baseline = JSON.parse(
+      read(join(REPO_ROOT, "prettier-baseline.json"))
+    );
+    expect(
+      baseline.files.filter((f: string) =>
+        f.startsWith("public/data/contributors/")
+      ),
+      "prettier-baseline.json lists generated contributor profiles - regenerate it (node scripts/prettier-ratchet.mjs --regenerate) with the .prettierignore entry present (issue #8055)"
+    ).toEqual([]);
+  });
+});

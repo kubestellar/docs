@@ -37,3 +37,9 @@ vendor/
 # Per-PR agent session notes churn every landing and are not style
 # surfaces; excluding them keeps the ratchet's new-file signal clean.
 .claude/
+
+# Machine-generated contributor profiles (scripts/generate-contributor-profiles.mjs
+# writes them with JSON.stringify(profile, null, 2)); excluding them from the
+# ratchet surface keeps every leaderboard run that adds a new contributor from
+# reddening the gate on generated output (issue #8055).
+public/data/contributors/
