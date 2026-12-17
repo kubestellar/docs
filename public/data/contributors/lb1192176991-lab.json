@@ -1,13 +1,13 @@
 {
   "login": "lb1192176991-lab",
-  "generated_at": "2026-12-17T10:14:45.597Z",
+  "generated_at": "2026-12-17T14:14:55.046Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/244153020?v=4",
   "total_points": 1000,
   "level": "Explorer",
   "level_rank": 2,
-  "rank": 94,
+  "rank": 95,
   "cadence": {
     "avg_per_week": 0.4,
     "avg_per_day": 0.08,
@@ -116,14 +116,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs: document the Resource Usage card",
-        "url": "https://github.com/kubestellar/console/pull/26016",
-        "repo": "console",
-        "topic_match": "fragment, changelog, contributor"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "GPU & AI/ML",

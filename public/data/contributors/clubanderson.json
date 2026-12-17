@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-17T10:13:54.213Z",
+  "generated_at": "2026-12-17T14:14:04.011Z",
   "total_issues_opened": 4562,
   "total_prs_opened": 9073,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -9,7 +9,7 @@
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 40.5,
+    "avg_per_week": 40.4,
     "avg_per_day": 27.85,
     "by_day_of_week": [
       1444,
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 1,
-      "closed_count": 183,
+      "open_count": 0,
+      "closed_count": 184,
       "pool_size": 300
     },
     {
@@ -510,14 +510,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs: document the Resource Usage card",
-        "url": "https://github.com/kubestellar/console/pull/26016",
-        "repo": "console",
-        "topic_match": "fragment, changelog, weekly"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
