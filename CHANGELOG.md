@@ -185,4 +185,5 @@ release tarball directly and verifies its sha256 (from the release's
 own checksums file) through `sha256sum -c` before extracting - the
 deferred digest half of tap #527/#528, landed here per the
 kubestellar/homebrew-tap#1009 option-A ruling.
+- The MDX sanitizer's URL-scheme check now decodes HTML character references before matching, so entity-encoded `javascript:`/`data:`/`vbscript:` payloads in `href`/`xlink:href`/`action`/`formaction` (and SMIL `values`/`from`/`to`/`by`) can no longer bypass it and reach the rendered page as live URLs (#8058).
 
