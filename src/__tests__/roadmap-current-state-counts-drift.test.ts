@@ -15,12 +15,17 @@
  * here, never from a hand-maintained number, so the gate cannot rot.
  *
  * Pure filesystem reads; no network, no build, no GitHub API calls.
- * Runs inside the existing Vitest suite. Note the Vitest workflow's
- * path filter covers src/** and scripts/** (the same limitation
- * readme-operational-readiness-drift.test.ts records for runbook-only
- * PRs, tracked in #7812): a PR that changes only .github/workflows/ or
- * runbooks/ without touching ROADMAP.md skips this test, so the
- * red-first mutation below keeps the comparison logic honest.
+ * Runs inside the existing Vitest suite. The filter reached
+ * runbook-only and README-only PRs when PR #7816 widened it (the
+ * #7812 workflow half; this docstring carried the pre-widening state
+ * as current for ten days after that flip - the gap the reachability
+ * arm at the end of this suite now pins). ROADMAP.md itself sits
+ * outside the Vitest workflow's path filter, so a ROADMAP-only PR
+ * runs this gate only on the external Prow presubmit
+ * pull-kubestellar-docs-test, which runs the whole suite on every PR
+ * regardless of paths (runbooks/prow-presubmit-slow-runner-timeouts.md
+ * records that job's trigger surface). The red-first mutations below
+ * keep the comparison logic honest.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -35,6 +40,22 @@ const RUNBOOKS_DIR = join(REPO_ROOT, "runbooks");
 const CONTENT_DIR = join(REPO_ROOT, "docs", "content");
 const CONTENT_CONSOLE_DIR = join(CONTENT_DIR, "console");
 const CONTENT_NEWS_DIR = join(CONTENT_DIR, "news");
+const VITEST_WORKFLOW = join(WORKFLOWS_DIR, "vitest.yml");
+const PROW_RUNBOOK = join(REPO_ROOT, "runbooks", "prow-presubmit-slow-runner-timeouts.md");
+
+/** Reads one trigger block's path-filter entries from the Vitest
+ * workflow (the pull_request or push block), so this suite can state
+ * its own reachability from the wiring, never from prose. */
+function readVitestPaths(trigger: "pull_request" | "push"): string[] {
+  const wf = readFileSync(VITEST_WORKFLOW, "utf8");
+  const match = wf.match(
+    new RegExp(`${trigger}:\\n(?: {4}[^\\n]+\\n)*? {4}paths:\\n((?: {6}- "?[^"\\n]+"?\\n)+)`)
+  );
+  if (!match) return [];
+  return Array.from(match[1].matchAll(/- "?([^"\n]+)"?/g), (m) =>
+    m[1].trim()
+  );
+}
 
 /** Counts actual workflows: active .yml (minus gh-aw locks, minus
  * disabled) plus gh-aw lock/spec pairs (each pair is one workflow). */
@@ -209,5 +230,65 @@ describe("ROADMAP.md Current State counts vs the tree (drift guard)", () => {
     const claimed = 224; // the pre-#7999 number
     const treeCount = countContentPages();
     expect(claimed !== treeCount).toBe(true);
+  });
+
+  it("this suite's reachability docstring states the Vitest filter's real wiring (the #7816 flip)", () => {
+    // This docstring claimed the Vitest workflow's path filter
+    // covered only src/** and scripts/** for ten days after PR #7816
+    // widened it to runbooks/** and README.md, restating the
+    // pre-widening state as current, and nothing failed - a
+    // reachability fact in prose can rot silently unless the wiring
+    // itself is pinned. This arm reads the workflow and the Prow
+    // runbook, never prose:
+    //   - if the runbooks/** or README.md entries are ever dropped,
+    //     this fails before the docstring can keep asserting the
+    //     widened state;
+    //   - if ROADMAP.md is ever added to the filter, this fails so
+    //     the ROADMAP-only-gap caveat comes out in the same change;
+    //   - if the Prow backstop's own record moves (the runbook that
+    //     documents pull-kubestellar-docs-test running the whole
+    //     suite on every PR), this fails so the docstring follows it.
+    const suiteDocstring = readFileSync(
+      join(__dirname, "roadmap-current-state-counts-drift.test.ts"),
+      "utf8"
+    );
+    const prPaths = readVitestPaths("pull_request");
+    const pushPaths = readVitestPaths("push");
+    for (const trigger of ["pull_request", "push"] as const) {
+      const paths = trigger === "pull_request" ? prPaths : pushPaths;
+      expect(
+        paths,
+        `the Vitest workflow's ${trigger} path filter was not found - check the trigger shape and update this arm in the same change`
+      ).not.toEqual([]);
+      for (const surface of ["runbooks/**", "README.md"]) {
+        expect(
+          paths,
+          `the Vitest workflow's ${trigger} filter no longer carries '${surface}' - a ${surface}-only PR would skip this suite on GitHub Actions; re-narrow this docstring's reachability claim in the same change`
+        ).toContain(surface);
+      }
+      expect(
+        paths,
+        `the Vitest workflow's ${trigger} filter now carries ROADMAP.md - the docstring's ROADMAP-only-gap caveat is stale; remove it in the same change`
+      ).not.toContain("ROADMAP.md");
+    }
+    // The Prow backstop this docstring cites for the ROADMAP-only gap
+    // must stay a fact the repository itself records.
+    const prowRunbook = readFileSync(PROW_RUNBOOK, "utf8");
+    expect(prowRunbook).toContain("every pull request");
+    expect(prowRunbook).toContain("npm test");
+    // The docstring must state the landed half (the #7816 flip), both
+    // directions. The stale-phrase needle is assembled at runtime
+    // (not written contiguously here) so this file's own text can
+    // never satisfy the pin it enforces - the convention
+    // check-workflow-inline-drift.test.ts uses for its caveat needle.
+    expect(suiteDocstring).toContain("#7816 widened");
+    // The pre-#7816 stale state this arm exists to catch: the filter
+    // described as covering only src/** and scripts/** (the roadmap
+    // suite's stale phrasing; assembled at runtime so this file's
+    // own text can never satisfy the pin it enforces).
+    const staleNeedle = ["path filter covers src/** and", "scripts/**"].join(
+      " "
+    );
+    expect(suiteDocstring).not.toContain(staleNeedle);
   });
 });

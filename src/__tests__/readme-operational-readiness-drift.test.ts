@@ -21,11 +21,15 @@
  * hand-maintained list, so the gate cannot itself rot).
  *
  * Pure filesystem reads; no network, no build, no GitHub API calls.
- * Runs inside the existing Vitest suite ("Run unit tests"). Note the
- * Vitest workflow's path filter covers src/** and scripts/**, so a PR
- * adding only runbooks/<file>.md plus a runbooks/README.md row skips
- * it; extending that filter to runbooks/** and README.md is tracked in
- * #7812 and needs a workflows-capable lane to land.
+ * Runs inside the existing Vitest suite ("Run unit tests"). The
+ * workflow half of #7812 landed in PR #7816: the Vitest workflow's
+ * pull_request and push path filters carry runbooks/** and README.md,
+ * so a PR adding only runbooks/<file>.md plus a runbooks/README.md
+ * row - the exact #7811 drift shape - runs this gate on GitHub
+ * Actions too, and the external Prow presubmit
+ * pull-kubestellar-docs-test runs the whole suite on every PR
+ * regardless of paths (runbooks/prow-presubmit-slow-runner-timeouts.md
+ * records that job's trigger surface).
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
