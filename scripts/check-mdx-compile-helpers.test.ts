@@ -15,7 +15,7 @@
  * regression the gate exists to catch, which is the workflow's job, not the
  * unit suite's).
  */
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -46,6 +46,13 @@ import {
 // softened. Tracked in #8000.
 vi.setConfig({ testTimeout: 30000 });
 
+// The observability reporter logs to console.log by design (the CI gate's
+// grep target), so its tests spy on it and restore it after (the same
+// pattern scripts/check-internal-links-routes.test.ts uses).
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 function tmpdir(files: Record<string, string>): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mdx-sweep-test-"));
   for (const [rel, content] of Object.entries(files)) {
@@ -66,7 +73,9 @@ describe("replaceTemplateVariables", () => {
   });
 
   it("strips unknown template variables the way the renderer does", () => {
-    const out = replaceTemplateVariables("kept {{ config.unknown_thing }} done");
+    const out = replaceTemplateVariables(
+      "kept {{ config.unknown_thing }} done"
+    );
     expect(out).toBe("kept  done");
   });
 });
@@ -89,13 +98,16 @@ describe("runRendererPipeline", () => {
   );
   it("accepts plain markdown the renderer serves as a hit", async () => {
     await expect(
-      runRendererPipeline("page.md", "# Title\n\nBody text with a [link](../other.md).")
+      runRendererPipeline(
+        "page.md",
+        "# Title\n\nBody text with a [link](../other.md)."
+      )
     ).resolves.toBeNull();
   }, 20000);
 
   it("rejects the MkDocs-era include-markdown directive (PR #1431's class)", async () => {
     await expect(
-      runRendererPipeline("inc.md", "# T\n\n{% include-markdown \"../x.md\" %}\n")
+      runRendererPipeline("inc.md", '# T\n\n{% include-markdown "../x.md" %}\n')
     ).rejects.toThrow();
   }, 20000);
 
@@ -108,7 +120,9 @@ describe("runRendererPipeline", () => {
   }, 20000);
 
   it("rejects an invalid closing HTML tag in prose", async () => {
-    await expect(runRendererPipeline("bad2.md", "line</br>break")).rejects.toThrow();
+    await expect(
+      runRendererPipeline("bad2.md", "line</br>break")
+    ).rejects.toThrow();
   }, 20000);
 });
 
@@ -116,7 +130,7 @@ describe("sweepContentTree", () => {
   it("walks every md/mdx file and reports per-file failures", async () => {
     const dir = tmpdir({
       "good.md": "# Good\n\nFine.",
-      "bad.md": "# Bad\n\n{% include-markdown \"nope.md\" %}",
+      "bad.md": '# Bad\n\n{% include-markdown "nope.md" %}',
       "nested/also-good.mdx": "# Nested\n\nAlso fine.",
       "ignored.txt": "not swept",
     });
@@ -154,5 +168,21 @@ describe("reportMdxCompileObservability", () => {
     expect(() =>
       reportMdxCompileObservability(undefined, 5, 0, "pass")
     ).not.toThrow();
+  });
+
+  it("logs the bounded CI_OBSERVABILITY line on stdout on both exit paths", () => {
+    // The job log's grep target (the same contract the links gate's line
+    // carries): the stdout line must ride the pass and the fail path
+    // alike, so a green run's files count and a red run's failure count
+    // are both readable without opening the raw step log.
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    reportMdxCompileObservability(undefined, 234, 0, "pass");
+    expect(spy).toHaveBeenCalledWith(
+      "CI_OBSERVABILITY check=mdx-compile files=234 failures=0 status=pass"
+    );
+    reportMdxCompileObservability(undefined, 234, 4, "fail");
+    expect(spy).toHaveBeenLastCalledWith(
+      "CI_OBSERVABILITY check=mdx-compile files=234 failures=4 status=fail"
+    );
   });
 });
