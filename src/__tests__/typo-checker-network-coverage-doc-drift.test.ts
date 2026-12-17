@@ -223,5 +223,29 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(index).not.toMatch(
       /typo-checker-network-coverage\.md[^|]*declares `network: defaults`/
     );
+    // The row must also speak in the outcome voice the runbook's
+    // closing section speaks in (claim 4's resolved state, the
+    // third-copy half): the prediction that the first post-widening
+    // run would install codespell resolved true on Dec 15 (run
+    // 49476365618) and Dec 16 (run 49731604068, `typos 1.53.0` with
+    // `_typos.toml`), and the row is the on-call quick-lookup copy
+    // of that fact. The original claim-3 anticipated only the
+    // policy direction (blackout-as-current) and missed the
+    // runtime-outcome direction: the row survived PR #8035's
+    // runbook flip carrying the open-prediction phrasing "codespell
+    // installs should succeed" under this suite's green checkmark.
+    // The row now moves with EVERY runtime-state flip of the
+    // runbook, not only policy flips - the #8034 lesson applied to
+    // the third copy.
+    expect(unwrapped(index)).toContain(
+      "the post-widening runs install real spell-checkers"
+    );
+    expect(index).toContain("49476365618");
+    expect(index).toContain("49731604068");
+    // Both directions, like claim 4: the open-prediction voice is
+    // gone from the row while the outcome is recorded.
+    expect(unwrapped(index)).not.toContain(
+      "codespell installs should succeed"
+    );
   });
 });
