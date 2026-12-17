@@ -43,3 +43,6 @@
     - Helm Uninstall: commands/helm-uninstall.md
     - Kustomize: commands/kustomize.md
     - Label: commands/label.md
+- title: Reference
+  items:
+    - Tool Schemas: tool-schemas.md
