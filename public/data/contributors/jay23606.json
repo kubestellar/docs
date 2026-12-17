@@ -1,6 +1,6 @@
 {
   "login": "jay23606",
-  "generated_at": "2026-12-17T10:14:45.584Z",
+  "generated_at": "2026-12-17T14:14:55.034Z",
   "total_issues_opened": 0,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
@@ -115,7 +115,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 fix(kb): restore embedded console-kb snapshot and guard embed root",
+        "url": "https://github.com/kubestellar/console/pull/26026",
+        "repo": "console",
+        "topic_match": "fallback, offline, snapshot"
+      }
+    ],
     "stretch": [
       {
         "name": "Security & RBAC",
