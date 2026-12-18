@@ -1086,17 +1086,18 @@ clean window. The watch table is enumerated in the lib
 workflow file leaves a stale entry (fails), and a sixth
 event-triggered infra caller lands un-enumerated (fails).
 
-The workflow half — a "Check for event-caller startup failures" step
-in `.github/workflows/alert-canary.yml` (the stuck step's shape one
+The workflow half is landed (issue
+[#8067](https://github.com/kubestellar/docs/issues/8067)): a
+"Check for event-caller startup failures" step in
+`.github/workflows/alert-canary.yml` (the stuck step's shape one
 window over: one pass over the mode's two-line output, count and
 status written to `$GITHUB_OUTPUT` before any alarm branch, dedup
 against a stable tracker title through the tested `select-tracker`
 mode, filing or commenting on a detected window, exit 1 so the
 canary run reds) plus `EVENT_CALLER_*` legs in the `patrol-summary`
 record with the same absent-measurement polarity the stuck legs
-carry — waits on a workflows-capable lane, because this repository's
-canary wiring lives in `.github/workflows/`. Until it lands, the
-by-hand backstop is the verbatim command:
+carry. The by-hand backstop between canary runs is the verbatim
+command:
 
 ```bash
 REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs event-caller-failure-count

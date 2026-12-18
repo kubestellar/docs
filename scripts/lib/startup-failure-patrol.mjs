@@ -158,6 +158,21 @@ export const UNVALIDATED_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unkno
 export const PATROL_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'clean_window', 'skipped', 'unknown']
 
 /**
+ * The closed vocabulary of the record's `event_caller_action` leg
+ * (issue #8067, the wiring half of #8062): what the canary's
+ * event-caller step did about the window it measured. Same
+ * semantics as the unvalidated arm's vocabulary — the event-caller
+ * class has no self-heal (a concluded `startup_failure` run cannot
+ * be un-failed; the record is the triage marker, not an alarm to
+ * clear), so its alarm arm is file-or-comment only. `none` is a
+ * MEASURED clean window, never an absent measurement — that is
+ * `unknown`. Kept as a constant beside the other arm vocabularies
+ * so the CLI's validation and the tests' vocabulary assertions
+ * cannot drift apart.
+ */
+export const EVENT_CALLER_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
+
+/**
  * The watch table for `event-caller-failure-count` (issue #8062, the
  * docs port of the org-wide class console-kb #4311, console #26039,
  * kubestellar-mcp #1712 and homebrew-tap #1108 already carry): the
@@ -1183,12 +1198,16 @@ export function buildPatrolSummaryRecord({
   unvalidatedStatus = 'unknown',
   unvalidatedRunCount = 'unknown',
   unvalidatedAction = 'unknown',
+  eventCallerStatus = 'unknown',
+  eventCallerRunCount = 'unknown',
+  eventCallerAction = 'unknown',
 } = {}) {
   return {
     level:
       status === 'query_error' ||
       stuckStatus === 'query_error' ||
-      unvalidatedStatus === 'query_error'
+      unvalidatedStatus === 'query_error' ||
+      eventCallerStatus === 'query_error'
         ? 'error'
         : 'info',
     status,
@@ -1199,6 +1218,9 @@ export function buildPatrolSummaryRecord({
     unvalidated_status: String(unvalidatedStatus),
     unvalidated_run_count: String(unvalidatedRunCount),
     unvalidated_action: String(unvalidatedAction),
+    event_caller_status: String(eventCallerStatus),
+    event_caller_run_count: String(eventCallerRunCount),
+    event_caller_action: String(eventCallerAction),
     lookback_hours: lookbackHours,
     action,
   }
@@ -1211,7 +1233,8 @@ export function buildPatrolSummaryRecord({
  * The stuck legs follow the burst legs they shadow, so the table reads
  * burst window first, stuck window second — the same order the
  * canary's steps measure them in; the unvalidated legs follow the
- * stuck ones, matching their step's position in the canary. The
+ * stuck ones, and the event-caller legs follow the unvalidated ones,
+ * matching their steps' positions in the canary. The
  * action rows sit beside the measurements they name (issue #7932):
  * a record field without a row is invisible in the one surface a
  * green run leaves behind.
@@ -1225,6 +1248,9 @@ export const PATROL_SUMMARY_ROWS = [
   ['unvalidated_status', 'Unvalidated-merge status'],
   ['unvalidated_run_count', 'Runs merged unvalidated'],
   ['unvalidated_action', 'Unvalidated arm action'],
+  ['event_caller_status', 'Event-caller status'],
+  ['event_caller_run_count', 'Event-caller startup failures'],
+  ['event_caller_action', 'Event-caller arm action'],
   ['lookback_hours', 'Lookback (h)'],
   ['action', 'Action'],
 ]

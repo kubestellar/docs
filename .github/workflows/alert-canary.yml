@@ -361,6 +361,98 @@ jobs:
           fi
           exit 1
 
+      - name: Check for event-caller startup failures
+        # The event-caller leg (issue #8067, the wiring half of
+        # #8062's detector - the docs port of the org-wide class
+        # console-kb #4311, console #26039, kubestellar-mcp #1712 and
+        # homebrew-tap #1108 carry): the watch table's five
+        # event-triggered workflows (add-help-wanted,
+        # assignment-helper, copilot-dco, feedback, label-helper)
+        # delegate their entire job body to kubestellar/infra
+        # reusables, so a stale pin, a callee contract change or a
+        # permissions reshape lands each triggering event as a
+        # zero-job startup_failure no detector in this repository
+        # can see - the alert's workflow_run arm never fires for a
+        # startup_failure source (console-kb#3980), list-runs is
+        # pull_request_target-only by design, the liveness table
+        # watches the patrol's own runs, the stuck window holds runs
+        # that never concluded, and the unvalidated window reads
+        # plain-failure pull_request runs. The count comes from the
+        # regression-tested event-caller-failure-count mode of
+        # scripts/startup-failure-patrol.mjs (#8062; its 26-hour
+        # window is the mode's own default; EVENT_CALLER_WINDOW_HOURS
+        # overrides it), with the same one-pass two-line capture and
+        # exit contract the unvalidated step carries: 0 on a
+        # successful query whether the count is zero or non-zero
+        # (the alarm branch belongs to this step), 1 on a failed or
+        # unparsable query, which under set -euo pipefail reds the
+        # canary instead of reading as a clean window. The run block
+        # captures the mode's whole two-line output in one pass (a
+        # second invocation would re-query the Actions API) and
+        # writes count/status to $GITHUB_OUTPUT before any alarm
+        # branch, so the summary step's event-caller legs survive
+        # this step's exit 1 on a detected window.
+        if: always() && steps.checkout.outcome == 'success'
+        id: event-caller
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PATROL_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # select-tracker reads TITLE via requireEnv (the #7860
+          # extraction): the value must sit in this step's env: map,
+          # never only in an inline export the run block could drop.
+          # This step's stable title is the event-caller tracker's
+          # own, not the stuck-queued or unvalidated tracker's - a
+          # different class, a different issue.
+          TITLE: "Workflow failure: event-triggered caller startup failure"
+        run: |
+          set -euo pipefail
+          # One pass, both lines (the #7918 record-half shape, the
+          # unvalidated step's twin): the mode prints run_count= and
+          # status= back to back, so capture the whole output once
+          # and read each line out of it - a second invocation would
+          # re-query the Actions API and could disagree with the
+          # first. Written to $GITHUB_OUTPUT before any alarm branch
+          # so the summary step's event-caller legs survive a
+          # detected window's exit 1 below; a dead query exits 1
+          # before any output, which leaves both legs at their safe
+          # 'unknown' default (never clean) in the record.
+          EVENT_CALLER_OUT="$(node scripts/startup-failure-patrol.mjs event-caller-failure-count)"
+          COUNT="$(printf '%s\n' "$EVENT_CALLER_OUT" | sed -n 's/^run_count=//p')"
+          EVENT_CALLER_ST="$(printf '%s\n' "$EVENT_CALLER_OUT" | sed -n 's/^status=//p')"
+          echo "Event-caller startup failures in the window: $COUNT"
+          {
+            echo "count=$COUNT"
+            echo "status=$EVENT_CALLER_ST"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$COUNT" -eq 0 ]; then
+            echo "event_caller_action=none" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Dedup onto one stable title so a multi-day detection
+          # comments one issue instead of filing one per day. The
+          # selection uses the canary's own tested select-tracker mode
+          # (#7860) with the default workflow-failure label, the same
+          # label the else-branch below creates.
+          EXISTING="$(node scripts/startup-failure-patrol.mjs select-tracker)"
+          BODY="Event-triggered reusable-caller workflow(s) failed at startup: ${COUNT} watched run(s) concluded \`startup_failure\` with zero jobs in the window (the add-help-wanted, assignment-helper, copilot-dco, feedback, label-helper workflows, which delegate their whole job body to kubestellar/infra reusables - a stale pin, a callee contract change or a permissions reshape produces a run no failure-based alert can see; the June 2026 window held 31 such runs over 41.8 hours with no tracker ever filed). Find the runs: \`gh api \"repos/$REPOSITORY/actions/runs?status=startup_failure&per_page=100\" --jq '.workflow_runs[] | [.id, .name, .created_at] | @tsv'\`, then confirm the zero-jobs signature on one (\`gh api repos/$REPOSITORY/actions/runs/RUN-ID/jobs --jq '.total_count'\` returns 0) and diff the workflow's \`uses:\` pin against kubestellar/infra. See runbooks/pr-target-startup-failure.md, the event-triggered reusable-callers section. Canary run: ${PATROL_RUN_URL}."
+          if [ -n "$EXISTING" ]; then
+            # The alarm branch's filing is named in the record (issue
+            # #7932): the write precedes the exit 1 it is written
+            # for, the same one-pass shape the stuck and unvalidated
+            # steps use.
+            echo "event_caller_action=comment" >> "$GITHUB_OUTPUT"
+            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body "$BODY"
+          else
+            echo "event_caller_action=issue" >> "$GITHUB_OUTPUT"
+            gh label create "workflow-failure" --repo "$REPOSITORY" \
+              --description "Automated: a workflow-failure class the alert gates cannot see" \
+              --color "d93f0b" 2>/dev/null || true
+            gh issue create --repo "$REPOSITORY" --title "$TITLE" \
+              --label "workflow-failure,kind/bug,lifecycle/frozen" --body "$BODY"
+          fi
+          exit 1
+
       - name: Emit canary summary
         if: always()
         env:
@@ -373,12 +465,16 @@ jobs:
           UNVALIDATED_STATUS: ${{ steps.unvalidated.outputs.status || 'unknown' }}
           UNVALIDATED_RUN_COUNT: ${{ steps.unvalidated.outputs.count || 'unknown' }}
           UNVALIDATED_ACTION: ${{ steps.unvalidated.outputs.unvalidated_action || 'unknown' }}
+          EVENT_CALLER_STATUS: ${{ steps.event-caller.outputs.status || 'unknown' }}
+          EVENT_CALLER_RUN_COUNT: ${{ steps.event-caller.outputs.count || 'unknown' }}
+          EVENT_CALLER_ACTION: ${{ steps.event-caller.outputs.event_caller_action || 'unknown' }}
           PATROL_ACTION: ${{ steps.patrol-liveness.outputs.patrol_action || 'unknown' }}
         # One greppable structured line on every exit path (the canary
         # is the only detector for a dark patrol, so its own outcome
         # must not be silent either), delegated to the tested
         # patrol-summary mode of scripts/startup-failure-patrol.mjs
-        # (#7918, the unvalidated legs #7929): the record's
+        # (#7918, the unvalidated legs #7929, the event-caller legs
+        # #8067): the record's
         # burst-window legs carry the liveness
         # window (PATROL_STATUS keys on the liveness step's outcome
         # and detected flag - its zero-count alarm branch marks
@@ -389,7 +485,9 @@ jobs:
         # carry the run-that-never-starts window from the stuck
         # step's outputs, the unvalidated legs carry the
         # merged-without-validation window from the unvalidated
-        # step's outputs, and the run-wide action leg (#8022) carries
+        # step's outputs, the event-caller legs carry the
+        # event-triggered reusable-caller window from the
+        # event-caller step's outputs, and the run-wide action leg (#8022) carries
         # the liveness arm's own filing word from its patrol_action
         # output (none on the measured live window, comment/issue on
         # the detected window's tracker filing, unknown only when the
