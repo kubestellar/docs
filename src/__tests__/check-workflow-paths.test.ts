@@ -42,7 +42,13 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  rmSync,
+  readFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -111,7 +117,7 @@ function workflowWith(paths: string[], run = "echo ok"): string {
     "  pull_request:",
     "    branches: [main]",
     "    paths:",
-    ...paths.map((p) => `      - "${p}"`),
+    ...paths.map(p => `      - "${p}"`),
     "jobs:",
     "  build:",
     "    runs-on: ubuntu-latest",
@@ -136,7 +142,7 @@ describe("check_workflow_paths (homebrew-tap#790 class, docs port)", () => {
       writeTree(dir, {
         ".github/workflows/w.yml": workflowWith(
           [".github/workflows/w.yml", "scripts/gate.sh"],
-          "bash scripts/gate.sh",
+          "bash scripts/gate.sh"
         ),
         "scripts/gate.sh": "echo hi\n",
       });
@@ -154,7 +160,7 @@ describe("check_workflow_paths (homebrew-tap#790 class, docs port)", () => {
       writeTree(dir, {
         ".github/workflows/w.yml": workflowWith(
           ["scripts/other.sh"],
-          "bash scripts/gate.sh",
+          "bash scripts/gate.sh"
         ),
         "scripts/gate.sh": "echo hi\n",
         "scripts/other.sh": "echo hi\n",
@@ -171,7 +177,10 @@ describe("check_workflow_paths (homebrew-tap#790 class, docs port)", () => {
     const dir = mkdtempSync(join(tmpdir(), "wf-paths-self-"));
     try {
       writeTree(dir, {
-        ".github/workflows/w.yml": workflowWith(["scripts/gate.sh"], "bash scripts/gate.sh"),
+        ".github/workflows/w.yml": workflowWith(
+          ["scripts/gate.sh"],
+          "bash scripts/gate.sh"
+        ),
         "scripts/gate.sh": "echo hi\n",
       });
       const res = runGate(dir);
@@ -197,10 +206,10 @@ describe("check_workflow_paths (homebrew-tap#790 class, docs port)", () => {
         "    paths:",
         "      # A long rationale block, as prettier-ratchet.yml carries:",
         "      # several lines of prose explaining the filter's shape.",
-        "      - \".github/workflows/w.yml\"",
+        '      - ".github/workflows/w.yml"',
         "",
         "      # an interleaved comment between items",
-        "      - \"scripts/gate.sh\"",
+        '      - "scripts/gate.sh"',
         "jobs:",
         "  build:",
         "    runs-on: ubuntu-latest",
@@ -224,9 +233,10 @@ describe("check_workflow_paths (homebrew-tap#790 class, docs port)", () => {
       writeTree(dir, {
         ".github/workflows/w.yml": workflowWith(
           [".github/workflows/w.yml", "scripts/gate.ts"],
-          "npx tsx scripts/gate.ts",
+          "npx tsx scripts/gate.ts"
         ),
-        "scripts/gate.ts": 'import { x } from "../src/lib/helper";\nconsole.log(x);\n',
+        "scripts/gate.ts":
+          'import { x } from "../src/lib/helper";\nconsole.log(x);\n',
         "src/lib/helper.ts": "export const x = 1;\n",
       });
       const res = runGate(dir);
@@ -243,9 +253,10 @@ describe("check_workflow_paths (homebrew-tap#790 class, docs port)", () => {
       writeTree(dir, {
         ".github/workflows/w.yml": workflowWith(
           [".github/workflows/w.yml", "scripts/**", "src/lib/**"],
-          "npx tsx scripts/gate.ts",
+          "npx tsx scripts/gate.ts"
         ),
-        "scripts/gate.ts": 'import { x } from "../src/lib/helper";\nconsole.log(x);\n',
+        "scripts/gate.ts":
+          'import { x } from "../src/lib/helper";\nconsole.log(x);\n',
         "src/lib/helper.ts": "export const x = 1;\n",
       });
       const res = runGate(dir);
@@ -261,7 +272,7 @@ describe("check_workflow_paths (homebrew-tap#790 class, docs port)", () => {
       writeTree(dir, {
         ".github/workflows/w.yml": workflowWith(
           [".github/workflows/w.yml", "scripts/gate.mjs"],
-          "node scripts/gate.mjs",
+          "node scripts/gate.mjs"
         ),
         "scripts/gate.mjs":
           'const { pairs } = await import("./pairs.mjs");\nconsole.log(pairs);\n',
@@ -327,7 +338,9 @@ describe("check_workflow_paths (homebrew-tap#790 class, docs port)", () => {
       const res = runGate(dir);
       expect(res.status).toBe(1);
       expect(res.stderr).toContain("push.paths does not cover package.json");
-      expect(res.stderr).not.toContain("pull_request.paths does not cover package.json");
+      expect(res.stderr).not.toContain(
+        "pull_request.paths does not cover package.json"
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -361,30 +374,30 @@ describe("real tree: workflow path filters cover their dependencies", () => {
     expect(res.status).toBe(1); // the ratchet is non-empty on landing day
     const lines = res.stderr
       .split("\n")
-      .filter((l) => l.trim().startsWith(".github/workflows/"))
-      .map((l) => l.trim())
+      .filter(l => l.trim().startsWith(".github/workflows/"))
+      .map(l => l.trim())
       .sort();
     const known = [...KNOWN_VIOLATIONS].sort();
-    const fixed = known.filter((k) => !lines.includes(k));
-    const fresh = lines.filter((l) => !known.includes(l));
+    const fixed = known.filter(k => !lines.includes(k));
+    const fresh = lines.filter(l => !known.includes(l));
     expect(
       fixed,
       "a known workflow path-filter violation is fixed; remove it from " +
-        "KNOWN_VIOLATIONS so the real-repo gate only tightens (the check-workflow-paths ratchet)",
+        "KNOWN_VIOLATIONS so the real-repo gate only tightens (the check-workflow-paths ratchet)"
     ).toEqual([]);
     expect(
       fresh,
       "a workflow's paths: filter omits a file it depends on; run " +
         "`python3 scripts/check_workflow_paths.py` locally for the exact list, " +
         "then add the missing path(s) to the workflow's push and pull_request " +
-        "paths: blocks (the homebrew-tap#790 ruling)",
+        "paths: blocks (the homebrew-tap#790 ruling)"
     ).toEqual([]);
   });
 
   it("the founding Internal Links instance is in the live set (the port's anchor)", () => {
     const res = runGate(REPO_ROOT);
     expect(res.stderr).toContain(
-      "check-internal-links.yml: pull_request.paths does not cover scripts/lib/check-gates-observability.mjs",
+      "check-internal-links.yml: pull_request.paths does not cover scripts/lib/check-gates-observability.mjs"
     );
   });
 });
@@ -393,7 +406,7 @@ describe("both-directions pin (the gate's CI surfaces)", () => {
   it("the actionlint workflow runs this gate on workflow-file PRs (flip when the wiring half lands)", () => {
     const wf = readFileSync(
       join(REPO_ROOT, ".github/workflows/actionlint.yml"),
-      "utf8",
+      "utf8"
     );
     if (wf.includes("check_workflow_paths.py")) {
       // The wiring half landed: the gate now has its second CI surface,
@@ -410,14 +423,14 @@ describe("both-directions pin (the gate's CI surfaces)", () => {
       wf,
       "before the actionlint wiring lands, the gate must at least keep " +
         "running its sibling python gate from this workflow (the " +
-        "check_workflow_inline_drift.py precedent this port follows)",
+        "check_workflow_inline_drift.py precedent this port follows)"
     ).toContain("check_workflow_inline_drift.py");
   });
 
   it("the vitest workflow's path filter covers this suite and the gate", () => {
     const wf = readFileSync(
       join(REPO_ROOT, ".github/workflows/vitest.yml"),
-      "utf8",
+      "utf8"
     );
     expect(wf).toContain("src/**");
     expect(wf).toContain("scripts/**");
