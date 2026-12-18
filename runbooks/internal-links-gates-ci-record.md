@@ -34,24 +34,28 @@ the facts a triager reads first when the check goes red on a PR.
 
 The first step has emitted a bounded `CI_OBSERVABILITY` line since #6801.
 Since issue [#8044](https://github.com/kubestellar/docs/issues/8044) the
-other three of the first four gates do too - one line per gate on every
-exit path, emitted ahead of the exit itself so a failing run still leaves
-its record behind:
+other three of the first four gates do too, and since issue
+[#8082](https://github.com/kubestellar/docs/issues/8082) the two steps
+#8070 wired (news index completeness, nav reachability) do as well - one
+line per gate on every exit path, emitted ahead of the exit itself so a
+failing run still leaves its record behind:
 
 ```text
 CI_OBSERVABILITY check=internal-links links_checked=679 routes=321 broken=0 status=pass
 CI_OBSERVABILITY check=mdx-compile files=234 failures=0 status=pass
 CI_OBSERVABILITY check=news-twins pairs=3 drifts=0 status=pass
 CI_OBSERVABILITY check=content-twins pairs=6 drifts=0 status=pass
+CI_OBSERVABILITY check=news-index articles=17 unlisted=0 status=pass
+CI_OBSERVABILITY check=nav-reachability files=235 allowlist=36 unreachable=0 status=pass
 ```
 
-The two steps #8070 wired (news index completeness, nav reachability) are
-gates in this job but **not** record emitters: neither imports the shared
-emitter in `scripts/lib/check-gates-observability.mjs`, so each leaves only
-its free-text `OK:`/`FAIL:` lines on the step log. Their outcomes are read
-from the step log itself (the "Detecting a run that checked nothing"
-caveat below applies to them by absence: a green run with no such lines
-means the steps did not run, not that they passed silently).
+Between #8070 and #8082 the fifth and sixth gates were gates in this job
+but not record emitters: each left only its free-text `OK:`/`FAIL:` lines
+on the step log, so their outcomes were read from the step log itself.
+Since #8082 both import the shared emitter in
+`scripts/lib/check-gates-observability.mjs` and leave the same bounded
+record the other four gates leave (their free-text `OK:` lines still
+print after the record line, unchanged).
 
 Each gate also appends a short Markdown table to the run page's Summary tab
 when `$GITHUB_STEP_SUMMARY` is set. Every leg is a number or the closed
@@ -66,12 +70,15 @@ error strings, which are unbounded - the same cardinality discipline
 | `links_checked` / `routes` / `broken` | The links gate's walk: links visited, routes in the valid set, and links that resolved to none.                           |
 | `files` / `failures`                  | The MDX sweep: content files compiled, and files whose compile threw (each would serve as a plain-text dump on the site). |
 | `pairs` / `drifts`                    | Either twins gate: twin pairs compared, and pairs whose two routes no longer serve byte-identical content.                |
+| `articles` / `unlisted`               | The news-index gate: news articles compared against the index, and articles the index does not list.                      |
+| `files` / `allowlist` / `unreachable` | The nav-reachability gate: content files walked, accepted-orphan allowlist entries, and pages no nav or link reaches.     |
 | `status`                              | `pass` or `fail`; `fail` mirrors the step's exit 1, the gate's own alarm.                                                 |
 
 The counts are the coverage signal: `pairs=3` on the news gate is every
 pair its `TWIN_PAIRS` list names, `pairs` on the content gate is every pair
-the nav-reachability allowlist's twin reasons derive, and `files` is the
-whole `docs/content` tree. A count that drops without a content change
+the nav-reachability allowlist's twin reasons derive, `articles` is every
+news article the gate's non-article set does not exclude, and `files` is
+the whole `docs/content` tree. A count that drops without a content change
 means the gate's pair list or walk broke - the checked-nothing shape
 (#8044's finding), visible in the record before it can hide behind a green
 run.
@@ -93,10 +100,10 @@ To read a specific run's records by hand:
 gh run view <run-id> --repo kubestellar/docs --log | grep CI_OBSERVABILITY
 ```
 
-All four lines land in the one job's log, in step order. The two
-non-emitting steps (news index completeness, nav reachability) leave their
-free-text `OK:`/`FAIL:` lines in the same log; grep for the step names or
-run the scripts by hand from any checkout.
+All six lines land in the one job's log, in step order. The fifth and
+sixth gates' free-text `OK:`/`FAIL:` lines still print after their record
+lines in the same log (the record is the grep target, the free text is the
+human-readable detail).
 
 ## A red record
 
@@ -110,20 +117,31 @@ run the scripts by hand from any checkout.
    the stderr names each drifted pair; copy the canonical file over its
    alias (or edit both) so both routes serve identical content (#7748's
    and #7970's class).
+4. `check=news-index ... unlisted=N status=fail`: the stderr names each
+   unlisted article; add a bullet linking `./<file>` to the right month
+   section in `index.md` and copy it over `latest-news.md` (#8043's
+   class).
+5. `check=nav-reachability ... unreachable=N status=fail`: the stderr
+   names each unreachable page; add it to a nav.yaml (or link it from a
+   reachable page), or add it to `NAV_REACHABILITY_ALLOWLIST` with a
+   reason (#7770's class).
 
-A missing fourth line with the other three green is a removed emission:
+A missing line with the others green is a removed emission:
 `check-workflow-inline-drift`-style rot, and the drift guard below fails
-before it can settle. A red `Check news index completeness` or
-`Check nav reachability` step instead fails as a step: the job's red is
-the signal (their stderr names each unlisted article or unreachable page),
-and there is no record line to read for either - the step log is the
-record.
+before it can settle. Before #8082 the fifth and sixth gates failed as
+steps only: the job's red was the signal (their stderr names each
+unlisted article or unreachable page), and there was no record line to
+read for either - the step log was the record. Since #8082 both carry
+their own record line and red as a step, the same shape as the other
+four.
 
 ## Verification and drift guard
 
-The emitter lives in `scripts/lib/check-gates-observability.mjs` (twins) and
-`scripts/check-mdx-compile-helpers.ts` (`reportMdxCompileObservability`),
-unit-tested in `scripts/lib/check-gates-observability.test.mjs` and
+The emitter lives in `scripts/lib/check-gates-observability.mjs` (the
+twins gates, and since #8082 the news-index and nav-reachability gates)
+and `scripts/check-mdx-compile-helpers.ts`
+(`reportMdxCompileObservability`), unit-tested in
+`scripts/lib/check-gates-observability.test.mjs` and
 `scripts/check-mdx-compile-helpers.test.ts` (spawn-based behavioral cases
 included, red-first verified). The doc-drift suite
 `src/__tests__/internal-links-gates-record-doc-drift.test.ts` pins the

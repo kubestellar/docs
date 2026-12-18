@@ -31,9 +31,10 @@
  *   node scripts/check-nav-reachability.mjs
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, existsSync, appendFileSync } from "node:fs";
 import { join, dirname, posix } from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitNavReachabilityObservability } from "./lib/check-gates-observability.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..");
@@ -253,6 +254,22 @@ function main() {
     graph,
     allowlist: NAV_REACHABILITY_ALLOWLIST,
   });
+
+  // The bounded record rides every exit path (the same contract the
+  // twins gates' CI_OBSERVABILITY lines carry, issue #8082): a green run
+  // reports the walk's own counts, a red run reports the unreachable
+  // count before its exit 1, and the step-summary append is best-effort
+  // only. files/seeds/unreachable are the main's own locals, so the
+  // record and the sweep cannot disagree about what was walked (the
+  // checked-nothing signal a dropped count carries).
+  emitNavReachabilityObservability(
+    {
+      files: files.length,
+      allowlist: Object.keys(NAV_REACHABILITY_ALLOWLIST).length,
+      unreachable: unreachable.length,
+    },
+    appendFileSync
+  );
 
   if (unreachable.length > 0) {
     console.error(
