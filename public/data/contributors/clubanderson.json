@@ -1,22 +1,22 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-18T10:13:45.814Z",
-  "total_issues_opened": 4565,
+  "generated_at": "2026-12-18T14:14:04.840Z",
+  "total_issues_opened": 4566,
   "total_prs_opened": 9077,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6404550,
+  "total_points": 6404650,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 40.5,
-    "avg_per_day": 27.8,
+    "avg_per_day": 27.79,
     "by_day_of_week": [
       1444,
       1975,
       2578,
       2607,
-      2244,
+      2245,
       1564,
       1230
     ],
@@ -34,7 +34,7 @@
       233,
       294,
       308,
-      665,
+      666,
       701,
       667,
       469,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-18T07:23:14.000Z"
+    "last_issue_at": "2026-12-18T13:21:42.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 179,
       "recent_issue": {
-        "title": "[Auto-QA] Keyboard navigation gaps",
-        "url": "https://github.com/kubestellar/console/issues/26069",
-        "created_at": "2026-12-18T07:23:14Z"
+        "title": "[Auto-QA] Components missing dark mode support",
+        "url": "https://github.com/kubestellar/console/issues/26086",
+        "created_at": "2026-12-18T13:21:42Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
-      "closed_count": 179,
+      "open_count": 1,
+      "closed_count": 178,
       "pool_size": 300
     },
     {
@@ -510,32 +510,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "?? docs: add Compliance Score component reference page",
-        "url": "https://github.com/kubestellar/console/pull/26077",
-        "repo": "console",
-        "topic_match": "nodes, reference, component"
-      },
-      {
-        "title": "?? docs: add Namespace Overview component reference page",
-        "url": "https://github.com/kubestellar/console/pull/26079",
-        "repo": "console",
-        "topic_match": "nodes, reference, component"
-      },
-      {
-        "title": "docs(components): update the Node Status reference after the #26006 fixes",
-        "url": "https://github.com/kubestellar/console/pull/26076",
-        "repo": "console",
-        "topic_match": "nodes, reference, component"
-      },
-      {
-        "title": "?? docs: add Warning Events component reference page",
-        "url": "https://github.com/kubestellar/console/pull/26078",
-        "repo": "console",
-        "topic_match": "nodes, reference, component"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
@@ -616,14 +591,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 103
+      "issue_count": 104
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 609,
-      "feature_issues": 1574,
+      "feature_issues": 1575,
       "other_issues": 1728,
       "prs_opened": 6181,
       "prs_merged": 5739
