@@ -1,6 +1,6 @@
 {
   "login": "rakshityadav1868",
-  "generated_at": "2026-12-18T06:19:11.267Z",
+  "generated_at": "2026-12-18T10:14:50.446Z",
   "total_issues_opened": 8,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/227184454?v=4",
@@ -115,7 +115,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "?? docs: add Warning Events component reference page",
+        "url": "https://github.com/kubestellar/console/pull/26078",
+        "repo": "console",
+        "topic_match": "event, events, @rakshityadav1868"
+      },
+      {
+        "title": "docs: document the Warning Events dashboard card",
+        "url": "https://github.com/kubestellar/console/pull/26075",
+        "repo": "console",
+        "topic_match": "event, events, @rakshityadav1868"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

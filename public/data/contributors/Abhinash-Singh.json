@@ -1,22 +1,22 @@
 {
   "login": "Abhinash-Singh",
-  "generated_at": "2026-12-18T06:19:11.315Z",
+  "generated_at": "2026-12-18T10:14:50.471Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 1,
+  "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/181648941?v=4",
-  "total_points": 200,
-  "level": "Observer",
-  "level_rank": 1,
-  "rank": 164,
+  "total_points": 800,
+  "level": "Explorer",
+  "level_rank": 2,
+  "rank": 106,
   "cadence": {
-    "avg_per_week": 0.1,
-    "avg_per_day": 1,
+    "avg_per_week": 0.3,
+    "avg_per_day": 4,
     "by_day_of_week": [
       0,
       0,
       0,
       1,
-      0,
+      3,
       0,
       0
     ],
@@ -30,7 +30,7 @@
       0,
       0,
       0,
-      0,
+      3,
       0,
       0,
       1,
@@ -50,12 +50,87 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-17T12:39:36.000Z",
-    "last_issue_at": "2026-12-17T12:39:36.000Z"
+    "last_issue_at": "2026-12-18T09:31:11.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "reference, documents, fragment",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "?? docs: add Namespace Overview component reference page",
+        "url": "https://github.com/kubestellar/console/pull/26079",
+        "created_at": "2026-12-18T09:31:11Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 3,
+      "closed_count": 0,
+      "pool_size": 4
+    },
+    {
+      "name": "embed, embedded, kb",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🐛 fix(kb): restore embedded console-kb snapshot and guard embed root",
+        "url": "https://github.com/kubestellar/console/pull/26026",
+        "created_at": "2026-12-17T12:39:36Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 4
+    }
+  ],
   "suggestions": {
-    "deepen": [],
-    "stretch": []
+    "deepen": [
+      {
+        "title": "docs: document the Warning Events dashboard card",
+        "url": "https://github.com/kubestellar/console/pull/26075",
+        "repo": "console",
+        "topic_match": "reference, documents, fragment"
+      },
+      {
+        "title": "docs(components): update the Node Status reference after the #26006 fixes",
+        "url": "https://github.com/kubestellar/console/pull/26076",
+        "repo": "console",
+        "topic_match": "reference, documents, fragment"
+      }
+    ],
+    "stretch": [
+      {
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
+      },
+      {
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+      },
+      {
+        "name": "Observability & Logs",
+        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
+        "description": "Log streaming, event timeline, alerting, notifications",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -104,7 +179,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 1
+      "issue_count": 4
     }
   ],
   "repo_breakdown": [
@@ -113,7 +188,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 1,
+      "prs_opened": 4,
       "prs_merged": 0
     }
   ]
