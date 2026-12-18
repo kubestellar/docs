@@ -4,7 +4,7 @@
 
 Applies to the `Check internal doc links` job of
 `.github/workflows/check-internal-links.yml`, the PR-gated batch that runs
-four content gates on every `docs/content/**` change (plus its own scripts):
+six content gates on every `docs/content/**` change (plus its own scripts):
 
 1. **Check internal links** (`npm run check-links`) - every internal
    markdown link resolves against the routes the site serves (#6801's
@@ -18,6 +18,14 @@ four content gates on every `docs/content/**` change (plus its own scripts):
 4. **Check content twin drift** (`node scripts/check-content-twins.mjs`)
    - the non-news twin pairs derived from the nav-reachability allowlist
      (#7970's gate).
+5. **Check news index completeness**
+   (`node scripts/check-news-index.mjs`) - every news article is listed
+   on the index (#8043's gate; its workflow step is #8065's wiring
+   half, landed with #8070).
+6. **Check nav reachability** (`node scripts/check-nav-reachability.mjs`)
+   - every `docs/content` page is reachable from the nav or the
+     allowlist (#7770 Option A's gate; its step here is #8065's wiring
+     half, landed with #8070).
 
 The job is the merge gate for content changes, so its per-step outcomes are
 the facts a triager reads first when the check goes red on a PR.
@@ -26,15 +34,24 @@ the facts a triager reads first when the check goes red on a PR.
 
 The first step has emitted a bounded `CI_OBSERVABILITY` line since #6801.
 Since issue [#8044](https://github.com/kubestellar/docs/issues/8044) the
-other three do too - one line per gate on every exit path, emitted ahead of
-the exit itself so a failing run still leaves its record behind:
+other three of the first four gates do too - one line per gate on every
+exit path, emitted ahead of the exit itself so a failing run still leaves
+its record behind:
 
 ```text
 CI_OBSERVABILITY check=internal-links links_checked=679 routes=321 broken=0 status=pass
 CI_OBSERVABILITY check=mdx-compile files=234 failures=0 status=pass
 CI_OBSERVABILITY check=news-twins pairs=3 drifts=0 status=pass
-CI_OBSERVABILITY check=content-twins pairs=9 drifts=0 status=pass
+CI_OBSERVABILITY check=content-twins pairs=6 drifts=0 status=pass
 ```
+
+The two steps #8070 wired (news index completeness, nav reachability) are
+gates in this job but **not** record emitters: neither imports the shared
+emitter in `scripts/lib/check-gates-observability.mjs`, so each leaves only
+its free-text `OK:`/`FAIL:` lines on the step log. Their outcomes are read
+from the step log itself (the "Detecting a run that checked nothing"
+caveat below applies to them by absence: a green run with no such lines
+means the steps did not run, not that they passed silently).
 
 Each gate also appends a short Markdown table to the run page's Summary tab
 when `$GITHUB_STEP_SUMMARY` is set. Every leg is a number or the closed
@@ -76,7 +93,10 @@ To read a specific run's records by hand:
 gh run view <run-id> --repo kubestellar/docs --log | grep CI_OBSERVABILITY
 ```
 
-All four lines land in the one job's log, in step order.
+All four lines land in the one job's log, in step order. The two
+non-emitting steps (news index completeness, nav reachability) leave their
+free-text `OK:`/`FAIL:` lines in the same log; grep for the step names or
+run the scripts by hand from any checkout.
 
 ## A red record
 
@@ -93,7 +113,11 @@ All four lines land in the one job's log, in step order.
 
 A missing fourth line with the other three green is a removed emission:
 `check-workflow-inline-drift`-style rot, and the drift guard below fails
-before it can settle.
+before it can settle. A red `Check news index completeness` or
+`Check nav reachability` step instead fails as a step: the job's red is
+the signal (their stderr names each unlisted article or unreachable page),
+and there is no record line to read for either - the step log is the
+record.
 
 ## Verification and drift guard
 
