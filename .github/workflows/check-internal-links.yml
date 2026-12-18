@@ -18,6 +18,8 @@ on:
       - "scripts/check-internal-links-helpers.ts"
       - "scripts/check-news-twins.mjs"
       - "scripts/check-content-twins.mjs"
+      - "scripts/check-news-index.mjs"
+      - "scripts/check-nav-reachability.mjs"
       - "src/app/docs/page-map.ts"
       - "src/app/docs/**"
       - "src/lib/nav.ts"
@@ -32,6 +34,8 @@ on:
       - "scripts/check-internal-links-helpers.ts"
       - "scripts/check-news-twins.mjs"
       - "scripts/check-content-twins.mjs"
+      - "scripts/check-news-index.mjs"
+      - "scripts/check-nav-reachability.mjs"
       - "src/app/docs/page-map.ts"
       - "src/app/docs/**"
       - "src/lib/nav.ts"
@@ -88,3 +92,28 @@ jobs:
       # above: it already fires on docs/content/** and the scripts.
       - name: Check content twin drift
         run: node scripts/check-content-twins.mjs
+
+      # The news index (index.md, whose twin latest-news.md the step above
+      # holds byte-identical) is the only reader-facing listing of news
+      # articles, so an article that ships without an index row is
+      # unreachable except by knowing its URL. This step fails when a file
+      # in docs/content/news/ is not referenced by a relative link from the
+      # index - the drift class that shipped green four times (#5002,
+      # #7753, #7770, #7772) because the twins gates compare pairs, never
+      # index completeness (#8043, the wiring #8065 tracked after #8050
+      # landed the script; #8068 added the real-tree Vitest arm, and this
+      # step is the same gate on the content-only PR path that reaches
+      # this workflow but not the Vitest one).
+      - name: Check news index completeness
+        run: node scripts/check-news-index.mjs
+
+      # The #7770 Option A nav-reachability ruling's wiring half (the
+      # script landed in #7913, its real-tree Vitest arm rides the
+      # changelog-fold path-filter side effect): every page under
+      # docs/content must be reachable from the nav or the allowlist.
+      # Running it here puts the gate on the content-only PR path - the
+      # Internal Links job is the ruling's named home for it - so a
+      # content PR that omits the changelog fold (the violation shape,
+      # #8064) still runs the real-tree check (#8065's second step).
+      - name: Check nav reachability
+        run: node scripts/check-nav-reachability.mjs
