@@ -88,7 +88,7 @@ describe("mcp-mirror-drift-gate runbook drift", () => {
     expect(topLevel).toMatch(/permissions: read-all/);
     expect(topLevel).not.toMatch(/issues:\s*write/);
     const jobsBlock = workflow.split(/^jobs:\n/m).pop()!;
-    const alertJob = jobsBlock.split(/^  alert-on-failure:$/m).pop()!;
+    const alertJob = jobsBlock.split(/^ {2}alert-on-failure:$/m).pop()!;
     expect(alertJob).toMatch(/issues:\s*write/);
     expect(runbook).toMatch(/read-all/);
     expect(runbook).toMatch(/job level/);
