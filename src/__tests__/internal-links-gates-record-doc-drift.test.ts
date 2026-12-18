@@ -2,28 +2,33 @@
  * Documentation-drift invariants for
  * runbooks/internal-links-gates-ci-record.md, the runbooks/README.md index
  * row pointing at it, and the gate emissions the runbook documents (issue
- * #8044).
+ * #8044; issue #8082 added the fifth and sixth gates).
  *
- * The Internal Links job runs four content gates; only its first (the
+ * The Internal Links job runs six content gates; only its first (the
  * links check) left a stdout record before #8044 - the MDX compile step
  * wrote only a $GITHUB_STEP_SUMMARY table (invisible in the job log and
  * absent from fork runs, which get no Summary tab), and the two twins
- * steps left only free text ("OK: N twin pairs identical."). Without a
+ * steps left only free text ("OK: N twin pairs identical."). #8082
+ * closed the same gap for the two #8070-wired gates (news-index
+ * completeness, nav reachability), whose steps left only free text
+ * ("OK: every news article is listed on the index."). Without a
  * guard, either side can rot silently, in either direction:
  *
  *   1. The gates really do emit the records this runbook documents (the
  *      twins gates' CI_OBSERVABILITY lines built from the shared emitter;
- *      the MDX gate's line logged by reportMdxCompileObservability). If an
- *      emission is ever removed, this test forces the runbook's framing to
- *      flip in the same change; the runbook must not keep advertising a
- *      record the job no longer leaves behind.
+ *      the MDX gate's line logged by reportMdxCompileObservability; the
+ *      news-index and nav-reachability gates' lines built from the same
+ *      shared emitter since #8082). If an emission is ever removed, this
+ *      test forces the runbook's framing to flip in the same change; the
+ *      runbook must not keep advertising a record the job no longer
+ *      leaves behind.
  *   2. The step-summary appends stay best-effort (inside try/catch), so a
  *      read-only $GITHUB_STEP_SUMMARY in a fork run cannot fail a gate.
  *   3. The behavioral suites the runbook's verification section names
  *      exist and pin the emissions, so the runbook cannot point at a
  *      suite that no longer exists.
  *   4. The README index row exists and states the same headline fact
- *      (four CI_OBSERVABILITY lines, one job), so the index cannot drift
+ *      (six CI_OBSERVABILITY lines, one job), so the index cannot drift
  *      into advertising a runbook whose subject changed.
  *
  * All claims are about files on disk; pure filesystem reads, no network
@@ -39,6 +44,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..", "..");
 const NEWS_TWINS = join(REPO_ROOT, "scripts", "check-news-twins.mjs");
 const CONTENT_TWINS = join(REPO_ROOT, "scripts", "check-content-twins.mjs");
+const NEWS_INDEX = join(REPO_ROOT, "scripts", "check-news-index.mjs");
+const NAV_REACHABILITY = join(
+  REPO_ROOT,
+  "scripts",
+  "check-nav-reachability.mjs"
+);
 const MDX_HELPERS = join(REPO_ROOT, "scripts", "check-mdx-compile-helpers.ts");
 const EMITTER = join(
   REPO_ROOT,
@@ -71,6 +82,8 @@ function read(p: string): string {
 describe("internal-links gates record runbook drift (issue #8044)", () => {
   const newsTwins = read(NEWS_TWINS);
   const contentTwins = read(CONTENT_TWINS);
+  const newsIndex = read(NEWS_INDEX);
+  const navReachability = read(NAV_REACHABILITY);
   const mdxHelpers = read(MDX_HELPERS);
   const emitter = read(EMITTER);
   const runbook = read(RUNBOOK);
@@ -100,6 +113,39 @@ describe("internal-links gates record runbook drift (issue #8044)", () => {
         emitAt,
         `${label}'s record must be emitted before the drift branch - a record emitted only on the green path vanishes on every failing run`
       ).toBeLessThan(failAt);
+    }
+  });
+
+  it("the fifth and sixth gates really emit the records the runbook advertises (issue #8082)", () => {
+    // Claim 1d: the two #8070-wired gates' mains call the shared emitter
+    // on every exit path, the same contract the twins gates carry. If
+    // either call is removed, flip the runbook's "The records" framing
+    // in the same change.
+    for (const [label, gate, emitFn] of [
+      ["check-news-index.mjs", newsIndex, "emitNewsIndexObservability"],
+      [
+        "check-nav-reachability.mjs",
+        navReachability,
+        "emitNavReachabilityObservability",
+      ],
+    ] as const) {
+      expect(gate, `${label} must import the shared emitter`).toContain(
+        "check-gates-observability.mjs"
+      );
+      expect(
+        gate,
+        `${label} must call ${emitFn} before its fail branch`
+      ).toContain(`${emitFn}(`);
+      const emitAt = gate.indexOf(`${emitFn}(`);
+      const failAt = gate.indexOf("if (unreachable.length > 0)");
+      const failAtNews = gate.indexOf("if (unlisted.length > 0)");
+      const branchAt = Math.max(failAt, failAtNews);
+      expect(emitAt, `${label}'s emission is missing`).toBeGreaterThan(-1);
+      expect(branchAt, `${label}'s fail branch is missing`).toBeGreaterThan(-1);
+      expect(
+        emitAt,
+        `${label}'s record must be emitted before the fail branch - a record emitted only on the green path vanishes on every failing run`
+      ).toBeLessThan(branchAt);
     }
   });
 
@@ -139,7 +185,7 @@ describe("internal-links gates record runbook drift (issue #8044)", () => {
     ).toMatch(/try\s*\{[\s\S]*?appendFileSync[\s\S]*?\}\s*catch/);
   });
 
-  it("the runbook documents all four record lines and their legs", () => {
+  it("the runbook documents all six record lines and their legs", () => {
     // Claim 2b: every check name the gates emit has a documented row or
     // example, so a reader grepping one line finds its meaning.
     for (const check of [
@@ -147,6 +193,8 @@ describe("internal-links gates record runbook drift (issue #8044)", () => {
       "check=mdx-compile",
       "check=news-twins",
       "check=content-twins",
+      "check=news-index",
+      "check=nav-reachability",
     ]) {
       expect(
         runbook,
@@ -159,12 +207,17 @@ describe("internal-links gates record runbook drift (issue #8044)", () => {
       "`pairs`",
       "`drifts`",
       "`broken`",
+      "`articles`",
+      "`unlisted`",
+      "`allowlist`",
+      "`unreachable`",
     ]) {
       expect(runbook, `the leg table must document the ${leg} leg`).toContain(
         leg
       );
     }
     expect(runbook).toContain("#8044");
+    expect(runbook).toContain("#8082");
     expect(runbook).toContain("grep CI_OBSERVABILITY");
   });
 
@@ -175,6 +228,7 @@ describe("internal-links gates record runbook drift (issue #8044)", () => {
     const emitterSuite = read(EMITTER_SUITE);
     expect(emitterSuite).toContain("CI_OBSERVABILITY");
     expect(emitterSuite).toContain("issue #8044");
+    expect(emitterSuite).toContain("issue #8082");
     const mdxSuite = read(MDX_SUITE);
     expect(mdxSuite).toContain("CI_OBSERVABILITY check=mdx-compile");
     expect(runbook).toContain("internal-links-gates-record-doc-drift.test.ts");
@@ -182,20 +236,29 @@ describe("internal-links gates record runbook drift (issue #8044)", () => {
   });
 
   it("the emitter's field discipline stays bounded", () => {
-    // Claim 1c: the shared emitter's stdout line carries only the check
-    // name, two counts and the status - no pair names or paths (the
-    // unbounded classes the runbook's cardinality paragraph names).
+    // Claim 1c: the shared emitter's stdout lines carry only the check
+    // name, counts and the status - no pair names, article names or
+    // paths (the unbounded classes the runbook's cardinality paragraph
+    // names).
     expect(emitter).toContain(
       "CI_OBSERVABILITY check=${check} pairs=${pairs} drifts=${drifts} status=${status}"
     );
     expect(emitter).toContain("emitTwinsObservability");
     expect(emitter).toContain("renderTwinsSummaryMarkdown");
+    expect(emitter).toContain(
+      "CI_OBSERVABILITY check=news-index articles=${articles} unlisted=${unlisted} status=${status}"
+    );
+    expect(emitter).toContain("emitNewsIndexObservability");
+    expect(emitter).toContain(
+      "CI_OBSERVABILITY check=nav-reachability files=${files} allowlist=${allowlist} unreachable=${unreachable} status=${status}"
+    );
+    expect(emitter).toContain("emitNavReachabilityObservability");
   });
 
   it("README index row agrees with the runbook's headline", () => {
     // Claim 4: the index row cannot drift into contradicting the runbook
-    // it points at. It must state the four-lines headline and cite the
-    // issue.
+    // it points at. It must state the six-lines headline and cite the
+    // issues.
     expect(index).toContain("](internal-links-gates-ci-record.md)");
     const row = index
       .split("\n")
@@ -206,5 +269,6 @@ describe("internal-links gates record runbook drift (issue #8044)", () => {
     ).toBeTruthy();
     expect(row!).toContain("CI_OBSERVABILITY");
     expect(row!).toContain("#8044");
+    expect(row!).toContain("#8082");
   });
 });

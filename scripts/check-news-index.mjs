@@ -18,8 +18,9 @@
  *   node scripts/check-news-index.mjs
  */
 
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
+import { emitNewsIndexObservability } from "./lib/check-gates-observability.mjs";
 
 // Resolved from the working directory (the repo root when run as a
 // script or from vitest) so this module needs no __dirname machinery.
@@ -81,6 +82,22 @@ export function findUnlistedArticles(
 
 function main() {
   const unlisted = findUnlistedArticles();
+  // The bounded record rides every exit path (the same contract the
+  // twins gates' CI_OBSERVABILITY lines carry, issue #8082): a green run
+  // reports the article count it actually compared, a red run reports
+  // the unlisted count before its exit 1, and the step-summary append
+  // is best-effort only. The article count is derived here, not passed
+  // in, so the record and the walk cannot disagree about what was
+  // compared (the checked-nothing signal a dropped count carries).
+  emitNewsIndexObservability(
+    {
+      articles: readdirSync(DEFAULT_NEWS_DIR).filter(
+        name => name.endsWith(".md") && !NON_ARTICLES.has(name)
+      ).length,
+      unlisted: unlisted.length,
+    },
+    appendFileSync
+  );
   if (unlisted.length > 0) {
     console.error(
       "News articles missing from the index (docs/content/news/index.md):"
