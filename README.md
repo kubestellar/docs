@@ -266,6 +266,15 @@ docs live under [`runbooks/`](./runbooks/):
 - [`runbooks/contributor-profiles-failure-monitoring.md`](./runbooks/contributor-profiles-failure-monitoring.md) —
   detecting a silently-failed `Generate contributor profiles` step in
   `generate-leaderboard.yml` (masked by `continue-on-error: true`).
+- [`runbooks/mcp-mirror-drift-gate.md`](./runbooks/mcp-mirror-drift-gate.md) -
+  reading a red MCP Mirror Drift Check: the weekly gate that compares
+  the 27 `docs/content/kubestellar-mcp/**` mirror pages against their
+  upstream sources has no failure signal of its own and was already red
+  on main before its first scheduled run (issue #8087, the third member
+  of the #7738/#7760 class); the failure vocabulary (DRIFT vs UNLISTED
+  vs ERROR), the manual detection steps, the refresh procedure with its
+  two documented per-page rewrites, and the self-alert spec, which needs
+  `.github/workflows/` write access to land.
 
 To record a production incident affecting the docs site, open an issue
 using the "Incident Postmortem" template
