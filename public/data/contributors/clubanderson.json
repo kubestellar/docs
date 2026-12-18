@@ -1,28 +1,28 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-17T22:12:31.774Z",
-  "total_issues_opened": 4563,
+  "generated_at": "2026-12-18T02:16:32.596Z",
+  "total_issues_opened": 4564,
   "total_prs_opened": 9076,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6403650,
+  "total_points": 6403750,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 40.7,
-    "avg_per_day": 27.83,
+    "avg_per_day": 27.81,
     "by_day_of_week": [
       1444,
       1975,
       2578,
       2607,
-      2241,
+      2242,
       1564,
       1230
     ],
     "by_hour_of_day": [
       519,
-      670,
+      671,
       729,
       381,
       354,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-17T18:49:02.000Z"
+    "last_issue_at": "2026-12-18T01:24:05.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 180,
       "recent_issue": {
-        "title": "[Auto-QA] Keyboard navigation gaps detected",
-        "url": "https://github.com/kubestellar/console/issues/26014",
-        "created_at": "2026-12-17T07:22:36Z"
+        "title": "[Auto-QA] Cards missing demo data support",
+        "url": "https://github.com/kubestellar/console/issues/26058",
+        "created_at": "2026-12-18T01:24:05Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
-      "closed_count": 180,
+      "open_count": 1,
+      "closed_count": 179,
       "pool_size": 300
     },
     {
@@ -591,14 +591,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 100
+      "issue_count": 101
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 609,
-      "feature_issues": 1572,
+      "feature_issues": 1573,
       "other_issues": 1728,
       "prs_opened": 6181,
       "prs_merged": 5739
