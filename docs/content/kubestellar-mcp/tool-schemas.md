@@ -106,7 +106,7 @@ Detect configuration drift between Git repository manifests and cluster state. S
 | `cluster` | string | no | Target cluster to check (uses current context if not specified) |
 | `namespace` | string | no | Override namespace for all resources |
 | `path` | string | no | Path within repository to YAML manifests (e.g., production/) |
-| `repo_url` | string | yes | Git repository URL (e.g., https://github.com/org/manifests) |
+| `repo_url` | string | yes | Git repository URL (e.g., `https://github.com/<org>/manifests`) |
 
 ### `check_gatekeeper`
 
