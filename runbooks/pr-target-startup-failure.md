@@ -527,10 +527,11 @@ so the record covers all three windows a canary run now measures.
 Issue [#8067](https://github.com/kubestellar/docs/issues/8067) added
 the `event_caller_status`, `event_caller_run_count` and
 `event_caller_action` legs the same way (the record half of the
-#8062 mode), so the record is ready to describe the fourth window
+#8062 mode), so the record describes the fourth window
 the [event-caller
-section](#event-triggered-reusable-callers-startup_failure-with-zero-jobs)
-below covers.
+section](#event-triggered-reusable-callers-the-five-file-class)
+below covers, and the same issue's workflow half binds them from the
+canary's event-caller step.
 
 The legs carry the same polarity rules every window leg in the family
 carries: an unbound `STUCK_STATUS`/`STUCK_RUN_COUNT` (and, since
@@ -1093,15 +1094,16 @@ clean window. The watch table is enumerated in the lib
 workflow file leaves a stale entry (fails), and a sixth
 event-triggered infra caller lands un-enumerated (fails).
 
-The workflow half — a "Check for event-caller startup failures" step
-in `.github/workflows/alert-canary.yml` (the stuck step's shape one
+The workflow half is landed (issue
+[#8067](https://github.com/kubestellar/docs/issues/8067)): a
+"Check for event-caller startup failures" step in
+`.github/workflows/alert-canary.yml` (the stuck step's shape one
 window over: one pass over the mode's two-line output, count and
 status written to `$GITHUB_OUTPUT` before any alarm branch, dedup
 against a stable tracker title through the tested `select-tracker`
 mode, filing or commenting on a detected window, exit 1 so the
-canary run reds) — waits on a workflows-capable lane, because this
-repository's canary wiring lives in `.github/workflows/`. Until it
-lands, the by-hand backstop is the verbatim command:
+canary run reds). The by-hand backstop between canary runs is the
+verbatim command:
 
 ```bash
 REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs event-caller-failure-count
@@ -1131,29 +1133,18 @@ carry (unset defaults to the literal `unknown`, never `clean`/
 status/action pair coherence, and a detected window stays an
 info-level incident marker that exits 0 while an event-caller
 `query_error` exits 1 after emitting (the summary step is the
-`if: always()` step that can wash a red out). The summary step's
-`EVENT_CALLER_*` bindings, however — the event-caller legs are
-**not yet bound** in the summary step's `env:` map: the step
-half above has to land first (a binding whose step does not exist
-would pin the legs to `unknown` forever, the exact absent
-measurement the record contract refuses to fake), and the bindings
-must land in the same PR as the step. The replacement text for the
-applying lane, added to the `Emit canary summary` step's `env:` map:
-
-```yaml
-    EVENT_CALLER_STATUS: ${{ steps.event-caller.outputs.status || 'unknown' }}
-    EVENT_CALLER_RUN_COUNT: ${{ steps.event-caller.outputs.count || 'unknown' }}
-    EVENT_CALLER_ACTION: ${{ steps.event-caller.outputs.event_caller_action || 'unknown' }}
-```
-
-with the step itself carrying `id: event-caller`, the one-pass
-two-line capture writing `count=`/`status=` to `$GITHUB_OUTPUT`
-before any alarm branch, and `event_caller_action=none` on the
-clean exit, `event_caller_action=comment`/`event_caller_action=issue`
-before the alarm branches' filings — each write ahead of the exit it
-precedes, the same one-pass-capture-before-the-alarm shape every
-other arm's action leg uses. The by-hand form exercises the record
-legs from any checkout:
+`if: always()` step that can wash a red out). The summary step binds
+the event-caller legs from the `event-caller` step's outputs, with
+the same absent-measurement defaults every arm's bindings carry
+(`|| 'unknown'`, never a clean default), and the step itself carries
+`id: event-caller` with the one-pass two-line capture writing
+`count=`/`status=` to `$GITHUB_OUTPUT` before any alarm branch, and
+`event_caller_action=none` on the clean exit,
+`event_caller_action=comment`/`event_caller_action=issue` before the
+alarm branches' filings — each write ahead of the exit it precedes,
+the same one-pass-capture-before-the-alarm shape every other arm's
+action leg uses. The by-hand form exercises the record legs from any
+checkout:
 
 ```bash
 REPOSITORY=kubestellar/docs PATROL_STATUS=pass RUN_COUNT=0 \

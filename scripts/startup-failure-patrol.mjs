@@ -210,9 +210,10 @@
  *     the caller); a failed or unparsable query or a malformed
  *     EVENT_CALLER_WINDOW_HOURS exits 1 with no count line, so a
  *     dead query can never read as a clean window. The workflow half
- *     (a canary step and the record legs) waits on a
- *     workflows-capable lane; the runbook's section is its spec
- *     home.
+ *     (the canary's "Check for event-caller startup failures" step
+ *     plus the `EVENT_CALLER_*` legs in the `patrol-summary` record,
+ *     issue #8067) is landed in `.github/workflows/alert-canary.yml`;
+ *     the runbook's section is its spec home.
  *
  * Required env vars (mirroring the alert workflow's context):
  *   REPOSITORY      - e.g. "kubestellar/docs"
