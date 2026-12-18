@@ -1,6 +1,6 @@
 {
   "login": "Pranjal6955",
-  "generated_at": "2026-12-18T02:17:12.727Z",
+  "generated_at": "2026-12-18T06:19:00.411Z",
   "total_issues_opened": 127,
   "total_prs_opened": 61,
   "avatar_url": "https://avatars.githubusercontent.com/u/181936109?v=4",
@@ -55,7 +55,7 @@
   "topics": [
     {
       "name": "describe, bug, unit",
-      "issue_count": 153,
+      "issue_count": 155,
       "recent_issue": {
         "title": "🌱 test(e2e): add enterprise compliance portal test suite and stable locators",
         "url": "https://github.com/kubestellar/console/pull/11901",
@@ -67,7 +67,7 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 153,
+      "closed_count": 155,
       "pool_size": 188
     },
     {
@@ -137,21 +137,6 @@
         "title": "bug: Suboptimal AI Markdown JSON Parsing Execution",
         "url": "https://github.com/kubestellar/console/issues/10168",
         "created_at": "2026-04-26T10:24:53Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 2,
-      "pool_size": 188
-    },
-    {
-      "name": "dependency, resolver, ephemeral",
-      "issue_count": 2,
-      "recent_issue": {
-        "title": "bug: High Latency in MonitorWorkload Due to Sequential Dependency Fetching",
-        "url": "https://github.com/kubestellar/console/issues/10009",
-        "created_at": "2026-04-25T08:07:22Z"
       },
       "repos": [
         "console"

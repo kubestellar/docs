@@ -1,22 +1,22 @@
 {
   "login": "tunnabri-ops",
-  "generated_at": "2026-12-18T02:17:24.038Z",
+  "generated_at": "2026-12-18T06:19:11.265Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 3,
+  "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/244954025?v=4",
-  "total_points": 1600,
-  "level": "Explorer",
-  "level_rank": 2,
-  "rank": 79,
+  "total_points": 2300,
+  "level": "Navigator",
+  "level_rank": 3,
+  "rank": 62,
   "cadence": {
     "avg_per_week": 0.3,
-    "avg_per_day": 0.68,
+    "avg_per_day": 0.74,
     "by_day_of_week": [
       0,
       0,
       0,
       1,
-      0,
+      1,
       2,
       0
     ],
@@ -24,7 +24,7 @@
       0,
       0,
       0,
-      0,
+      1,
       1,
       0,
       0,
@@ -50,9 +50,24 @@
     "longest_streak_weeks": 2,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-12T18:51:16.000Z",
-    "last_issue_at": "2026-12-17T04:04:18.000Z"
+    "last_issue_at": "2026-12-18T03:50:36.000Z"
   },
   "topics": [
+    {
+      "name": "ecosystem, cncf, catalog",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "📖 docs(console): add the 25 missing CNCF ecosystem cards to the card catalog (issue #8059)",
+        "url": "https://github.com/kubestellar/docs/pull/8074",
+        "created_at": "2026-12-18T03:50:36Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 4
+    },
     {
       "name": "tenancy, tenant, isolation",
       "issue_count": 1,
@@ -66,7 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 3
+      "pool_size": 4
     },
     {
       "name": "fork, approve, approval",
@@ -81,7 +96,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 3
+      "pool_size": 4
     },
     {
       "name": "excerpt, compose, editing",
@@ -96,7 +111,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 3
+      "pool_size": 4
     }
   ],
   "suggestions": {
@@ -181,7 +196,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 3
+      "issue_count": 4
     }
   ],
   "repo_breakdown": [
@@ -190,8 +205,8 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 3,
-      "prs_merged": 2
+      "prs_opened": 4,
+      "prs_merged": 3
     }
   ]
 }

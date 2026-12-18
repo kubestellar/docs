@@ -1,22 +1,22 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-18T02:16:32.596Z",
+  "generated_at": "2026-12-18T06:18:21.702Z",
   "total_issues_opened": 4564,
-  "total_prs_opened": 9076,
+  "total_prs_opened": 9077,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6403750,
+  "total_points": 6404450,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 40.7,
-    "avg_per_day": 27.81,
+    "avg_per_week": 40.6,
+    "avg_per_day": 27.8,
     "by_day_of_week": [
       1444,
       1975,
       2578,
       2607,
-      2242,
+      2243,
       1564,
       1230
     ],
@@ -27,7 +27,7 @@
       381,
       354,
       370,
-      1795,
+      1796,
       612,
       407,
       262,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-18T01:24:05.000Z"
+    "last_issue_at": "2026-12-18T06:02:25.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 180,
+      "issue_count": 179,
       "recent_issue": {
         "title": "[Auto-QA] Cards missing demo data support",
         "url": "https://github.com/kubestellar/console/issues/26058",
@@ -65,23 +65,23 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 1,
+      "open_count": 0,
       "closed_count": 179,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 35,
+      "issue_count": 36,
       "recent_issue": {
-        "title": "🌱 kagent: Allow a Harness to reference a Substrate WorkerPool in another namespace",
-        "url": "https://github.com/kubestellar/console-kb/pull/4308",
-        "created_at": "2026-12-17T06:16:58Z"
+        "title": "🌱 helm: add --values and --set flag to helm package",
+        "url": "https://github.com/kubestellar/console-kb/pull/4320",
+        "created_at": "2026-12-18T06:02:25Z"
       },
       "repos": [
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 35,
+      "closed_count": 36,
       "pool_size": 300
     },
     {
@@ -591,7 +591,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 101
+      "issue_count": 102
     }
   ],
   "repo_breakdown": [
@@ -608,8 +608,8 @@
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2141,
-      "prs_merged": 1794
+      "prs_opened": 2142,
+      "prs_merged": 1795
     },
     {
       "repo": "docs",
