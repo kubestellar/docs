@@ -61,6 +61,7 @@ import {
   PATROL_SUMMARY_ROWS,
   STUCK_ACTION_VOCABULARY,
   UNVALIDATED_ACTION_VOCABULARY,
+  EVENT_CALLER_ACTION_VOCABULARY,
   PATROL_ACTION_VOCABULARY,
   hasMorePages,
   pageRunCount,
@@ -427,6 +428,9 @@ describe("patrol-summary vocabulary and record", () => {
       unvalidated_status: "unknown",
       unvalidated_run_count: "unknown",
       unvalidated_action: "unknown",
+      event_caller_status: "unknown",
+      event_caller_run_count: "unknown",
+      event_caller_action: "unknown",
       lookback_hours: 26,
       action: "comment",
     });
@@ -454,16 +458,35 @@ describe("patrol-summary vocabulary and record", () => {
       unvalidatedStatus: "detected",
       unvalidatedRunCount: "12",
       unvalidatedAction: "issue",
+      eventCallerStatus: "detected",
+      eventCallerRunCount: "31",
+      eventCallerAction: "comment",
     });
     expect(r.stuck_action).toBe("comment");
     expect(r.unvalidated_action).toBe("issue");
+    expect(r.event_caller_status).toBe("detected");
+    expect(r.event_caller_run_count).toBe("31");
+    expect(r.event_caller_action).toBe("comment");
     expect(r.level).toBe("info");
     // absent means unknown, never none, and stays a string
     const bare = buildPatrolSummaryRecord({ status: "pass", runCount: "0" });
     expect(bare.stuck_action).toBe("unknown");
     expect(bare.unvalidated_action).toBe("unknown");
+    expect(bare.event_caller_action).toBe("unknown");
+    expect(bare.event_caller_status).toBe("unknown");
     expect(typeof bare.stuck_action).toBe("string");
     expect(typeof bare.unvalidated_action).toBe("string");
+    expect(typeof bare.event_caller_action).toBe("string");
+    // an event-caller query_error is the only leg that can error the
+    // record on its own, the same widening the stuck and unvalidated
+    // query_error legs carry
+    const dead = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "0",
+      eventCallerStatus: "query_error",
+      eventCallerRunCount: "unknown",
+    });
+    expect(dead.level).toBe("error");
     // the self-heal sweep's word carries through too: a green run
     // after the sweep cleared the window is a MEASURED action, not an
     // unknown one
@@ -549,6 +572,9 @@ describe("patrol-summary vocabulary and record", () => {
       ["unvalidated_status", "Unvalidated-merge status"],
       ["unvalidated_run_count", "Runs merged unvalidated"],
       ["unvalidated_action", "Unvalidated arm action"],
+      ["event_caller_status", "Event-caller status"],
+      ["event_caller_run_count", "Event-caller startup failures"],
+      ["event_caller_action", "Event-caller arm action"],
       ["lookback_hours", "Lookback (h)"],
       ["action", "Action"],
     ]);
@@ -577,6 +603,16 @@ describe("patrol-summary vocabulary and record", () => {
       "unknown",
     ]);
     expect(UNVALIDATED_ACTION_VOCABULARY).toEqual([
+      "none",
+      "issue",
+      "comment",
+      "unknown",
+    ]);
+    // the event-caller arm's vocabulary (issue #8067, the #7932
+    // class's event-caller instance): file-or-comment only, the same
+    // no-sweep shape the unvalidated arm carries - a startup_failure
+    // run already concluded, so no self-heal can clear it
+    expect(EVENT_CALLER_ACTION_VOCABULARY).toEqual([
       "none",
       "issue",
       "comment",
@@ -1186,7 +1222,7 @@ describe("CLI body and summary modes", () => {
     });
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(
-      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","lookback_hours":26,"action":"unknown"\}/
+      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","lookback_hours":26,"action":"unknown"\}/
     );
 
     const burst = runCli(["patrol-summary"], {
@@ -1421,6 +1457,131 @@ describe("CLI body and summary modes", () => {
     expect(cleanBad.code).toBe(1);
     expect(cleanBad.out).toMatch(
       /UNVALIDATED_RUN_COUNT '17' does not match UNVALIDATED_STATUS 'clean' \(expected 0\)/,
+    );
+  });
+
+  it("patrol-summary: the event-caller legs default to unknown, never clean (issue #8067)", () => {
+    // Same polarity as every other arm's defaults, stated fresh so
+    // the jscpd ratchet does not count this block as the stuck
+    // arm's copy: an unmeasured window must never fake a clean one.
+    const bare = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+    });
+    expect(bare.code).toBe(0);
+    expect(bare.out).toMatch(/"event_caller_status":"unknown"/);
+    expect(bare.out).toMatch(/"event_caller_run_count":"unknown"/);
+    expect(bare.out).not.toMatch(/"event_caller_status":"clean"/);
+  });
+
+  it("patrol-summary: a measured event-caller window carries through at info level, exit 0", () => {
+    // A detected event-caller window is the canary's event-caller
+    // step DETECTING its class - that step files its own tracker and
+    // exits 1 itself, so the record carries the verdict at info
+    // level and exits 0: the record is the marker, the alarm belongs
+    // to the step. A clean window pairs with 0 the same way.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      EVENT_CALLER_STATUS: "detected",
+      EVENT_CALLER_RUN_COUNT: "31",
+      EVENT_CALLER_ACTION: "issue",
+    });
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/"level":"info"/);
+    expect(r.out).toMatch(/"event_caller_status":"detected"/);
+    expect(r.out).toMatch(/"event_caller_run_count":"31"/);
+    expect(r.out).toMatch(/"event_caller_action":"issue"/);
+
+    const clean = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      EVENT_CALLER_STATUS: "clean",
+      EVENT_CALLER_RUN_COUNT: "0",
+      EVENT_CALLER_ACTION: "none",
+    });
+    expect(clean.code).toBe(0);
+    expect(clean.out).toMatch(/"event_caller_status":"clean"/);
+    expect(clean.out).toMatch(/"event_caller_run_count":"0"/);
+    expect(clean.out).toMatch(/"event_caller_action":"none"/);
+  });
+
+  it("patrol-summary: an event-caller query_error exits 1 after emitting the record", () => {
+    // The summary step runs if: always(), so it is the step that can
+    // wash a red out: a dead event-caller query must re-red this step
+    // even though the event-caller step that measured it already red
+    // it - the same rule the stuck and unvalidated legs carry.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      EVENT_CALLER_STATUS: "query_error",
+      EVENT_CALLER_RUN_COUNT: "unknown",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/"event_caller_status":"query_error"/);
+    expect(r.out).toMatch(/"level":"error"/);
+  });
+
+  it("patrol-summary: an out-of-vocabulary EVENT_CALLER_STATUS or ACTION is rejected, not emitted", () => {
+    const status = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      EVENT_CALLER_STATUS: "ok",
+      EVENT_CALLER_RUN_COUNT: "0",
+    });
+    expect(status.code).toBe(1);
+    expect(status.out).toMatch(
+      /invalid EVENT_CALLER_STATUS 'ok' \(expected clean\|detected\|query_error\)/,
+    );
+    // nothing was emitted: a partial record is worse than none
+    expect(status.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    // the sweep word belongs to the stuck arm's vocabulary alone
+    const action = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      EVENT_CALLER_ACTION: "cancel_clean",
+    });
+    expect(action.code).toBe(1);
+    expect(action.out).toMatch(
+      /invalid EVENT_CALLER_ACTION 'cancel_clean' \(expected none\|issue\|comment\|unknown\)/,
+    );
+    expect(action.out).not.toMatch(/PATROL_SUMMARY:/);
+  });
+
+  it("patrol-summary: an event-caller status with a mismatched count is rejected", () => {
+    // clean pairs with 0, detected with a positive integer,
+    // query_error with the literal unknown - anything else is a
+    // broken binding, not a measurement.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      EVENT_CALLER_STATUS: "detected",
+      EVENT_CALLER_RUN_COUNT: "0",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      /EVENT_CALLER_RUN_COUNT '0' does not match EVENT_CALLER_STATUS 'detected' \(expected a positive integer\)/,
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    const cleanBad = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      EVENT_CALLER_STATUS: "clean",
+      EVENT_CALLER_RUN_COUNT: "31",
+    });
+    expect(cleanBad.code).toBe(1);
+    expect(cleanBad.out).toMatch(
+      /EVENT_CALLER_RUN_COUNT '31' does not match EVENT_CALLER_STATUS 'clean' \(expected 0\)/,
     );
   });
 
@@ -3763,6 +3924,45 @@ describe("canary summary record drift pins", () => {
     expect(runbookText).toMatch(/patrol_action=comment/);
     expect(runbookText).toMatch(/patrol_action=issue/);
   });
+
+  // Issue #8067, the record half of the #8062 mode's wiring: the
+  // patrol-summary record and the CLI mode carry the
+  // event_caller_* legs (landed with this change), but the canary's
+  // summary step binds no EVENT_CALLER_* env while its event-caller
+  // step (the workflow half #8067 tracks) is also unlanded, so every
+  // canary run reads three unknown legs that a wired run would read
+  // as measurements. While the binding is absent, the runbook must
+  // keep naming the gap and carry the replacement bindings
+  // verbatim; the moment they land, the caveat must flip in the same
+  // PR - the same both-directions shape every pin above uses.
+  it("the event-caller record legs are pinned to the summary step's binding state in both directions (issue #8067)", () => {
+    const text = existsSync(CANARY) ? readFileSync(CANARY, "utf8") : "";
+    const bindsEventCallerLegs =
+      /EVENT_CALLER_STATUS: \$\{\{ steps\.event-caller\.outputs\.status \|\| 'unknown' \}\}/.test(text) &&
+      /EVENT_CALLER_RUN_COUNT: \$\{\{ steps\.event-caller\.outputs\.count \|\| 'unknown' \}\}/.test(text);
+    if (bindsEventCallerLegs) {
+      // landed: the not-yet-bound caveat must be gone
+      expect(runbookText).not.toMatch(/event-caller legs are\s+\*\*not yet bound\*\*/);
+      return;
+    }
+    // unlanded: the runbook names the gap and carries the
+    // replacement bindings verbatim
+    expect(runbookText).toMatch(/event-caller legs are\s+\*\*not yet bound\*\*/);
+    expect(runbookText).toMatch(
+      /EVENT_CALLER_STATUS: \$\{\{ steps\.event-caller\.outputs\.status \|\| 'unknown' \}\}/
+    );
+    expect(runbookText).toMatch(
+      /EVENT_CALLER_RUN_COUNT: \$\{\{ steps\.event-caller\.outputs\.count \|\| 'unknown' \}\}/
+    );
+    expect(runbookText).toMatch(
+      /EVENT_CALLER_ACTION: \$\{\{ steps\.event-caller\.outputs\.event_caller_action \|\| 'unknown' \}\}/
+    );
+    // and the record's own legs are named in the section the pin
+    // holds (the leg names the CLI mode reads)
+    expect(runbookText).toMatch(/event_caller_status/);
+    expect(runbookText).toMatch(/event_caller_run_count/);
+    expect(runbookText).toMatch(/event_caller_action/);
+  });
 });
 
 // ── The merged-without-validation observer (issue #7929: fork PRs ──────────
@@ -5346,6 +5546,28 @@ describe("patrol-summary coherence guards in-process seam", () => {
     }
   });
 
+  it("the event-caller pair rejections return 1 with the diagnostic and no record (issue #8067)", () => {
+    // The #7932/#7973 class's event-caller instance: the workflow
+    // writes event_caller_action on the exit path its own
+    // event_caller_status selected, so the same incoherent pairs the
+    // stuck and unvalidated arms reject must fail here too - before
+    // any emission, because a partial record is worse than none.
+    for (const [status, count, action, pattern] of [
+      ["clean", "0", "issue", /a clean EVENT_CALLER_STATUS requires EVENT_CALLER_ACTION none or unknown/],
+      ["detected", "2", "none", /a detected EVENT_CALLER_STATUS requires a filing EVENT_CALLER_ACTION, not none/],
+      ["query_error", "unknown", "comment", /a query_error EVENT_CALLER_STATUS requires the EVENT_CALLER_ACTION literal unknown/],
+    ]) {
+      const res = runSummarySeam({
+        EVENT_CALLER_STATUS: status,
+        EVENT_CALLER_RUN_COUNT: count,
+        EVENT_CALLER_ACTION: action,
+      });
+      expect(res.code, `${status}+${action}`).toBe(1);
+      expect(res.stderr, `${status}+${action}`).toMatch(pattern);
+      expect(res.stdout).not.toMatch(/PATROL_SUMMARY:/);
+    }
+  });
+
   it("the run-wide vocabulary and coherence guards return 1 before any emission", () => {
     const typo = runSummarySeam({ PATROL_ACTION: "coment" });
     expect(typo.code).toBe(1);
@@ -5393,6 +5615,15 @@ describe("patrol-summary coherence guards in-process seam", () => {
     expect(rideUnvalidated.code).toBe(1);
     expect(rideUnvalidated.stderr).toMatch(
       /UNVALIDATED_STATUS 'unknown' pairs only with UNVALIDATED_RUN_COUNT 'unknown' \(got '7'/,
+    );
+
+    const rideEventCaller = runSummarySeam({
+      EVENT_CALLER_STATUS: "unknown",
+      EVENT_CALLER_RUN_COUNT: "9",
+    });
+    expect(rideEventCaller.code).toBe(1);
+    expect(rideEventCaller.stderr).toMatch(
+      /EVENT_CALLER_STATUS 'unknown' pairs only with EVENT_CALLER_RUN_COUNT 'unknown' \(got '9'/,
     );
 
     const ok = runSummarySeam({
