@@ -15,7 +15,18 @@ emits stuck_*/unvalidated_* but no event_caller_*, and the
 patrol-summary CLI mode reads no EVENT_CALLER_* env. #8062's spec
 named both halves; only the mode landed.
 
-## What shipped (branch telemetry/event-caller-record-legs-8067, commit db8e6418a)
+## What shipped (branch telemetry/event-caller-record-legs-8067, PR #8071)
+
+First open landed as #8069 but the hive's supersession sweep closed it
+on a misread: the PR body's prose "...each closed when their steps
+landed, #7918 and #7929" parsed as closing references to #7918 (a
+history citation, not a claim). The rebase onto main (PR #8068's
+CHANGELOG fold hit the same spot) then left GitHub refusing to reopen
+the force-pushed branch ("state cannot be changed"). Fix: reworded the
+citations, recreated the remote branch, reopened as #8071; comment on
+#8069 records the misread. Lesson: keep issue numbers out of
+closing-keyword-adjacent prose in PR bodies - "the X wiring (#7918)"
+not "closed when their steps landed, #7918".
 
 - scripts/lib/startup-failure-patrol.mjs: EVENT_CALLER_ACTION_VOCABULARY
   (none|issue|comment|unknown, no sweep word - the class has no
