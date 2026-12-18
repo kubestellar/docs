@@ -1,0 +1,50 @@
+name: MCP Mirror Drift Check
+
+# Fails when a docs/content/kubestellar-mcp mirror page drifts from its
+# upstream source in kubestellar/kubestellar-mcp (issue #8066, the #7998
+# class's deliverable 3 that never landed). The section mirrors 27 pages
+# under a `> Source: [...]` provenance banner with a prose-only copy
+# contract, and the whole section was once frozen at its 2026-06 import
+# for six months before a human re-noticed (#7998); the first run of
+# this gate found two pages already drifted (upstream ARCHITECTURE.md
+# changed 2026-12-15/16 after the mirror's last sync).
+#
+# Scheduled weekly rather than per-PR (the issue's recorded decision):
+# the comparison fetches the upstream repository's default branch from
+# raw.githubusercontent.com, a network dependency kept out of the PR
+# path, matching the link-checker precedent for the external-fetch
+# class. Drift arrives from the upstream side, not the PR side, so a
+# failure here means "refresh the mirrors", not "red the contributor's
+# PR". The Vitest suite (check-mcp-mirror-drift.test.mjs) covers the
+# pure normalization logic and the real-tree banner/table integrity on
+# every scripts/ PR.
+
+on:
+  schedule:
+    # Weekly, Monday 04:30 UTC (offset from link-checker's 06:00 daily
+    # and the 05:17 sync-console cluster).
+    - cron: "30 4 * * 1"
+  workflow_dispatch:
+
+permissions: read-all
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  check-mcp-mirror-drift:
+    name: kubestellar-mcp mirror pages match upstream
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      # No npm ci: the gate uses only node: builtins (fetch, fs), so a
+      # network-free checkout is enough.
+      - name: Compare mirror pages against upstream
+        run: node scripts/check-mcp-mirror-drift.mjs

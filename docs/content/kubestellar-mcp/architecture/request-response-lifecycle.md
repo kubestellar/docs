@@ -27,14 +27,14 @@ Once started, the server reads JSON-RPC messages from stdin.
 - `initialized` / `notifications/initialized` is accepted as a notification without a response
 
 Both servers share one stdio loop: `pkg/mcp/rpcloop` owns newline-delimited framing (`bufio.Scanner`, bounded by `rpcloop.DefaultMaxFrameSize`, 1 MiB), parse-error replies, context cancellation, EOF-as-clean-shutdown, and mutex-serialized response writes.
-`rpcloop.Dispatch` owns the shared method table (`initialized` / `notifications/initialized`, `ping`, and `-32601 Method not found: <method>`), so `pkg/mcp/server/server.go` and `pkg/deploy/mcp/server.go` each supply only their own `initialize`, `tools/list`, and `tools/call` handlers.
+`rpcloop.Dispatch` owns the shared method table (`initialized` / `notifications/initialized`, `ping`, and `-32601 Method not found: <method>`), so `pkg/mcp/server/server.go` and `pkg/deploy/mcp/server.go` each supply only their own `initialize`, `tools/list`, and `tools/call` handlers. Since kubestellar-mcp#1643 the `tools/call` body is shared too: `rpcloop.ToolsCall` owns the params-decode failure reply, the `InstrumentToolCall` wrap, the single `-32602` unknown-tool reply code (both binaries; `kubestellar-deploy` previously replied `-32601`), and the deprecated-alias record/log leg, so each server supplies only its decode, registry lookup plus handler invocation, and reply shaping.
 
 ### 3. Tool dispatch
 
 When Claude Code invokes `tools/call`:
 
 1. the server unmarshals the tool name and arguments
-2. `handleToolsCall` / `handleToolCall` switches on the tool name
+2. `handleToolsCall` / `handleToolCall` looks the tool up by name in its registry — `findToolHandler` over the package-level `handlers.Registry` in `pkg/mcp/server/server.go`, `findToolDef` over the server's once-built `toolDefs()` slice in `pkg/deploy/mcp/server.go`; there is no per-tool switch in either server (registration is the only dispatch wiring)
 3. the selected handler validates input and performs the operation
 
 Examples:
@@ -58,6 +58,5 @@ Finally the server wraps the result into an MCP `tools/call` response and writes
 
 There is one important implementation difference:
 
-- `kubestellar-ops` handlers usually return `(string, bool)` where the string is preformatted human-readable output and the boolean marks error state
+- `kubestellar-ops` handlers usually return `(string, bool, metrics.ErrorKind)` where the string is preformatted human-readable output, the boolean marks error state, and the third value is the handler's own classification of its failure into the closed `error_kind` enum (`kubestellar-mcp#1609`; see the `ToolHandler` doc in `pkg/mcp/server/handlers/registry.go`)
 - `kubestellar-deploy` handlers usually return structured Go values that `server.go` marshals into formatted JSON text for the MCP response body
-
