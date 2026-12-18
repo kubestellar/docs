@@ -304,6 +304,32 @@
  *                     carries "unknown" - never "none". A bound value
  *                     outside the vocabulary exits 1 before any
  *                     emission.
+ *   EVENT_CALLER_STATUS - patrol-summary only: the event-caller
+ *                     window's verdict (issue #8067, the record half
+ *                     of the #8062 mode): "clean" / "detected" /
+ *                     "query_error". Optional - an unbound or empty
+ *                     value reads as the literal "unknown", never
+ *                     "clean", so an absent measurement cannot read
+ *                     as a measured clean window. A bound value
+ *                     outside the vocabulary exits 1 before any
+ *                     emission.
+ *   EVENT_CALLER_RUN_COUNT - patrol-summary only: the event-caller
+ *                     window's run_count output, cross-checked
+ *                     against EVENT_CALLER_STATUS (clean pairs with
+ *                     0, detected with a positive integer,
+ *                     query_error with the literal "unknown");
+ *                     defaults to "unknown"
+ *   EVENT_CALLER_ACTION - patrol-summary only: what the canary's
+ *                     event-caller step did about the event-caller
+ *                     window ("none" for a measured clean window,
+ *                     "issue" when its alarm branch filed the
+ *                     tracker, "comment" when it appended to one -
+ *                     issue #8067, the #7932 class's event-caller
+ *                     instance). Optional: unset means no
+ *                     event-caller action was bound, and the record
+ *                     carries "unknown" - never "none". A bound value
+ *                     outside the vocabulary exits 1 before any
+ *                     emission.
  *   TITLE           - select-tracker only: the exact issue title to
  *                     dedup against (required; exported to the gh
  *                     child so the embedded --jq filter reads it via
@@ -370,14 +396,16 @@
  * patrol-summary 0 when PATROL_STATUS is "pass" or "burst" and 1 on
  * "query_error" or any other value, so a step wired with
  * `if: always()` still surfaces the query failure through the job
- * conclusion (and 1 on a stuck leg's or the unvalidated leg's
+ * conclusion (and 1 on a stuck leg's, the unvalidated leg's or the
+ * event-caller leg's
  * "query_error" after emitting, the same rule - the summary step is
  * the `if: always()` step that can wash a red out, so it re-surfaces
- * a dead stuck or unvalidated query itself);
- * a detected stuck window ("stuck") and a detected unvalidated
- * window ("detected") stay info-level incident
- * markers that exit 0, the alarm exit belonging to the canary's stuck
- * and unvalidated steps; select-tracker 0 on a successful query whether or not
+ * a dead stuck, unvalidated or event-caller query itself);
+ * a detected stuck window ("stuck"), a detected unvalidated
+ * window ("detected") and a detected event-caller window
+ * ("detected") stay info-level incident
+ * markers that exit 0, the alarm exit belonging to the canary's stuck,
+ * unvalidated and event-caller steps; select-tracker 0 on a successful query whether or not
  * an open tracker matched (no-open-issue is an output, printed as
  * empty stdout, not a failure) and 1 on a failed or unparseable
  * query, so a dead dedup never reads as no-open-issue;
@@ -452,6 +480,7 @@ import {
   UNVALIDATED_CANDIDATES_JQ,
   unvalidatedStatus,
   eventCallerStatus,
+  eventCallerRecordStatus,
   EVENT_CALLER_WATCH_NAMES,
   EVENT_CALLER_MAX_PAGES,
   RUNS_JQ,
@@ -464,6 +493,7 @@ import {
   DEFAULT_STUCK_CANCEL_MAX_PAGES,
   STUCK_ACTION_VOCABULARY,
   UNVALIDATED_ACTION_VOCABULARY,
+  EVENT_CALLER_ACTION_VOCABULARY,
   PATROL_ACTION_VOCABULARY,
   MAX_PAGES,
   PER_PAGE,
@@ -1551,6 +1581,89 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         )
         process.exit(1)
       }
+      // The event-caller legs (issue #8067, the #8062 mode's record
+      // half): EVENT_CALLER_STATUS and EVENT_CALLER_RUN_COUNT come
+      // from the canary's "Check for event-caller startup failures"
+      // step (the workflow half #8067 tracks). Both are optional so a
+      // caller that measures no event-caller window still gets a
+      // record - with unknown legs, never clean ones. A bound status
+      // is validated against eventCallerRecordStatus's vocabulary and
+      // cross-checked against its count for the same reasons the
+      // stuck and unvalidated legs are.
+      const eventCallerStatusLeg = env.EVENT_CALLER_STATUS === undefined || env.EVENT_CALLER_STATUS === '' ? 'unknown' : env.EVENT_CALLER_STATUS
+      const eventCallerRunCount = env.EVENT_CALLER_RUN_COUNT === undefined || env.EVENT_CALLER_RUN_COUNT === '' ? 'unknown' : env.EVENT_CALLER_RUN_COUNT
+      // The event-caller arm's fallback pair carries the same
+      // both-legs-or-neither rule (issue #7973, the stuck and
+      // unvalidated arms' twin): the binding arms deliver unknown on
+      // both legs or neither, so an unknown status riding a numeric
+      // count is a half-captured measurement a log pipeline could
+      // misread as an event-caller count.
+      if (eventCallerStatusLeg === 'unknown' && eventCallerRunCount !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: EVENT_CALLER_STATUS 'unknown' pairs only with EVENT_CALLER_RUN_COUNT 'unknown' (got '${eventCallerRunCount}'; the fallback arms deliver both legs or neither)\n`,
+        )
+        process.exit(1)
+      }
+      if (eventCallerStatusLeg !== 'unknown') {
+        const normalizedEventCaller = eventCallerRecordStatus(eventCallerStatusLeg === 'clean' ? 0 : eventCallerStatusLeg === 'detected' ? 1 : 'unknown')
+        if (normalizedEventCaller !== eventCallerStatusLeg) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: invalid EVENT_CALLER_STATUS '${eventCallerStatusLeg}' (expected clean|detected|query_error)\n`,
+          )
+          process.exit(1)
+        }
+        // clean pairs with 0, detected with a positive integer, and
+        // query_error with the literal unknown - anything else is a
+        // broken binding, not a measurement.
+        const normalizedEventCallerCount = eventCallerRecordStatus(eventCallerRunCount)
+        if (normalizedEventCallerCount !== eventCallerStatusLeg) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: EVENT_CALLER_RUN_COUNT '${eventCallerRunCount}' does not match EVENT_CALLER_STATUS '${eventCallerStatusLeg}' (expected ${eventCallerStatusLeg === 'clean' ? '0' : eventCallerStatusLeg === 'detected' ? 'a positive integer' : 'unknown'})\n`,
+          )
+          process.exit(1)
+        }
+      }
+      // The event-caller arm's action leg (issue #8067, the #7932
+      // class): what the canary's event-caller step did about the
+      // window the event-caller legs measured. Optional for the same
+      // reason the other action legs are, with the same unknown
+      // default and the same fail-fast vocabulary validation. The
+      // status/action pair coherence below is the event-caller twin
+      // of the unvalidated arm's: the workflow writes
+      // event_caller_action on the exit path its own
+      // event_caller_status selected.
+      const eventCallerAction = env.EVENT_CALLER_ACTION === undefined || env.EVENT_CALLER_ACTION === '' ? 'unknown' : env.EVENT_CALLER_ACTION
+      if (!EVENT_CALLER_ACTION_VOCABULARY.includes(eventCallerAction)) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: invalid EVENT_CALLER_ACTION '${eventCallerAction}' (expected ${EVENT_CALLER_ACTION_VOCABULARY.join('|')})\n`,
+        )
+        process.exit(1)
+      }
+      // The event-caller arm's pair coherence (issue #7973, the same
+      // #1595/#4197 class, this arm's vocabulary - no cancel_clean
+      // because the event-caller class has no sweep): a clean window
+      // only reaches the arm that filed nothing, a detected window
+      // always reaches a filing arm, and a dead query keeps the
+      // literal unknown. An unknown status keeps any in-vocabulary
+      // action.
+      if (eventCallerStatusLeg === 'clean' && eventCallerAction !== 'none' && eventCallerAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a clean EVENT_CALLER_STATUS requires EVENT_CALLER_ACTION none or unknown (got '${eventCallerAction}'; a clean window only reaches the arm that filed nothing)\n`,
+        )
+        process.exit(1)
+      }
+      if (eventCallerStatusLeg === 'detected' && eventCallerAction === 'none') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a detected EVENT_CALLER_STATUS requires a filing EVENT_CALLER_ACTION, not none (got '${eventCallerAction}'; the arm that measured an event-caller window and did nothing is the shape this record exists to prevent)\n`,
+        )
+        process.exit(1)
+      }
+      if (eventCallerStatusLeg === 'query_error' && eventCallerAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a query_error EVENT_CALLER_STATUS requires the EVENT_CALLER_ACTION literal unknown (got '${eventCallerAction}'; a dead event-caller query exits before any action write)\n`,
+        )
+        process.exit(1)
+      }
       // The run-wide action leg (issue #7973, the tap sibling's #1028
       // class - its run-wide CANARY_ACTION guard closed the same gap
       // on that record today, and the kb sibling filed its PATROL_ACTION
@@ -1606,6 +1719,9 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         unvalidatedStatus: unvalidatedStatusLeg,
         unvalidatedRunCount,
         unvalidatedAction,
+        eventCallerStatus: eventCallerStatusLeg,
+        eventCallerRunCount,
+        eventCallerAction,
       })
       stdout.write(`PATROL_SUMMARY: ${JSON.stringify(record)}\n`)
       if (env.GITHUB_STEP_SUMMARY) {
@@ -1628,6 +1744,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       if (status !== 'pass' && status !== 'burst') return 1
       if (stuckStatus === 'query_error') return 1
       if (unvalidatedStatusLeg === 'query_error') return 1
+      if (eventCallerStatusLeg === 'query_error') return 1
       return 0
     }
     case 'select-tracker': {
