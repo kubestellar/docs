@@ -118,7 +118,7 @@ The console ships with 350+ built-in card types, and you can create more using t
 
 ---
 
-### CNCF Ecosystem Cards (6)
+### CNCF Ecosystem Cards (31)
 
 | # | Card | What it shows |
 |---|------|---------------|
@@ -128,6 +128,31 @@ The console ships with 350+ built-in card types, and you can create more using t
 | 121 | **OpenFeature** | Provider health (flagd, LaunchDarkly, Split), feature flag stats, evaluation counts |
 | 122 | **Drasi Reactive Graph** | Reactive data pipeline visualization — sources, continuous queries, reactions with animated flow lines, live SSE streaming, full CRUD, CodeMirror Cypher editor, per-language stream-consumer code samples, flow discovery. Supports drasi-server, drasi-platform, and drasi-lib. See [Drasi Dashboard](drasi-dashboard.md) for full docs. |
 | 123 | **Keycloak Monitoring** | Keycloak instance health, realm counts, client counts, user session metrics |
+| 128 | **Cilium** | Cilium eBPF Data Plane status |
+| 129 | **Linkerd** | ultralight security-first service mesh health |
+| 130 | **Envoy Proxy** | edge/service proxy fleet health |
+| 131 | **Contour** | ingress proxy status, HTTPProxy resources, Envoy fleet health |
+| 132 | **Chaos Mesh** | experiment status and workflow progress |
+| 133 | **Dapr** | portable runtime for distributed applications |
+| 134 | **KServe** | standardized inference platform for predictive and generative AI |
+| 135 | **Harbor Registry** | projects, repositories, and vulnerability scan results |
+| 136 | **Rook** | storage orchestrator health |
+| 137 | **Longhorn** | distributed block storage health |
+| 138 | **CubeFS** | distributed file system health, volume status, node topology |
+| 139 | **TiKV** | store nodes, regions, leaders, and capacity |
+| 140 | **Vitess** | horizontally-scalable MySQL database cluster health |
+| 141 | **Volcano** | batch scheduling system health |
+| 142 | **KubeVirt Status** | VM status across clusters: running, stopped, paused, error states |
+| 143 | **Dragonfly** | efficient data distribution and image sync |
+| 144 | **Cortex** | long-term Prometheus storage health |
+| 145 | **OpenFGA** | authorization/permission engine health |
+| 146 | **SPIRE** | SPIFFE runtime identity health |
+| 147 | **Backstage** | developer portal health |
+| 148 | **Operator Framework** | OLM install plans and catalog sources across clusters |
+| 149 | **wasmCloud** | WebAssembly component runtime health |
+| 150 | **Certificates** | cert-manager certificate status |
+| 151 | **External Secrets** | External Secrets Operator status |
+| 152 | **Flux CD** | sources, kustomizations, and Helm release reconciliation status |
 
 ---
 
