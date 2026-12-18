@@ -158,6 +158,22 @@ export const UNVALIDATED_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unkno
 export const PATROL_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'clean_window', 'skipped', 'unknown']
 
 /**
+ * The closed vocabulary of the record's `event_caller_action` leg
+ * (issue #8067, the #7932 class's event-caller instance): what the
+ * canary's event-caller step did about the window it measured. Same
+ * semantics as the unvalidated arm's vocabulary verbatim — the
+ * event-caller class has no self-heal sweep either (a
+ * `startup_failure` run already concluded; the tracker is the
+ * triage record, not an alarm to clear), so its alarm arm is
+ * file-or-comment only, and `none` is a MEASURED clean window,
+ * never an absent measurement — that is `unknown`. Kept as a
+ * constant beside the other arm vocabularies so the CLI's
+ * validation and the tests' vocabulary assertions cannot drift
+ * apart.
+ */
+export const EVENT_CALLER_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
+
+/**
  * The watch table for `event-caller-failure-count` (issue #8062, the
  * docs port of the org-wide class console-kb #4311, console #26039,
  * kubestellar-mcp #1712 and homebrew-tap #1108 already carry): the
@@ -821,6 +837,25 @@ export function unvalidatedStatus(runCount) {
 }
 
 /**
+ * The event-caller verdict from a measured watched-runs count (the
+ * `event-caller-failure-count` mode's classification, issue #8062's
+ * script half, #8067's record half): the vocabulary the
+ * `patrol-summary` mode's `EVENT_CALLER_STATUS` binding is validated
+ * against, so a typo in the workflow's env wiring fails the step
+ * instead of emitting a record nothing can interpret. `clean` pairs
+ * with 0, `detected` with a positive integer, `query_error` with the
+ * literal `unknown` — the same pairing rule the stuck and
+ * unvalidated legs carry.
+ *
+ * @param {number|string} runCount - the measured count, or the literal
+ *        string "unknown" when the query failed
+ * @returns {'clean'|'detected'|'query_error'} the status vocabulary
+ */
+export function eventCallerRecordStatus(runCount) {
+  return unvalidatedStatus(runCount)
+}
+
+/**
  * The liveness verdict from a measured patrol run count (the
  * `patrol-liveness-count` mode's classification, issue #7883).
  *
@@ -1111,31 +1146,36 @@ export function patrolStatus(runCount) {
  * stays a string so the literal `unknown` (a failed query) can never be
  * parsed as a clean `0` by anything reading the record numerically.
  *
- * The record carries THREE windows, because one patrol-summary caller
- * can measure three: the startup_failure burst window (`status` /
+ * The record carries FOUR windows, because one patrol-summary caller
+ * can measure four: the startup_failure burst window (`status` /
  * `run_count`), the run-that-never-starts window
  * (`stuck-queued-count`, the canary's "Check for stuck queued runs"
- * step, issue #7910's wiring), and the merged-without-validation
+ * step, issue #7910's wiring), the merged-without-validation
  * window (`merged-fork-unvalidated-count`, the canary's "Check for
- * merged-without-validation runs" step, issue #7929's wiring). The
- * stuck and unvalidated legs are additive: a record from a caller that
- * passes no stuck or unvalidated inputs (a sibling port, a by-hand
+ * merged-without-validation runs" step, issue #7929's wiring), and
+ * the event-caller window (`event-caller-failure-count`, the
+ * canary's "Check for event-caller startup failures" step whose
+ * wiring issue #8067 tracks, the mode issue #8062 landed). The
+ * stuck, unvalidated and event-caller legs are additive: a record
+ * from a caller that passes no stuck, unvalidated or event-caller
+ * inputs (a sibling port, a by-hand
  * run) keeps its exact previous field set except the added legs, which
  * default to the literal `unknown` — never `clean`/`0` — so an absent
  * measurement can never read as a measured clean window, the same
  * polarity rule `run_count`'s `unknown` carries (the console #25737
  * shape).
  *
- * The record's action legs are four for the same reason one window per
+ * The record's action legs are five for the same reason one window per
  * arm needs its own: `action` names what the patrol workflow's burst
- * arm did (only its steps write `PATROL_ACTION`), and the canary's two
+ * arm did (only its steps write `PATROL_ACTION`), and the canary's
  * alarm arms each need their own (`stuck_action`, `unvalidated_action`,
- * issue #7932, the class the mcp sibling's #1573 review caught on its
- * alert canary and console's #25766 caught on its patrol: a run whose
- * alarm arm filed or commented on a tracker must not record "unknown"
- * for what the run did). Both carry the absent-measurement polarity:
- * unset defaults to `unknown`, never `none`, so a caller that binds no
- * action can never read as a measured did-nothing.
+ * `event_caller_action` — the first two issue #7932, the event-caller
+ * one issue #8067, the class the mcp sibling's #1573 review caught on
+ * its alert canary and console's #25766 caught on its patrol: a run
+ * whose alarm arm filed or commented on a tracker must not record
+ * "unknown" for what the run did). All carry the absent-measurement
+ * polarity: unset defaults to `unknown`, never `none`, so a caller
+ * that binds no action can never read as a measured did-nothing.
  * @param {object} options
  * @param {'pass'|'burst'|'query_error'} options.status - from
  *        {@link patrolStatus}
@@ -1170,6 +1210,19 @@ export function patrolStatus(runCount) {
  *        a measured clean window, "issue" when its alarm branch filed
  *        the tracker, "comment" when it appended to one); defaults to
  *        "unknown" (no unvalidated action bound in this record)
+ * @param {'clean'|'detected'|'query_error'} [options.eventCallerStatus] -
+ *        the event-caller window's verdict (issue #8067, the
+ *        `event-caller-failure-count` mode's window); defaults to
+ *        "unknown" (no event-caller measurement in this record)
+ * @param {string} [options.eventCallerRunCount] - the event-caller
+ *        window's `run_count` output, or the literal "unknown";
+ *        defaults to "unknown"
+ * @param {string} [options.eventCallerAction] - what the canary's
+ *        event-caller arm did about the event-caller window ("none"
+ *        for a measured clean window, "issue" when its alarm branch
+ *        filed the tracker, "comment" when it appended to one);
+ *        defaults to "unknown" (no event-caller action bound in this
+ *        record)
  * @returns {Record<string, string|number>} the bounded record
  */
 export function buildPatrolSummaryRecord({
@@ -1183,12 +1236,16 @@ export function buildPatrolSummaryRecord({
   unvalidatedStatus = 'unknown',
   unvalidatedRunCount = 'unknown',
   unvalidatedAction = 'unknown',
+  eventCallerStatus = 'unknown',
+  eventCallerRunCount = 'unknown',
+  eventCallerAction = 'unknown',
 } = {}) {
   return {
     level:
       status === 'query_error' ||
       stuckStatus === 'query_error' ||
-      unvalidatedStatus === 'query_error'
+      unvalidatedStatus === 'query_error' ||
+      eventCallerStatus === 'query_error'
         ? 'error'
         : 'info',
     status,
@@ -1199,6 +1256,9 @@ export function buildPatrolSummaryRecord({
     unvalidated_status: String(unvalidatedStatus),
     unvalidated_run_count: String(unvalidatedRunCount),
     unvalidated_action: String(unvalidatedAction),
+    event_caller_status: String(eventCallerStatus),
+    event_caller_run_count: String(eventCallerRunCount),
+    event_caller_action: String(eventCallerAction),
     lookback_hours: lookbackHours,
     action,
   }
@@ -1225,6 +1285,9 @@ export const PATROL_SUMMARY_ROWS = [
   ['unvalidated_status', 'Unvalidated-merge status'],
   ['unvalidated_run_count', 'Runs merged unvalidated'],
   ['unvalidated_action', 'Unvalidated arm action'],
+  ['event_caller_status', 'Event-caller status'],
+  ['event_caller_run_count', 'Event-caller startup failures'],
+  ['event_caller_action', 'Event-caller arm action'],
   ['lookback_hours', 'Lookback (h)'],
   ['action', 'Action'],
 ]

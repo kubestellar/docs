@@ -524,6 +524,14 @@ a record can describe both windows a run measured. Issue
 [#7929](https://github.com/kubestellar/docs/issues/7929) added the
 `unvalidated_status` and `unvalidated_run_count` legs the same way,
 so the record covers all three windows a canary run now measures.
+Issue [#8067](https://github.com/kubestellar/docs/issues/8067) added
+the `event_caller_status`, `event_caller_run_count` and
+`event_caller_action` legs the same way (the record half of the
+#8062 mode), so the record describes the fourth window
+the [event-caller
+section](#event-triggered-reusable-callers-the-five-file-class)
+below covers, and the same issue's workflow half binds them from the
+canary's event-caller step.
 
 The legs carry the same polarity rules every window leg in the family
 carries: an unbound `STUCK_STATUS`/`STUCK_RUN_COUNT` (and, since
@@ -1086,17 +1094,16 @@ clean window. The watch table is enumerated in the lib
 workflow file leaves a stale entry (fails), and a sixth
 event-triggered infra caller lands un-enumerated (fails).
 
-The workflow half — a "Check for event-caller startup failures" step
-in `.github/workflows/alert-canary.yml` (the stuck step's shape one
+The workflow half is landed (issue
+[#8067](https://github.com/kubestellar/docs/issues/8067)): a
+"Check for event-caller startup failures" step in
+`.github/workflows/alert-canary.yml` (the stuck step's shape one
 window over: one pass over the mode's two-line output, count and
 status written to `$GITHUB_OUTPUT` before any alarm branch, dedup
 against a stable tracker title through the tested `select-tracker`
 mode, filing or commenting on a detected window, exit 1 so the
-canary run reds) plus `EVENT_CALLER_*` legs in the `patrol-summary`
-record with the same absent-measurement polarity the stuck legs
-carry — waits on a workflows-capable lane, because this repository's
-canary wiring lives in `.github/workflows/`. Until it lands, the
-by-hand backstop is the verbatim command:
+canary run reds). The by-hand backstop between canary runs is the
+verbatim command:
 
 ```bash
 REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs event-caller-failure-count
@@ -1112,6 +1119,45 @@ recorded June instance was pin drift fixed by the next infra sync;
 the sibling repositories' July instances were permissions reshapes.
 The two recorded windows here resolved by pin refresh and the
 org-burst tail respectively, with no workflow edit needed.
+
+The record half landed with issue
+[#8067](https://github.com/kubestellar/docs/issues/8067): the
+`patrol-summary` record carries `event_caller_status`,
+`event_caller_run_count` and `event_caller_action` legs with the
+same absent-measurement polarity the stuck and unvalidated legs
+carry (unset defaults to the literal `unknown`, never `clean`/
+`0`/`none`), the CLI mode validates `EVENT_CALLER_STATUS` /
+`EVENT_CALLER_RUN_COUNT` / `EVENT_CALLER_ACTION` against the
+`clean`/`detected`/`query_error` and `none`/`issue`/`comment`/
+`unknown` vocabularies with the status/count cross-check and the
+status/action pair coherence, and a detected window stays an
+info-level incident marker that exits 0 while an event-caller
+`query_error` exits 1 after emitting (the summary step is the
+`if: always()` step that can wash a red out). The summary step binds
+the event-caller legs from the `event-caller` step's outputs, with
+the same absent-measurement defaults every arm's bindings carry
+(`|| 'unknown'`, never a clean default), and the step itself carries
+`id: event-caller` with the one-pass two-line capture writing
+`count=`/`status=` to `$GITHUB_OUTPUT` before any alarm branch, and
+`event_caller_action=none` on the clean exit,
+`event_caller_action=comment`/`event_caller_action=issue` before the
+alarm branches' filings — each write ahead of the exit it precedes,
+the same one-pass-capture-before-the-alarm shape every other arm's
+action leg uses. The by-hand form exercises the record legs from any
+checkout:
+
+```bash
+REPOSITORY=kubestellar/docs PATROL_STATUS=pass RUN_COUNT=0 \
+  EVENT_CALLER_STATUS=detected EVENT_CALLER_RUN_COUNT=31 EVENT_CALLER_ACTION=comment \
+  node scripts/startup-failure-patrol.mjs patrol-summary
+```
+
+The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
+(`canary summary record drift pins`, the event-caller arm) hold this
+paragraph to the summary step's real binding state in both
+directions: while the bindings are absent the not-yet-bound caveat
+must stay, and the moment they land the caveat must flip in the same
+PR.
 
 The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
 (`event-caller wiring drift pins`) hold this section to the wiring
