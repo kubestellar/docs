@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import {
   MIRROR_TABLE,
   HOMEBREW_LINK_REWRITES,
+  TOOL_SCHEMA_SPAN_REWRITES,
   normalizeMarkdown,
   splitSections,
   compareMirror,
@@ -196,6 +197,36 @@ describe("compareMirror", () => {
     expect(() => compareMirror(site, upstream, row)).toThrow(
       /no longer matches the site text/
     );
+  });
+
+  it("tool-schemas' documented code-span rewrite normalizes to the same text", () => {
+    // PR #8085's CI: the site wraps the repo_url example URL in a code
+    // span because a bare angle-bracket placeholder is an unclosed JSX
+    // tag to the MDX compiler (the #7763 class the MDX compile sweep
+    // gates); upstream keeps the bare form, where GitHub renders it fine.
+    const upstream = `# MCP Tool Schemas\n\n${TOOL_SCHEMA_SPAN_REWRITES.map(([, up]) => up).join("\n")}\n`;
+    const site = `---\ntitle: "T"\n---\n\n> Source: x\n\n# MCP Tool Schemas\n\n${TOOL_SCHEMA_SPAN_REWRITES.map(([sf]) => sf).join("\n")}\n`;
+    expect(
+      compareMirror(site, upstream, {
+        page: "tool-schemas.md",
+        upstreamPath: "docs/tool-schemas.md",
+        sections: null,
+      })
+    ).toBeNull();
+  });
+
+  it("a tool-schemas rewrite that no longer matches the site fails loudly", () => {
+    const upstream = `# MCP Tool Schemas\n\n${TOOL_SCHEMA_SPAN_REWRITES.map(([, up]) => up).join("\n")}\n`;
+    // site lost the code span (the PR-#8085 failure shape: the bare
+    // form compiles as JSX and the MDX sweep reddens the build)
+    const site = `---\ntitle: "T"\n---\n\n> Source: x\n\n# MCP Tool Schemas\n\nplain text\n`;
+    expect(() =>
+      compareMirror(site, upstream, {
+        page: "tool-schemas.md",
+        upstreamPath: "docs/tool-schemas.md",
+        sections: null,
+      })
+    ).toThrow(/no longer matches the site text/);
   });
 });
 

@@ -28,7 +28,12 @@
  *   - the two documented link rewrites in setup/homebrew.md's closing
  *     "Need Help?" section, where the site repoints repo-relative links
  *     at the site's own routes (each pair carries the exact site form
- *     and the exact upstream form; a new rewrite is a new pair here).
+ *     and the exact upstream form; a new rewrite is a new pair here);
+ *   - tool-schemas.md's repo_url example row, where the site wraps the
+ *     URL in a code span so MDX treats its angle-bracket placeholder as
+ *     text (a bare `<org>` is an unclosed JSX tag to the MDX compiler,
+ *     the #7763 class the MDX compile sweep gates; upstream renders on
+ *     GitHub where the bare form is fine).
  *
  * The architecture pages each mirror one or two `##` sections of the
  * single upstream docs/ARCHITECTURE.md, joined in the MIRROR_TABLE's
@@ -151,6 +156,35 @@ export const HOMEBREW_LINK_REWRITES = [
   ],
 ];
 
+/**
+ * The documented presentation rewrite in tool-schemas.md's
+ * gitops_check_drift repo_url row: the site wraps the example URL in a
+ * code span so the MDX compiler treats its angle-bracket placeholder
+ * as text (a bare `<org>` in prose is an unclosed JSX tag - the exact
+ * #7763 shape the MDX compile sweep gates; PR #8085's CI). Upstream
+ * renders on GitHub, where the bare form is fine and the nightly Link
+ * Checker reads it as a placeholder either way. Same entry shape as
+ * HOMEBREW_LINK_REWRITES: a rewrite that drifts on either side fails
+ * the gate rather than being silently normalized away.
+ */
+export const TOOL_SCHEMA_SPAN_REWRITES = [
+  [
+    "| `repo_url` | string | yes | Git repository URL (e.g., `https://github.com/<org>/manifests`) |",
+    "| `repo_url` | string | yes | Git repository URL (e.g., https://github.com/<org>/manifests) |",
+  ],
+];
+
+/** All documented per-page site-side rewrites, by page. */
+const PAGE_REWRITES = {
+  "setup/homebrew.md": HOMEBREW_LINK_REWRITES,
+  "tool-schemas.md": TOOL_SCHEMA_SPAN_REWRITES,
+};
+
+/** The rewrite pairs for a page (empty list when none are documented). */
+export function rewritesForPage(page) {
+  return PAGE_REWRITES[page] ?? [];
+}
+
 const isFence = line => /^\s*```/.test(line);
 
 function stripFrontmatter(text) {
@@ -269,28 +303,19 @@ export function normalizedSiteBody(siteText, { sections }) {
 /** The upstream body for a mirror row, normalized for comparison. */
 export function normalizedUpstreamBody(upstreamText, { page, sections }) {
   let body = sections ? joinSections(upstreamText, sections) : upstreamText;
-  if (page === "setup/homebrew.md") {
-    for (const [siteForm] of HOMEBREW_LINK_REWRITES) {
-      body = body.replace(siteForm, "__REWRITE__");
-    }
-    // the rewrites apply to the SITE side against the upstream forms
-    body = upstreamText;
-    for (const [, upForm] of HOMEBREW_LINK_REWRITES) {
-      body = body.split(upForm).join("__REWRITE__");
-    }
-    body = fromFirstHeading(stripFrontmatter(body));
+  for (const [, upForm] of rewritesForPage(page)) {
+    body = body.split(upForm).join("__REWRITE__");
   }
   return normalizeMarkdown(body).trim();
 }
 
-/** Apply the site-side rewrites (homebrew's documented link changes). */
+/** Apply the site-side rewrites (the documented presentation changes). */
 function applySiteRewrites(text, page) {
-  if (page !== "setup/homebrew.md") return text;
   let t = text;
-  for (const [siteForm] of HOMEBREW_LINK_REWRITES) {
+  for (const [siteForm] of rewritesForPage(page)) {
     if (!t.includes(siteForm)) {
       throw new Error(
-        `setup/homebrew.md's documented rewrite no longer matches the site text: ${siteForm.slice(0, 60)}... - update HOMEBREW_LINK_REWRITES in the same change that edits the page`
+        `${page}'s documented rewrite no longer matches the site text: ${siteForm.slice(0, 60)}... - update the page's rewrite pair in the same change that edits the page`
       );
     }
     t = t.split(siteForm).join("__REWRITE__");
@@ -300,9 +325,8 @@ function applySiteRewrites(text, page) {
 
 /** Apply the upstream-side rewrites. */
 function applyUpstreamRewrites(text, page) {
-  if (page !== "setup/homebrew.md") return text;
   let t = text;
-  for (const [, upForm] of HOMEBREW_LINK_REWRITES) {
+  for (const [, upForm] of rewritesForPage(page)) {
     t = t.split(upForm).join("__REWRITE__");
   }
   return t;
