@@ -20,3 +20,10 @@ rules (no manual close).
 
 Did NOT touch: #7787 (hold label), #7585 (detection-runs tracker, stale since
 Nov 14).
+
+## Follow-up (13:07Z)
+
+kubestellar-mcp#1732 merged; mirror sync landed as PR #8085 (the single
+repo_url row, verified against upstream raw; only other diff is the mirror's
+own 4-line provenance note the gate normalizes away). Both #8080 links now
+repaired; the next nightly run should all-clear and close the tracker.
