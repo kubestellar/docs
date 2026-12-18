@@ -214,11 +214,13 @@ docs live under [`runbooks/`](./runbooks/):
   #6891-class drift signal.
 - [`runbooks/internal-links-gates-ci-record.md`](./runbooks/internal-links-gates-ci-record.md) -
   reading the Internal Links CI records: the job that runs the links
-  check, the MDX compile sweep, and the two twins drift checks on every
-  `docs/content/**` PR emits one bounded `CI_OBSERVABILITY` line per
-  gate on every exit path (issue #8044); how to read the legs, why a
-  dropped `pairs`/`files` count is the checked-nothing signal, and
-  which content class each red `check=` names.
+  check, the MDX compile sweep, the two twins drift checks, the
+  news-index completeness check, and the nav-reachability check on
+  every `docs/content/**` PR emits one bounded `CI_OBSERVABILITY` line
+  per emitting gate on every exit path (issue #8044; the last two
+  gates wired by #8070 leave free-text step-log lines); how to read
+  the legs, why a dropped `pairs`/`files` count is the checked-nothing
+  signal, and which content class each red `check=` names.
 - [`runbooks/api-error-rate-latency.md`](./runbooks/api-error-rate-latency.md) —
   diagnosing the docs API error-rate / latency alerts
   (`cluster-objects/alerts.yaml`).
