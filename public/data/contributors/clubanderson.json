@@ -1,22 +1,22 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-18T18:17:08.397Z",
-  "total_issues_opened": 4566,
+  "generated_at": "2026-12-18T22:12:33.668Z",
+  "total_issues_opened": 4571,
   "total_prs_opened": 9077,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6404650,
+  "total_points": 6405750,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 40.4,
+    "avg_per_week": 40.7,
     "avg_per_day": 27.79,
     "by_day_of_week": [
       1444,
       1975,
       2578,
       2607,
-      2245,
+      2250,
       1564,
       1230
     ],
@@ -40,7 +40,7 @@
       469,
       533,
       674,
-      974,
+      979,
       801,
       442,
       415,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-18T13:21:42.000Z"
+    "last_issue_at": "2026-12-18T19:22:44.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 179,
       "recent_issue": {
-        "title": "[Auto-QA] Components missing dark mode support",
-        "url": "https://github.com/kubestellar/console/issues/26086",
-        "created_at": "2026-12-18T13:21:42Z"
+        "title": "[Auto-QA] Modal safety issues detected",
+        "url": "https://github.com/kubestellar/console/issues/26095",
+        "created_at": "2026-12-18T19:22:44Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
-      "closed_count": 179,
+      "open_count": 2,
+      "closed_count": 177,
       "pool_size": 300
     },
     {
@@ -591,14 +591,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 104
+      "issue_count": 109
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
-      "bug_issues": 609,
-      "feature_issues": 1575,
+      "bug_issues": 612,
+      "feature_issues": 1577,
       "other_issues": 1728,
       "prs_opened": 6181,
       "prs_merged": 5739
