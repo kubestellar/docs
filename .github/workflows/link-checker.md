@@ -221,6 +221,7 @@ These domains are known to have intermittent availability or require authenticat
 - LinkedIn URLs (always return 999)
 - `docs.google.com` (may require auth)
 - `console.kubestellar.io` (SPA — all paths return 200 via client-side routing)
+- `kubestellar.github.io/console` (Helm chart repository: it serves `index.yaml` and chart tarballs, so the bare path a `helm repo add` command embeds returns 404 by design — not a broken link)
 - `pkg.go.dev` (rate-limits automated requests)
 - `medium.com` (blocks automated requests)
 
