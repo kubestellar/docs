@@ -78,8 +78,36 @@ The gap is not theoretical. Measured 2026-12-05 over the run history
   It reported incomplete; no issue was filed.
 
 Every one of those nights, the repo had **no external-link signal** and
-nobody was told. The December 1-4 successes are the only consecutive
-green streak since mid-October.
+nobody was told. The December 1-4 successes were the only consecutive
+green streak since mid-October **at the 2026-12-05 writing**; the
+record has since moved twice, both times in the runbook's own recorded
+classes:
+
+- **2026-12-05 through 2026-12-08: 3 failures in 4 nights.** Dec 5,
+  Dec 6, and Dec 8 were `report_incomplete` nights (runs 47487765157,
+  47616815045, 48000496706 - the conclusion job's `Handle agent
+  failure` step failed while the agent job stayed green); Dec 7 was
+  the exception. The Dec 6 and Dec 8 agent artifacts record the same
+  sandbox permission-prompt denial as Dec 5 (the agent's batched
+  python probe command - `timeout 500 python3 -c ...` inline on Dec 5,
+  `timeout 550 python3 /tmp/gh-aw/agent/chk.py` written to a file on
+  Dec 6 and Dec 8 - denied with `Permission denied because no
+  interactive user response was available`, so no links were probed on
+  either surface), not a link problem.
+- **2026-12-09 through 2026-12-18: ten consecutive green nights**
+  (runs 48242435579 through 50238081377), the longest streak in the
+  recorded history - the window PR #7867 (the #7711 probe-method fix,
+  landed Dec 9) was merged into.
+- **2026-12-19 (run 50452808923): quota, again.** The `agent` job's
+  `Execute GitHub Copilot CLI` step failed with the `partial_execution`
+  class and the log line `You have exceeded your monthly quota`
+  (4 attempts, engine-side, 0 tokens burned) - the November
+  `request_rejection` class returning at the top of a new quota month.
+  The typo checker failed the same morning (run 50452217715) with a
+  different engine-side class (AWF model routing,
+  `provider_unavailable`, exit 78 before the copilot harness started).
+  Both are engine-side: nothing in this repository fixes either, and
+  the last recorded green scan for each is its Dec 18 run.
 
 ## Why the workflow cannot alert on its own failure
 
