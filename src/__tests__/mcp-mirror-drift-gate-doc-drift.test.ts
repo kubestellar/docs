@@ -160,4 +160,45 @@ describe("mcp-mirror-drift-gate runbook drift", () => {
       /\[`runbooks\/mcp-mirror-drift-gate\.md`\]\(\.\/runbooks\/mcp-mirror-drift-gate\.md\)/
     );
   });
+
+  it("prior-member runbooks name the gate as the class's third member", () => {
+    // Claim 5: the class's membership is stated on every member's
+    // page. The Link Checker (#7738) and actionlint (#7760)
+    // runbooks each name the other two members; when this gate's
+    // alert job landed (the signal half this suite pins), each
+    // prior-member runbook gained the same note: the mcp-mirror
+    // drift gate was the class's third member but left it when its
+    // own alert-on-failure job landed. If the alert job is ever
+    // removed, these runbook notes and this test must flip back in
+    // the same change (the mirror direction of claim 1).
+    const priorMembers = [
+      "runbooks/link-checker-failure-monitoring.md",
+      "runbooks/actionlint-failure-monitoring.md",
+    ];
+    const priorRunbookLinkNames = [
+      "[`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)",
+      "[`actionlint-failure-monitoring.md`](actionlint-failure-monitoring.md)",
+    ];
+    for (const path of priorMembers) {
+      const priorRunbook = read(join(REPO_ROOT, path));
+      // Direction 1: the note names this gate and links its runbook.
+      expect(priorRunbook).toContain("MCP Mirror Drift Check");
+      expect(priorRunbook).toContain(
+        "[`mcp-mirror-drift-gate.md`](mcp-mirror-drift-gate.md)"
+      );
+      // Direction 2: the note states the landed alert, so it must
+      // flip back if the alert job ever goes away (claim 1's guard).
+      expect(priorRunbook).toMatch(/alert-on-failure/);
+      expect(priorRunbook).toContain("[mcp-mirror-drift-failure]");
+      // The note's distinctive phrase: the gate left the no-signal
+      // class when its alert job landed. If claim 1 ever flips back
+      // (alert job removed), this phrase stops being true and the
+      // note must be rewritten in the same change.
+      expect(priorRunbook).toContain("left the class");
+    }
+    // Direction 3 (the mirror direction): the gate's own runbook
+    // names both prior members, so the class's membership is stated
+    // on every member's page.
+    expect(priorRunbookLinkNames.every(l => runbook.includes(l))).toBe(true);
+  });
 });

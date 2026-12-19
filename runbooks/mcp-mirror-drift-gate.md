@@ -21,7 +21,12 @@ signal class (after the nightly Link Checker,
 and the weekly actionlint catch-all,
 [`actionlint-failure-monitoring.md`](actionlint-failure-monitoring.md)):
 tracked in
-[#8087](https://github.com/kubestellar/docs/issues/8087).
+[#8087](https://github.com/kubestellar/docs/issues/8087). The class's
+membership is stated on every member's page: both prior-member
+runbooks name this gate as the third member and record that its
+`alert-on-failure` job (below) is what took it out of the class, so a
+responder landing on any of the three runbooks sees the whole class
+and which of its members still alerts nobody.
 
 ## Automated alert (landed with the gate's signal half)
 
@@ -179,4 +184,7 @@ runbook and the drift test
 (`src/__tests__/mcp-mirror-drift-gate-doc-drift.test.ts`) landed with
 it, so the workflow and this file cannot drift silently apart: if
 the alert job is ever removed, the test forces this section to flip
-back to a gap framing in the same change.
+back to a gap framing in the same change. The same test's
+prior-members check holds the two runbooks that still name this gate
+as their class's third member: if the alert job is ever removed,
+their "left the class" notes must flip back too.
