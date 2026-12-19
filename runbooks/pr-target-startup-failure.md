@@ -529,7 +529,7 @@ the `event_caller_status`, `event_caller_run_count` and
 `event_caller_action` legs the same way (the record half of the
 #8062 mode), so the record describes the fourth window
 the [event-caller
-section](#event-triggered-reusable-callers-the-five-file-class)
+section](#event-triggered-reusable-callers-the-seven-file-class)
 below covers, and the same issue's workflow half binds them from the
 canary's event-caller step.
 
@@ -987,16 +987,27 @@ mode must keep the alarm branch (a detected count reds the canary
 job, not just logs), and the not-yet-wired caveat cannot come back
 unless the invocation goes away.
 
-### Event-triggered reusable callers (the five-file class)
+### Event-triggered reusable callers (the seven-file class)
 
-The shadow class of all three above: the five **event-triggered
+The shadow class of all three above: the seven **event-triggered
 workflows that delegate their entire job body to a
 `kubestellar/infra` reusable at a pinned SHA** —
 `add-help-wanted.yml` ("Add Help Wanted Label", `issues: labeled`),
+`ai-fix.yml` ("AI Fix with Copilot", `issues: labeled` plus
+`pull_request_target: opened` and `workflow_dispatch`),
 `assignment-helper.yml` ("Assignment Helper", `issue_comment:
 created`), `copilot-dco.yml` ("Copilot DCO", `pull_request`),
-`feedback.yml` ("Feedback Wanted", `pull_request: closed`) and
-`label-helper.yml` ("Label Helper", `issue_comment: created`). When
+`feedback.yml` ("Feedback Wanted", `pull_request: closed`),
+`greetings.yml` ("Greetings", `issues: opened` plus
+`pull_request_target: opened`) and `label-helper.yml` ("Label
+Helper", `issue_comment: created`). The two dual-trigger members
+(`ai-fix.yml`, `greetings.yml`) are covered for their
+`pull_request_target` runs by the burst projection above, but the
+projection's event-scoped select drops their `issues`-event runs —
+the #8092 widening, whose own confirmed instance is the 21 Greetings
+`issues`-event `startup_failure` runs of the June-July #6171 window
+(151.9 hours, zero of which the five-member table the mode shipped
+with counted). When
 one of them cannot even start (a stale infra pin, a callee contract
 change, a permissions reshape that blocks the reusable call), every
 triggering event produces a run that concludes `startup_failure`
@@ -1048,7 +1059,7 @@ kubestellar-mcp #1712 and homebrew-tap #1108 carry):
    `startup_failure` runs beside it got nothing, because the class
    concluded instead of hanging.
 
-The failure mode is structural, not historical: all five files are
+The failure mode is structural, not historical: all seven files are
 near-identical across the kubestellar repos (every sibling finding
 cited above carries the same table), so a future infra pin bump, a
 callee contract change, or another permissions reshape lands each of
@@ -1057,15 +1068,17 @@ tab's default view (old runs pushed off page one by newer triggers;
 `label-helper.yml` runs ~20k times), silent everywhere else, and the
 only detection a human or agent happening to query run conclusions
 (the June window took 41.8 hours of that luck and never got a
-tracker). Verified 2026-12-17: the five workflows hold zero
-`startup_failure` runs since 2026-12-10 and their newest runs are
+tracker). Verified 2026-12-17: the five single-trigger workflows hold zero
+`startup_failure` runs since 2026-12-10 (and 2026-12-18: `greetings.yml`
+and `ai-fix.yml` hold zero current `startup_failure` runs of any kind,
+the #8092 widening landing in the same latent-blind-spot posture) and their newest runs are
 `success`/`skipped` — which is when the detector should land, before
 the next instance.
 
 The tested script half is landed (issue
 [#8062](https://github.com/kubestellar/docs/issues/8062)): the
 `event-caller-failure-count` mode of
-`scripts/startup-failure-patrol.mjs` counts the watch table's five
+`scripts/startup-failure-patrol.mjs` counts the watch table's seven
 workflows' runs that concluded `startup_failure` in a 26-hour window
 (`EVENT_CALLER_WINDOW_HOURS`, overridable), querying the
 repository-wide runs endpoint with the status and **both window
@@ -1091,8 +1104,9 @@ clean window. The watch table is enumerated in the lib
 (`EVENT_CALLER_WATCH_TABLE`, names verified against
 `/actions/workflows`) and pinned both directions by the drift suite
 (`event-caller watch-table drift pins`): a deleted or reshaped
-workflow file leaves a stale entry (fails), and a sixth
-event-triggered infra caller lands un-enumerated (fails).
+workflow file leaves a stale entry (fails), and an eighth
+event-triggered infra caller lands un-enumerated (fails, the #8092
+predicate: only a `pull_request_target`-ONLY file stays out of class).
 
 The workflow half is landed (issue
 [#8067](https://github.com/kubestellar/docs/issues/8067)): a

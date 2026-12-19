@@ -4828,20 +4828,28 @@ describe("stuck-queued modes in-process seam", () => {
 // console-kb #4311 / console #26039 / kubestellar-mcp #1712 /
 // homebrew-tap #1108) ─────────────────────────────────────────────
 //
-// The five workflows that delegate their entire job body to a
+// The seven workflows that delegate their entire job body to a
 // kubestellar/infra reusable at a pinned SHA (add-help-wanted,
-// assignment-helper, copilot-dco, feedback, label-helper) fire on
-// `issues`, `issue_comment` and `pull_request` events, so no other
+// ai-fix, assignment-helper, copilot-dco, feedback, greetings,
+// label-helper) fire on `issues`, `issue_comment` and
+// `pull_request` events, and the two dual-trigger members (ai-fix,
+// greetings) ALSO fire on `pull_request_target` - whose runs the
+// burst projection covers, while its event-scoped select still
+// drops their `issues`-event runs, so no other
 // detector can see them fail at startup: list-runs filters to the
 // `pull_request_target` burst event server-side, the liveness window
 // counts the patrol itself, the stuck-queued window holds runs that
 // never concluded, the unvalidated window reads plain-`failure`
 // `pull_request` runs, and a `workflow_run` arm never starts for a
-// `startup_failure` source (console-kb#3980). The class has two
-// confirmed real-world instances here (33 runs, no tracker ever
+// `startup_failure` source (console-kb#3980). The class has three
+// confirmed real-world instances here (54 runs, no tracker ever
 // filed): the 2026-06-26T07:30:11Z..2026-06-28T01:16:10Z window (28
 // label-helper + 3 feedback runs, 41.8 hours, the stale `1a04a3fd`
-// infra pin - the #6171 class on files #6171 never named) and the
+// infra pin - the #6171 class on files #6171 never named), the 21
+// Greetings `issues`-event `startup_failure` runs spanning 151.9
+// hours in the same June-July #6171 window (the #8092 widening's
+// own instance, zero of which the five-member table the mode
+// shipped with counted), and the
 // two 2026-12-07 assignment-helper runs in the org-burst tail.
 // These cases pin the mode's contract: the watch table (both
 // directions, derived from the workflows directory), the query shape
@@ -4983,16 +4991,24 @@ describe("event-caller query shape", () => {
     expect((res.stdout || "").split("\n").filter(l => l !== "")).toEqual([
       "# page_runs 3",
       "16786",
+      "5114",
       "16784",
     ]);
   });
 
-  it("the watch table pins the five files with their Actions-API names, and the defaults are independent constants", () => {
+  it("the watch table pins the seven files with their Actions-API names, and the defaults are independent constants", () => {
+    // #8092 widened the table from five to seven: a dual-trigger
+    // workflow (ai-fix, greetings) is covered for its
+    // pull_request_target runs by the burst projection but its
+    // issues-event runs are dropped by the same server-side event
+    // select, so it needs the table for the other arm.
     expect(EVENT_CALLER_WATCH_TABLE).toEqual([
       { file: "add-help-wanted.yml", name: "Add Help Wanted Label" },
+      { file: "ai-fix.yml", name: "AI Fix with Copilot" },
       { file: "assignment-helper.yml", name: "Assignment Helper" },
       { file: "copilot-dco.yml", name: "Copilot DCO" },
       { file: "feedback.yml", name: "Feedback Wanted" },
+      { file: "greetings.yml", name: "Greetings" },
       { file: "label-helper.yml", name: "Label Helper" },
     ]);
     expect(DEFAULT_EVENT_CALLER_WINDOW_HOURS).toBe(26);
@@ -5273,7 +5289,7 @@ describe("event-caller in-process seam", () => {
 describe("event-caller watch-table drift pins", () => {
   // The watch table is enumerated in the lib precisely so the drift
   // suite can pin it in BOTH directions: a deleted or reshaped
-  // workflow file leaves a stale entry (fails), and a sixth
+  // workflow file leaves a stale entry (fails), and an eighth
   // class-shaped caller - an event-triggered workflow whose entire
   // job body is one kubestellar/infra reusable call - lands
   // un-enumerated (fails). A derived table would silently drop a
@@ -5288,13 +5304,34 @@ describe("event-caller watch-table drift pins", () => {
   }
 
   /** True when the file exists, declares an event trigger (issues/
-   * issue_comment/pull_request, not pull_request_target), and its
-   * entire job body delegates to a kubestellar/infra reusable. */
+   * issue_comment/pull_request), and its entire job body delegates
+   * to a kubestellar/infra reusable. A `pull_request_target`
+   * trigger excludes the file ONLY when it is the file's SOLE event
+   * trigger (copilot-automation's shape): the burst projection's
+   * event-scoped select covers PRT runs but drops the class-event
+   * runs of a multi-trigger workflow, so a dual-trigger file
+   * (greetings, ai-fix) still needs the table for its issues-event
+   * arm - the #8092 correction, the marketplace `prTargetOnly`
+   * predicate's shape.
+   *
+   * Triggers are read from the `on:` block only (the same parse the
+   * marketplace drift suite uses): a bare `^\s*(issues|...):` regex
+   * also matches `issues: write` inside a job's `permissions:`
+   * block, which #8092's widening exposed - copilot-automation.yml
+   * carries `issues: write` as a permission and no class trigger,
+   * and the pre-#8092 code never noticed because its wholesale
+   * pull_request_target exclusion masked it. */
   function isEventTriggeredInfraCaller(text) {
     if (text === null) return false;
-    const hasEventTrigger = /^\s*(issues|issue_comment|pull_request):/m.test(text);
-    const isBurstEvent = /^\s*pull_request_target:/m.test(text);
-    if (!hasEventTrigger || isBurstEvent) return false;
+    const onIdx = text.search(/^on:/m);
+    if (onIdx === -1) return false;
+    const afterOn = text.slice(onIdx + 3);
+    const nextTop = afterOn.search(/^[a-zA-Z]/m);
+    const onBlock = nextTop === -1 ? afterOn : afterOn.slice(0, nextTop);
+    const triggers = [...onBlock.matchAll(/^  ([a-z_]+):/gm)].map((m) => m[1]);
+    const hasEventTrigger = triggers.some((t) =>
+      t === "issues" || t === "issue_comment" || t === "pull_request");
+    if (!hasEventTrigger) return false;
     // the class shape: every `uses:` in the file targets
     // kubestellar/infra and no `run:` step exists beside them
     const usesLines = text.match(/^\s*uses:\s*(\S+)/gm) || [];
