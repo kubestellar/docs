@@ -43,7 +43,14 @@ The link checker has no such step, so its failure surface is a red X in
 the Actions tab that nobody is notified about. (`actionlint.yml`'s weekly
 leg, added 2026-12-04 by #7612, is the second workflow with no such step;
 see
-[`actionlint-failure-monitoring.md`](actionlint-failure-monitoring.md).)
+[`actionlint-failure-monitoring.md`](actionlint-failure-monitoring.md).
+The weekly MCP Mirror Drift Check, landed 2026-12-18 by #8072, is the
+third member of the class, but it left the class when its own
+`alert-on-failure` job landed with the runbook
+([`mcp-mirror-drift-gate.md`](mcp-mirror-drift-gate.md), tracked in
+[#8087](https://github.com/kubestellar/docs/issues/8087)): scheduled
+failures there file a `[mcp-mirror-drift-failure]` issue, unlike the
+link checker and the actionlint catch-all.)
 
 The gap is not theoretical. Measured 2026-12-05 over the run history
 (236 scheduled runs since 2026-03-10, 86 failures):

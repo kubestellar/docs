@@ -184,6 +184,13 @@ docs live under [`runbooks/`](./runbooks/):
   nightly Link Checker (the repo's only external-link signal) and the
   weekly actionlint/shellcheck catch-all both end red without filing
   any issue; these runbooks hold the manual detection steps.
+- [`runbooks/mcp-mirror-drift-gate.md`](./runbooks/mcp-mirror-drift-gate.md) —
+  the weekly kubestellar-mcp mirror drift gate (#8087, the third
+  member of the same class): its red state is expected (it fires on
+  upstream drift), its `alert-on-failure` job files a
+  `[mcp-mirror-drift-failure]` issue on scheduled failures, and the
+  runbook teaches the DRIFT-vs-ERROR-vs-UNLISTED vocabulary a
+  responder needs to tell stale mirrors from a blind fetch.
 - [`runbooks/actionlint-digest-pin.md`](./runbooks/actionlint-digest-pin.md) —
   the `Download actionlint` step's digest pin: the step fetches the
   actionlint release tarball directly and verifies its sha256 before

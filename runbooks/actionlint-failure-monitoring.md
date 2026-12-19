@@ -27,7 +27,13 @@ as a red X in the Actions tab. It joins the Link Checker
 ([`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md),
 [#7738](https://github.com/kubestellar/docs/issues/7738)) as the second
 scheduled workflow in this repository whose scheduled failures alert
-nobody.
+nobody. (The weekly MCP Mirror Drift Check, landed 2026-12-18 by #8072,
+was the third member of the class, but it left the class when its own
+`alert-on-failure` job landed with the runbook
+([`mcp-mirror-drift-gate.md`](mcp-mirror-drift-gate.md), tracked in
+[#8087](https://github.com/kubestellar/docs/issues/8087)): scheduled
+failures there file a `[mcp-mirror-drift-failure]` issue, unlike the
+Link Checker and this catch-all.)
 
 The scheduled leg is the only automated lint of the workflow files
 themselves against *environmental* drift (a new actionlint release
