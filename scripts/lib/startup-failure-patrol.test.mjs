@@ -4987,12 +4987,19 @@ describe("event-caller query shape", () => {
     ]);
   });
 
-  it("the watch table pins the five files with their Actions-API names, and the defaults are independent constants", () => {
+  it("the watch table pins the seven files with their Actions-API names, and the defaults are independent constants", () => {
+    // #8092 widened the table from five to seven: a dual-trigger
+    // workflow (ai-fix, greetings) is covered for its
+    // pull_request_target runs by the burst projection but its
+    // issues-event runs are dropped by the same server-side event
+    // select, so it needs the table for the other arm.
     expect(EVENT_CALLER_WATCH_TABLE).toEqual([
       { file: "add-help-wanted.yml", name: "Add Help Wanted Label" },
+      { file: "ai-fix.yml", name: "AI Fix with Copilot" },
       { file: "assignment-helper.yml", name: "Assignment Helper" },
       { file: "copilot-dco.yml", name: "Copilot DCO" },
       { file: "feedback.yml", name: "Feedback Wanted" },
+      { file: "greetings.yml", name: "Greetings" },
       { file: "label-helper.yml", name: "Label Helper" },
     ]);
     expect(DEFAULT_EVENT_CALLER_WINDOW_HOURS).toBe(26);
@@ -5288,13 +5295,21 @@ describe("event-caller watch-table drift pins", () => {
   }
 
   /** True when the file exists, declares an event trigger (issues/
-   * issue_comment/pull_request, not pull_request_target), and its
-   * entire job body delegates to a kubestellar/infra reusable. */
+   * issue_comment/pull_request), and its entire job body delegates
+   * to a kubestellar/infra reusable. A `pull_request_target`
+   * trigger excludes the file ONLY when it is the file's SOLE event
+   * trigger (copilot-automation's shape): the burst projection's
+   * event-scoped select covers PRT runs but drops the class-event
+   * runs of a multi-trigger workflow, so a dual-trigger file
+   * (greetings, ai-fix) still needs the table for its issues-event
+   * arm - the #8092 correction, the marketplace `prTargetOnly`
+   * predicate's shape. */
   function isEventTriggeredInfraCaller(text) {
     if (text === null) return false;
     const hasEventTrigger = /^\s*(issues|issue_comment|pull_request):/m.test(text);
+    if (!hasEventTrigger) return false;
     const isBurstEvent = /^\s*pull_request_target:/m.test(text);
-    if (!hasEventTrigger || isBurstEvent) return false;
+    if (isBurstEvent && !hasEventTrigger) return false;
     // the class shape: every `uses:` in the file targets
     // kubestellar/infra and no `run:` step exists beside them
     const usesLines = text.match(/^\s*uses:\s*(\S+)/gm) || [];
