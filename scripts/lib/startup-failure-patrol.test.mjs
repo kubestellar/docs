@@ -4828,20 +4828,28 @@ describe("stuck-queued modes in-process seam", () => {
 // console-kb #4311 / console #26039 / kubestellar-mcp #1712 /
 // homebrew-tap #1108) ─────────────────────────────────────────────
 //
-// The five workflows that delegate their entire job body to a
+// The seven workflows that delegate their entire job body to a
 // kubestellar/infra reusable at a pinned SHA (add-help-wanted,
-// assignment-helper, copilot-dco, feedback, label-helper) fire on
-// `issues`, `issue_comment` and `pull_request` events, so no other
+// ai-fix, assignment-helper, copilot-dco, feedback, greetings,
+// label-helper) fire on `issues`, `issue_comment` and
+// `pull_request` events, and the two dual-trigger members (ai-fix,
+// greetings) ALSO fire on `pull_request_target` - whose runs the
+// burst projection covers, while its event-scoped select still
+// drops their `issues`-event runs, so no other
 // detector can see them fail at startup: list-runs filters to the
 // `pull_request_target` burst event server-side, the liveness window
 // counts the patrol itself, the stuck-queued window holds runs that
 // never concluded, the unvalidated window reads plain-`failure`
 // `pull_request` runs, and a `workflow_run` arm never starts for a
-// `startup_failure` source (console-kb#3980). The class has two
-// confirmed real-world instances here (33 runs, no tracker ever
+// `startup_failure` source (console-kb#3980). The class has three
+// confirmed real-world instances here (54 runs, no tracker ever
 // filed): the 2026-06-26T07:30:11Z..2026-06-28T01:16:10Z window (28
 // label-helper + 3 feedback runs, 41.8 hours, the stale `1a04a3fd`
-// infra pin - the #6171 class on files #6171 never named) and the
+// infra pin - the #6171 class on files #6171 never named), the 21
+// Greetings `issues`-event `startup_failure` runs spanning 151.9
+// hours in the same June-July #6171 window (the #8092 widening's
+// own instance, zero of which the five-member table the mode
+// shipped with counted), and the
 // two 2026-12-07 assignment-helper runs in the org-burst tail.
 // These cases pin the mode's contract: the watch table (both
 // directions, derived from the workflows directory), the query shape
@@ -5281,7 +5289,7 @@ describe("event-caller in-process seam", () => {
 describe("event-caller watch-table drift pins", () => {
   // The watch table is enumerated in the lib precisely so the drift
   // suite can pin it in BOTH directions: a deleted or reshaped
-  // workflow file leaves a stale entry (fails), and a sixth
+  // workflow file leaves a stale entry (fails), and an eighth
   // class-shaped caller - an event-triggered workflow whose entire
   // job body is one kubestellar/infra reusable call - lands
   // un-enumerated (fails). A derived table would silently drop a

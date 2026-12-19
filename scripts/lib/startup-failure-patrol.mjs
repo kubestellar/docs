@@ -196,7 +196,7 @@ export const EVENT_CALLER_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unkn
  * `file` is the `.github/workflows/` filename the drift suite pins
  * presence-and-shape for (a deleted workflow file leaves a stale
  * entry; a shape drift - no infra call, no event trigger - leaves a
- * stale entry; a sixth class-shaped caller lands un-enumerated);
+ * stale entry; an eighth class-shaped caller lands un-enumerated);
  * `name` is the workflow name as the Actions API serves it (verified
  * via `/actions/workflows`), the membership set the mode's `--jq`
  * projection inlines. Both fields are required per entry: the
