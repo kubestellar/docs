@@ -89,6 +89,10 @@ const SEEDS: string[] = [
   '<a href="&#x6A;avascript:alert(1)">link</a>',
   '<a href="jav&#9;ascript:alert(1)">link</a>',
   '<svg><animate attributeName="href" values="javascript:alert(1)" /></svg>',
+  // Solidus-separated attribute (#8101): HTML treats `/` inside a tag as an
+  // attribute separator, so the scheme check must not key on whitespace
+  // before the attribute name.
+  '<a/href="javascript:alert(1)">link</a>',
   '',
   'plain text with no HTML',
 ]

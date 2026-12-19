@@ -317,13 +317,22 @@ export function sanitizeHtmlForMdx(content: string): string {
   // The tag matcher is quote-aware so a `>` inside a quoted attribute value
   // (e.g. a data: URI embedding markup) does not truncate the tag.
   //
+  // The attribute-name prefix accepts whitespace OR a solidus before the
+  // name: HTML treats `/` inside a tag as an attribute separator too, so
+  // `<a/href="javascript:...">` is a well-formed anchor whose href reaches
+  // the browser while a whitespace-only prefix (`\s`) never matches it
+  // (issue #8101, the same bypass family as #7256/#7580/#8058 — each fix
+  // hardened one side of this same two-level replace while the separator
+  // side stayed whitespace-only). The prefix is re-emitted unchanged, so a
+  // safe solidus-separated attribute keeps its byte form.
+  //
   // Quoted values use per-quote alternatives ("([^"]*)" | '([^']*)') rather
   // than a backreferenced (["'])([^"']*)\2 — the backreferenced form cannot
   // match a value containing the opposite quote char, so mixed-quote payloads
   // like href="javascript:alert('1')" would bypass sanitization entirely.
   sanitized = sanitized.replace(/<\w+\b(?:[^>"']|"[^"]*"|'[^']*')*>/g, tag =>
     tag.replace(
-      /(\s(?:xlink:href|href|action|formaction|values|from|to|by)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>"'][^\s>]*))/gi,
+      /([\s/](?:xlink:href|href|action|formaction|values|from|to|by)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>"'][^\s>]*))/gi,
       (match, prefix, dquotedVal, squotedVal, unquotedVal) => {
         // A quoted value cannot contain its own quote char (each alternative
         // excludes it), so re-emitting with the same quote is safe; formerly-
