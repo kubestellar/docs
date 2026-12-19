@@ -1,6 +1,6 @@
 {
   "login": "AAdIprog",
-  "generated_at": "2026-12-19T14:13:16.700Z",
+  "generated_at": "2026-12-19T18:14:58.543Z",
   "total_issues_opened": 58,
   "total_prs_opened": 9,
   "avatar_url": "https://avatars.githubusercontent.com/u/213815089?v=4",
@@ -358,20 +358,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "fix(gpu): show and save GPU reservations on the right days",
-        "url": "https://github.com/kubestellar/console/pull/26136",
-        "repo": "console",
-        "topic_match": "calendar, reservation, a57e"
-      },
-      {
-        "title": "fix(gpu): fill the reservation form when editing or adding from the calendar",
-        "url": "https://github.com/kubestellar/console/pull/26135",
-        "repo": "console",
-        "topic_match": "calendar, reservation, a57e"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
