@@ -505,13 +505,16 @@ goes away.
 
 ### The canary's own outcome record
 
-One canary run measures three detector windows in sequence — the patrol's
+One canary run measures four detector windows in sequence — the patrol's
 liveness (`Check startup-failure patrol ran in last 24h`), the
 run-that-never-starts window (`Check for stuck queued runs`, the
 [stuck-queued section](#a-run-that-never-starts-stuck-queued) below),
-and the merged-without-validation window (`Check for
+the merged-without-validation window (`Check for
 merged-without-validation runs`, the
 [unvalidated section](#a-merge-no-check-ever-ran-for-fork-pr-zero-job-failure)
+below), and the event-caller window (`Check for event-caller startup
+failures`, the
+[event-caller section](#event-triggered-reusable-callers-the-seven-file-class)
 below).
 The canary's final `Emit canary summary` step exists so its own outcome
 leaves one grep-able line behind on every exit path; the tested script

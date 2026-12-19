@@ -1,6 +1,6 @@
 {
   "login": "Shreya2005-2005",
-  "generated_at": "2026-12-19T14:13:17.261Z",
+  "generated_at": "2026-12-19T18:14:59.114Z",
   "total_issues_opened": 13,
   "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/217235943?v=4",
@@ -101,14 +101,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "fix(gpu): fill the reservation form when editing or adding from the calendar",
-        "url": "https://github.com/kubestellar/console/pull/26135",
-        "repo": "console",
-        "topic_match": "attribute, form, f12"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Storage & Compute",
