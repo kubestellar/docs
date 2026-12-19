@@ -1,23 +1,23 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-19T06:17:53.476Z",
+  "generated_at": "2026-12-19T10:13:39.273Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 18,
+  "total_prs_opened": 23,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-  "total_points": 12600,
+  "total_points": 13600,
   "level": "Pilot",
   "level_rank": 4,
   "rank": 27,
   "cadence": {
-    "avg_per_week": 1.5,
-    "avg_per_day": 2.31,
+    "avg_per_week": 1.9,
+    "avg_per_day": 2.61,
     "by_day_of_week": [
       1,
       1,
       7,
       4,
       1,
-      1,
+      6,
       3
     ],
     "by_hour_of_day": [
@@ -30,7 +30,7 @@
       1,
       2,
       0,
-      1,
+      6,
       1,
       0,
       0,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 2,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-10T13:55:28.000Z",
-    "last_issue_at": "2026-12-18T09:13:51.000Z"
+    "last_issue_at": "2026-12-19T09:17:22.000Z"
   },
   "topics": [
     {
-      "name": "📌, 📝, card",
-      "issue_count": 17,
+      "name": "📌, card, 📝",
+      "issue_count": 22,
       "recent_issue": {
-        "title": "docs(components): update the Node Status reference after the #26006 fixes",
-        "url": "https://github.com/kubestellar/console/pull/26076",
-        "created_at": "2026-12-18T09:13:51Z"
+        "title": "fix(cards): sort ages, durations and versions by value",
+        "url": "https://github.com/kubestellar/console/pull/26130",
+        "created_at": "2026-12-19T09:17:22Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
+      "open_count": 5,
       "closed_count": 17,
-      "pool_size": 18
+      "pool_size": 23
     },
     {
       "name": "postscript, v0, release",
@@ -81,7 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 18
+      "pool_size": 23
     }
   ],
   "suggestions": {
@@ -90,27 +90,15 @@
         "title": "📖 docs(console): add the 21 missing platform add-on status cards to the card catalog (issue #8095)",
         "url": "https://github.com/kubestellar/docs/pull/8096",
         "repo": "docs",
-        "topic_match": "📌, 📝, card"
+        "topic_match": "📌, card, 📝"
       }
     ],
     "stretch": [
-      {
-        "name": "Security & RBAC",
-        "path": "web/src/components/security/, web/src/components/rbac/",
-        "description": "Security scanning, RBAC management, role bindings, compliance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
-      },
       {
         "name": "Networking & Services",
         "path": "web/src/components/network/, web/src/components/services/",
         "description": "Service mesh, ingress, network policies, service discovery",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
-      },
-      {
-        "name": "Missions & AI Agent",
-        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
-        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
       },
       {
         "name": "Cost Management",
@@ -119,10 +107,22 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
         "name": "Storage & Compute",
         "path": "web/src/components/storage/, web/src/components/compute/",
         "description": "Persistent volumes, storage classes, compute resource management",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Missions & AI Agent",
+        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
+        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
       }
     ]
   },
@@ -173,7 +173,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 18
+      "issue_count": 23
     }
   ],
   "repo_breakdown": [
@@ -182,7 +182,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 18,
+      "prs_opened": 23,
       "prs_merged": 18
     }
   ]

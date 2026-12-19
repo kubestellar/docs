@@ -1,6 +1,6 @@
 {
   "login": "ashnaaseth2325-oss",
-  "generated_at": "2026-12-19T06:17:53.504Z",
+  "generated_at": "2026-12-19T10:13:39.322Z",
   "total_issues_opened": 2,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/226311472?v=4",
@@ -100,7 +100,26 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(cards): stop reporting all clear when filters hide every item",
+        "url": "https://github.com/kubestellar/console/pull/26126",
+        "repo": "console",
+        "topic_match": "filter, dataset, localized"
+      },
+      {
+        "title": "fix(cards): show a message when no pod or deployment issue matches the filters",
+        "url": "https://github.com/kubestellar/console/pull/26128",
+        "repo": "console",
+        "topic_match": "filter, dataset, localized"
+      },
+      {
+        "title": "fix(cards): show a message when filters hide every row",
+        "url": "https://github.com/kubestellar/console/pull/26129",
+        "repo": "console",
+        "topic_match": "filter, dataset, localized"
+      }
+    ],
     "stretch": [
       {
         "name": "Security & RBAC",
