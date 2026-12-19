@@ -100,6 +100,35 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     );
   });
 
+  it("runbook's December record carries the post-#7867 calendar, not the frozen Dec-5 writing", () => {
+    // Claim 2c: the record section's closing summary is a measured
+    // calendar claim, and it froze once already - "The December 1-4
+    // successes are the only consecutive green streak since
+    // mid-October" stayed current in this file for fourteen days
+    // after #7867 (Dec 9) opened a ten-night streak, because nothing
+    // pinned the summary to the events it summarizes. The summary now
+    // dates its own writing and names the three post-writing windows
+    // (the Dec 5-8 permission-denial nights, the Dec 9-18 green
+    // streak, the Dec 19 quota failure); these anchors fire in the
+    // same change as the next calendar update instead of a fortnight
+    // later.
+    expect(runbook).toContain("at the 2026-12-05 writing");
+    expect(runbook).toContain("3 failures in 4 nights");
+    expect(runbook).toContain("47487765157");
+    expect(runbook).toContain("47616815045");
+    expect(runbook).toContain("48000496706");
+    expect(runbook).toContain("ten consecutive green nights");
+    expect(runbook).toContain("48242435579");
+    expect(runbook).toContain("50238081377");
+    expect(runbook).toContain("#7867");
+    expect(runbook).toContain("50452808923");
+    expect(runbook).toContain("You have exceeded your monthly quota");
+    // The frozen pre-update sentence must not come back.
+    expect(runbook).not.toMatch(
+      /December 1-4 successes are the only consecutive green streak/
+    );
+  });
+
   it("runbook's spec does not claim gh-aw dedupes failure issues (the July record proves it does not)", () => {
     // Claim 2b: the closing-the-gap spec must stay honest about what
     // enabling report-failure-as-issue would do. Before PR #6430
