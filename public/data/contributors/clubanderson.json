@@ -1,28 +1,28 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-18T22:12:33.668Z",
-  "total_issues_opened": 4571,
+  "generated_at": "2026-12-19T06:17:15.370Z",
+  "total_issues_opened": 4572,
   "total_prs_opened": 9077,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6405750,
+  "total_points": 6405850,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 40.7,
-    "avg_per_day": 27.79,
+    "avg_per_week": 40.4,
+    "avg_per_day": 27.77,
     "by_day_of_week": [
       1444,
       1975,
       2578,
       2607,
       2250,
-      1564,
+      1565,
       1230
     ],
     "by_hour_of_day": [
       519,
-      671,
+      672,
       729,
       381,
       354,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-18T19:22:44.000Z"
+    "last_issue_at": "2026-12-19T01:23:34.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 179,
       "recent_issue": {
-        "title": "[Auto-QA] Modal safety issues detected",
-        "url": "https://github.com/kubestellar/console/issues/26095",
-        "created_at": "2026-12-18T19:22:44Z"
+        "title": "[Auto-QA] React efficiency improvements available",
+        "url": "https://github.com/kubestellar/console/issues/26109",
+        "created_at": "2026-12-19T01:23:34Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 2,
-      "closed_count": 177,
+      "open_count": 0,
+      "closed_count": 179,
       "pool_size": 300
     },
     {
@@ -510,7 +510,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "📖 docs(console): add the 21 missing platform add-on status cards to the card catalog (issue #8095)",
+        "url": "https://github.com/kubestellar/docs/pull/8096",
+        "repo": "docs",
+        "topic_match": "fragment, changelog, weekly"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
@@ -591,14 +598,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 109
+      "issue_count": 110
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 612,
-      "feature_issues": 1577,
+      "feature_issues": 1578,
       "other_issues": 1728,
       "prs_opened": 6181,
       "prs_merged": 5739
