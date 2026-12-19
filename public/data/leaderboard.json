@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-18T22:06:06.406Z",
-  "git_hash": "0f95034",
+  "generated_at": "2026-12-19T02:08:24.174Z",
+  "git_hash": "73b2273",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-09-28",
@@ -20,17 +20,16 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6405750,
+      "total_points": 6383850,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
-        "bug_issues": 756,
-        "feature_issues": 1597,
-        "other_issues": 2206,
-        "prs_opened": 9042,
-        "prs_merged": 8201
+        "bug_issues": 748,
+        "feature_issues": 1573,
+        "other_issues": 2195,
+        "prs_opened": 9017,
+        "prs_merged": 8178
       },
-      "bonus_points": 50,
       "weekly_activity": [
         95,
         92,
@@ -42,10 +41,10 @@
         222,
         44,
         36,
-        50,
-        49
+        30,
+        0
       ],
-      "recent_activity_score": 351.22,
+      "recent_activity_score": 286.34,
       "rank": 1
     },
     {
@@ -171,7 +170,7 @@
     {
       "login": "rishi-jat",
       "avatar_url": "https://avatars.githubusercontent.com/u/192839807?v=4",
-      "total_points": 77150,
+      "total_points": 76150,
       "level": "Captain",
       "level_rank": 6,
       "breakdown": {
@@ -181,7 +180,6 @@
         "prs_opened": 0,
         "prs_merged": 0
       },
-      "bonus_points": 1000,
       "weekly_activity": [
         0,
         0,
@@ -800,36 +798,6 @@
       "rank": 26
     },
     {
-      "login": "Chaithanya123123",
-      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-      "total_points": 12600,
-      "level": "Pilot",
-      "level_rank": 4,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 18,
-        "prs_merged": 18
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        6,
-        13
-      ],
-      "recent_activity_score": 17.76,
-      "rank": 27
-    },
-    {
       "login": "bmvinay7",
       "avatar_url": "https://avatars.githubusercontent.com/u/171116665?v=4",
       "total_points": 12200,
@@ -857,7 +825,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 28
+      "rank": 27
     },
     {
       "login": "RajdeepKushwaha5",
@@ -887,7 +855,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 29
+      "rank": 28
     },
     {
       "login": "Ram04102007",
@@ -917,7 +885,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 30
+      "rank": 29
     },
     {
       "login": "mendezr",
@@ -947,7 +915,7 @@
         0
       ],
       "recent_activity_score": 14.87,
-      "rank": 31
+      "rank": 30
     },
     {
       "login": "Khushisgh01",
@@ -977,7 +945,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 32
+      "rank": 31
     },
     {
       "login": "nancysangani",
@@ -1007,7 +975,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 33
+      "rank": 32
     },
     {
       "login": "ashnaaseth2325-oss",
@@ -1037,7 +1005,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 34
+      "rank": 33
     },
     {
       "login": "Jayant-kernel",
@@ -1067,7 +1035,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 35
+      "rank": 34
     },
     {
       "login": "anusha19murthy",
@@ -1097,7 +1065,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 36
+      "rank": 35
     },
     {
       "login": "vjymisal0",
@@ -1127,7 +1095,7 @@
         0
       ],
       "recent_activity_score": 4.96,
-      "rank": 37
+      "rank": 36
     },
     {
       "login": "Janhvibabani",
@@ -1157,37 +1125,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 38
-    },
-    {
-      "login": "flaviomartil",
-      "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
-      "total_points": 5800,
-      "level": "Pilot",
-      "level_rank": 4,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 4,
-        "prs_opened": 8,
-        "prs_merged": 8
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        12,
-        0
-      ],
-      "recent_activity_score": 9.52,
-      "rank": 39
+      "rank": 37
     },
     {
       "login": "Creativeklvn",
@@ -1217,7 +1155,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 40
+      "rank": 38
     },
     {
       "login": "lightyagami2109",
@@ -1247,7 +1185,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 41
+      "rank": 39
     },
     {
       "login": "Shruti2110-coder",
@@ -1277,7 +1215,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 42
+      "rank": 40
     },
     {
       "login": "Shreya2005-2005",
@@ -1307,7 +1245,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 43
+      "rank": 41
     },
     {
       "login": "DavidDiaz0317",
@@ -1337,7 +1275,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 44
+      "rank": 42
     },
     {
       "login": "Anvesha-Khandelwal",
@@ -1367,7 +1305,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 45
+      "rank": 43
     },
     {
       "login": "rudy128",
@@ -1397,7 +1335,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 46
+      "rank": 44
     },
     {
       "login": "sshekhar563",
@@ -1427,7 +1365,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 47
+      "rank": 45
     },
     {
       "login": "AkashKumar7902",
@@ -1457,7 +1395,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 48
+      "rank": 46
     },
     {
       "login": "burakeyler",
@@ -1487,7 +1425,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 49
+      "rank": 47
     },
     {
       "login": "AresPhoenix345",
@@ -1517,37 +1455,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 50
-    },
-    {
-      "login": "kr-subh",
-      "avatar_url": "https://avatars.githubusercontent.com/u/230871912?v=4",
-      "total_points": 3000,
-      "level": "Navigator",
-      "level_rank": 3,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 5,
-        "prs_merged": 4
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        5,
-        0
-      ],
-      "recent_activity_score": 3.97,
-      "rank": 51
+      "rank": 48
     },
     {
       "login": "AdityaM-IITH",
@@ -1577,7 +1485,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 52
+      "rank": 49
     },
     {
       "login": "p172913",
@@ -1607,7 +1515,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 53
+      "rank": 50
     },
     {
       "login": "MAVRICK-1",
@@ -1637,7 +1545,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 54
+      "rank": 51
     },
     {
       "login": "thisisvaishnav",
@@ -1667,7 +1575,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 55
+      "rank": 52
     },
     {
       "login": "naman9271",
@@ -1697,7 +1605,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 56
+      "rank": 53
     },
     {
       "login": "Ady0333",
@@ -1727,7 +1635,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 57
+      "rank": 54
     },
     {
       "login": "anand-242003",
@@ -1757,7 +1665,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 58
+      "rank": 55
     },
     {
       "login": "lakshyajn",
@@ -1787,7 +1695,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 59
+      "rank": 56
     },
     {
       "login": "Ap-0007",
@@ -1817,67 +1725,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 60
-    },
-    {
-      "login": "jay23606",
-      "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
-      "total_points": 2300,
-      "level": "Navigator",
-      "level_rank": 3,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 4,
-        "prs_merged": 3
-      },
-      "weekly_activity": [
-        0,
-        0,
-        12,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        1
-      ],
-      "recent_activity_score": 4.09,
-      "rank": 61
-    },
-    {
-      "login": "tunnabri-ops",
-      "avatar_url": "https://avatars.githubusercontent.com/u/244954025?v=4",
-      "total_points": 2300,
-      "level": "Navigator",
-      "level_rank": 3,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 4,
-        "prs_merged": 3
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2
-      ],
-      "recent_activity_score": 3.59,
-      "rank": 62
+      "rank": 57
     },
     {
       "login": "btwshivam",
@@ -1907,7 +1755,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 63
+      "rank": 58
     },
     {
       "login": "rakshityadav1868",
@@ -1937,7 +1785,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 64
+      "rank": 59
     },
     {
       "login": "ayushshukla1807",
@@ -1967,7 +1815,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 65
+      "rank": 60
     },
     {
       "login": "Shantanu675",
@@ -1997,7 +1845,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 66
+      "rank": 61
     },
     {
       "login": "Bryandero98",
@@ -2027,67 +1875,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 67
-    },
-    {
-      "login": "ChinesePrince07",
-      "avatar_url": "https://avatars.githubusercontent.com/u/94189480?v=4",
-      "total_points": 2100,
-      "level": "Navigator",
-      "level_rank": 3,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 3,
-        "prs_merged": 3
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        3,
-        0
-      ],
-      "recent_activity_score": 2.38,
-      "rank": 68
-    },
-    {
-      "login": "Saifjafri212213",
-      "avatar_url": "https://avatars.githubusercontent.com/u/131288625?v=4",
-      "total_points": 2100,
-      "level": "Navigator",
-      "level_rank": 3,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 3,
-        "prs_merged": 3
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        4,
-        0,
-        2
-      ],
-      "recent_activity_score": 4.52,
-      "rank": 69
+      "rank": 62
     },
     {
       "login": "vibhor-5",
@@ -2117,7 +1905,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 70
+      "rank": 63
     },
     {
       "login": "Rawdyrathaur",
@@ -2147,7 +1935,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 71
+      "rank": 64
     },
     {
       "login": "Lakshya-2440",
@@ -2177,37 +1965,7 @@
         0
       ],
       "recent_activity_score": 6.93,
-      "rank": 72
-    },
-    {
-      "login": "Abhinash-Singh",
-      "avatar_url": "https://avatars.githubusercontent.com/u/181648941?v=4",
-      "total_points": 1800,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 4,
-        "prs_merged": 2
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        4
-      ],
-      "recent_activity_score": 4,
-      "rank": 73
+      "rank": 65
     },
     {
       "login": "Hridyansh7193",
@@ -2237,7 +1995,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 74
+      "rank": 66
     },
     {
       "login": "mandeepsingh2007",
@@ -2267,7 +2025,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 75
+      "rank": 67
     },
     {
       "login": "sicaario",
@@ -2297,7 +2055,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 76
+      "rank": 68
     },
     {
       "login": "Va16hav07",
@@ -2327,7 +2085,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 77
+      "rank": 69
     },
     {
       "login": "ParthKshirsagar7",
@@ -2357,7 +2115,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 78
+      "rank": 70
     },
     {
       "login": "shubhamkumar9199",
@@ -2387,7 +2145,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 79
+      "rank": 71
     },
     {
       "login": "tushar743-ui",
@@ -2417,7 +2175,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 80
+      "rank": 72
     },
     {
       "login": "ShaistaAfreen09",
@@ -2447,7 +2205,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 81
+      "rank": 73
     },
     {
       "login": "sakshar2303",
@@ -2477,7 +2235,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 82
+      "rank": 74
     },
     {
       "login": "pulkitvats2007-crypto",
@@ -2507,7 +2265,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 83
+      "rank": 75
     },
     {
       "login": "amh1k",
@@ -2537,7 +2295,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 84
+      "rank": 76
     },
     {
       "login": "Bhupesh-081",
@@ -2567,37 +2325,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 85
-    },
-    {
-      "login": "hasan2733",
-      "avatar_url": "https://avatars.githubusercontent.com/u/155909255?v=4",
-      "total_points": 1400,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 2,
-        "prs_merged": 2
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2
-      ],
-      "recent_activity_score": 2,
-      "rank": 86
+      "rank": 77
     },
     {
       "login": "itsjobangrewal",
@@ -2627,7 +2355,7 @@
         0
       ],
       "recent_activity_score": 2.38,
-      "rank": 87
+      "rank": 78
     },
     {
       "login": "jeevan6996",
@@ -2657,7 +2385,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 88
+      "rank": 79
     },
     {
       "login": "JHON12091986",
@@ -2687,7 +2415,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 89
+      "rank": 80
     },
     {
       "login": "kavix",
@@ -2717,7 +2445,7 @@
         0
       ],
       "recent_activity_score": 0.16,
-      "rank": 90
+      "rank": 81
     },
     {
       "login": "mjb-it",
@@ -2747,7 +2475,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 91
+      "rank": 82
     },
     {
       "login": "onkar717",
@@ -2777,37 +2505,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 92
-    },
-    {
-      "login": "Sarbansah07",
-      "avatar_url": "https://avatars.githubusercontent.com/u/150502886?v=4",
-      "total_points": 1400,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 2,
-        "prs_merged": 2
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2
-      ],
-      "recent_activity_score": 2,
-      "rank": 93
+      "rank": 83
     },
     {
       "login": "Solarthis",
@@ -2837,7 +2535,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 94
+      "rank": 84
     },
     {
       "login": "suhaani-agarwal",
@@ -2867,7 +2565,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 95
+      "rank": 85
     },
     {
       "login": "zyzzmohit",
@@ -2897,7 +2595,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 96
+      "rank": 86
     },
     {
       "login": "jakharmonika364",
@@ -2927,7 +2625,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 97
+      "rank": 87
     },
     {
       "login": "lb1192176991-lab",
@@ -2957,7 +2655,7 @@
         0
       ],
       "recent_activity_score": 10.98,
-      "rank": 98
+      "rank": 88
     },
     {
       "login": "5tjrtddt4k-cloud",
@@ -2987,7 +2685,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 99
+      "rank": 89
     },
     {
       "login": "antedotee",
@@ -3017,7 +2715,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 100
+      "rank": 90
     },
     {
       "login": "janewas",
@@ -3047,7 +2745,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 101
+      "rank": 91
     },
     {
       "login": "NginxL",
@@ -3072,42 +2770,12 @@
         0,
         0,
         0,
-        9,
+        8,
         0,
         0
       ],
-      "recent_activity_score": 5.67,
-      "rank": 102
-    },
-    {
-      "login": "Robotcell",
-      "avatar_url": "https://avatars.githubusercontent.com/u/105160953?v=4",
-      "total_points": 900,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 2,
-        "prs_merged": 1
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        3,
-        0
-      ],
-      "recent_activity_score": 2.38,
-      "rank": 103
+      "recent_activity_score": 5.04,
+      "rank": 92
     },
     {
       "login": "Sevda2661",
@@ -3137,7 +2805,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 104
+      "rank": 93
     },
     {
       "login": "utpalraj78-source",
@@ -3167,7 +2835,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 105
+      "rank": 94
     },
     {
       "login": "zamadye",
@@ -3197,7 +2865,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 106
+      "rank": 95
     },
     {
       "login": "KumarADITHYA123",
@@ -3227,7 +2895,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 107
+      "rank": 96
     },
     {
       "login": "xyaz1313",
@@ -3257,7 +2925,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 108
+      "rank": 97
     },
     {
       "login": "AnvayKharb",
@@ -3287,7 +2955,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 109
+      "rank": 98
     },
     {
       "login": "Krishiv-Mahajan",
@@ -3317,7 +2985,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 110
+      "rank": 99
     },
     {
       "login": "Nakshatra480",
@@ -3347,7 +3015,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 111
+      "rank": 100
     },
     {
       "login": "ngvanthanggit",
@@ -3377,7 +3045,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 112
+      "rank": 101
     },
     {
       "login": "thisisobate",
@@ -3407,7 +3075,7 @@
         0
       ],
       "recent_activity_score": 5.04,
-      "rank": 113
+      "rank": 102
     },
     {
       "login": "Abdullah-5603",
@@ -3437,37 +3105,7 @@
         0
       ],
       "recent_activity_score": 1.59,
-      "rank": 114
-    },
-    {
-      "login": "akashkuteX",
-      "avatar_url": "https://avatars.githubusercontent.com/u/83883743?v=4",
-      "total_points": 700,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 1,
-        "prs_merged": 1
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1
-      ],
-      "recent_activity_score": 1,
-      "rank": 115
+      "rank": 103
     },
     {
       "login": "ayqon",
@@ -3497,37 +3135,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 116
-    },
-    {
-      "login": "ayushdwivedi-stack",
-      "avatar_url": "https://avatars.githubusercontent.com/u/230009748?v=4",
-      "total_points": 700,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 1,
-        "prs_merged": 1
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1
-      ],
-      "recent_activity_score": 1,
-      "rank": 117
+      "rank": 104
     },
     {
       "login": "be-student",
@@ -3557,7 +3165,37 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 118
+      "rank": 105
+    },
+    {
+      "login": "Chaithanya123123",
+      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
+      "total_points": 700,
+      "level": "Explorer",
+      "level_rank": 2,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 1,
+        "prs_merged": 1
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "recent_activity_score": 0.79,
+      "rank": 106
     },
     {
       "login": "Chandana5599",
@@ -3587,7 +3225,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 119
+      "rank": 107
     },
     {
       "login": "DaRealDaHoodie",
@@ -3617,67 +3255,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 120
-    },
-    {
-      "login": "dchaudhari7177",
-      "avatar_url": "https://avatars.githubusercontent.com/u/111210939?v=4",
-      "total_points": 700,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 1,
-        "prs_merged": 1
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0
-      ],
-      "recent_activity_score": 0.79,
-      "rank": 121
-    },
-    {
-      "login": "Dgprogramas",
-      "avatar_url": "https://avatars.githubusercontent.com/u/212963810?v=4",
-      "total_points": 700,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 1,
-        "prs_merged": 1
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1
-      ],
-      "recent_activity_score": 1,
-      "rank": 122
+      "rank": 108
     },
     {
       "login": "eabdenna",
@@ -3707,7 +3285,7 @@
         0
       ],
       "recent_activity_score": 2.52,
-      "rank": 123
+      "rank": 109
     },
     {
       "login": "francostellari",
@@ -3737,7 +3315,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 124
+      "rank": 110
     },
     {
       "login": "GhostCoder6969",
@@ -3767,7 +3345,7 @@
         0
       ],
       "recent_activity_score": 0.08,
-      "rank": 125
+      "rank": 111
     },
     {
       "login": "GHX5T-SOL",
@@ -3797,7 +3375,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 126
+      "rank": 112
     },
     {
       "login": "harshakumar25",
@@ -3827,7 +3405,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 127
+      "rank": 113
     },
     {
       "login": "Harshilmalhotra",
@@ -3857,7 +3435,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 128
+      "rank": 114
     },
     {
       "login": "haseemajaz",
@@ -3887,7 +3465,7 @@
         0
       ],
       "recent_activity_score": 2.52,
-      "rank": 129
+      "rank": 115
     },
     {
       "login": "immortal71",
@@ -3917,37 +3495,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 130
-    },
-    {
-      "login": "Kanzlemar",
-      "avatar_url": "https://avatars.githubusercontent.com/u/105386961?v=4",
-      "total_points": 700,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 1,
-        "prs_merged": 1
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1
-      ],
-      "recent_activity_score": 1,
-      "rank": 131
+      "rank": 116
     },
     {
       "login": "kchiranjewee63",
@@ -3977,7 +3525,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 132
+      "rank": 117
     },
     {
       "login": "Manvi2402",
@@ -4007,7 +3555,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 133
+      "rank": 118
     },
     {
       "login": "MichaelSovereign",
@@ -4037,7 +3585,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 134
+      "rank": 119
     },
     {
       "login": "mikemikimike",
@@ -4067,7 +3615,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 135
+      "rank": 120
     },
     {
       "login": "mikeshng",
@@ -4097,7 +3645,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 136
+      "rank": 121
     },
     {
       "login": "nguyenhoangminhhieu2004-gif",
@@ -4127,7 +3675,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 137
+      "rank": 122
     },
     {
       "login": "paranoa233",
@@ -4157,7 +3705,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 138
+      "rank": 123
     },
     {
       "login": "Photon101",
@@ -4187,7 +3735,67 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 139
+      "rank": 124
+    },
+    {
+      "login": "Robotcell",
+      "avatar_url": "https://avatars.githubusercontent.com/u/105160953?v=4",
+      "total_points": 700,
+      "level": "Explorer",
+      "level_rank": 2,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 1,
+        "prs_merged": 1
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "recent_activity_score": 1.59,
+      "rank": 125
+    },
+    {
+      "login": "Saifjafri212213",
+      "avatar_url": "https://avatars.githubusercontent.com/u/131288625?v=4",
+      "total_points": 700,
+      "level": "Explorer",
+      "level_rank": 2,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 1,
+        "prs_merged": 1
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "recent_activity_score": 2.52,
+      "rank": 126
     },
     {
       "login": "SeeyaVhora",
@@ -4217,7 +3825,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 140
+      "rank": 127
     },
     {
       "login": "severe77",
@@ -4247,7 +3855,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 141
+      "rank": 128
     },
     {
       "login": "TerryHowe",
@@ -4277,37 +3885,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 142
-    },
-    {
-      "login": "tony-nyagah",
-      "avatar_url": "https://avatars.githubusercontent.com/u/9380753?v=4",
-      "total_points": 700,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 1,
-        "prs_merged": 1
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1
-      ],
-      "recent_activity_score": 1,
-      "rank": 143
+      "rank": 129
     },
     {
       "login": "Utkarsh-Singhal-26",
@@ -4337,7 +3915,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 144
+      "rank": 130
     },
     {
       "login": "utkarshr3144",
@@ -4367,7 +3945,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 145
+      "rank": 131
     },
     {
       "login": "vansh2408",
@@ -4397,7 +3975,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 146
+      "rank": 132
     },
     {
       "login": "vansharora21",
@@ -4427,7 +4005,7 @@
         0
       ],
       "recent_activity_score": 2.52,
-      "rank": 147
+      "rank": 133
     },
     {
       "login": "vedparkasharya",
@@ -4457,7 +4035,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 148
+      "rank": 134
     },
     {
       "login": "yizha1",
@@ -4487,7 +4065,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 149
+      "rank": 135
     },
     {
       "login": "zz3656",
@@ -4517,7 +4095,7 @@
         0
       ],
       "recent_activity_score": 2.52,
-      "rank": 150
+      "rank": 136
     },
     {
       "login": "chenzeyan54-commits",
@@ -4547,7 +4125,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 151
+      "rank": 137
     },
     {
       "login": "gulshank0",
@@ -4577,7 +4155,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 152
+      "rank": 138
     },
     {
       "login": "markankamaransheogarat-sys",
@@ -4607,7 +4185,7 @@
         0
       ],
       "recent_activity_score": 3.07,
-      "rank": 153
+      "rank": 139
     },
     {
       "login": "mmagram0926",
@@ -4637,7 +4215,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 154
+      "rank": 140
     },
     {
       "login": "pm-ju",
@@ -4667,7 +4245,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 155
+      "rank": 141
     },
     {
       "login": "waltforme",
@@ -4697,7 +4275,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 156
+      "rank": 142
     },
     {
       "login": "kira88-code",
@@ -4727,7 +4305,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 157
+      "rank": 143
     },
     {
       "login": "laurentketterle-hub",
@@ -4757,7 +4335,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 158
+      "rank": 144
     },
     {
       "login": "MengpingZhang",
@@ -4787,7 +4365,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 159
+      "rank": 145
     },
     {
       "login": "Vedant-200",
@@ -4817,7 +4395,7 @@
         0
       ],
       "recent_activity_score": 0.63,
-      "rank": 160
+      "rank": 146
     },
     {
       "login": "ZachDreamZ",
@@ -4847,7 +4425,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 161
+      "rank": 147
     },
     {
       "login": "shreyashsri79",
@@ -4877,7 +4455,7 @@
         0
       ],
       "recent_activity_score": 5.66,
-      "rank": 162
+      "rank": 148
     },
     {
       "login": "j-zimnowoda",
@@ -4907,7 +4485,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 163
+      "rank": 149
     },
     {
       "login": "shlok0803",
@@ -4937,7 +4515,7 @@
         0
       ],
       "recent_activity_score": 8.33,
-      "rank": 164
+      "rank": 150
     },
     {
       "login": "slice-sanjeevm",
@@ -4967,7 +4545,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 165
+      "rank": 151
     },
     {
       "login": "castrojo",
@@ -4997,7 +4575,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 166
+      "rank": 152
     },
     {
       "login": "1PoPTRoN",
@@ -5027,7 +4605,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 167
+      "rank": 153
     },
     {
       "login": "adityawaghamare",
@@ -5057,7 +4635,7 @@
         0
       ],
       "recent_activity_score": 0.1,
-      "rank": 168
+      "rank": 154
     },
     {
       "login": "anhtnt90dev",
@@ -5087,37 +4665,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 169
-    },
-    {
-      "login": "Avdh512",
-      "avatar_url": "https://avatars.githubusercontent.com/u/115105709?v=4",
-      "total_points": 200,
-      "level": "Observer",
-      "level_rank": 1,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 1,
-        "prs_merged": 0
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0
-      ],
-      "recent_activity_score": 0.79,
-      "rank": 170
+      "rank": 155
     },
     {
       "login": "BaoYuanZi",
@@ -5147,7 +4695,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 171
+      "rank": 156
     },
     {
       "login": "beanscg",
@@ -5177,7 +4725,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 172
+      "rank": 157
     },
     {
       "login": "CodingPeppa",
@@ -5202,12 +4750,12 @@
         0,
         0,
         0,
-        6,
+        5,
         0,
         0
       ],
-      "recent_activity_score": 3.78,
-      "rank": 173
+      "recent_activity_score": 3.15,
+      "rank": 158
     },
     {
       "login": "danielgaskins",
@@ -5224,7 +4772,7 @@
       },
       "weekly_activity": [
         0,
-        15,
+        14,
         0,
         0,
         0,
@@ -5236,8 +4784,8 @@
         0,
         0
       ],
-      "recent_activity_score": 1.49,
-      "rank": 174
+      "recent_activity_score": 1.39,
+      "rank": 159
     },
     {
       "login": "enaktes9-hub",
@@ -5267,7 +4815,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 175
+      "rank": 160
     },
     {
       "login": "jaimitus",
@@ -5297,7 +4845,37 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 176
+      "rank": 161
+    },
+    {
+      "login": "jay23606",
+      "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
+      "total_points": 200,
+      "level": "Observer",
+      "level_rank": 1,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 1,
+        "prs_merged": 0
+      },
+      "weekly_activity": [
+        0,
+        0,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "recent_activity_score": 1.5,
+      "rank": 162
     },
     {
       "login": "lvupupui",
@@ -5327,7 +4905,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 177
+      "rank": 163
     },
     {
       "login": "matheusandre1",
@@ -5357,7 +4935,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 178
+      "rank": 164
     },
     {
       "login": "MFA-G",
@@ -5387,7 +4965,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 179
+      "rank": 165
     },
     {
       "login": "mir-ashiq",
@@ -5417,7 +4995,7 @@
         0
       ],
       "recent_activity_score": 3.15,
-      "rank": 180
+      "rank": 166
     },
     {
       "login": "mturac",
@@ -5447,7 +5025,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 181
+      "rank": 167
     },
     {
       "login": "mvanhorn",
@@ -5477,7 +5055,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 182
+      "rank": 168
     },
     {
       "login": "nehanataraj",
@@ -5507,7 +5085,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 183
+      "rank": 169
     },
     {
       "login": "nil957",
@@ -5537,7 +5115,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 184
+      "rank": 170
     },
     {
       "login": "postqcoin",
@@ -5567,7 +5145,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 185
+      "rank": 171
     },
     {
       "login": "Provokke",
@@ -5597,7 +5175,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 186
+      "rank": 172
     },
     {
       "login": "sunilmehta-si",
@@ -5627,7 +5205,7 @@
         0
       ],
       "recent_activity_score": 4.37,
-      "rank": 187
+      "rank": 173
     },
     {
       "login": "TariQMah",
@@ -5657,7 +5235,7 @@
         0
       ],
       "recent_activity_score": 5,
-      "rank": 188
+      "rank": 174
     },
     {
       "login": "tmchow",
@@ -5687,7 +5265,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 189
+      "rank": 175
     },
     {
       "login": "tridev-tej",
@@ -5717,7 +5295,7 @@
         0
       ],
       "recent_activity_score": 6.35,
-      "rank": 190
+      "rank": 176
     },
     {
       "login": "xiaoamo22333",
@@ -5747,7 +5325,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 191
+      "rank": 177
     },
     {
       "login": "namasl",
@@ -5777,7 +5355,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 192
+      "rank": 178
     },
     {
       "login": "Priyanshubhartistm",
@@ -5807,7 +5385,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 193
+      "rank": 179
     },
     {
       "login": "sdwilsh",
@@ -5837,7 +5415,7 @@
         0
       ],
       "recent_activity_score": 8,
-      "rank": 194
+      "rank": 180
     },
     {
       "login": "07723870876",
@@ -5867,7 +5445,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 195
+      "rank": 181
     },
     {
       "login": "Adii-45",
@@ -5897,7 +5475,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 196
+      "rank": 182
     },
     {
       "login": "khushisaifi8626-sketch",
@@ -5927,7 +5505,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 197
+      "rank": 183
     },
     {
       "login": "KlementMultiverse",
@@ -5957,7 +5535,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 198
+      "rank": 184
     },
     {
       "login": "Lulu-The-Narwhal",
@@ -5987,7 +5565,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 199
+      "rank": 185
     },
     {
       "login": "Matt-Butler",
@@ -6017,7 +5595,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 200
+      "rank": 186
     }
   ]
 }
