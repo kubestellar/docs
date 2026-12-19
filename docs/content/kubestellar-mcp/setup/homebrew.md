@@ -52,7 +52,7 @@ This led to:
 
 Splitting into `kubestellar-ops` (diagnostics) and `kubestellar-deploy` (deployment) provides:
 
-- **Smaller binaries** than the monolith (the v0.9.25 linux/amd64 binaries are 30-32 MB uncompressed, ~10 MB compressed in the release tarballs)
+- **Smaller binaries** than the monolith (the v0.9.27 linux/amd64 binaries are 29-31 MB uncompressed, ~10 MB compressed in the release tarballs)
 - **Clearer purpose** — you install only what you need
 - **Independent release cycles**
 
