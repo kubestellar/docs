@@ -204,4 +204,5 @@ own checksums file) through `sha256sum -c` before extracting - the
 deferred digest half of tap #527/#528, landed here per the
 kubestellar/homebrew-tap#1009 option-A ruling.
 - The MDX sanitizer's URL-scheme check now decodes HTML character references before matching, so entity-encoded `javascript:`/`data:`/`vbscript:` payloads in `href`/`xlink:href`/`action`/`formaction` (and SMIL `values`/`from`/`to`/`by`) can no longer bypass it and reach the rendered page as live URLs (#8058).
+- security(sanitizer): the MDX sanitizer's navigational-attribute scheme check now recognizes a solidus-separated attribute name (`<a/href="javascript:alert(1)">`), which HTML parses as a normal `href` but the check's whitespace-only attribute-name prefix never matched, so the scheme survived to the rendered page (issue #8101, the fourth bypass of this defense after #7256/#7580/#8058); the widened prefix `[\s/]` re-emits safe solidus-separated attributes byte-identically, eight regression tests pin the shape, and the fuzz harness seed corpus carries a solidus payload so the weekly fuzz covers it.
 
