@@ -51,7 +51,9 @@ Two properties of the alert are worth knowing before editing it:
 
 ## The expected state is red (read the failure vocabulary first)
 
-The gate was red on `main` the day it landed: upstream shipped
+The gate was red on `main` the day it landed - its first caught
+`DRIFT` finding, refreshed by #8097 before the first scheduled run
+ever fired: upstream shipped
 v0.9.27 while the site's `setup/homebrew.md` still documented the
 v0.9.25 binaries line (30-32 MB -> 29-31 MB uncompressed), a routine
 refresh need, not an emergency. A responder who does not know the
@@ -164,7 +166,9 @@ catch-all (#7760) as the third scheduled workflow in this repository
 whose scheduled failures alerted nobody - while its first scheduled
 run had not even fired (the cron's first Monday was 2026-12-21) and
 the gate was already red on `main` for the v0.9.25 -> v0.9.27
-homebrew binaries drift.
+homebrew binaries drift (that finding was refreshed by #8097 before
+this runbook landed, so the gate's first scheduled run starts from a
+clean, green baseline).
 
 The `alert-on-failure` job above is the landed half of
 [#8087](https://github.com/kubestellar/docs/issues/8087)'s spec; the
