@@ -3751,8 +3751,9 @@ describe("stuck-queued wiring drift pins", () => {
 // / homebrew-tap #978 / console-kb #4183 family: a watchdog whose
 // outcome line covers only one of the windows it measures) ────────
 //
-// One canary run measures two detector windows (the patrol's
-// liveness and the stuck-queued window), and its final
+// One canary run measures four detector windows (the patrol's
+// liveness, the stuck-queued window, the merged-without-validation
+// window and the event-caller window), and its final
 // `Emit canary summary` step exists so the run leaves one grep-able
 // outcome line behind on every exit path. The script half is landed
 // here: the patrol-summary record carries stuck_status /
