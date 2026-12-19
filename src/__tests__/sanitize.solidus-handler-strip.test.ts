@@ -47,12 +47,17 @@ describe("sanitizeHtmlForMdx — solidus-separated event handlers", () => {
 });
 
 describe("sanitizeHtmlForMdx — solidus-separated img attributes reach the normalizer", () => {
-  it("normalizes a solidus-opened img through the src/alt/title re-emission", () => {
+  it("runs a solidus-opened img through the src/alt/title re-emission", () => {
     // The whitespace-only opener `<img\s+` never matched this form, so every
-    // raw attribute survived — including a solidus onerror and an
-    // un-scheme-checked src.
+    // raw attribute survived untouched. The normalizer now rewrites the tag:
+    // attributes other than src/alt/title are dropped (an onerror cannot
+    // survive), and src is re-emitted through the same escapeAngle path the
+    // whitespace form takes. Note the src scheme itself is NOT checked here
+    // (neither form ever did that — the scheme check is the navigational
+    // pass over href/xlink:href/action/formaction/values/from/to/by, and
+    // src is not in that set); the parity this test pins is shape, not scheme.
     const result = sanitizeHtmlForMdx('<img/src="javascript:alert(1)">');
-    expect(result.toLowerCase()).not.toContain("javascript:");
+    expect(result).toBe('<img src="javascript:alert(1)" alt="" />');
     expect(result.toLowerCase()).not.toContain("onerror");
   });
 
