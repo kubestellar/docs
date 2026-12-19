@@ -220,10 +220,14 @@ function stripDangerousPatterns(content: string): string {
     content = stripUntilStable(content, /<embed[\s\S]*?<\/embed>/gi);
     content = stripUntilStable(content, /<embed\b[^>]*\/?>/gi);
 
-    // Remove inline event handlers.
+    // Remove inline event handlers. The attribute-name prefix accepts
+    // whitespace OR a solidus: HTML treats `/` inside a tag as an attribute
+    // separator, so `<img/src="x"/onerror="alert(1)">` is a well-formed img
+    // whose onerror a whitespace-only prefix never matches (issue #8105,
+    // the same separator family as #8101's navigational fix).
     content = stripUntilStable(
       content,
-      /\s+on\w+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>'"]+))?/gi
+      /[\s/]+on\w+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>'"]+))?/gi
     );
   }
   return content;
@@ -371,8 +375,13 @@ export function sanitizeHtmlForMdx(content: string): string {
   sanitized = stripUntilStable(sanitized, /<embed[\s\S]*?<\/embed>/gi);
   sanitized = stripUntilStable(sanitized, /<embed\b[^>]*\/?>/gi);
 
-  // Normalize all img tags - handle both <img ...> and <img ... />
-  sanitized = sanitized.replace(/<img\s+([^>]*?)\/?>/gi, (match, attrs) => {
+  // Normalize all img tags - handle both <img ...> and <img ... />.
+  // The attribute opener accepts whitespace OR a solidus (issue #8105,
+  // same separator family as #8101): `<img/src="...">` is a well-formed
+  // img whose attributes a whitespace-only opener never matches, so every
+  // raw attribute would survive — including a solidus onerror and an
+  // un-scheme-checked src.
+  sanitized = sanitized.replace(/<img([\s/][^>]*?)\/?>/gi, (match, attrs) => {
     const srcMatch = attrs.match(/src=["']([^"']+)["']/i);
     const altMatch = attrs.match(/alt=["']([^"']*)["']/i);
     const titleMatch = attrs.match(/title=["']([^"']*)["']/i);
@@ -388,17 +397,25 @@ export function sanitizeHtmlForMdx(content: string): string {
   sanitized = sanitized.replace(/<br\s*\/?>/gi, "<br />");
   sanitized = sanitized.replace(/<hr\s*\/?>/gi, "<hr />");
 
-  // Remove other problematic attributes from remaining tags
-  sanitized = sanitized.replace(/\s+align=["']?[^"'\s>]+["']?/gi, "");
-  sanitized = sanitized.replace(/\s+width=["']?[^"'\s>]+["']?/gi, "");
-  sanitized = sanitized.replace(/\s+height=["']?[^"'\s>]+["']?/gi, "");
-  sanitized = sanitized.replace(/\s+frameborder=["']?[^"'\s>]+["']?/gi, "");
-  sanitized = sanitized.replace(/\s+allowfullscreen(?:=["'][^"']*["'])?/gi, "");
-  sanitized = sanitized.replace(/\s+scrolling=["']?[^"'\s>]+["']?/gi, "");
+  // Remove other problematic attributes from remaining tags. Each prefix
+  // accepts whitespace OR a solidus: HTML treats `/` inside a tag as an
+  // attribute separator too, so a solidus-separated attribute is stripped
+  // exactly like a whitespace-separated one (issue #8105, the same
+  // separator family as #8101's navigational fix).
+  sanitized = sanitized.replace(/[\s/]+align=["']?[^"'\s>]+["']?/gi, "");
+  sanitized = sanitized.replace(/[\s/]+width=["']?[^"'\s>]+["']?/gi, "");
+  sanitized = sanitized.replace(/[\s/]+height=["']?[^"'\s>]+["']?/gi, "");
+  sanitized = sanitized.replace(/[\s/]+frameborder=["']?[^"'\s>]+["']?/gi, "");
+  sanitized = sanitized.replace(
+    /[\s/]+allowfullscreen(?:=["'][^"']*["'])?/gi,
+    ""
+  );
+  sanitized = sanitized.replace(/[\s/]+scrolling=["']?[^"'\s>]+["']?/gi, "");
   sanitized = sanitized.replace(/\sclass=/gi, " className=");
 
-  // Remove style attributes that might cause issues
-  sanitized = sanitized.replace(/\s+style=["'][^"']*["']/gi, "");
+  // Remove style attributes that might cause issues (same solidus widening
+  // as the presentation strips above).
+  sanitized = sanitized.replace(/[\s/]+style=["'][^"']*["']/gi, "");
 
   // Strip all security-critical patterns (script, style tags, event handlers)
   // in a unified stability loop.  This prevents "spacer" exploits where one

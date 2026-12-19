@@ -75,10 +75,13 @@ export function convertHtmlScriptsToJsxComments(input: string): string {
 
   // Strip HTML event-handler attributes (onclick, onload, etc.).
   // Require `=` after the attribute name so normal prose words like
-  // "onto", "once", "one", "only" are NOT removed.
+  // "onto", "once", "one", "only" are NOT removed. The prefix accepts
+  // whitespace OR a solidus: HTML treats `/` inside a tag as an attribute
+  // separator, so `<img/src="x"/onerror="alert(1)">` is a well-formed img
+  // whose onerror a whitespace-only prefix never matches (issue #8105).
   s = stripLoop(
     s,
-    /\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|\{[^}]*\}|[^\s>]+)/gi
+    /[\s/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|\{[^}]*\}|[^\s>]+)/gi
   );
 
   s = s.replace(

@@ -93,6 +93,10 @@ const SEEDS: string[] = [
   // attribute separator, so the scheme check must not key on whitespace
   // before the attribute name.
   '<a/href="javascript:alert(1)">link</a>',
+  // Solidus-separated event handler (#8105): same separator family, this
+  // time ahead of the handler name the strip must catch.
+  '<img/src="x"/onerror="alert(1)">',
+  '<a/href="ok"/onclick="evil()">click</a>',
   '',
   'plain text with no HTML',
 ]
@@ -106,6 +110,7 @@ const INJECTIONS: string[] = [
   '<ScRiPt>evil()</sCrIpT>',
   'onerror=alert(1)',
   ' onclick="evil()"',
+  '/onerror="alert(1)"',
   '<style>*{visibility:hidden}</style>',
   '<!--',
   '-->',
@@ -161,7 +166,10 @@ function mutate(input: string): string {
 // ---------------------------------------------------------------------------
 const SCRIPT_RE = /<script[\s>]/i
 const STYLE_RE = /<style[\s>]/i
-const HANDLER_RE = /\son\w+\s*=/i
+// Whitespace OR a solidus before the attribute name: HTML treats `/`
+// inside a tag as an attribute separator too, so `<img/src="x"/onerror=…>`
+// carries a live handler the whitespace-only form never sees (#8105).
+const HANDLER_RE = /[\s/]on\w+\s*=/i
 
 function checkInvariants(input: string, output: string): string | null {
   if (SCRIPT_RE.test(output))
