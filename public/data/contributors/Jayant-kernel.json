@@ -1,6 +1,6 @@
 {
   "login": "Jayant-kernel",
-  "generated_at": "2026-12-18T22:13:31.130Z",
+  "generated_at": "2026-12-19T14:13:17.250Z",
   "total_issues_opened": 0,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/212013719?v=4",
@@ -175,7 +175,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(cards): base llm-d health and running counts on every component",
+        "url": "https://github.com/kubestellar/console/pull/26139",
+        "repo": "console",
+        "topic_match": "epp, llm, health"
+      }
+    ],
     "stretch": [
       {
         "name": "Security & RBAC",

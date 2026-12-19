@@ -474,32 +474,41 @@ describe("pr-target-startup-failure runbook drift", () => {
     expect(sectionText).toMatch(/detector-replay/);
   });
 
-  // 12. The event-caller class section (issue #8062): the five
-  // event-triggered reusable-caller workflows sit outside every
-  // startup-failure detector (list-runs is pull_request_target-only
-  // by design, the liveness windows watch the patrol itself, the
-  // stuck window holds runs that never concluded, and no workflow_run
-  // arm can observe a startup_failure source). The section recording
-  // the class, its two never-filed instances and the by-hand
-  // backstop must stay; while no workflow invokes the mode, the
-  // manual-only caveat must stay too.
-  it("records the event-caller class section, its mode and its watch table (issue #8062)", () => {
+  // 12. The event-caller class section (issue #8062, widened by
+  // #8092): the seven event-triggered reusable-caller workflows sit
+  // outside every startup-failure detector (list-runs is
+  // pull_request_target-only by design, the liveness windows watch
+  // the patrol itself, the stuck window holds runs that never
+  // concluded, and no workflow_run arm can observe a
+  // startup_failure source). The #8092 widening added the two
+  // dual-trigger members (ai-fix, greetings) whose issues-event runs
+  // the burst projection's event-scoped select drops. The section
+  // recording the class, its two never-filed instances and the
+  // by-hand backstop must stay; while no workflow invokes the mode,
+  // the manual-only caveat must stay too.
+  it("records the event-caller class section, its mode and its watch table (issues #8062, #8092)", () => {
     expect(runbook).toContain(
-      "Event-triggered reusable callers (the five-file class)"
+      "Event-triggered reusable callers (the seven-file class)"
     );
     expect(runbook).toContain("event-caller-failure-count");
     expect(runbook).toContain("EVENT_CALLER_WATCH_TABLE");
-    // the five files are named so an index-only reader can see the
+    // the seven files are named so an index-only reader can see the
     // class membership without opening the lib
     for (const file of [
       "add-help-wanted.yml",
+      "ai-fix.yml",
       "assignment-helper.yml",
       "copilot-dco.yml",
       "feedback.yml",
+      "greetings.yml",
       "label-helper.yml",
     ]) {
       expect(runbook).toContain(file);
     }
+    // the #8092 widening: the runbook must teach the event-scoped
+    // cover gap that put the dual-trigger members in the table
+    expect(runbook).toContain("#8092");
+    expect(runbook).toMatch(/151\.9 hours/);
   });
 
   it("anchors the event-caller class's two recorded instances (issue #8062)", () => {

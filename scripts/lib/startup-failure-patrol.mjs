@@ -177,7 +177,7 @@ export const EVENT_CALLER_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unkn
  * The watch table for `event-caller-failure-count` (issue #8062, the
  * docs port of the org-wide class console-kb #4311, console #26039,
  * kubestellar-mcp #1712 and homebrew-tap #1108 already carry): the
- * five event-triggered workflows that delegate their ENTIRE job body
+ * seven event-triggered workflows that delegate their ENTIRE job body
  * to a `kubestellar/infra` reusable at a pinned SHA and so sit
  * outside every startup-failure detector this repository runs - the
  * patrol's list-runs (its `--jq` projection filters to the
@@ -196,7 +196,7 @@ export const EVENT_CALLER_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unkn
  * `file` is the `.github/workflows/` filename the drift suite pins
  * presence-and-shape for (a deleted workflow file leaves a stale
  * entry; a shape drift - no infra call, no event trigger - leaves a
- * stale entry; a sixth class-shaped caller lands un-enumerated);
+ * stale entry; an eighth class-shaped caller lands un-enumerated);
  * `name` is the workflow name as the Actions API serves it (verified
  * via `/actions/workflows`), the membership set the mode's `--jq`
  * projection inlines. Both fields are required per entry: the
@@ -204,29 +204,49 @@ export const EVENT_CALLER_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unkn
  * (not its file), and the drift pin keys on files because a name
  * alone cannot prove the file still exists.
  *
+ * The table is keyed on the EVENT, not the file: a workflow that
+ * ALSO carries a `pull_request_target` trigger (`ai-fix.yml`,
+ * `greetings.yml`) is covered for that trigger's runs by the burst
+ * projection but its `issues`-event runs are dropped by the same
+ * server-side `.event` select, so it needs the table for the other
+ * arm - the #8092 correction (the mcp #1716 / marketplace #1440
+ * sibling shape, with its own confirmed instance: 21 Greetings
+ * `issues`-event `startup_failure` runs over 151.9 hours in the
+ * June-July #6171 window, zero of which the five-member table the
+ * mode shipped with counted). Only a `pull_request_target`-ONLY
+ * file (`copilot-automation.yml`, `pr-verifier.yml`, with no class
+ * trigger at all) stays out: every run it can produce sits inside
+ * the burst projection.
+ *
  * The class has two confirmed real-world instances in this repository
- * (33 runs total, no tracker ever filed for any of them - the
- * recorded history exists only because a person re-queried the API):
- * 2026-06-26T07:30:11Z through 2026-06-28T01:16:10Z (41.8 hours, 28
- * `label-helper.yml` runs plus 3 `feedback.yml` runs, every one
- * `startup_failure` with zero jobs - the stale `1a04a3fd` infra pin,
- * the same class as the greetings breakage #6171 filed on July 2;
- * the pin was refreshed by PR #6120 within the hour and the window
- * closed), and 2026-12-07T19:31:39Z/19:32:13Z (2
- * `assignment-helper.yml` runs, the org-wide burst tail). The
- * failure mode is structural - all five files are near-identical
- * across the kubestellar repos - so a pin bump, a callee contract
- * change, or another permissions reshape lands each file back in the
- * June shape, which is why the table is enumerated here rather than
+ * (33 runs total on the five single-trigger files, no tracker ever
+ * filed for any of them - the recorded history exists only because a
+ * person re-queried the API): 2026-06-26T07:30:11Z through
+ * 2026-06-28T01:16:10Z (41.8 hours, 28 `label-helper.yml` runs plus
+ * 3 `feedback.yml` runs, every one `startup_failure` with zero jobs -
+ * the stale `1a04a3fd` infra pin, the same class as the greetings
+ * breakage #6171 filed on July 2; the pin was refreshed by PR #6120
+ * within the hour and the window closed), and
+ * 2026-12-07T19:31:39Z/19:32:13Z (2 `assignment-helper.yml` runs,
+ * the org-wide burst tail). The #6171 window ALSO held 21 Greetings
+ * `issues`-event `startup_failure` runs spanning 151.9 hours -
+ * recorded only because #6171's author re-noticed on July 2, six
+ * days after onset (#8092's widening instance). The failure mode is
+ * structural - all seven files are near-identical across the
+ * kubestellar repos - so a pin bump, a callee contract change, or
+ * another permissions reshape lands each file back in the June
+ * shape, which is why the table is enumerated here rather than
  * derived from the workflows directory at run time (a derived table
  * would silently drop a deleted-then-restored caller; an enumerated
  * one makes the drift suite's both-directions pin the enforcement).
  */
 export const EVENT_CALLER_WATCH_TABLE = [
   { file: 'add-help-wanted.yml', name: 'Add Help Wanted Label' },
+  { file: 'ai-fix.yml', name: 'AI Fix with Copilot' },
   { file: 'assignment-helper.yml', name: 'Assignment Helper' },
   { file: 'copilot-dco.yml', name: 'Copilot DCO' },
   { file: 'feedback.yml', name: 'Feedback Wanted' },
+  { file: 'greetings.yml', name: 'Greetings' },
   { file: 'label-helper.yml', name: 'Label Helper' },
 ]
 
@@ -577,7 +597,7 @@ export function buildStuckQueuedUrl(repository, beforeIso) {
  *
  * Why not `?workflow_id=` per watched file: the runs endpoint
  * exposes no server-side name filter, and one call per file would
- * need five queries (plus one per future table entry) where one
+ * need one query per table entry (seven today) where one
  * query plus a projection serves; the projection also keeps the
  * page small, server-side-truncated at the fields the mode
  * consumes.

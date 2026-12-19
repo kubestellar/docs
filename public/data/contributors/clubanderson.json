@@ -1,34 +1,34 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-18T22:12:33.668Z",
-  "total_issues_opened": 4571,
+  "generated_at": "2026-12-19T14:12:27.224Z",
+  "total_issues_opened": 4573,
   "total_prs_opened": 9077,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6405750,
+  "total_points": 6405950,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 40.7,
-    "avg_per_day": 27.79,
+    "avg_per_week": 39.8,
+    "avg_per_day": 27.76,
     "by_day_of_week": [
       1444,
       1975,
       2578,
       2607,
       2250,
-      1564,
+      1566,
       1230
     ],
     "by_hour_of_day": [
       519,
-      671,
+      672,
       729,
       381,
       354,
       370,
       1796,
-      613,
+      614,
       407,
       262,
       233,
@@ -50,28 +50,28 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-18T19:22:44.000Z"
+    "last_issue_at": "2026-12-19T07:22:44.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 179,
+      "issue_count": 180,
       "recent_issue": {
-        "title": "[Auto-QA] Modal safety issues detected",
-        "url": "https://github.com/kubestellar/console/issues/26095",
-        "created_at": "2026-12-18T19:22:44Z"
+        "title": "[Auto-QA] Code centralization opportunities found",
+        "url": "https://github.com/kubestellar/console/issues/26120",
+        "created_at": "2026-12-19T07:22:44Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 2,
-      "closed_count": 177,
+      "open_count": 0,
+      "closed_count": 180,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 36,
+      "issue_count": 35,
       "recent_issue": {
         "title": "🌱 helm: add --values and --set flag to helm package",
         "url": "https://github.com/kubestellar/console-kb/pull/4320",
@@ -81,7 +81,7 @@
         "console-kb"
       ],
       "open_count": 0,
-      "closed_count": 36,
+      "closed_count": 35,
       "pool_size": 300
     },
     {
@@ -510,7 +510,26 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "chore: bump trivy-operator chart version to 0.39.0 (#4271)",
+        "url": "https://github.com/kubestellar/console-kb/pull/4345",
+        "repo": "console-kb",
+        "topic_match": "chart, trivy, helm"
+      },
+      {
+        "title": "🌱 chore(cncf-install): bump Prometheus mission to chart 31.3.1 / app v3.17.0",
+        "url": "https://github.com/kubestellar/console-kb/pull/4353",
+        "repo": "console-kb",
+        "topic_match": "chart, trivy, helm"
+      },
+      {
+        "title": "📖 docs(console): add the 21 missing platform add-on status cards to the card catalog (issue #8095)",
+        "url": "https://github.com/kubestellar/docs/pull/8096",
+        "repo": "docs",
+        "topic_match": "fragment, changelog, weekly"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
@@ -591,14 +610,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 109
+      "issue_count": 111
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 612,
-      "feature_issues": 1577,
+      "feature_issues": 1579,
       "other_issues": 1728,
       "prs_opened": 6181,
       "prs_merged": 5739

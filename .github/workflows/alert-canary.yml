@@ -365,10 +365,13 @@ jobs:
         # The event-caller leg (issue #8067, the wiring half of
         # #8062's detector - the docs port of the org-wide class
         # console-kb #4311, console #26039, kubestellar-mcp #1712 and
-        # homebrew-tap #1108 carry): the watch table's five
-        # event-triggered workflows (add-help-wanted,
-        # assignment-helper, copilot-dco, feedback, label-helper)
-        # delegate their entire job body to kubestellar/infra
+        # homebrew-tap #1108 carry, widened by #8092): the watch
+        # table's seven event-triggered workflows (add-help-wanted,
+        # ai-fix, assignment-helper, copilot-dco, feedback,
+        # greetings, label-helper - the last two added because a
+        # dual-trigger workflow's issues-event runs are dropped by
+        # the burst projection's event-scoped select) delegate their
+        # entire job body to kubestellar/infra
         # reusables, so a stale pin, a callee contract change or a
         # permissions reshape lands each triggering event as a
         # zero-job startup_failure no detector in this repository
@@ -435,7 +438,7 @@ jobs:
           # (#7860) with the default workflow-failure label, the same
           # label the else-branch below creates.
           EXISTING="$(node scripts/startup-failure-patrol.mjs select-tracker)"
-          BODY="Event-triggered reusable-caller workflow(s) failed at startup: ${COUNT} watched run(s) concluded \`startup_failure\` with zero jobs in the window (the add-help-wanted, assignment-helper, copilot-dco, feedback, label-helper workflows, which delegate their whole job body to kubestellar/infra reusables - a stale pin, a callee contract change or a permissions reshape produces a run no failure-based alert can see; the June 2026 window held 31 such runs over 41.8 hours with no tracker ever filed). Find the runs: \`gh api \"repos/$REPOSITORY/actions/runs?status=startup_failure&per_page=100\" --jq '.workflow_runs[] | [.id, .name, .created_at] | @tsv'\`, then confirm the zero-jobs signature on one (\`gh api repos/$REPOSITORY/actions/runs/RUN-ID/jobs --jq '.total_count'\` returns 0) and diff the workflow's \`uses:\` pin against kubestellar/infra. See runbooks/pr-target-startup-failure.md, the event-triggered reusable-callers section. Canary run: ${PATROL_RUN_URL}."
+          BODY="Event-triggered reusable-caller workflow(s) failed at startup: ${COUNT} watched run(s) concluded \`startup_failure\` with zero jobs in the window (the add-help-wanted, ai-fix, assignment-helper, copilot-dco, feedback, greetings, label-helper workflows, which delegate their whole job body to kubestellar/infra reusables - a stale pin, a callee contract change or a permissions reshape produces a run no failure-based alert can see; the June 2026 window held 31 such runs over 41.8 hours with no tracker ever filed). Find the runs: \`gh api \"repos/$REPOSITORY/actions/runs?status=startup_failure&per_page=100\" --jq '.workflow_runs[] | [.id, .name, .created_at] | @tsv'\`, then confirm the zero-jobs signature on one (\`gh api repos/$REPOSITORY/actions/runs/RUN-ID/jobs --jq '.total_count'\` returns 0) and diff the workflow's \`uses:\` pin against kubestellar/infra. See runbooks/pr-target-startup-failure.md, the event-triggered reusable-callers section. Canary run: ${PATROL_RUN_URL}."
           if [ -n "$EXISTING" ]; then
             # The alarm branch's filing is named in the record (issue
             # #7932): the write precedes the exit 1 it is written

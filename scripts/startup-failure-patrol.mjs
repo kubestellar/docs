@@ -175,11 +175,14 @@
  *     The event-triggered reusable-caller observer (issue #8062, the
  *     docs port of the org-wide class console-kb #4311, console
  *     #26039, kubestellar-mcp #1712 and homebrew-tap #1108 carry):
- *     counts the five event-triggered workflows that delegate their
+ *     counts the seven event-triggered workflows that delegate their
  *     entire job body to a kubestellar/infra reusable at a pinned
- *     SHA (add-help-wanted, assignment-helper, copilot-dco,
- *     feedback, label-helper - the watch table
- *     EVENT_CALLER_WATCH_TABLE, verified against /actions/workflows)
+ *     SHA (add-help-wanted, ai-fix, assignment-helper, copilot-dco,
+ *     feedback, greetings, label-helper - the watch table
+ *     EVENT_CALLER_WATCH_TABLE, verified against /actions/workflows;
+ *     the two dual-trigger members, ai-fix and greetings, are in
+ *     the table for their `issues`-event runs, which the burst
+ *     projection's event-scoped select drops - the #8092 widening)
  *     whose runs concluded `startup_failure` in the
  *     EVENT_CALLER_WINDOW_HOURS window (default 26). No existing
  *     detector can see this class: the patrol's list-runs filters to
@@ -189,10 +192,15 @@
  *     unvalidated window reads plain-`failure` `pull_request` runs,
  *     and a `workflow_run`-triggered arm can never observe a
  *     `startup_failure` source at all (console-kb#3980). The class
- *     has two confirmed real-world instances here (33 runs, no
- *     tracker ever filed): the 2026-06-26T07:30:11Z..2026-06-28T01:16:10Z
- *     stale-pin window (28 label-helper + 3 feedback runs, 41.8
- *     hours, the #6171 class on files #6171 never named) and the
+ *     has three confirmed real-world instances here (54 runs, no
+ *     tracker ever filed for any of them): the
+ *     2026-06-26T07:30:11Z..2026-06-28T01:16:10Z stale-pin window
+ *     (28 label-helper + 3 feedback runs, 41.8 hours, the #6171
+ *     class on files #6171 never named), the 21 Greetings
+ *     `issues`-event `startup_failure` runs spanning 151.9 hours in
+ *     the same June-July #6171 window (the #8092 widening's own
+ *     instance, zero of which the five-member table the mode
+ *     shipped with counted), and the
  *     2026-12-07T19:31:39Z/19:32:13Z assignment-helper tail. Queries
  *     the repository-wide runs endpoint with status=startup_failure
  *     and a server-side `created=<since>..<until>` window (BOTH
@@ -1905,10 +1913,13 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // The event-triggered reusable-caller observer (issue #8062,
       // the docs port of the org-wide class console-kb #4311,
       // console #26039, kubestellar-mcp #1712 and homebrew-tap #1108
-      // carry): counts the watch table's five event-triggered
-      // workflows (add-help-wanted, assignment-helper, copilot-dco,
-      // feedback, label-helper - the entire-job-body infra reusable
-      // callers) whose runs concluded `startup_failure` in the
+      // carry): counts the watch table's seven event-triggered
+      // workflows (add-help-wanted, ai-fix, assignment-helper,
+      // copilot-dco, feedback, greetings, label-helper - the
+      // entire-job-body infra reusable callers; the two dual-trigger
+      // members, ai-fix and greetings, are in the table for their
+      // `issues`-event runs, which the burst projection drops - the
+      // #8092 widening) whose runs concluded `startup_failure` in the
       // EVENT_CALLER_WINDOW_HOURS window. No existing detector can
       // see this class: list-runs filters to the
       // `pull_request_target` burst event server-side by design, the
@@ -1920,8 +1931,11 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // recorded instances: 28 label-helper + 3 feedback runs over
       // 41.8 hours in June 2026 (the stale `1a04a3fd` infra pin, the
       // #6171 class on files #6171 never named; no tracker was ever
-      // filed for any of them), plus the two Dec-7 assignment-helper
-      // runs in the org-wide burst tail.
+      // filed for any of them), the 21 Greetings `issues`-event
+      // `startup_failure` runs spanning 151.9 hours in the same
+      // June-July #6171 window (the #8092 widening's own instance),
+      // plus the two Dec-7 assignment-helper runs in the org-wide
+      // burst tail.
       const repository = requireEnv('REPOSITORY', env)
       const ghBin = env.GH || 'gh'
       const windowHours = eventCallerWindowHours(env)
