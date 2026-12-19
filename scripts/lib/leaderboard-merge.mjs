@@ -63,6 +63,35 @@ export function resolveSnapshotCutoff({ freezeFetchFailed, previousSnapshotDate,
 }
 
 /**
+ * Decide whether the run may write leaderboard.json after the live-window
+ * fetch: yes on a clean or partially successful walk, NO when every tracked
+ * repo's live fetch failed.
+ *
+ * This is the live-window complement of resolveSnapshotCutoff's #7476 guard:
+ * that helper protects the FROZEN half (a failed freeze fetch must not
+ * advance the snapshot cutoff), while this one protects the LIVE half. The
+ * live loop's catch is warn-and-continue with no flag, so a spent fetch-PAT
+ * quota (the runbook's "Fetch-PAT quota exhaustion" class) empties the
+ * live window entirely and the run still writes and commits a leaderboard
+ * whose delta scored zero items - run 50429648274 (2026-12-19 02:08Z)
+ * committed exactly that shape (all four repos 403, "Live items scored: 0",
+ * top contributor -21900 points, "Regression check passed" at the 10%
+ * threshold, job green). The frozen snapshot is not damaged - the next run
+ * re-fetches the same 7-day window and heals - but for up to a full
+ * schedule interval the rendered site serves silently shrunk scores, and
+ * nothing in the job log reads as a failure.
+ *
+ * A single failed repo still writes: one repo's transient failure must not
+ * discard the other repos' fresh data (the window self-heals on the next
+ * run either way, and the frozen half's any-failed rule exists because ITS
+ * loss is permanent - this one is not). Only the every-repo-failed shape,
+ * which cannot be a correct measurement of the window, aborts the write.
+ */
+export function shouldWriteLeaderboard({ liveFetchFailures, trackedRepoCount }) {
+  return liveFetchFailures < trackedRepoCount;
+}
+
+/**
  * Freeze items into the snapshot state (mutates state). Returns number of newly scored items.
  */
 export function freezeItemsIntoSnapshot(items, yearStart, state) {
