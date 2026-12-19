@@ -4983,6 +4983,7 @@ describe("event-caller query shape", () => {
     expect((res.stdout || "").split("\n").filter(l => l !== "")).toEqual([
       "# page_runs 3",
       "16786",
+      "5114",
       "16784",
     ]);
   });
@@ -5303,13 +5304,26 @@ describe("event-caller watch-table drift pins", () => {
    * runs of a multi-trigger workflow, so a dual-trigger file
    * (greetings, ai-fix) still needs the table for its issues-event
    * arm - the #8092 correction, the marketplace `prTargetOnly`
-   * predicate's shape. */
+   * predicate's shape.
+   *
+   * Triggers are read from the `on:` block only (the same parse the
+   * marketplace drift suite uses): a bare `^\s*(issues|...):` regex
+   * also matches `issues: write` inside a job's `permissions:`
+   * block, which #8092's widening exposed - copilot-automation.yml
+   * carries `issues: write` as a permission and no class trigger,
+   * and the pre-#8092 code never noticed because its wholesale
+   * pull_request_target exclusion masked it. */
   function isEventTriggeredInfraCaller(text) {
     if (text === null) return false;
-    const hasEventTrigger = /^\s*(issues|issue_comment|pull_request):/m.test(text);
+    const onIdx = text.search(/^on:/m);
+    if (onIdx === -1) return false;
+    const afterOn = text.slice(onIdx + 3);
+    const nextTop = afterOn.search(/^[a-zA-Z]/m);
+    const onBlock = nextTop === -1 ? afterOn : afterOn.slice(0, nextTop);
+    const triggers = [...onBlock.matchAll(/^  ([a-z_]+):/gm)].map((m) => m[1]);
+    const hasEventTrigger = triggers.some((t) =>
+      t === "issues" || t === "issue_comment" || t === "pull_request");
     if (!hasEventTrigger) return false;
-    const isBurstEvent = /^\s*pull_request_target:/m.test(text);
-    if (isBurstEvent && !hasEventTrigger) return false;
     // the class shape: every `uses:` in the file targets
     // kubestellar/infra and no `run:` step exists beside them
     const usesLines = text.match(/^\s*uses:\s*(\S+)/gm) || [];
