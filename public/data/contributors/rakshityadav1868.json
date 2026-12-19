@@ -1,6 +1,6 @@
 {
   "login": "rakshityadav1868",
-  "generated_at": "2026-12-19T10:13:39.547Z",
+  "generated_at": "2026-12-19T14:13:17.422Z",
   "total_issues_opened": 8,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/227184454?v=4",
@@ -115,20 +115,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "fix(cards): label deployments that are still rolling out as Progressing",
-        "url": "https://github.com/kubestellar/console/pull/26127",
-        "repo": "console",
-        "topic_match": "deployment, bb3d79a, af90"
-      },
-      {
-        "title": "fix(cards): show a message when no pod or deployment issue matches the filters",
-        "url": "https://github.com/kubestellar/console/pull/26128",
-        "repo": "console",
-        "topic_match": "deployment, bb3d79a, af90"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "GPU & AI/ML",

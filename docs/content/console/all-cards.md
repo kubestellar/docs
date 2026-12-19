@@ -398,6 +398,17 @@ All four cards are driven by a single GitHub scan. See [ACMM Dashboard](acmm-das
 
 ---
 
+### Event Cards (4)
+
+| # | Card | What it shows |
+|---|------|---------------|
+| 128 | **Warning Events** | Warning-level events that may need attention. |
+| 129 | **Recent Events** | Most recent events across all clusters. |
+| 130 | **Event Summary** | Aggregated event counts grouped by type and reason. |
+| 131 | **Cross-Cluster Event Correlation** | Unified timeline showing correlated warning events across multiple clusters. |
+
+---
+
 ### Additional Cards (44+)
 
 The console includes 44+ additional specialized cards across categories like:
