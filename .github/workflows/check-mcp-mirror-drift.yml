@@ -45,10 +45,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      # issues: write for the scheduled-run failure alert job below
-      # (the top level stays read-all, so a PR-path run never carries
-      # an issue-writing token).
-      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

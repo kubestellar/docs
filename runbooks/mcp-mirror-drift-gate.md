@@ -45,7 +45,10 @@ Two properties of the alert are worth knowing before editing it:
   second failing week comments on the same issue; it does not open a
   new one.
 - The top-level `permissions: read-all` is unchanged; the
-  `issues: write` grant sits at the job level (both jobs), so a
+  `issues: write` grant sits at the job level, on the alert job
+  alone (the check job runs `contents: read` only - its script
+  makes no GitHub API calls, so it never needs an issue-writing
+  token, and job-level permissions do not flow between jobs), so a
   PR-path or dispatch run never carries an issue-writing token it
   does not need.
 
