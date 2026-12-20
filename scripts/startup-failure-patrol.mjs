@@ -95,6 +95,31 @@
  *     shape): the unwatched-class statement, the failure modes a
  *     schedule-triggered workflow dies of, the workflow's Actions
  *     URL, and the runbook's liveness section.
+ *   node scripts/startup-failure-patrol.mjs canary-liveness-count
+ *     The mirror-observer liveness count for the alert canary itself
+ *     (issue #8106, the tap #1136 class): counts the CANARY
+ *     WORKFLOW'S OWN runs over a server-side window, the same query
+ *     patrol-liveness-count applies to the patrol but pointed at
+ *     alert-canary.yml. The canary is the sole detector for the
+ *     patrol-liveness, stuck-queued, unvalidated-merge and
+ *     event-caller windows, and a canary that never runs completes
+ *     nothing (no workflow_run event, no red X, no issue), so only a
+ *     mirror observer in another workflow can see its absence — the
+ *     canary cannot watch itself. Prints one `run_count=<N>` line
+ *     (the Actions API's server-computed total_count, per_page=1).
+ *     Zero runs is the DETECTED state and still exits 0: the alarm
+ *     branch (filing the liveness issue) belongs to the patrol
+ *     caller, not this mode. A failed or unparsable query exits 1
+ *     with no count line, so a dead query can never read as a clean
+ *     or a stale window.
+ *   node scripts/startup-failure-patrol.mjs canary-liveness-body
+ *     Renders the alarm body the patrol's mirror-observer step posts
+ *     when the canary has not run in the window (the tap #1136
+ *     canary-liveness-body shape): the four-windows-dark statement
+ *     naming every window the canary is the sole detector for, the
+ *     failure modes a schedule-triggered workflow dies of, the
+ *     canary's Actions URL, and the runbook's canary-liveness
+ *     section.
  *   node scripts/startup-failure-patrol.mjs stuck-queued-count
  *     The stuck-run observer (issue #7904, the run-that-never-starts
  *     class, the port of kubestellar-mcp's stuck-queued-count #1552):
@@ -346,11 +371,12 @@
  *                     jq --arg flag, which gh's --jq does not accept;
  *                     the same injection hardening console's landed
  *                     #25601 uses for this query)
- *   LIVENESS_WINDOW_HOURS - patrol-liveness-count/patrol-liveness-body
- *                     only: the liveness window (default 24); a
- *                     malformed value exits 1 rather than silently
- *                     widening or narrowing the window (the same
- *                     contract LOOKBACK_HOURS carries)
+ *   LIVENESS_WINDOW_HOURS - patrol-liveness-count/patrol-liveness-body/
+ *                     canary-liveness-count/canary-liveness-body: the
+ *                     liveness window (default 24); a malformed value
+ *                     exits 1 rather than silently widening or
+ *                     narrowing the window (the same contract
+ *                     LOOKBACK_HOURS carries)
  *   POLICY_CUTOFF     - list-runs only: ISO-8601 instant used as the
  *                     burst cutoff when the repository Actions policy
  *                     lookup gives none (the "configurable date"
@@ -397,6 +423,9 @@
  *   CANARY_RUN_URL  - patrol-liveness-body only: link to the canary
  *                     run that detected the stale window, appended
  *                     to the body
+ *   OBSERVER_RUN_URL - canary-liveness-body only: link to the patrol
+ *                     run that detected the dark canary, appended to
+ *                     the body
  *   GH              - override the gh binary (used by tests)
  *
  * Exit status: list-runs 0 on a successful query (an empty window is a
@@ -422,7 +451,12 @@
  * included - the alarm branch is the caller's) and 1 on a failed or
  * unparsable query, so a dead query can never read as a clean or a
  * stale window; patrol-liveness-body 0 on success and 1 on a missing
- * env var; stuck-queued-count 0 on a successful query whether the
+ * env var; canary-liveness-count 0 on a successful query (a
+ * well-formed zero included - the alarm branch is the patrol
+ * caller's) and 1 on a failed or unparsable query, so a dead query
+ * can never read as a clean or a stale window;
+ * canary-liveness-body 0 on success and 1 on a missing env var;
+ * stuck-queued-count 0 on a successful query whether the
  * count is zero or non-zero (a non-zero count is the detected state,
  * the alarm branch is the caller's) and 1 on a failed or unparsable
  * query or a malformed STUCK_THRESHOLD_HOURS, so a dead query can
@@ -474,6 +508,8 @@ import {
   buildPatrolLivenessUrl,
   renderPatrolLivenessBody,
   patrolLivenessStatus,
+  buildCanaryLivenessUrl,
+  renderCanaryLivenessBody,
   buildPoliciesUrl,
   buildPolicyUrl,
   parsePolicyList,
@@ -2277,9 +2313,56 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       )
       return 0
     }
+    case 'canary-liveness-count': {
+      // The mirror-observer liveness count for the alert canary itself
+      // (issue #8106, the tap #1136 class): counts the CANARY
+      // WORKFLOW'S OWN runs over a server-side window. The canary is
+      // the sole detector for the patrol-liveness, stuck-queued,
+      // unvalidated-merge and event-caller windows, and a canary that
+      // never runs completes nothing — no workflow_run event, no red
+      // X, no issue — so nothing but a mirror observer in another
+      // workflow (the patrol, the one workflow that already runs daily
+      // with the right permissions) can see its absence. The canary
+      // cannot watch itself: a dead canary runs no step.
+      const repository = requireEnv('REPOSITORY', env)
+      const windowHours = livenessWindowHours(env)
+      const now = envNow(env)
+      const sinceIso = lookbackCutoff(windowHours, now)
+      const url = buildCanaryLivenessUrl(repository, sinceIso)
+      // A renamed canary file fails the query loudly rather than
+      // silently counting some other workflow's runs: the pinned
+      // workflow path 404s, which reads as a failed query rather than
+      // a healthy window.
+      const count = queryRunCount({
+        ghBin: env.GH || 'gh',
+        url,
+        mode: 'canary-liveness-count',
+        context: `repo=${repository} workflow=alert-canary.yml window=${sinceIso}..*`,
+      })
+      // Zero runs is the DETECTED state and still exits 0: the alarm
+      // branch (filing the liveness issue, exiting 1 to red the
+      // patrol job) belongs to the patrol caller, not this mode. The
+      // classification is the same vocabulary the patrol-liveness
+      // mode carries (pass/stale/query_error, re-used deliberately:
+      // the question is identical, only the watched file differs).
+      stdout.write(`run_count=${count}\n`)
+      stdout.write(`status=${patrolLivenessStatus(count)}\n`)
+      return 0
+    }
+    case 'canary-liveness-body': {
+      const repository = requireEnv('REPOSITORY', env)
+      stdout.write(
+        renderCanaryLivenessBody({
+          repository,
+          windowHours: livenessWindowHours(env),
+          observerRunUrl: env.OBSERVER_RUN_URL || '',
+        }),
+      )
+      return 0
+    }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|canary-liveness-count|canary-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count)\n`,
       )
       process.exit(1)
   }

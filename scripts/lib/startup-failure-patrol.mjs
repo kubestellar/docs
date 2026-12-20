@@ -66,6 +66,27 @@ export const DEFAULT_LOOKBACK_HOURS = 26
 export const PATROL_WORKFLOW_FILE = 'startup-failure-patrol.yml'
 
 /**
+ * The workflow file the canary-liveness mode watches: the alert canary
+ * itself (issue #8106, the docs instance of the homebrew-tap #1136
+ * mirror-observer class). Exported so tests and the runbook's
+ * workflow-half spec can pin the one file the canary-liveness query
+ * must never silently drift away from: counting any other workflow
+ * would report a healthy canary while the canary is dark — the exact
+ * false negative the mode exists to prevent (the canary is the sole
+ * detector for the patrol-liveness, stuck-queued, unvalidated-merge
+ * and event-caller windows, so a dark canary takes all four dark
+ * together). A renamed canary file makes the pinned URL 404, which
+ * the mode reads as a failed query (exit 1), never as a clean window.
+ *
+ * The observer runs in the patrol (`Check alert canary ran in last
+ * 24h`, the tap #1136 shape), not in the canary: a dead canary runs
+ * no step, so the canary cannot watch itself. The mutual-watch pair
+ * (patrol watches canary, canary watches patrol) is loop-free by
+ * construction — each observes the other's runs, never its output.
+ */
+export const ALERT_CANARY_WORKFLOW_FILE = 'alert-canary.yml'
+
+/**
  * Default liveness window in hours for the patrol-liveness mode. Any
  * run of the patrol in the window counts, whatever its conclusion:
  * the patrol runs on a daily cron (08:13 UTC), so 24h is one full
@@ -550,6 +571,31 @@ export function lookbackCutoff(lookbackHours, now = new Date()) {
  */
 export function buildPatrolLivenessUrl(repository, sinceIso) {
   return `repos/${repository}/actions/workflows/${PATROL_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`
+}
+
+/**
+ * Builds the Actions API endpoint whose `.total_count` is the alert
+ * canary's own in-window run count (the `canary-liveness-count` mode,
+ * issue #8106 — the mirror-observer half of the tap #1136 class: the
+ * patrol counts the canary's runs the same way the canary's own
+ * patrol-liveness step counts the patrol's).
+ *
+ * Same mechanism as buildPatrolLivenessUrl (server-computed
+ * `total_count`, the window stated once server-side in the
+ * `created=<since>..*` parameter, one run body on the wire), with the
+ * watched workflow pinned to the lib constant ALERT_CANARY_WORKFLOW_FILE
+ * for the same reason: the liveness question is always about this one
+ * file, and a caller-configured path is exactly how a liveness check
+ * comes to count some other workflow's runs and report a healthy
+ * canary while the canary is dark.
+ *
+ * @param {string} repository - e.g. "kubestellar/docs"
+ * @param {string} sinceIso - the window's lower bound, an ISO-8601
+ *   UTC instant at second precision (lookbackCutoff's output)
+ * @returns {string} the `gh api` path+query
+ */
+export function buildCanaryLivenessUrl(repository, sinceIso) {
+  return `repos/${repository}/actions/workflows/${ALERT_CANARY_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`
 }
 
 /**
@@ -1404,6 +1450,46 @@ export function renderPatrolLivenessBody({
   ]
   if (canaryRunUrl) {
     lines.push('', `Canary run: ${canaryRunUrl}`)
+  }
+  return `${lines.join('\n')}\n`
+}
+
+/**
+ * Renders the canary-liveness alarm body the patrol's mirror-observer
+ * step posts when the alert canary has not run in the window (the
+ * `canary-liveness-count` mode's companion renderer, issue #8106 —
+ * the tap #1136 `canary-liveness-body` shape, Node layout).
+ *
+ * Same single-paragraph `gh issue create --body-file` shape as
+ * renderPatrolLivenessBody, naming the four detector windows that go
+ * dark together with the canary (the whole point of watching the
+ * watcher) and the failure modes a schedule-triggered workflow dies
+ * of. The dedup title the patrol step files under is the canary's own
+ * tracker title, so a dead canary and a detected window share one
+ * tracker — but that dedup is the step's, not this renderer's; this
+ * renders text only.
+ *
+ * @param {object} options
+ * @param {string} options.repository - e.g. "kubestellar/docs"
+ * @param {number} [options.windowHours] - rendered into the body
+ * @param {string} [options.observerRunUrl] - link to the patrol run
+ *   that detected the dark canary, appended when set
+ * @param {string} [options.canaryWorkflowFile] - defaults to
+ *        ALERT_CANARY_WORKFLOW_FILE (the test seam for the pin that
+ *        the default never silently changes)
+ * @returns {string} the paragraph body, newline-terminated
+ */
+export function renderCanaryLivenessBody({
+  repository,
+  windowHours = DEFAULT_LIVENESS_WINDOW_HOURS,
+  observerRunUrl = '',
+  canaryWorkflowFile = ALERT_CANARY_WORKFLOW_FILE,
+} = {}) {
+  const lines = [
+    `No run of \`${canaryWorkflowFile}\` in the last ${windowHours}h, so every window the alert canary is the sole detector for is unwatched: the startup-failure patrol's own liveness, runs stuck \`queued\` that never start, fork PRs merged without validation, and event-triggered reusable-caller startup failures — four windows that go dark together because a canary that stops triggering completes nothing (no \`workflow_run\` event, no red X, no issue; the last run's green record sits in the Actions log forever). It may be disabled (GitHub's 60-day scheduled-workflow inactivity auto-disable, or manually in the Actions UI), have a dropped or renamed \`schedule:\` trigger, or the file itself may have been renamed so the pinned workflow path no longer resolves. A canary run that merely fails reds its own job; a canary that never runs produces zero signal, which is exactly what this patrol leg exists to catch (the mirror observer — the canary cannot watch itself, a dead canary runs no step). Check https://github.com/${repository}/actions/workflows/${canaryWorkflowFile} and see \`runbooks/pr-target-startup-failure.md\` (the canary's own liveness section).`,
+  ]
+  if (observerRunUrl) {
+    lines.push('', `Patrol run: ${observerRunUrl}`)
   }
   return `${lines.join('\n')}\n`
 }

@@ -503,6 +503,118 @@ the alarm branch (a zero count reds the canary job, not just logs),
 and the not-yet-wired caveat cannot come back unless the invocation
 goes away.
 
+### The canary's own liveness
+
+The liveness leg above closes one level of the watch-the-watcher
+problem and opens the next: the alert canary
+(`.github/workflows/alert-canary.yml`, daily 09:05 UTC) is the sole
+detector for four windows — the patrol's own liveness, runs stuck
+`queued` that never start, fork PRs merged without validation, and
+event-triggered reusable-caller startup failures — and nothing
+observes the **canary's** absence. A canary that stops triggering
+entirely (GitHub's 60-day scheduled-workflow inactivity auto-disable,
+a dropped or renamed `schedule:` block, a manual disable in the
+Actions UI, a renamed workflow file leaving the pinned path dead)
+completes nothing: no `workflow_run` event, no red X, no issue, while
+the last run's green record sits in the Actions log forever and all
+four windows go quiet together (issue
+[#8106](https://github.com/kubestellar/docs/issues/8106), the
+homebrew-tap #1136 class; the other siblings cover the leg or rule on
+it — tap's patrol carries the same mirror step, console-kb's
+scheduled-workflow-failure issue listens for `workflow_run` on its
+canary too, console-marketplace's `check-liveness` staleness set
+covers every `schedule:`-bearing workflow, and kubestellar-mcp's
+never-runs coverage map records a maintainer ruling that watching the
+watcher is out of scope there). The canary cannot watch itself: a
+dead canary runs no step.
+
+The tested script half is landed: the `canary-liveness-count` mode of
+`scripts/startup-failure-patrol.mjs` counts the canary workflow's OWN
+runs over a server-side 24h window (`created=<since>..*&per_page=1`
+against the canary's own runs endpoint, reading the Actions API's
+server-computed `total_count`), prints one `run_count=<N>` line plus
+the status vocabulary line (`pass` / `stale` / `query_error`, the same
+classification `patrol-liveness-count` carries — the question is
+identical, only the watched file differs), exits 0 on a well-formed
+zero (the detected state — the alarm branch belongs to the patrol
+caller, not the mode), and exits 1 on a failed or unparsable query so
+a dead query can never read as a clean or a stale window. The watched
+file is pinned as a lib constant
+(`ALERT_CANARY_WORKFLOW_FILE` in `scripts/lib/startup-failure-patrol.mjs`),
+so a renamed canary file fails the query loudly rather than silently
+counting some other workflow's runs. The by-hand form, between patrol
+runs:
+
+```bash
+REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs canary-liveness-count
+```
+
+The `canary-liveness-body` mode renders the alarm text for that state
+(the four-windows-dark statement, the failure modes a
+schedule-triggered workflow dies of, and this runbook's link). The
+workflow half is the mirror observer in the patrol — the one workflow
+that already runs daily (08:13 UTC, ahead of the canary's 09:05 slot,
+so the patrol observes a full canary slot), holds `actions: read` +
+`issues: write`, and is itself watched by the canary, making the
+mutual-watch pair loop-free by construction (each observes the other's
+runs, never its output). Right now no workflow invokes the
+canary-liveness mode: the exact step spec is carried on
+[#8106](https://github.com/kubestellar/docs/issues/8106) for a
+workflows-capable lane to apply (this repository's
+`operations`-lane token cannot push `.github/workflows/` files), and
+its shape mirrors the liveness step above:
+
+```yaml
+- name: Check alert canary ran in last 24h
+  env:
+    GH_TOKEN: ${{ github.token }}
+    REPOSITORY: ${{ github.repository }}
+  run: |
+    set -euo pipefail
+    COUNT=$(node scripts/startup-failure-patrol.mjs canary-liveness-count | sed -n 's/^run_count=//p')
+    echo "Alert canary runs in the last 24h: $COUNT"
+    if [ "$COUNT" -gt 0 ]; then
+      exit 0
+    fi
+    export TITLE="Workflow failure: Alert Workflow Canary never runs"
+    EXISTING=$(node scripts/startup-failure-patrol.mjs select-tracker)
+    BODY_FILE="$(mktemp)"
+    node scripts/startup-failure-patrol.mjs canary-liveness-body > "$BODY_FILE"
+    if [ -n "$EXISTING" ]; then
+      gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE"
+    else
+      gh label create "workflow-failure" --repo "$REPOSITORY" \
+        --description "Automated: a workflow-failure class the alert gates cannot see" \
+        --color "d93f0b" 2>/dev/null || true
+      gh issue create --repo "$REPOSITORY" --title "$TITLE" \
+        --label "workflow-failure,kind/bug,lifecycle/frozen" --body-file "$BODY_FILE"
+    fi
+    rm -f "$BODY_FILE"
+    exit 1
+```
+
+The block above is the step's contract for the applying lane (with an
+`if: always() && steps.list.outcome == 'success'` guard in the patrol,
+mirroring the audit step's: the liveness question stands on a clean
+window too, and a dead patrol query must not kill it), kept here as
+the reference shape for the by-hand form. The same two traps the
+patrol-liveness step documents apply verbatim: the
+`sed -n 's/^run_count=//p'` pipe reads the count line only (the mode
+also prints a `status=` line), and the `export` on the TITLE line is
+load-bearing (`select-tracker` reads TITLE via `requireEnv` from its
+own environment). The alarm dedups onto its own stable title
+(`Workflow failure: Alert Workflow Canary never runs`), distinct from
+the patrol's burst-tracker title, because a dead canary and a detected
+burst are different incidents.
+
+The drift
+pins in `scripts/lib/startup-failure-patrol.test.mjs`
+(`canary-liveness wiring drift pins`) hold this section to the wiring
+state in both directions: the workflow that invokes the mode must keep
+the alarm branch (a zero count reds the patrol job, not just logs),
+and the not-yet-wired caveat cannot come back unless the invocation
+goes away.
+
 ### The canary's own outcome record
 
 One canary run measures four detector windows in sequence — the patrol's
