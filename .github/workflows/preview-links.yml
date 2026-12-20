@@ -5,6 +5,7 @@ on:
     types: [opened, synchronize]
     paths:
       - 'docs/content/**/*.md'
+      - '.github/workflows/preview-links.yml'
 
 permissions: read-all  # default read; writes scoped to job below
 
