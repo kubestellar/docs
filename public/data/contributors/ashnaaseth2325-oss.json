@@ -1,6 +1,6 @@
 {
   "login": "ashnaaseth2325-oss",
-  "generated_at": "2026-12-20T02:17:36.153Z",
+  "generated_at": "2026-12-20T06:18:17.919Z",
   "total_issues_opened": 2,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/226311472?v=4",
@@ -100,7 +100,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "Reset card pagination to page 1 when any global filter changes",
+        "url": "https://github.com/kubestellar/console/pull/26163",
+        "repo": "console",
+        "topic_match": "filter, dataset, localized"
+      }
+    ],
     "stretch": [
       {
         "name": "Security & RBAC",

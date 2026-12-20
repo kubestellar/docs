@@ -1,16 +1,16 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-20T02:16:27.491Z",
+  "generated_at": "2026-12-20T06:17:18.149Z",
   "total_issues_opened": 4573,
-  "total_prs_opened": 9077,
+  "total_prs_opened": 9080,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6405950,
+  "total_points": 6406150,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 38.5,
-    "avg_per_day": 27.76,
+    "avg_per_week": 38.4,
+    "avg_per_day": 27.71,
     "by_day_of_week": [
       1444,
       1975,
@@ -18,7 +18,7 @@
       2607,
       2250,
       1566,
-      1230
+      1233
     ],
     "by_hour_of_day": [
       519,
@@ -26,8 +26,8 @@
       729,
       381,
       354,
-      370,
-      1796,
+      371,
+      1798,
       614,
       407,
       262,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-19T07:22:44.000Z"
+    "last_issue_at": "2026-12-20T06:12:34.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 180,
+      "issue_count": 178,
       "recent_issue": {
         "title": "[Auto-QA] Code centralization opportunities found",
         "url": "https://github.com/kubestellar/console/issues/26120",
@@ -66,42 +66,42 @@
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 180,
+      "closed_count": 178,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 35,
+      "issue_count": 37,
       "recent_issue": {
-        "title": "🌱 helm: add --values and --set flag to helm package",
-        "url": "https://github.com/kubestellar/console-kb/pull/4320",
-        "created_at": "2026-12-18T06:02:25Z"
+        "title": "🌱 distribution: Release automation and keeping up project momentum",
+        "url": "https://github.com/kubestellar/console-kb/pull/4362",
+        "created_at": "2026-12-20T06:12:34Z"
       },
       "repos": [
         "console-kb"
       ],
-      "open_count": 0,
+      "open_count": 2,
       "closed_count": 35,
       "pool_size": 300
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 28,
+      "issue_count": 29,
       "recent_issue": {
-        "title": "📖 Sync console docs versions",
-        "url": "https://github.com/kubestellar/docs/pull/7960",
-        "created_at": "2026-12-14T05:29:35Z"
+        "title": "📖 Update kubestellar-mcp docs to v0.9.28",
+        "url": "https://github.com/kubestellar/docs/pull/8112",
+        "created_at": "2026-12-20T05:13:14Z"
       },
       "repos": [
         "docs"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 28,
       "pool_size": 300
     },
     {
       "name": "hivecommons, hive, bot",
-      "issue_count": 12,
+      "issue_count": 11,
       "recent_issue": {
         "title": "🐛 3 test failure(s) in Coverage Suite run #5572",
         "url": "https://github.com/kubestellar/console/issues/26040",
@@ -111,7 +111,7 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 12,
+      "closed_count": 11,
       "pool_size": 300
     },
     {
@@ -616,7 +616,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 111
+      "issue_count": 114
     }
   ],
   "repo_breakdown": [
@@ -633,7 +633,7 @@
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2142,
+      "prs_opened": 2144,
       "prs_merged": 1795
     },
     {
@@ -641,7 +641,7 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 193,
-      "prs_opened": 656,
+      "prs_opened": 657,
       "prs_merged": 607
     },
     {

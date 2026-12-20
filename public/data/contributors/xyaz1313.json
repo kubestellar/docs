@@ -1,6 +1,6 @@
 {
   "login": "xyaz1313",
-  "generated_at": "2026-12-20T02:17:36.392Z",
+  "generated_at": "2026-12-20T06:18:18.132Z",
   "total_issues_opened": 0,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/197202025?v=4",
@@ -115,7 +115,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🌱 distribution: Deleting tags without deleting the image",
+        "url": "https://github.com/kubestellar/console-kb/pull/4361",
+        "repo": "console-kb",
+        "topic_match": "kc, usedeleteworkload, post"
+      }
+    ],
     "stretch": [
       {
         "name": "Dashboard & Cards",
