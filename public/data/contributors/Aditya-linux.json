@@ -1,16 +1,16 @@
 {
   "login": "Aditya-linux",
-  "generated_at": "2026-12-20T18:15:50.301Z",
-  "total_issues_opened": 0,
-  "total_prs_opened": 1,
+  "generated_at": "2026-12-20T22:16:30.696Z",
+  "total_issues_opened": 1,
+  "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/177127640?v=4",
-  "total_points": 200,
+  "total_points": 450,
   "level": "Observer",
   "level_rank": 1,
-  "rank": 169,
+  "rank": 157,
   "cadence": {
-    "avg_per_week": 0.1,
-    "avg_per_day": 1,
+    "avg_per_week": 0.3,
+    "avg_per_day": 2.97,
     "by_day_of_week": [
       0,
       0,
@@ -18,7 +18,7 @@
       0,
       0,
       1,
-      0
+      2
     ],
     "by_hour_of_day": [
       0,
@@ -39,7 +39,7 @@
       0,
       0,
       0,
-      1,
+      3,
       0,
       0,
       0,
@@ -50,12 +50,59 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-19T18:01:42.000Z",
-    "last_issue_at": "2026-12-19T18:01:42.000Z"
+    "last_issue_at": "2026-12-20T18:15:07.000Z"
   },
-  "topics": [],
+  "topics": [
+    {
+      "name": "hpa, column, search",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "fix(cards): read HPA reference field in HPA Status Target column",
+        "url": "https://github.com/kubestellar/console/pull/26270",
+        "created_at": "2026-12-20T18:15:07Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 3,
+      "closed_count": 0,
+      "pool_size": 3
+    }
+  ],
   "suggestions": {
     "deepen": [],
-    "stretch": []
+    "stretch": [
+      {
+        "name": "Security & RBAC",
+        "path": "web/src/components/security/, web/src/components/rbac/",
+        "description": "Security scanning, RBAC management, role bindings, compliance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
+      },
+      {
+        "name": "Observability & Logs",
+        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
+        "description": "Log streaming, event timeline, alerting, notifications",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
+      }
+    ]
   },
   "activity_timeline": [
     {
@@ -104,7 +151,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 1
+      "issue_count": 3
     }
   ],
   "repo_breakdown": [
@@ -112,8 +159,8 @@
       "repo": "console",
       "bug_issues": 0,
       "feature_issues": 0,
-      "other_issues": 0,
-      "prs_opened": 1,
+      "other_issues": 1,
+      "prs_opened": 2,
       "prs_merged": 0
     }
   ]

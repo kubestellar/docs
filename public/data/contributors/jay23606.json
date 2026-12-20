@@ -1,6 +1,6 @@
 {
   "login": "jay23606",
-  "generated_at": "2026-12-20T18:15:50.239Z",
+  "generated_at": "2026-12-20T22:16:30.642Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
@@ -116,30 +116,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "fix(cards): apply the cluster filters of App Status to its rows and counts",
-        "url": "https://github.com/kubestellar/console/pull/26254",
-        "repo": "console",
-        "topic_match": "filter, global, cluster"
-      },
-      {
-        "title": "fix(cards): keep the cluster filter when the selected cluster has no GPU pods",
-        "url": "https://github.com/kubestellar/console/pull/26253",
-        "repo": "console",
-        "topic_match": "filter, global, cluster"
-      },
-      {
-        "title": "fix(cards): repair or remove card controls that had no effect",
-        "url": "https://github.com/kubestellar/console/pull/26247",
-        "repo": "console",
-        "topic_match": "filter, global, cluster"
-      },
-      {
-        "title": "fix(cards): remove cluster filter buttons that had no effect",
-        "url": "https://github.com/kubestellar/console/pull/26255",
-        "repo": "console",
-        "topic_match": "filter, global, cluster"
-      },
       {
         "title": "fix(cards): stop reporting no data when filters hide every item",
         "url": "https://github.com/kubestellar/console/pull/26244",

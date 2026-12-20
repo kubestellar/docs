@@ -1,6 +1,6 @@
 {
   "login": "AdeshDeshmukh",
-  "generated_at": "2026-12-20T18:15:49.852Z",
+  "generated_at": "2026-12-20T22:16:30.278Z",
   "total_issues_opened": 3,
   "total_prs_opened": 31,
   "avatar_url": "https://avatars.githubusercontent.com/u/233792877?v=4",
@@ -205,7 +205,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(cards): read HPA reference field in HPA Status Target column",
+        "url": "https://github.com/kubestellar/console/pull/26270",
+        "repo": "console",
+        "topic_match": "column, flexible, flex"
+      },
+      {
+        "title": "HPA Status card: Target column shows \"—\" and search ignores the scale target",
+        "url": "https://github.com/kubestellar/console/issues/26269",
+        "repo": "console",
+        "topic_match": "column, flexible, flex"
+      }
+    ],
     "stretch": [
       {
         "name": "Networking & Services",

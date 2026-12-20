@@ -1,6 +1,6 @@
 {
   "login": "zyzzmohit",
-  "generated_at": "2026-12-20T18:15:50.267Z",
+  "generated_at": "2026-12-20T22:16:30.666Z",
   "total_issues_opened": 0,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/237704724?v=4",
@@ -119,18 +119,6 @@
       {
         "title": "Reset card pagination to page 1 when any global filter changes",
         "url": "https://github.com/kubestellar/console/pull/26163",
-        "repo": "console",
-        "topic_match": "filter, global, status"
-      },
-      {
-        "title": "fix(cards): apply the cluster filters of App Status to its rows and counts",
-        "url": "https://github.com/kubestellar/console/pull/26254",
-        "repo": "console",
-        "topic_match": "filter, global, status"
-      },
-      {
-        "title": "fix(cards): remove cluster filter buttons that had no effect",
-        "url": "https://github.com/kubestellar/console/pull/26255",
         "repo": "console",
         "topic_match": "filter, global, status"
       },

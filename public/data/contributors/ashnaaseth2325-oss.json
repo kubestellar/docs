@@ -1,6 +1,6 @@
 {
   "login": "ashnaaseth2325-oss",
-  "generated_at": "2026-12-20T18:15:50.052Z",
+  "generated_at": "2026-12-20T22:16:30.464Z",
   "total_issues_opened": 2,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/226311472?v=4",
@@ -108,20 +108,8 @@
         "topic_match": "filter, dataset, localized"
       },
       {
-        "title": "fix(cards): apply the cluster filters of App Status to its rows and counts",
-        "url": "https://github.com/kubestellar/console/pull/26254",
-        "repo": "console",
-        "topic_match": "filter, dataset, localized"
-      },
-      {
         "title": "fix(cards): stop reporting no data when filters hide every item",
         "url": "https://github.com/kubestellar/console/pull/26244",
-        "repo": "console",
-        "topic_match": "filter, dataset, localized"
-      },
-      {
-        "title": "fix(cards): remove cluster filter buttons that had no effect",
-        "url": "https://github.com/kubestellar/console/pull/26255",
         "repo": "console",
         "topic_match": "filter, dataset, localized"
       }
