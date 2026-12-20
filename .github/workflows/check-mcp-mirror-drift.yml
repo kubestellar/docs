@@ -18,6 +18,12 @@ name: MCP Mirror Drift Check
 # PR". The Vitest suite (check-mcp-mirror-drift.test.mjs) covers the
 # pure normalization logic and the real-tree banner/table integrity on
 # every scripts/ PR.
+#
+# The alert-on-failure job below is the failure signal the gate
+# originally shipped without (issue #8087, the #7738/#7760 class's
+# third member): without it a weekly red is visible only as a red X in
+# the Actions tab while the Actions history reads as "the mirror
+# section is watched".
 
 on:
   schedule:
@@ -37,6 +43,8 @@ jobs:
     name: kubestellar-mcp mirror pages match upstream
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -48,3 +56,78 @@ jobs:
       # network-free checkout is enough.
       - name: Compare mirror pages against upstream
         run: node scripts/check-mcp-mirror-drift.mjs
+
+  # The failure signal the gate shipped without (issue #8087, the
+  # #7738/#7760 class's third member): a weekly red that alerts
+  # nobody for N weeks is the #7998 six-month freeze recurring with a
+  # green-looking detection surface. Scorecard-shaped (the exact
+  # scorecard.yml / fuzz-mdx.yml precedent): schedule-only, so a
+  # workflow_dispatch re-run that goes green is the close evidence
+  # for the tracker without suppressing the signal; the label-scoped
+  # search plus the dedupe comment (not the if flag) is what provides
+  # the one-tracker behavior. See runbooks/mcp-mirror-drift-gate.md.
+  alert-on-failure:
+    needs: [check-mcp-mirror-drift]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Create issue on failure
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const tag = '[mcp-mirror-drift-failure]';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'ci-failure',
+              per_page: 20,
+            });
+            const existing = issues.find(i => i.title.includes(tag));
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: `Still failing as of ${new Date().toISOString().slice(0, 10)}. [Run](${runUrl})`,
+              });
+              return;
+            }
+            try {
+              await github.rest.issues.getLabel({ owner: context.repo.owner, repo: context.repo.repo, name: 'ci-failure' });
+            } catch {
+              await github.rest.issues.createLabel({ owner: context.repo.owner, repo: context.repo.repo, name: 'ci-failure', color: 'b60205' });
+            }
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `${tag} kubestellar-mcp mirror drift gate failing`,
+              body: [
+                '## The kubestellar-mcp mirror drift gate is failing',
+                '',
+                `**Run:** [${context.runId}](${runUrl})`,
+                `**Date:** ${new Date().toISOString().slice(0, 10)}`,
+                '',
+                'The weekly comparison of the 27 `docs/content/kubestellar-mcp` mirror pages',
+                'against their upstream sources in kubestellar/kubestellar-mcp ended red. Read the',
+                'failure vocabulary first: a `DRIFT` line means the mirrors went stale (refresh',
+                'the site pages from their upstream sources, each Source banner names the path),',
+                'an `ERROR` line means the gate went blind (an upstream fetch failed - check the',
+                'network dependency before editing any content), and `UNLISTED` means a new',
+                'mirror page needs a MIRROR_TABLE row. The triage steps live in',
+                '[`runbooks/mcp-mirror-drift-gate.md`](https://github.com/kubestellar/docs/blob/main/runbooks/mcp-mirror-drift-gate.md).',
+                '',
+                '### Re-run',
+                '```bash',
+                'gh workflow run check-mcp-mirror-drift.yml --repo kubestellar/docs',
+                '```',
+                '',
+                '> Auto-generated. This issue will receive comments on subsequent failures.',
+              ].join('\n'),
+              labels: ['ci-failure'],
+            });
