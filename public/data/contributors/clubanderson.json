@@ -1,16 +1,16 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-20T10:12:37.023Z",
-  "total_issues_opened": 4573,
+  "generated_at": "2026-12-20T14:16:37.515Z",
+  "total_issues_opened": 4574,
   "total_prs_opened": 9080,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6407050,
+  "total_points": 6407150,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 37.9,
-    "avg_per_day": 27.71,
+    "avg_per_week": 37.8,
+    "avg_per_day": 27.7,
     "by_day_of_week": [
       1444,
       1975,
@@ -18,7 +18,7 @@
       2607,
       2250,
       1566,
-      1233
+      1234
     ],
     "by_hour_of_day": [
       519,
@@ -34,7 +34,7 @@
       233,
       294,
       308,
-      666,
+      667,
       701,
       667,
       469,
@@ -50,28 +50,28 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-20T06:12:34.000Z"
+    "last_issue_at": "2026-12-20T13:23:10.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 178,
+      "issue_count": 179,
       "recent_issue": {
-        "title": "[Auto-QA] Code centralization opportunities found",
-        "url": "https://github.com/kubestellar/console/issues/26120",
-        "created_at": "2026-12-19T07:22:44Z"
+        "title": "[Auto-QA] Hardcoded thresholds and magic numbers",
+        "url": "https://github.com/kubestellar/console/issues/26239",
+        "created_at": "2026-12-20T13:23:10Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 178,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 37,
+      "issue_count": 36,
       "recent_issue": {
         "title": "🌱 distribution: Release automation and keeping up project momentum",
         "url": "https://github.com/kubestellar/console-kb/pull/4362",
@@ -81,7 +81,7 @@
         "console-kb"
       ],
       "open_count": 2,
-      "closed_count": 35,
+      "closed_count": 34,
       "pool_size": 300
     },
     {
@@ -616,14 +616,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 114
+      "issue_count": 115
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 612,
-      "feature_issues": 1579,
+      "feature_issues": 1580,
       "other_issues": 1728,
       "prs_opened": 6181,
       "prs_merged": 5739
