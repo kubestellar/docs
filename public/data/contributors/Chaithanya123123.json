@@ -1,6 +1,6 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-20T06:18:17.710Z",
+  "generated_at": "2026-12-20T10:13:36.604Z",
   "total_issues_opened": 0,
   "total_prs_opened": 28,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
@@ -106,12 +106,6 @@
         "url": "https://github.com/kubestellar/docs/pull/8096",
         "repo": "docs",
         "topic_match": "📌, 📝, card"
-      },
-      {
-        "title": "📖 Update kubestellar-mcp docs to v0.9.28",
-        "url": "https://github.com/kubestellar/docs/pull/8112",
-        "repo": "docs",
-        "topic_match": "postscript, v0, release"
       },
       {
         "title": "docs: add HPA Status component reference page (Deployments suite)",
