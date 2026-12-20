@@ -37,12 +37,14 @@ included in the aggregate p95 the latency alerts evaluate.
   request duration across all instrumented routes exceeds 1s over a
   5-minute window, sustained for 10 minutes.
 - **`DocsApiMetricsTargetDown`** (`cluster-objects/prometheusrule.yaml`)
-  — fires when Prometheus has been unable to scrape the `kubestellar-docs`
-  job for 10 minutes. This covers the blackout case the other alerts
-  cannot: while the scrape target is down, every rate/ratio expression
-  above evaluates over no data and stays silent, so a crash-looping pod,
-  an `/api/metrics` regression, or a `ServiceMonitor`/selector mismatch
-  would otherwise go undetected.
+  — fires on the series `up{job="kubestellar-docs"} == 0`: Prometheus's
+  own `up` metric for this scrape target reading 0 for 10 minutes, which
+  is "Prometheus has been unable to scrape the `kubestellar-docs` job"
+  stated as the series an operator can graph. This covers the blackout
+  case the other alerts cannot: while the scrape target is down, every
+  rate/ratio expression above evaluates over no data and stays silent,
+  so a crash-looping pod, an `/api/metrics` regression, or a
+  `ServiceMonitor`/selector mismatch would otherwise go undetected.
 
 All of the above only fire if a Prometheus Operator is already scraping
 this namespace via `cluster-objects/servicemonitor.yaml` — this runbook
@@ -121,20 +123,26 @@ whose error-rate panel is the per-route 5xx rate matching
 
 ## Detecting and diagnosing `DocsApiMetricsTargetDown`
 
-1. Check pod status first (`kubectl get pods -n docs -l app=kubestellar-docs`)
+1. Read the series the alert evaluates: `up{job="kubestellar-docs"}`.
+   `up` is Prometheus's per-target scrape health (1 = last scrape
+   succeeded, 0 = it failed), so the alert's `== 0` held for 10m means
+   ten minutes of failed scrapes, not one. Graphing that series in a
+   Prometheus console shows when the blackout started and whether
+   scrapes recovered since.
+2. Check pod status first (`kubectl get pods -n docs -l app=kubestellar-docs`)
    — a crash-looping or pending pod is the most common cause and is a
    deploy/infra problem, not an application code defect.
-2. If pods are `Running`, check whether `/api/metrics` itself is
+3. If pods are `Running`, check whether `/api/metrics` itself is
    responding (`kubectl exec` into a pod, or port-forward and `curl
    localhost:3000/api/metrics`) — a regression in the metrics route
    handler itself would leave the pod healthy but the scrape failing.
-3. If the endpoint responds locally but Prometheus still reports the
+4. If the endpoint responds locally but Prometheus still reports the
    target down, check that `cluster-objects/servicemonitor.yaml`'s
    `spec.selector`/`spec.namespaceSelector` still match the current
    `Service` object's labels (`cluster-objects/deployment.yaml`) — a
    label drift between the two is a silent scrape-config break with no
    other symptom.
-4. This alert firing does not by itself mean traffic is failing —
+5. This alert firing does not by itself mean traffic is failing —
    `/api/healthz`/`/api/livez` and real user traffic may be unaffected.
    Treat it as "observability is blind right now", and prioritize
    restoring the scrape target so the error-rate and latency alerts in
