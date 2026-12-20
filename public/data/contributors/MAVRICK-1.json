@@ -1,6 +1,6 @@
 {
   "login": "MAVRICK-1",
-  "generated_at": "2026-12-20T14:17:16.238Z",
+  "generated_at": "2026-12-20T18:15:50.078Z",
   "total_issues_opened": 14,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/146999057?v=4",
@@ -220,7 +220,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(cards): show a no-match message instead of a blank list when filters hide every item",
+        "url": "https://github.com/kubestellar/console/pull/26245",
+        "repo": "console",
+        "topic_match": "prow, config, add"
+      }
+    ],
     "stretch": [
       {
         "name": "Storage & Compute",

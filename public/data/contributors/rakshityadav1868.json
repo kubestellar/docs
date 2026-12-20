@@ -1,6 +1,6 @@
 {
   "login": "rakshityadav1868",
-  "generated_at": "2026-12-20T14:17:16.351Z",
+  "generated_at": "2026-12-20T18:15:50.245Z",
   "total_issues_opened": 8,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/227184454?v=4",
@@ -115,7 +115,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(cards): show deployments that are still rolling out in blue, not red",
+        "url": "https://github.com/kubestellar/console/pull/26248",
+        "repo": "console",
+        "topic_match": "deployment, bb3d79a, af90"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

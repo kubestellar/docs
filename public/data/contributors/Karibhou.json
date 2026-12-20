@@ -1,6 +1,6 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-20T14:17:12.479Z",
+  "generated_at": "2026-12-20T18:15:44.478Z",
   "total_issues_opened": 0,
   "total_prs_opened": 101,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
@@ -464,7 +464,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(cards): apply the cluster filters of App Status to its rows and counts",
+        "url": "https://github.com/kubestellar/console/pull/26254",
+        "repo": "console",
+        "topic_match": "cluster, gitops, usegitops"
+      },
+      {
+        "title": "fix(cards): keep the cluster filter when the selected cluster has no GPU pods",
+        "url": "https://github.com/kubestellar/console/pull/26253",
+        "repo": "console",
+        "topic_match": "cluster, gitops, usegitops"
+      }
+    ],
     "stretch": [
       {
         "name": "Networking & Services",

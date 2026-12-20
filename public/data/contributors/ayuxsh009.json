@@ -1,6 +1,6 @@
 {
   "login": "ayuxsh009",
-  "generated_at": "2026-12-20T14:17:16.095Z",
+  "generated_at": "2026-12-20T18:15:49.861Z",
   "total_issues_opened": 5,
   "total_prs_opened": 26,
   "avatar_url": "https://avatars.githubusercontent.com/u/149216976?v=4",
@@ -130,7 +130,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(cards): open the embed and custom QASM dialogs with the current values",
+        "url": "https://github.com/kubestellar/console/pull/26252",
+        "repo": "console",
+        "topic_match": "dialog, timer, close"
+      }
+    ],
     "stretch": [
       {
         "name": "Storage & Compute",

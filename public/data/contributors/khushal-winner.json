@@ -1,6 +1,6 @@
 {
   "login": "khushal-winner",
-  "generated_at": "2026-12-20T14:17:15.379Z",
+  "generated_at": "2026-12-20T18:15:48.777Z",
   "total_issues_opened": 29,
   "total_prs_opened": 43,
   "avatar_url": "https://avatars.githubusercontent.com/u/175409209?v=4",
@@ -295,7 +295,32 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(cards): open the embed and custom QASM dialogs with the current values",
+        "url": "https://github.com/kubestellar/console/pull/26252",
+        "repo": "console",
+        "topic_match": "embed, frame, iframe"
+      },
+      {
+        "title": "fix(cards): keep the cluster filter when the selected cluster has no GPU pods",
+        "url": "https://github.com/kubestellar/console/pull/26253",
+        "repo": "console",
+        "topic_match": "utilization, gpu, threshold"
+      },
+      {
+        "title": "fix(cards): make the time-range selector work on GPU Utilization and Resource Trend",
+        "url": "https://github.com/kubestellar/console/pull/26246",
+        "repo": "console",
+        "topic_match": "utilization, gpu, threshold"
+      },
+      {
+        "title": "fix(cards): stop reporting no data when filters hide every item",
+        "url": "https://github.com/kubestellar/console/pull/26244",
+        "repo": "console",
+        "topic_match": "utilization, gpu, threshold"
+      }
+    ],
     "stretch": [
       {
         "name": "Onboarding & Rewards",

@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-20T14:17:14.648Z",
+  "generated_at": "2026-12-20T18:15:47.681Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -392,6 +392,12 @@
         "url": "https://github.com/kubestellar/docs/pull/8096",
         "repo": "docs",
         "topic_match": "link, doc, changes"
+      },
+      {
+        "title": "fix(cards): open the embed and custom QASM dialogs with the current values",
+        "url": "https://github.com/kubestellar/console/pull/26252",
+        "repo": "console",
+        "topic_match": "quantum, circuit, allowlist"
       }
     ],
     "stretch": [

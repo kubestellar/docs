@@ -1,13 +1,13 @@
 {
   "login": "oksaumya",
-  "generated_at": "2026-12-20T14:17:16.075Z",
+  "generated_at": "2026-12-20T18:15:49.840Z",
   "total_issues_opened": 94,
   "total_prs_opened": 28,
   "avatar_url": "https://avatars.githubusercontent.com/u/173081204?v=4",
   "total_points": 19850,
   "level": "Commander",
   "level_rank": 5,
-  "rank": 21,
+  "rank": 22,
   "cadence": {
     "avg_per_week": 0,
     "avg_per_day": 0.38,
@@ -432,6 +432,12 @@
   ],
   "suggestions": {
     "deepen": [
+      {
+        "title": "fix(cards): repair or remove card controls that had no effect",
+        "url": "https://github.com/kubestellar/console/pull/26247",
+        "repo": "console",
+        "topic_match": "dropdown, navbar, click"
+      },
       {
         "title": "ci: recover Playwright installs from dpkg locks",
         "url": "https://github.com/kubestellar/console/pull/25255",

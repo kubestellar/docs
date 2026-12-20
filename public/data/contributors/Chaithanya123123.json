@@ -1,16 +1,16 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-20T14:17:16.081Z",
+  "generated_at": "2026-12-20T18:15:49.345Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 28,
+  "total_prs_opened": 39,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-  "total_points": 19600,
+  "total_points": 21800,
   "level": "Commander",
   "level_rank": 5,
-  "rank": 22,
+  "rank": 20,
   "cadence": {
-    "avg_per_week": 2.3,
-    "avg_per_day": 3.12,
+    "avg_per_week": 3.3,
+    "avg_per_day": 3.86,
     "by_day_of_week": [
       1,
       1,
@@ -18,7 +18,7 @@
       4,
       1,
       11,
-      3
+      14
     ],
     "by_hour_of_day": [
       0,
@@ -36,8 +36,8 @@
       0,
       6,
       0,
-      1,
-      3,
+      7,
+      8,
       2,
       1,
       0,
@@ -50,38 +50,23 @@
     "longest_streak_weeks": 2,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-10T13:55:28.000Z",
-    "last_issue_at": "2026-12-19T13:26:11.000Z"
+    "last_issue_at": "2026-12-20T16:32:49.000Z"
   },
   "topics": [
     {
-      "name": "📌, 📝, card",
-      "issue_count": 26,
+      "name": "📌, card, gpu",
+      "issue_count": 38,
       "recent_issue": {
-        "title": "fix(cards): base llm-d health and running counts on every component",
-        "url": "https://github.com/kubestellar/console/pull/26139",
-        "created_at": "2026-12-19T13:26:11Z"
+        "title": "fix(cards): remove cluster filter buttons that had no effect",
+        "url": "https://github.com/kubestellar/console/pull/26255",
+        "created_at": "2026-12-20T16:32:49Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
-      "closed_count": 26,
-      "pool_size": 28
-    },
-    {
-      "name": "alert, recovered, pod",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "fix(alerts): resolve alerts of disabled rules and only the recovered pod's alert",
-        "url": "https://github.com/kubestellar/console/pull/26137",
-        "created_at": "2026-12-19T13:25:58Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 28
+      "open_count": 11,
+      "closed_count": 27,
+      "pool_size": 39
     },
     {
       "name": "postscript, v0, release",
@@ -96,7 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 28
+      "pool_size": 39
     }
   ],
   "suggestions": {
@@ -105,28 +90,16 @@
         "title": "📖 docs(console): add the 21 missing platform add-on status cards to the card catalog (issue #8095)",
         "url": "https://github.com/kubestellar/docs/pull/8096",
         "repo": "docs",
-        "topic_match": "📌, 📝, card"
-      },
-      {
-        "title": "docs: add HPA Status component reference page (Deployments suite)",
-        "url": "https://github.com/kubestellar/console/pull/26144",
-        "repo": "console",
-        "topic_match": "📌, 📝, card"
+        "topic_match": "📌, card, gpu"
       },
       {
         "title": "Reset card pagination to page 1 when any global filter changes",
         "url": "https://github.com/kubestellar/console/pull/26163",
         "repo": "console",
-        "topic_match": "📌, 📝, card"
+        "topic_match": "📌, card, gpu"
       }
     ],
     "stretch": [
-      {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
-      },
       {
         "name": "Cost Management",
         "path": "web/src/components/cost/",
@@ -134,10 +107,10 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+        "name": "Authentication & Settings",
+        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
+        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
       },
       {
         "name": "Missions & AI Agent",
@@ -146,10 +119,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
       },
       {
-        "name": "Authentication & Settings",
-        "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
-        "description": "OAuth flow, user settings, preferences, API middleware, authentication",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
       }
     ]
   },
@@ -200,7 +179,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 28
+      "issue_count": 39
     }
   ],
   "repo_breakdown": [
@@ -209,7 +188,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 28,
+      "prs_opened": 39,
       "prs_merged": 28
     }
   ]
