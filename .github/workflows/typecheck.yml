@@ -12,6 +12,7 @@ on:
       - ".eslintrc*"
       - "eslint.config.*"
       - "next.config.*"
+      - ".github/workflows/typecheck.yml"
   push:
     branches: [main]
     paths:
@@ -19,7 +20,9 @@ on:
       - "*.ts"
       - "*.tsx"
       - "tsconfig.json"
+      - "package.json"
       - "eslint.config.*"
+      - ".github/workflows/typecheck.yml"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

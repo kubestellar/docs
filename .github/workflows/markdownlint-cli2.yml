@@ -8,6 +8,7 @@ on:
       - "CONTRIBUTING.md"
       - "docs/**/*.md"
       - "docs/**/*.mdx"
+      - ".github/workflows/markdownlint-cli2.yml"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

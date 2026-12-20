@@ -16,7 +16,10 @@
  * only `scripts/**.sh` + `scripts/lib/**`, and typecheck's push filter
  * dropped `package.json` its pull_request filter keeps. A PR that edits
  * only one of those files skips the CI that exercises it - the exact
- * #7748/#8070 shape (a landed gate no path reaches).
+ * #7748/#8070 shape (a landed gate no path reaches). Those founding
+ * instances are fixed (the workflow half of the port's issue), and the
+ * ratchet below is empty: any NEW uncovered dependency fails the suite
+ * the moment it lands.
  *
  * The gate itself is python (the marketplace/tap precedent shape, stdlib
  * only); this suite drives it as a subprocess from vitest, the same way
@@ -25,20 +28,14 @@
  * the gate against this repository's own workflows through the
  * KNOWN_VIOLATIONS ratchet (the marketplace
  * tests/test_check_workflow_paths.py shape): the set holds the live
- * instances this port found, a fix removes its entry so the assertion
- * only tightens, and a NEW uncovered dependency fails the suite the
- * moment it lands.
+ * instances a fix has not yet emptied, a fix removes its entry so the
+ * assertion only tightens, and a NEW uncovered dependency fails the
+ * suite the moment it lands.
  *
  * The gate's second CI surface is the actionlint workflow's
  * `Check workflow path filters` step, which runs on `.github/workflows/**`
- * PRs - the exact guarded class. That step is the wiring half tracked on
- * the issue this port files: this lane's token cannot push workflow
- * files, so the step spec ships as the issue's exact replacement text.
- * Until it lands, this suite is the gate's only CI surface (the Vitest
- * workflow's src/** and scripts/** filters cover both halves), and the
- * both-directions pin at the end of this file asserts the suite's own
- * coverage instead. When the step lands, flip that pin to assert the
- * workflow names check_workflow_paths.py.
+ * PRs - the exact guarded class. The both-directions pin at the end of
+ * this file holds that wiring in place now it has landed.
  */
 import { describe, it, expect, vi } from "vitest";
 import { spawnSync } from "node:child_process";
@@ -71,44 +68,18 @@ function runGate(root: string) {
 }
 
 /**
- * The live violation set the port found on 2026-12-18 (main @ 252fc1b):
- * every entry is a real trigger gap - a repo file a workflow depends on
- * that its `paths:` filter does not name, so a PR touching only that
- * file skips the workflow. Entries leave this set ONLY by fixing the
- * workflow's filter (never by deleting the file or narrowing the gate),
- * and a new violation fails the real-repo arm below, so the set only
- * shrinks.
- *
- * Instance groups (issue text has the full per-instance analysis):
- * - actionlint.yml x2 (both triggers omit scripts/*.py while the job
- *   runs scripts/check_workflow_inline_drift.py);
- * - check-internal-links.yml x10 (omits itself, the observability
- *   helper under scripts/lib/, the routes module, and the two src/lib
- *   modules the MDX sweep imports);
- * - markdownlint-cli2.yml and preview-links.yml x1 each (omit the
- *   workflow file itself);
- * - typecheck.yml x3 (omits itself on both triggers, and push.paths
- *   dropped package.json while pull_request.paths keeps it).
+ * The live violation set: every entry is a real trigger gap - a repo
+ * file a workflow depends on that its `paths:` filter does not name,
+ * so a PR touching only that file skips the workflow. Entries leave
+ * this set ONLY by fixing the workflow's filter (never by deleting the
+ * file or narrowing the gate), and a new violation fails the real-repo
+ * arm below, so the set only shrinks. The founding 17-entry set the
+ * port found on 2026-12-18 (main @ 252fc1b) was emptied by the wiring
+ * half's workflow-half PR (actionlint/check-internal-links/typecheck/
+ * markdownlint-cli2/preview-links filter fixes); the array stays as
+ * the enforcement shape, empty while the tree is clean.
  */
-const KNOWN_VIOLATIONS: readonly string[] = [
-  ".github/workflows/actionlint.yml: pull_request.paths does not cover scripts/check_workflow_inline_drift.py",
-  ".github/workflows/actionlint.yml: push.paths does not cover scripts/check_workflow_inline_drift.py",
-  ".github/workflows/check-internal-links.yml: pull_request.paths does not cover .github/workflows/check-internal-links.yml",
-  ".github/workflows/check-internal-links.yml: push.paths does not cover .github/workflows/check-internal-links.yml",
-  ".github/workflows/check-internal-links.yml: pull_request.paths does not cover scripts/check-internal-links-routes.ts",
-  ".github/workflows/check-internal-links.yml: push.paths does not cover scripts/check-internal-links-routes.ts",
-  ".github/workflows/check-internal-links.yml: pull_request.paths does not cover scripts/lib/check-gates-observability.mjs",
-  ".github/workflows/check-internal-links.yml: push.paths does not cover scripts/lib/check-gates-observability.mjs",
-  ".github/workflows/check-internal-links.yml: pull_request.paths does not cover src/lib/rewriteImagePaths.ts",
-  ".github/workflows/check-internal-links.yml: push.paths does not cover src/lib/rewriteImagePaths.ts",
-  ".github/workflows/check-internal-links.yml: pull_request.paths does not cover src/lib/sanitizeHtml.ts",
-  ".github/workflows/check-internal-links.yml: push.paths does not cover src/lib/sanitizeHtml.ts",
-  ".github/workflows/markdownlint-cli2.yml: pull_request.paths does not cover .github/workflows/markdownlint-cli2.yml",
-  ".github/workflows/preview-links.yml: pull_request.paths does not cover .github/workflows/preview-links.yml",
-  ".github/workflows/typecheck.yml: pull_request.paths does not cover .github/workflows/typecheck.yml",
-  ".github/workflows/typecheck.yml: push.paths does not cover .github/workflows/typecheck.yml",
-  ".github/workflows/typecheck.yml: push.paths does not cover package.json",
-];
+const KNOWN_VIOLATIONS: readonly string[] = [];
 
 function workflowWith(paths: string[], run = "echo ok"): string {
   return [
@@ -371,7 +342,7 @@ describe("check_workflow_paths (homebrew-tap#790 class, docs port)", () => {
 describe("real tree: workflow path filters cover their dependencies", () => {
   it("the real repo's violations are exactly the KNOWN_VIOLATIONS ratchet set", () => {
     const res = runGate(REPO_ROOT);
-    expect(res.status).toBe(1); // the ratchet is non-empty on landing day
+    expect(res.status).toBe(KNOWN_VIOLATIONS.length > 0 ? 1 : 0);
     const lines = res.stderr
       .split("\n")
       .filter(l => l.trim().startsWith(".github/workflows/"))
@@ -393,38 +364,18 @@ describe("real tree: workflow path filters cover their dependencies", () => {
         "paths: blocks (the homebrew-tap#790 ruling)"
     ).toEqual([]);
   });
-
-  it("the founding Internal Links instance is in the live set (the port's anchor)", () => {
-    const res = runGate(REPO_ROOT);
-    expect(res.stderr).toContain(
-      "check-internal-links.yml: pull_request.paths does not cover scripts/lib/check-gates-observability.mjs"
-    );
-  });
 });
 
 describe("both-directions pin (the gate's CI surfaces)", () => {
-  it("the actionlint workflow runs this gate on workflow-file PRs (flip when the wiring half lands)", () => {
+  it("the actionlint workflow runs this gate on workflow-file PRs (the landed wiring half)", () => {
     const wf = readFileSync(
       join(REPO_ROOT, ".github/workflows/actionlint.yml"),
       "utf8"
     );
-    if (wf.includes("check_workflow_paths.py")) {
-      // The wiring half landed: the gate now has its second CI surface,
-      // the workflow whose filter covers .github/workflows/** (the exact
-      // guarded class). Hold it there so it cannot be silently dropped.
-      expect(wf).toContain("python3 scripts/check_workflow_paths.py");
-      return;
-    }
-    // Pre-wiring state (the script half of the issue this port files):
-    // this suite is the gate's only CI surface. Assert that surface
-    // exists rather than failing the tree on the pending workflow step,
-    // and keep the KNOWN_VIOLATIONS ratchet above as the enforcement.
-    expect(
-      wf,
-      "before the actionlint wiring lands, the gate must at least keep " +
-        "running its sibling python gate from this workflow (the " +
-        "check_workflow_inline_drift.py precedent this port follows)"
-    ).toContain("check_workflow_inline_drift.py");
+    // The wiring half landed: the gate now has its second CI surface,
+    // the workflow whose filter covers .github/workflows/** (the exact
+    // guarded class). Hold it there so it cannot be silently dropped.
+    expect(wf).toContain("python3 scripts/check_workflow_paths.py");
   });
 
   it("the vitest workflow's path filter covers this suite and the gate", () => {

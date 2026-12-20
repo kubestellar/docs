@@ -8,6 +8,7 @@ on:
       - '.github/actions/**'
       - 'scripts/**.sh'
       - 'scripts/lib/**'
+      - 'scripts/**.py'
   pull_request:
     branches: [main]
     paths:
@@ -15,6 +16,7 @@ on:
       - '.github/actions/**'
       - 'scripts/**.sh'
       - 'scripts/lib/**'
+      - 'scripts/**.py'
   schedule:
     - cron: '0 13 * * 1'
   workflow_dispatch:
@@ -94,6 +96,15 @@ jobs:
         # WARNING_ONLY is True, so the wiring cannot redden CI on the
         # current tree's drifted pairs.
         run: python3 scripts/check_workflow_inline_drift.py
+
+      - name: Check workflow path filters
+        # The workflow path-filter gate (kubestellar/homebrew-tap#790 class,
+        # the docs port's script half): every repo file a workflow's paths:
+        # filter depends on must re-trigger it. Runs here because this
+        # workflow's own filter covers .github/workflows/** - the exact
+        # guarded class. Its other CI surface is the vitest ratchet in
+        # src/__tests__/check-workflow-paths.test.ts.
+        run: python3 scripts/check_workflow_paths.py
 
   shellcheck:
     name: lint shell scripts

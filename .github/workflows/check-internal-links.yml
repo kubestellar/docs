@@ -24,6 +24,11 @@ on:
       - "src/app/docs/**"
       - "src/lib/nav.ts"
       - "src/config/versions/**"
+      - ".github/workflows/check-internal-links.yml"
+      - "scripts/lib/**"
+      - "scripts/check-internal-links-routes.ts"
+      - "src/lib/sanitizeHtml.ts"
+      - "src/lib/rewriteImagePaths.ts"
   push:
     branches: [main]
     paths:
@@ -40,6 +45,11 @@ on:
       - "src/app/docs/**"
       - "src/lib/nav.ts"
       - "src/config/versions/**"
+      - ".github/workflows/check-internal-links.yml"
+      - "scripts/lib/**"
+      - "scripts/check-internal-links-routes.ts"
+      - "src/lib/sanitizeHtml.ts"
+      - "src/lib/rewriteImagePaths.ts"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
