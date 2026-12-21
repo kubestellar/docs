@@ -1,18 +1,18 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-21T02:17:33.004Z",
+  "generated_at": "2026-12-21T06:22:53.556Z",
   "total_issues_opened": 4574,
-  "total_prs_opened": 9080,
+  "total_prs_opened": 9081,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6407150,
+  "total_points": 6407350,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 37.7,
-    "avg_per_day": 27.7,
+    "avg_per_day": 27.66,
     "by_day_of_week": [
-      1444,
+      1445,
       1975,
       2578,
       2607,
@@ -26,7 +26,7 @@
       729,
       381,
       354,
-      371,
+      372,
       1798,
       614,
       407,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-20T13:23:10.000Z"
+    "last_issue_at": "2026-12-21T05:24:55.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 179,
+      "issue_count": 178,
       "recent_issue": {
         "title": "[Auto-QA] Hardcoded thresholds and magic numbers",
         "url": "https://github.com/kubestellar/console/issues/26239",
@@ -66,7 +66,7 @@
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 179,
+      "closed_count": 178,
       "pool_size": 300
     },
     {
@@ -86,17 +86,18 @@
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 29,
+      "issue_count": 31,
       "recent_issue": {
-        "title": "📖 Update kubestellar-mcp docs to v0.9.28",
-        "url": "https://github.com/kubestellar/docs/pull/8112",
-        "created_at": "2026-12-20T05:13:14Z"
+        "title": "📖 Sync console docs versions",
+        "url": "https://github.com/kubestellar/docs/pull/8119",
+        "created_at": "2026-12-21T05:24:55Z"
       },
       "repos": [
-        "docs"
+        "docs",
+        "console"
       ],
-      "open_count": 0,
-      "closed_count": 29,
+      "open_count": 1,
+      "closed_count": 30,
       "pool_size": 300
     },
     {
@@ -207,21 +208,6 @@
       "pool_size": 300
     },
     {
-      "name": "nodes, reference, component",
-      "issue_count": 2,
-      "recent_issue": {
-        "title": "📖 docs: add Cluster Upgrade Status component reference (Nodes suite)",
-        "url": "https://github.com/kubestellar/console/pull/26036",
-        "created_at": "2026-12-17T18:01:30Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 2,
-      "pool_size": 300
-    },
-    {
       "name": "chart, trivy, helm",
       "issue_count": 2,
       "recent_issue": {
@@ -251,6 +237,21 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "reference, nodes, page",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "📖 Add TopPods component reference page (Nodes suite)",
+        "url": "https://github.com/kubestellar/console/pull/25975",
+        "created_at": "2026-12-16T15:08:37Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -518,16 +519,16 @@
         "topic_match": "chart, trivy, helm"
       },
       {
-        "title": "docs: add HPA Status component reference page (Deployments suite)",
-        "url": "https://github.com/kubestellar/console/pull/26144",
-        "repo": "console",
-        "topic_match": "nodes, reference, component"
-      },
-      {
         "title": "🌱 chore(cncf-install): bump Prometheus mission to chart 31.3.1 / app v3.17.0",
         "url": "https://github.com/kubestellar/console-kb/pull/4353",
         "repo": "console-kb",
         "topic_match": "chart, trivy, helm"
+      },
+      {
+        "title": "docs: add HPA Status component reference page (Deployments suite)",
+        "url": "https://github.com/kubestellar/console/pull/26144",
+        "repo": "console",
+        "topic_match": "reference, nodes, page"
       },
       {
         "title": "📖 docs(console): add the 21 missing platform add-on status cards to the card catalog (issue #8095)",
@@ -616,7 +617,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 115
+      "issue_count": 116
     }
   ],
   "repo_breakdown": [
@@ -641,7 +642,7 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 193,
-      "prs_opened": 657,
+      "prs_opened": 658,
       "prs_merged": 608
     },
     {
