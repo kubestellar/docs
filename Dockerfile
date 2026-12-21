@@ -2,7 +2,7 @@
 # 🧱 Runtime Image (uses prebuilt Next.js output)
 # ============================================================
 
-FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS runtime
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runtime
 
 # Set working directory
 WORKDIR /app
