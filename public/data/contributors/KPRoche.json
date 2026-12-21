@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-21T18:16:27.184Z",
+  "generated_at": "2026-12-21T22:14:46.222Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -386,14 +386,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "📖 docs(console): add the 21 missing platform add-on status cards to the card catalog (issue #8095)",
-        "url": "https://github.com/kubestellar/docs/pull/8096",
-        "repo": "docs",
-        "topic_match": "link, doc, changes"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Security & RBAC",
