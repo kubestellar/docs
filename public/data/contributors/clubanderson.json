@@ -1,18 +1,18 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-21T06:22:53.556Z",
+  "generated_at": "2026-12-21T10:14:47.725Z",
   "total_issues_opened": 4574,
-  "total_prs_opened": 9081,
+  "total_prs_opened": 9082,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6407350,
+  "total_points": 6408050,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 37.7,
+    "avg_per_week": 37.8,
     "avg_per_day": 27.66,
     "by_day_of_week": [
-      1445,
+      1446,
       1975,
       2578,
       2607,
@@ -27,7 +27,7 @@
       381,
       354,
       372,
-      1798,
+      1799,
       614,
       407,
       262,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-21T05:24:55.000Z"
+    "last_issue_at": "2026-12-21T06:27:37.000Z"
   },
   "topics": [
     {
@@ -71,22 +71,22 @@
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 36,
+      "issue_count": 37,
       "recent_issue": {
-        "title": "🌱 distribution: Release automation and keeping up project momentum",
-        "url": "https://github.com/kubestellar/console-kb/pull/4362",
-        "created_at": "2026-12-20T06:12:34Z"
+        "title": "🌱 caddy: caddytls: add secp256r1mlkem768 and secp384r1mlkem1024 curve names",
+        "url": "https://github.com/kubestellar/console-kb/pull/4373",
+        "created_at": "2026-12-21T06:27:37Z"
       },
       "repos": [
         "console-kb"
       ],
-      "open_count": 2,
+      "open_count": 3,
       "closed_count": 34,
       "pool_size": 300
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 31,
+      "issue_count": 30,
       "recent_issue": {
         "title": "📖 Sync console docs versions",
         "url": "https://github.com/kubestellar/docs/pull/8119",
@@ -96,7 +96,7 @@
         "docs",
         "console"
       ],
-      "open_count": 1,
+      "open_count": 0,
       "closed_count": 30,
       "pool_size": 300
     },
@@ -513,10 +513,10 @@
   "suggestions": {
     "deepen": [
       {
-        "title": "chore: bump trivy-operator chart version to 0.39.0 (#4271)",
-        "url": "https://github.com/kubestellar/console-kb/pull/4345",
-        "repo": "console-kb",
-        "topic_match": "chart, trivy, helm"
+        "title": "docs(components): add the Service Status card reference page (issue #26282)",
+        "url": "https://github.com/kubestellar/console/pull/26283",
+        "repo": "console",
+        "topic_match": "reference, nodes, page"
       },
       {
         "title": "🌱 chore(cncf-install): bump Prometheus mission to chart 31.3.1 / app v3.17.0",
@@ -617,7 +617,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 116
+      "issue_count": 117
     }
   ],
   "repo_breakdown": [
@@ -634,7 +634,7 @@
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2144,
+      "prs_opened": 2145,
       "prs_merged": 1795
     },
     {
@@ -643,7 +643,7 @@
       "feature_issues": 0,
       "other_issues": 193,
       "prs_opened": 658,
-      "prs_merged": 608
+      "prs_merged": 609
     },
     {
       "repo": "console-marketplace",

@@ -1,6 +1,6 @@
 {
   "login": "Abhinash-Singh",
-  "generated_at": "2026-12-21T06:23:53.642Z",
+  "generated_at": "2026-12-21T10:15:46.653Z",
   "total_issues_opened": 0,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/181648941?v=4",
@@ -90,6 +90,12 @@
         "title": "📖 docs(console): add the 21 missing platform add-on status cards to the card catalog (issue #8095)",
         "url": "https://github.com/kubestellar/docs/pull/8096",
         "repo": "docs",
+        "topic_match": "reference, documents, fragment"
+      },
+      {
+        "title": "docs(components): add the Service Status card reference page (issue #26282)",
+        "url": "https://github.com/kubestellar/console/pull/26283",
+        "repo": "console",
         "topic_match": "reference, documents, fragment"
       }
     ],
