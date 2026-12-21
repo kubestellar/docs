@@ -136,7 +136,7 @@ describe("version-branch-freeze runbook drift", () => {
     // default pair in the same change (the runbook's 0.4.0 history stays).
     expect(consoleVersions).toContain("latest: {");
     expect(consoleVersions).toMatch(
-      /label:\s*"v0\.4\.2 \(Latest\)"[\s\S]*?branch:\s*"docs\/console\/0\.4\.2"[\s\S]*?isDefault:\s*true/
+      /label:\s*"v0\.4\.3 \(Latest\)"[\s\S]*?branch:\s*"docs\/console\/0\.4\.3"[\s\S]*?isDefault:\s*true/
     );
     expect(runbook).toContain("`docs/console/0.4.0`");
     expect(runbook).toContain("v0.3.18");
