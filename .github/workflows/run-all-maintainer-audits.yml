@@ -18,7 +18,14 @@ jobs:
       actions: write
       issues: write
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The dispatch stagger alone spends 6 x 210s = 21 minutes, and the
+    # verify step can poll up to 10 minutes per dispatched child. A 30
+    # minute ceiling cancels the verifier mid-poll (2026-12-21 run
+    # 50852917361, cancelled at 30.4 min on poll 11/60 of the sixth
+    # child) before its exit-1 path can reach `Create issue on
+    # failure`, which `if: failure()` does not fire on a cancellation
+    # (GitHub records the job as cancelled, not failed).
+    timeout-minutes: 120
 
     steps:
       - name: Run audits for all maintainers sequentially
@@ -130,7 +137,10 @@ jobs:
           echo "All ${#run_urls[@]} dispatched audits succeeded."
 
       - name: Create issue on failure
-        if: failure()
+        # `failure()` alone does not fire when the job is cancelled at
+        # its timeout-minutes ceiling, which is exactly how run
+        # 50852917361 escaped reporting; catch cancellations too.
+        if: failure() || cancelled()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ github.token }}
