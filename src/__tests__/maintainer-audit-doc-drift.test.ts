@@ -314,14 +314,35 @@ describe("maintainer-audit-monitoring runbook drift", () => {
       // the landed #7749 history.
       expect(index).toMatch(/maintainer-audit-monitoring\.md.*Open gap:.*timeout-minutes: 30.*#8122/s);
     } else {
-      // The fix landed: the open-gap framing must be gone in the same
-      // change, flipped to a landed record that still cites the
-      // instance it fixed.
+      // The fix landed (#8123, 2026-12-21): the open-gap framing is
+      // gone, flipped to a landed record that still cites the instance
+      // it fixed, and BOTH halves of the landed fix are pinned — the
+      // raised ceiling and the widened alert gate — because a
+      // reversion of either one (a ceiling dropped back under the
+      // budget, or the `|| cancelled()` arm removed without widening
+      // the ceiling's slack) must flip this runbook back to open-gap
+      // wording in the same change.
       expect(runbook).not.toMatch(/This gap is open as of 2026-12-21/);
       expect(runbook).toMatch(
-        /timeout gap.*(?:landed|fixed|closed) as of/i
+        /This gap is fixed as of 2026-12-21/
       );
+      expect(runbook).toContain("#8123](https://github.com/kubestellar/docs/pull/8123)");
       expect(runbook).toContain("50852917361");
+      // The landed state must name the two landed surfaces: the
+      // 120-minute ceiling and the cancellation-catching alert gate.
+      expect(runbook).toContain("`timeout-minutes: 120`");
+      expect(runbook).toContain("`if: failure() || cancelled()`");
+      // And the workflow must still carry both (#8123's diff): if
+      // either half is reverted, this runbook's landed framing is
+      // stale and the pairing must be restored in the same change.
+      expect(orchestrator).toMatch(/^\s*timeout-minutes:\s*120\s*$/m);
+      const alertStep = orchestrator.slice(
+        orchestrator.indexOf("Create issue on failure")
+      );
+      expect(alertStep).toMatch(/if:\s*failure\(\)\s*\|\|\s*cancelled\(\)/);
+      // And the README index row must state the closed gap with its
+      // landing PR, not the open-gap pointer.
+      expect(index).toMatch(/maintainer-audit-monitoring\.md.*timeout-cancellation gap.*closed by \[#8123\]/s);
       expect(index).not.toMatch(/maintainer-audit-monitoring\.md.*Open gap:.*timeout-minutes: 30/s);
     }
   });
@@ -342,7 +363,7 @@ describe("maintainer-audit-monitoring runbook drift", () => {
     // And the runbook states the numbers it derives from them.
     expect(runbook).toContain("210 s");
     expect(runbook).toContain("60 x 10 s");
-    expect(runbook).toContain("6 sleeps = 21 minutes");
+    expect(runbook).toContain("21 minutes fixed");
     expect(runbook).toContain("7 maintainers");
   });
 });
