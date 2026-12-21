@@ -1,6 +1,6 @@
 {
   "login": "khushal-winner",
-  "generated_at": "2026-12-20T22:16:29.321Z",
+  "generated_at": "2026-12-21T02:18:40.950Z",
   "total_issues_opened": 29,
   "total_prs_opened": 43,
   "avatar_url": "https://avatars.githubusercontent.com/u/175409209?v=4",
@@ -296,12 +296,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "fix(cards): make the time-range selector work on GPU Utilization and Resource Trend",
-        "url": "https://github.com/kubestellar/console/pull/26246",
-        "repo": "console",
-        "topic_match": "utilization, gpu, threshold"
-      },
       {
         "title": "fix(cards): stop reporting no data when filters hide every item",
         "url": "https://github.com/kubestellar/console/pull/26244",
