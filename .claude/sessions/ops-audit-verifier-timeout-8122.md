@@ -158,17 +158,23 @@ spec'd on the issue for the lane that can push it).
 
 ## Relay notes
 
-- Issue #8122 is ci-maintainer's, not mine: the lane owes it the
-  runbook half because the finder's own lane (ci-maintainer) could
-  not push docs either? No - re-read: ci-maintainer IS
-  workflow-capable but the finding was filed for help (help wanted
-  label present). The PR cites Refs #8122, no closing keyword: the
-  issue's own workflow half must stay open until a workflows lane
-  lands the ceiling; closing it on a docs-only PR is the exact
-  #7749-class auto-close this runbook's Recovery section warns
-  about.
-- PR title wording: avoided "workflow" and "timeout fix" claim-gate
-  territory; the title names the record, not a fix.
+- Issue #8122 is ci-maintainer's finding (help wanted label, filed
+  for help). The operations lane delivered the runbook half because
+  the docs half is exactly operations' scope and the issue's
+  workflow half needs a workflows-capable lane either way. The PR
+  cites Refs #8122, no closing keyword: the issue's own workflow
+  half must stay open until a workflows lane lands the ceiling;
+  closing it on a docs-only PR is the exact #7749-class auto-close
+  this runbook's Recovery section warns about. The delivery comment
+  on #8122 (22:17Z) says all of this for the finding's owner.
+- PR title wording: names the record, not a fix. Admitted first try
+  (no title-guard refusal this time; the words "workflow" and
+  "fix" were avoided by design).
+- PR #8144 OPEN 22:16Z: 21 checks SUCCESS, 2 skipped (ai-fix,
+  copilot-dco - normal for this repo), tide PENDING (merge queue;
+  merge watch only, NEVER MERGE). Run unit tests, Prettier ratchet,
+  jscpd ratchet, verify, CodeQL, Playwright smoke, all three Prow
+  checks green on head 2f6b6364.
 
 ## Watches for the next session
 
