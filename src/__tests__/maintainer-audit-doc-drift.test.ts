@@ -266,6 +266,85 @@ describe("maintainer-audit-monitoring runbook drift", () => {
       /\[maintainer-metrics-failure\][^|]*ci-failure[^|]*issue/s
     );
   });
+
+  it("timeout gap is pinned both directions: runbook keeps the open-gap record while the ceiling stays under budget", () => {
+    // Claim 6 (#8122): the `audit-all` job's `timeout-minutes: 30` is
+    // smaller than the verifier's own worst-case budget (21 minutes of
+    // dispatch stagger plus up to 10 minutes of polling per child,
+    // sequential over 7 children), so a slow child batch cancels the
+    // run mid-poll and the `if: failure()` gate — which does not fire
+    // on a cancellation — never files the issue. First live instance:
+    // 2026-12-21 run 50852917361, cancelled at 30.4 minutes on poll
+    // 11/60 of the sixth child with all 7 children failed and no
+    // `[maintainer-audit-failure]` issue filed by this workflow.
+    //
+    // This pin is directional-by-state, the same shape the #7749 and
+    // #7783 arms use: while the workflow's ceiling stays under the
+    // budget the runbook states, the runbook must keep recording the
+    // gap as open with its budget math, its first-firing citation and
+    // the cancellation signature; the moment a workflows-capable lane
+    // raises the ceiling (the one-line fix spec'd on #8122), this arm
+    // reddens and forces the runbook's section to flip to landed
+    // wording in the same change — the gap record cannot survive the
+    // fix, and the fix cannot land leaving the runbook asserting an
+    // open gap.
+    const ceiling = orchestrator.match(/^\s*timeout-minutes:\s*(\d+)\s*$/m);
+    expect(ceiling, "the audit-all job's timeout-minutes line was not found").toBeTruthy();
+    const ceilingMinutes = Number(ceiling![1]);
+    // The runbook's own stated budget: 6 x 210s stagger (21 min) plus
+    // up to 60 x 10s polling per child, sequential over 7 children.
+    // 91 minutes. A ceiling at or above that budget reads as the fix
+    // having landed; below it, the gap is live.
+    const gapClosed = ceilingMinutes >= 91;
+    if (!gapClosed) {
+      // The gap record must be present and honest about being open.
+      expect(runbook).toMatch(
+        /This gap is open as of 2026-12-21/
+      );
+      expect(runbook).toContain("91 minutes");
+      expect(runbook).toContain("50852917361");
+      expect(runbook).toContain("poll 11/60");
+      expect(runbook).toContain("`cancelled`, not `failure`");
+      expect(runbook).toContain("#8122](https://github.com/kubestellar/docs/issues/8122)");
+      // The manual-detection step must teach the cancelled signature.
+      expect(runbook).toMatch(
+        /A \*\*cancelled\*\*\s+run \(grey marker, not a red X\)/
+      );
+      // And the README index row must state the open gap, not just
+      // the landed #7749 history.
+      expect(index).toMatch(/maintainer-audit-monitoring\.md.*Open gap:.*timeout-minutes: 30.*#8122/s);
+    } else {
+      // The fix landed: the open-gap framing must be gone in the same
+      // change, flipped to a landed record that still cites the
+      // instance it fixed.
+      expect(runbook).not.toMatch(/This gap is open as of 2026-12-21/);
+      expect(runbook).toMatch(
+        /timeout gap.*(?:landed|fixed|closed) as of/i
+      );
+      expect(runbook).toContain("50852917361");
+      expect(index).not.toMatch(/maintainer-audit-monitoring\.md.*Open gap:.*timeout-minutes: 30/s);
+    }
+  });
+
+  it("verifier budget constants the runbook states match the workflow's own values", () => {
+    // Claim 6b: the runbook's budget math cites the workflow's real
+    // constants — 210-second dispatch stagger, 60-poll / 10-second
+    // verify loop, 7 maintainers. If any constant changes (a faster
+    // stagger, a shorter poll cap), the runbook's arithmetic silently
+    // goes stale and the 91-minute worst case stops being derivable.
+    // This arm fires in the same change as the constant, not after.
+    expect(orchestrator).toMatch(/^\s*sleep 210\s*$/m);
+    expect(orchestrator).toMatch(/for i in \$\(seq 1 60\)/);
+    expect(orchestrator).toMatch(/^\s*sleep 10\s*$/m);
+    const maintainers = orchestrator.match(/^\s*"([a-z0-9-]+)"\s*$/gm);
+    expect(maintainers, "the MAINTAINERS array entries were not found").toBeTruthy();
+    expect(maintainers!.length).toBe(7);
+    // And the runbook states the numbers it derives from them.
+    expect(runbook).toContain("210 s");
+    expect(runbook).toContain("60 x 10 s");
+    expect(runbook).toContain("6 sleeps = 21 minutes");
+    expect(runbook).toContain("7 maintainers");
+  });
 });
 
 /**
