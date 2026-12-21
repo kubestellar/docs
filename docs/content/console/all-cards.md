@@ -436,6 +436,18 @@ All four cards are driven by a single GitHub scan. See [ACMM Dashboard](acmm-das
 
 ---
 
+### Services Cards (5)
+
+| # | Card | What it shows |
+|---|------|---------------|
+| 174 | **Ingress Status** | Ingress resources with hosts, paths, and backend services. |
+| 175 | **Gateway Status** | Kubernetes Gateway API Gateways: class, addresses, listeners, attached routes, and Programmed/Accepted/Pending/NotAccepted status, with a Gateway API install guide when no CRDs are found. |
+| 176 | **Service Exports** | Multi-cluster Services (MCS) ServiceExports for cross-cluster discovery, with Ready/Pending/Failed status counts. |
+| 177 | **Service Imports** | Multi-cluster Services (MCS) ServiceImports receiving cross-cluster traffic, with endpoint health. |
+| 178 | **Service Topology** | Visual topology of service-to-service communication, grouped by cluster, with zoom and node selection. |
+
+---
+
 ### Additional Cards (44+)
 
 The console includes 44+ additional specialized cards across categories like:
