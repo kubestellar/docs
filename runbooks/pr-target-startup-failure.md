@@ -42,9 +42,14 @@ anchor the 08:20 UTC check recorded — its newest verified run was
 Copilot PR Automation at 07:03:44Z, zero jobs — plus the 25 in-class runs
 between that check and recovery, 23 of them `startup_failure`). Zero
 `startup_failure` in-class runs exist after 14:57:30Z (verified over every
-run to the ~21:50 UTC check), and the five privileged-trigger conveniences
+run to the ~21:50 UTC check), and the four privileged-trigger conveniences
 (PR verifier check run, greeting, automatic label, Copilot automation) are
-back: 82 in-class runs after recovery, all with jobs.
+back: 82 in-class runs after recovery, all with jobs. The `issues`-side
+conveniences never went dark: Greetings' 67 `issues`-event runs over the
+window all concluded `success`, and AI Fix's 307 `issues`-event runs all
+started and skipped at the job level (no issue carried the `ai-fix`
+label) — only the two workflows' `pull_request_target` dispatches are part
+of the in-class total.
 
 The sibling repositories recovered ahead of this one (last in-class
 `startup_failure` per repo, all on Dec 8: console 23:56:32Z, console-kb
@@ -94,10 +99,14 @@ event that closes the question the tracker held open.
 
 While the class was live here, PR authors on this repository got no
 PR-verifier check run, no greeting, no automatic label, and no Copilot
-automation — the five privileged-trigger conveniences were dark — while every
+automation — the four privileged-trigger conveniences were dark — while every
 `pull_request`-triggered gate (Vitest, markdownlint, link checks) ran and
-passed on the same heads. Since the 15:33:26Z recovery both halves run on
-every PR again.
+passed on the same heads. (The fifth `pull_request_target` workflow,
+`ai-fix.yml`, lost only its PR-side dispatch to the class; its
+`issues`-labeled dispatch path stayed healthy — 307 `issues`-event runs
+over the window, every one started and skipped at the job level because
+no issue carried the `ai-fix` label.) Since the 15:33:26Z recovery both
+halves run on every PR again.
 
 ## Why This Class Is Dangerous
 
@@ -1327,9 +1336,11 @@ when runs start creating jobs again:
    that merged with no label applied (the Labeler was dark), PRs that
    never got a PR-verifier check (the merge gates ran anyway, so none were
    blocked, but the record of what was verified is thinner), and any
-   issue-labeled `ai-fix` dispatch that never ran. For the 2026-12-04 to
-   2026-12-09 window this audit is owed as a postmortem: 637 in-class runs
-   with the five conveniences dark, every one of them PRs that merged on
+   issue-labeled `ai-fix` dispatch that never ran — for the 2026-12-04 to
+   2026-12-09 window that third item is empty by measurement (the
+   dispatch path stayed healthy; see the Current Status record above).
+   That audit is owed as a postmortem: 637 in-class runs
+   with the four conveniences dark, every one of them PRs that merged on
    green `pull_request` gates alone.
 3. Record the clear time (first green `pull_request_target` run) in this
    runbook's Current Status, so the outage window is bounded in the record.

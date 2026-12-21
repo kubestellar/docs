@@ -559,4 +559,39 @@ describe("pr-target-startup-failure runbook drift", () => {
       }
     }
   });
+
+  it("the burst-effect prose counts the conveniences that were actually dark (four, with the issues-side evidence beside them)", () => {
+    // The Applies-to list names five pull_request_target workflows, but
+    // only four conveniences were dark for PR authors over the
+    // 2026-12-04 to 2026-12-09 window: the fifth workflow, ai-fix.yml,
+    // lost only its pull_request_target dispatch while its
+    // issues-labeled dispatch path stayed healthy. The prose said
+    // "the five privileged-trigger conveniences were dark" while its
+    // own parentheticals named four (the folded second half of #8102,
+    // unlanded on main until this suite's PR). A reader auditing the
+    // next occurrence against the runbook would count five dark
+    // conveniences and go looking for a fifth dark one the evidence
+    // never shows - so the count must stay four AND the
+    // issues-side-stayed-healthy evidence must stay recorded beside
+    // it, at all three sites that carry the claim.
+    expect(runbook).not.toContain("five privileged-trigger conveniences");
+    expect(runbook).not.toContain("five conveniences dark");
+    expect(runbook).toContain("four privileged-trigger conveniences");
+    expect(runbook).toContain("four conveniences dark");
+    // the measured issues-side evidence: Greetings' success runs and
+    // AI Fix's started-and-skipped dispatches, both named with their
+    // counts at the Current Status site
+    expect(runbook).toMatch(/Greetings' 67 `issues`-event runs/);
+    expect(runbook).toMatch(/AI Fix's 307 `issues`-event runs/);
+    // the burst-narrative site carries the fifth workflow's
+    // stayed-healthy parenthetical, so the four-count is explained
+    // where a reader meets it, not only in the status record
+    expect(runbook).toMatch(
+      /fifth `pull_request_target` workflow,\s*\n`ai-fix\.yml`, lost only its PR-side dispatch/
+    );
+    // the Recovery audit item's ai-fix question is answered in place
+    // for the recorded window, so the postmortem checklist cannot
+    // re-open it as an open question
+    expect(runbook).toMatch(/that third item is empty by measurement/);
+  });
 });
