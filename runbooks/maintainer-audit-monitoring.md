@@ -25,6 +25,55 @@ the same way `generate-leaderboard.yml` and
 closed by this; the "no `if: failure()` step" claim this runbook used to
 carry stopped being true when #6913 merged.
 
+## Known gap: the job's own timeout can cancel the verifier before its alert fires
+
+> **This gap is fixed as of 2026-12-21**
+> ([#8122](https://github.com/kubestellar/docs/issues/8122), landed by
+> [#8123](https://github.com/kubestellar/docs/pull/8123)); the section
+> below is kept as the historical record of what the outage looked like.
+> Both halves of the fix landed: the `audit-all` job's ceiling is now
+> `timeout-minutes: 120` (above the verifier's 91-minute worst-case
+> budget), and the alert step's gate is now `if: failure() || cancelled()`
+> so even a future cancellation files the tracking issue.
+
+The `audit-all` job carried `timeout-minutes: 30` from 2026-11-11
+([#7605](https://github.com/kubestellar/docs/pull/7605), a blanket
+hung-job guard across 20 jobs), but the work the job does grew past it:
+the dispatch loop sleeps 210 s between each of 7 maintainers (6 sleeps =
+21 minutes fixed), and the `Verify dispatched audits completed
+successfully` step polls up to 60 x 10 s = 10 minutes per child,
+sequentially over 7 children (worst case 70 minutes). Total worst case
+91 minutes against a 30-minute ceiling — the ceiling predates the verify
+step by four weeks (#7784, 2026-12-07, landed it without resizing).
+
+The 2026-12-21 run [50852917361](https://github.com/kubestellar/docs/actions/runs/50852917361)
+hit it on the first live firing of a slow batch: every dispatched child
+failed in its `agent` job with `InfrastructureReadinessError: Model
+routing failed (provider_unavailable)` (exit 78, the engine-side class
+the nightly Typo Checker has hit since Dec 19, child runs
+[50852962044](https://github.com/kubestellar/docs/actions/runs/50852962044)
+through [50857167132](https://github.com/kubestellar/docs/actions/runs/50857167132),
+each taking 5 to 17.5 minutes to conclude), the verifier had recorded
+five failed conclusions and was polling the sixth child at poll 11/60
+when the job hit the 30.4-minute mark and GitHub cancelled it. GitHub
+Actions records a timeout cancellation as `cancelled`, not `failure`, so
+the `if: failure()` gate on `Create issue on failure` never fired: the
+exact green-dispatch/red-children class the verify step was built to
+report (the #7749 class) produced no `[maintainer-audit-failure]` issue
+from this workflow. The only issue that window filed came from the child
+workflow's own machinery ([#8121](https://github.com/kubestellar/docs/issues/8121)).
+
+The pre-fix detection signature, kept for auditing a historical run: the
+Monday 17:00 UTC run shows a grey cancelled marker (not a red X), the
+`audit-all` job's log ends `##[error]The operation was canceled.`
+immediately after a `run <id> still in_progress (poll N/60)` line, and
+no `[maintainer-audit-failure]` issue exists for that week. After the
+fix, a run that hits the (now 120-minute) ceiling still cancels, but the
+`|| cancelled()` arm of the alert gate files the issue anyway — so a
+cancelled run in the history is no longer by itself evidence of a
+reporting gap; check for the issue the gate should have filed, and only
+treat a cancellation with no issue as this class recurring.
+
 ## Known gap: the dispatch alert cannot see child-run failures
 
 > **This gap is fixed as of 2026-12-07**
@@ -99,7 +148,17 @@ the fallback when the alerts themselves look wrong:
    from the `Verify dispatched audits completed successfully` step with a
    green dispatch loop means one or more child runs failed: the
    `Create issue on failure` step should have filed or commented on a
-   `[maintainer-audit-failure]` issue in the same run.
+   `[maintainer-audit-failure]` issue in the same run. A **cancelled**
+   run (grey marker, not a red X) with the log ending
+   `##[error]The operation was canceled.` right after a
+   `run <id> still in_progress (poll N/60)` line is the timeout class
+   above: since #8123 the alert gate catches cancellations too, so a
+   cancelled run **must** carry a `[maintainer-audit-failure]` issue —
+   check for it, then check the child runs' conclusions directly
+   (step 2); a cancellation with no issue means the `|| cancelled()`
+   arm of the gate regressed (or the run predates 2026-12-21's fix, when
+   the 30-minute ceiling cut the verifier off and no issue was filed at
+   all — the 2026-12-21 run 50852917361 is the recorded instance).
 2. Open the [maintainer-metrics.lock.yml run history](https://github.com/kubestellar/docs/actions/workflows/maintainer-metrics.lock.yml)
    for the same date and check the **conclusions of the dispatched
    runs**, not just that 7 exist. Seven red runs behind a green
@@ -178,3 +237,15 @@ flipping to landed wording in the same change that adds the workflow
 arm, which the doc-drift test forces. If this gap's alerts look wrong,
 verify the workflow state directly (the checks in "Detecting a silent
 or partial failure manually") before re-filing.
+
+The timeout gap above (#8122, closed by #8123) followed the same rule
+and satisfied it: the workflow's `audit-all` job ceiling rose to
+`timeout-minutes: 120` (above the verifier's 91-minute worst-case
+budget) with the alert gate widened to `if: failure() || cancelled()`,
+and this runbook's timeout section flipped to landed wording in the same
+change window — the doc-drift test's both-direction arm forces that
+pairing, and it reddened live when #8123 landed on `main` while this
+runbook still carried the open-gap framing. A future reversion (a
+ceiling dropped back under the budget, or the `|| cancelled()` arm
+removed) reddens the same arm and forces this section back to open-gap
+wording in the same change.
