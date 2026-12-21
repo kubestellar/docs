@@ -170,32 +170,93 @@ spec'd on the issue for the lane that can push it).
 - PR title wording: names the record, not a fix. Admitted first try
   (no title-guard refusal this time; the words "workflow" and
   "fix" were avoided by design).
-- PR #8144 OPEN 22:16Z: 21 checks SUCCESS, 2 skipped (ai-fix,
-  copilot-dco - normal for this repo), tide PENDING (merge queue;
-  merge watch only, NEVER MERGE). Run unit tests, Prettier ratchet,
-  jscpd ratchet, verify, CodeQL, Playwright smoke, all three Prow
-  checks green on head 2f6b6364.
+- PR #8144 OPEN 22:16Z: head 2f6b6364 was 21 checks SUCCESS (Run
+  unit tests, Prettier ratchet, jscpd ratchet, verify, CodeQL,
+  Playwright smoke, all three Prow checks), tide PENDING. The second
+  head (1dbda7f4, session note only) FAILED Run unit tests on the
+  post-#8123 merge tree - the both-direction arm firing live, not a
+  regression; see the mid-review section. The third head (the rebase
+  + re-truth amend) is the delivery.
+
+## MID-REVIEW EVENT: #8123 landed the workflow half at 22:18Z
+
+Two minutes after PR #8144 opened (22:16Z), the scanner lane landed
+PR #8123 (d19433dd, merged 22:18:01Z): timeout-minutes 30 -> 120 with
+the budget comment, AND the optional companion (if: failure() ->
+if: failure() || cancelled()). Issue #8122 was closed COMPLETED by
+the PR's Closes line at 22:18:03Z.
+
+The both-direction arm did exactly its job: CI on PR #8144's second
+head (1dbda7f4, the session-note commit) ran against the post-#8123
+merge tree and FAILED on "expected ... not to match /This gap is open
+as of 2026-12-21/" - the live proof the arm forces the flip. This is
+the tap-1160 lesson playing out in docs: a landed fix mid-review is a
+delivery input, not a conflict.
+
+Handled in the same PR (rebase + re-truth + amend):
+- Rebased onto d19433dd (clean, no conflicts).
+- Runbook gap section flipped to landed wording ("This gap is fixed
+  as of 2026-12-21", #8123 cited, both landed surfaces named:
+  timeout-minutes: 120 and if: failure() || cancelled()); the
+  founding-instance paragraph and budget math stay as history; the
+  detection signature is re-scoped (post-fix, a cancelled run MUST
+  carry its issue - a cancellation with no issue is the gate's
+  || cancelled() arm having regressed, or a pre-fix run).
+- Manual-detection step 1 re-truthed to the landed state (cancelled
+  run -> check for the issue the gate now files; the no-issue case
+  names the regression or the pre-fix history).
+- Recovery's landing-check paragraph flipped to the satisfied record
+  (the arm reddened live; a future reversion reddens it again).
+- README index row: Open-gap sentence -> closed-by-#8123 sentence
+  naming both landed surfaces.
+- The landed-direction assertions now pin BOTH halves against the
+  workflow (timeout-minutes: 120 present, alert step's
+  if: failure() || cancelled() present) so a reversion of either
+  forces the runbook back to open-gap wording in the same change.
+- CHANGELOG bullet rewritten to the landed state (fixed(runbooks),
+  recording that the arm reddened live when #8123 landed mid-review).
+- Flip-verified BOTH directions again on the landed state: reverting
+  the ceiling to 30 reddens the arm on the "This gap is open"
+  assertion (the reversion cannot leave landed wording); the
+  pristine rebased tree is 9/9. Neighboring suites 69/69 on the
+  re-truthed tree.
+
+## FINAL STATE (session end ~23:20Z)
+
+- The final head c4e7991f (two commits: delivery f9213558-replayed as
+  b88b3035 + session note c4e7991f, rebased twice onto the
+  automation's main-merges bc3076d0 -> b80d5bf3): 22 checks SUCCESS,
+  ZERO failures, tide PENDING (merge queue; merge watch only, NEVER
+  MERGE). The first lease rejection (remote moved to dependabot-
+  authored main-merges twice mid-session) resolved by fetch + rebase
+  each time, conflicts resolved to the re-truthed side; content
+  verified 9/9 + all gates after each rebase.
+- PR body rewritten to the landed-state delivery (the mid-review
+  event is part of the PR's own story: the arm fired live).
+- Final status comment posted on #8122 at 23:18Z (the issue is
+  closed-completed by #8123; the comment records the runbook half's
+  delivery and the Monday-2026-12-28 watch).
+- The delivery comment at 22:17Z described the open-gap state; the
+  23:18Z comment supersedes it for the landed state.
 
 ## Watches for the next session
 
-1. docs PR (this session's): merge watch only. NEVER MERGE.
-2. docs #8122's workflow half: stays parked on the issue; when the
-   workflows lane lands the ceiling raise, the both-directions arm
-   forces the runbook flip in the same change (verified by
-   simulation). Optionally the lane also flips if: failure() to
-   if: failure() || cancelled().
-3. Monday 2026-12-28 17:00 UTC: the next scheduled audit run. If the
-   ceiling is still 30, a slow child batch cancels again (the
-   provider_unavailable class was still live Dec 19-21); if raised,
-   expect the verifier to reach its exit-1 and file
-   [maintainer-audit-failure] for the first time on a slow batch.
-4. mcp PR #1777 merge watch + Dec 22 04:12 fold-run watch (prior
+1. docs PR #8144 (this session's, final head c4e7991f): merge watch
+   only. NEVER MERGE.
+2. Monday 2026-12-28 17:00 UTC: the first scheduled audit run under
+   the #8123 fix. Expect either a green run (children recovered) or a
+   RED verifier reaching exit-1 and filing [maintainer-audit-failure]
+   for the first time on a slow batch (the provider_unavailable class
+   was live Dec 19-21). A cancelled run that Monday with no issue
+   means the || cancelled() arm regressed - that is the drift arm's
+   manual twin.
+3. mcp PR #1777 merge watch + Dec 22 04:12 fold-run watch (prior
    session's standing items).
-5. console Dec 22 06:02Z nightly: PR #26288's live proof (expect the
-   results PR to open).
-6. kb #4379: unchanged hand-back watch.
-7. Rotation after this session: docs covered ~21:00Z Dec 21. Stamps:
-   docs 21:00, kb 19:30, mcp 18:15, cmkt 16:50, tap 16:00, console
+4. console Dec 22 06:02Z nightly: PR #26288's live proof (expect the
+   results PR to open with build-gate).
+5. kb #4379: unchanged hand-back watch.
+6. Rotation after this session: docs covered ~22:30Z Dec 21. Stamps:
+   docs 22:30, kb 19:30, mcp 18:15, cmkt 16:50, tap 16:00, console
    10:20 (all Dec 21). Least recently covered next: console.
 
 ## Cleanup
