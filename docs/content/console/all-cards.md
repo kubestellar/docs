@@ -153,6 +153,33 @@ The console ships with 350+ built-in card types, and you can create more using t
 | 150 | **Certificates** | cert-manager certificate status |
 | 151 | **External Secrets** | External Secrets Operator status |
 | 152 | **Flux CD** | sources, kustomizations, and Helm release reconciliation status |
+---
+
+### Platform Add-On Status Cards (21)
+
+| # | Card | What it shows |
+|---|------|---------------|
+| 153 | **CoreDNS** | CoreDNS pod health, restart counts, and cluster status across clusters. |
+| 154 | **Fluentd** | Log pipeline status, buffer utilization, and output plugin health. |
+| 155 | **CRI-O** | CRI-O container runtime metrics, image pulls, and pod sandbox status. |
+| 156 | **Lima** | Lima virtual machine instances and resource usage. |
+| 157 | **CloudEvents** | CloudEvents message flow, event source tracking, and delivery status. |
+| 158 | **Artifact Hub** | Artifact Hub package discovery and repository sync status. |
+| 159 | **OpenYurt** | OpenYurt edge node pools, autonomy status, and edge-cloud connectivity. |
+| 160 | **Knative** | Knative serving revisions, traffic routing, and eventing broker status. |
+| 161 | **Fluid** | Fluid dataset caching status, runtime health, and data load progress. |
+| 162 | **Containerd** | Containerd container runtime - running containers, image, namespace, state, uptime. |
+| 163 | **gRPC Services** | gRPC service health, call metrics (RPS, p99 latency), and error rates. |
+| 164 | **OpenTelemetry** | OpenTelemetry Collectors: pipeline health, receivers & exporters, dropped telemetry, and export errors. |
+| 165 | **TUF** | TUF repository role metadata - root, targets, snapshot, timestamp - versions, expirations, and signing status. |
+| 166 | **Cloud Custodian** | Cloud Custodian policy runs - success / fail / dry-run counts, last run per policy, top resources acted on, and violations by severity. |
+| 167 | **vCluster Status** | Virtual cluster status and health. |
+| 168 | **Karmada** | Karmada member-cluster health, resource bindings and propagation status. |
+| 169 | **NATS** | NATS server health, connections and message metrics. |
+| 170 | **OpenKruise** | OpenKruise workload health. |
+| 171 | **K3s** | K3s cluster and node status. |
+| 172 | **OVN** | OVN (Open Virtual Network) health. |
+| 173 | **KubeFlex** | KubeFlex control-plane status. |
 
 ---
 
