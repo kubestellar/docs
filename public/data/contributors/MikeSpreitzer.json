@@ -1,6 +1,6 @@
 {
   "login": "MikeSpreitzer",
-  "generated_at": "2026-12-22T10:15:39.031Z",
+  "generated_at": "2026-12-22T14:16:36.114Z",
   "total_issues_opened": 115,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/14296719?v=4",
@@ -55,7 +55,7 @@
   "topics": [
     {
       "name": "describe, doc, snapshot",
-      "issue_count": 88,
+      "issue_count": 89,
       "recent_issue": {
         "title": "doc: Need documentation for what to do when a hive agent \"needs login\"",
         "url": "https://github.com/kubestellar/docs/issues/6491",
@@ -66,7 +66,7 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 88,
+      "closed_count": 89,
       "pool_size": 119
     },
     {
@@ -265,21 +265,6 @@
       "pool_size": 119
     },
     {
-      "name": "test6, mspreitz, version",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "feature: Console exposes its version",
-        "url": "https://github.com/kubestellar/console/issues/3223",
-        "created_at": "2026-03-23T04:37:04Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 119
-    },
-    {
       "name": "uis, thing, implication",
       "issue_count": 1,
       "recent_issue": {
@@ -452,6 +437,12 @@
         "url": "https://github.com/kubestellar/docs/issues/7787",
         "repo": "docs",
         "topic_match": "maintainer, alternatively, forensic"
+      },
+      {
+        "title": "doc: fix hosted Console and kc-agent instructions",
+        "url": "https://github.com/kubestellar/docs/issues/8171",
+        "repo": "docs",
+        "topic_match": "describe, doc, snapshot"
       }
     ],
     "stretch": [

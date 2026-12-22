@@ -1,19 +1,19 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-22T10:15:00.117Z",
-  "total_issues_opened": 4575,
+  "generated_at": "2026-12-22T14:15:56.018Z",
+  "total_issues_opened": 4576,
   "total_prs_opened": 9082,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6408100,
+  "total_points": 6408200,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 37.3,
-    "avg_per_day": 27.63,
+    "avg_per_day": 27.6,
     "by_day_of_week": [
       1447,
-      1975,
+      1976,
       2578,
       2607,
       2250,
@@ -34,7 +34,7 @@
       233,
       294,
       308,
-      667,
+      668,
       701,
       667,
       469,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-21T23:50:47.000Z"
+    "last_issue_at": "2026-12-22T13:22:27.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 177,
       "recent_issue": {
-        "title": "[Auto-QA] Hardcoded thresholds and magic numbers",
-        "url": "https://github.com/kubestellar/console/issues/26239",
-        "created_at": "2026-12-20T13:23:10Z"
+        "title": "[Auto-QA] Touch targets may be too small for mobile",
+        "url": "https://github.com/kubestellar/console/issues/26335",
+        "created_at": "2026-12-22T13:22:27Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
-      "closed_count": 177,
+      "open_count": 1,
+      "closed_count": 176,
       "pool_size": 300
     },
     {
@@ -513,10 +513,10 @@
   "suggestions": {
     "deepen": [
       {
-        "title": "📖 Document the Workload Deployment card",
-        "url": "https://github.com/kubestellar/console/pull/26327",
+        "title": "docs(components): reference the Service Imports card",
+        "url": "https://github.com/kubestellar/console/pull/26331",
         "repo": "console",
-        "topic_match": "fragment, changelog, weekly"
+        "topic_match": "reference, nodes, page"
       }
     ],
     "stretch": [
@@ -599,14 +599,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 118
+      "issue_count": 119
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 612,
-      "feature_issues": 1580,
+      "feature_issues": 1581,
       "other_issues": 1729,
       "prs_opened": 6181,
       "prs_merged": 5739

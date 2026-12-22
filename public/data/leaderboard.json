@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-22T10:07:25.226Z",
-  "git_hash": "f0f2aa1",
+  "generated_at": "2026-12-22T14:08:00.276Z",
+  "git_hash": "1a38332",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-10-05",
@@ -20,12 +20,12 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6408100,
+      "total_points": 6408200,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
         "bug_issues": 756,
-        "feature_issues": 1600,
+        "feature_issues": 1601,
         "other_issues": 2207,
         "prs_opened": 9047,
         "prs_merged": 8203
@@ -43,9 +43,9 @@
         36,
         56,
         55,
-        3
+        4
       ],
-      "recent_activity_score": 284.37,
+      "recent_activity_score": 285.37,
       "rank": 1
     },
     {
@@ -502,14 +502,14 @@
     {
       "login": "Chaithanya123123",
       "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-      "total_points": 27300,
+      "total_points": 28500,
       "level": "Commander",
       "level_rank": 5,
       "breakdown": {
         "bug_issues": 0,
         "feature_issues": 0,
         "other_issues": 0,
-        "prs_opened": 39,
+        "prs_opened": 45,
         "prs_merged": 39
       },
       "weekly_activity": [
@@ -522,11 +522,11 @@
         0,
         0,
         0,
-        10,
+        13,
         34,
-        0
+        6
       ],
-      "recent_activity_score": 33.29,
+      "recent_activity_score": 41.18,
       "rank": 17
     },
     {
@@ -2930,6 +2930,36 @@
       "rank": 97
     },
     {
+      "login": "tony-nyagah",
+      "avatar_url": "https://avatars.githubusercontent.com/u/9380753?v=4",
+      "total_points": 1400,
+      "level": "Explorer",
+      "level_rank": 2,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 2,
+        "prs_merged": 2
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "recent_activity_score": 1.79,
+      "rank": 98
+    },
+    {
       "login": "zyzzmohit",
       "avatar_url": "https://avatars.githubusercontent.com/u/237704724?v=4",
       "total_points": 1300,
@@ -2957,7 +2987,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 98
+      "rank": 99
     },
     {
       "login": "jakharmonika364",
@@ -2987,7 +3017,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 99
+      "rank": 100
     },
     {
       "login": "lb1192176991-lab",
@@ -3017,7 +3047,7 @@
         0
       ],
       "recent_activity_score": 7.78,
-      "rank": 100
+      "rank": 101
     },
     {
       "login": "5tjrtddt4k-cloud",
@@ -3047,7 +3077,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 101
+      "rank": 102
     },
     {
       "login": "antedotee",
@@ -3077,7 +3107,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 102
+      "rank": 103
     },
     {
       "login": "janewas",
@@ -3107,7 +3137,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 103
+      "rank": 104
     },
     {
       "login": "NginxL",
@@ -3137,7 +3167,7 @@
         0
       ],
       "recent_activity_score": 6.5,
-      "rank": 104
+      "rank": 105
     },
     {
       "login": "Robotcell",
@@ -3167,7 +3197,7 @@
         0
       ],
       "recent_activity_score": 2.52,
-      "rank": 105
+      "rank": 106
     },
     {
       "login": "Sevda2661",
@@ -3197,36 +3227,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 106
-    },
-    {
-      "login": "tony-nyagah",
-      "avatar_url": "https://avatars.githubusercontent.com/u/9380753?v=4",
-      "total_points": 900,
-      "level": "Explorer",
-      "level_rank": 2,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 2,
-        "prs_merged": 1
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1
-      ],
-      "recent_activity_score": 1.79,
       "rank": 107
     },
     {
@@ -6020,6 +6020,36 @@
       "rank": 200
     },
     {
+      "login": "ayushHardeniya",
+      "avatar_url": "https://avatars.githubusercontent.com/u/195630088?v=4",
+      "total_points": 50,
+      "level": "Observer",
+      "level_rank": 1,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 1,
+        "prs_opened": 0,
+        "prs_merged": 0
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "recent_activity_score": 1,
+      "rank": 201
+    },
+    {
       "login": "khushisaifi8626-sketch",
       "avatar_url": "https://avatars.githubusercontent.com/u/275397700?v=4",
       "total_points": 50,
@@ -6047,7 +6077,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 201
+      "rank": 202
     },
     {
       "login": "KlementMultiverse",
@@ -6077,7 +6107,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 202
+      "rank": 203
     },
     {
       "login": "Lulu-The-Narwhal",
@@ -6107,7 +6137,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 203
+      "rank": 204
     },
     {
       "login": "Matt-Butler",
@@ -6137,7 +6167,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 204
+      "rank": 205
     }
   ]
 }

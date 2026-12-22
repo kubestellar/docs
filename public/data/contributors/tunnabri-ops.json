@@ -1,6 +1,6 @@
 {
   "login": "tunnabri-ops",
-  "generated_at": "2026-12-22T10:15:39.636Z",
+  "generated_at": "2026-12-22T14:16:36.784Z",
   "total_issues_opened": 0,
   "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/244954025?v=4",
@@ -130,7 +130,26 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(mcs): count ready endpoints for live Service Imports",
+        "url": "https://github.com/kubestellar/console/pull/26334",
+        "repo": "console",
+        "topic_match": "services, service, tile"
+      },
+      {
+        "title": "docs(components): reference the Service Imports card",
+        "url": "https://github.com/kubestellar/console/pull/26331",
+        "repo": "console",
+        "topic_match": "services, service, tile"
+      },
+      {
+        "title": "fix(cards): keep Service Imports refreshing every two minutes",
+        "url": "https://github.com/kubestellar/console/pull/26337",
+        "repo": "console",
+        "topic_match": "services, service, tile"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-22T10:15:38.012Z",
+  "generated_at": "2026-12-22T14:16:35.041Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -388,8 +388,14 @@
   "suggestions": {
     "deepen": [
       {
-        "title": "📖 Document the Workload Deployment card",
-        "url": "https://github.com/kubestellar/console/pull/26327",
+        "title": "doc: fix hosted Console and kc-agent instructions",
+        "url": "https://github.com/kubestellar/docs/issues/8171",
+        "repo": "docs",
+        "topic_match": "kc, local, cluster"
+      },
+      {
+        "title": "docs(components): reference the Service Imports card",
+        "url": "https://github.com/kubestellar/console/pull/26331",
         "repo": "console",
         "topic_match": "link, doc, changes"
       }
