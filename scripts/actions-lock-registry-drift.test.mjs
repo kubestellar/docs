@@ -65,7 +65,9 @@ function collectSetupPins() {
   for (const file of readdirSync(WORKFLOWS_DIR).sort()) {
     if (!file.endsWith(".yml") && !file.endsWith(".yaml")) continue;
     const content = readFileSync(join(WORKFLOWS_DIR, file), "utf8");
-    for (const m of content.matchAll(/uses:\s*github\/gh-aw-actions\/setup@([^\s#]+)/g)) {
+    for (const m of content.matchAll(
+      /uses:\s*github\/gh-aw-actions\/setup@([^\s#]+)/g
+    )) {
       const ref = m[1];
       if (!pins.has(ref)) pins.set(ref, []);
       pins.get(ref).push(file);
@@ -80,7 +82,10 @@ describe("actions-lock.json registry drift (docs#8148)", () => {
     const entries = registry.entries ?? {};
     const pins = collectSetupPins();
 
-    expect(pins.size, "the workflows must reference the gh-aw setup action somewhere").toBeGreaterThan(0);
+    expect(
+      pins.size,
+      "the workflows must reference the gh-aw setup action somewhere"
+    ).toBeGreaterThan(0);
 
     // A live `uses:` pin may be a version tag (v1.4.8) or a bare SHA.
     // For a tag pin, the registry must carry the same repo@version key
@@ -93,7 +98,7 @@ describe("actions-lock.json registry drift (docs#8148)", () => {
       let covered = false;
       if (isSha) {
         covered = Object.values(entries).some(
-          (e) => e.repo === SETUP_ACTION && e.sha === ref
+          e => e.repo === SETUP_ACTION && e.sha === ref
         );
       } else {
         const entry = entries[`${SETUP_ACTION}@${ref}`];
@@ -111,12 +116,17 @@ describe("actions-lock.json registry drift (docs#8148)", () => {
   it("the registry keeps gh-aw's structural contract (key/version/SHA shape)", () => {
     const registry = readRegistry();
     const entries = registry.entries ?? {};
-    expect(Object.keys(entries).length, "the registry must not be emptied").toBeGreaterThan(0);
+    expect(
+      Object.keys(entries).length,
+      "the registry must not be emptied"
+    ).toBeGreaterThan(0);
 
     const problems = [];
     for (const [key, entry] of Object.entries(entries)) {
       if (!key.includes("@")) {
-        problems.push(`key ${JSON.stringify(key)} is not in the repo@version shape gh-aw writes`);
+        problems.push(
+          `key ${JSON.stringify(key)} is not in the repo@version shape gh-aw writes`
+        );
         continue;
       }
       const [repo, version] = key.split("@");
