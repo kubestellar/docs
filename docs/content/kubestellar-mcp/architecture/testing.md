@@ -28,10 +28,6 @@ go test ./...
 go vet ./...
 ```
 
-The GitHub Actions workflow in `.github/workflows/build-test.yml` also runs:
-
-- `go build -v ./...`
-- `go test -v -race -coverprofile=coverage.out ./...`
-- `golangci-lint`
+The GitHub Actions workflow in `.github/workflows/build-test.yml` also runs `go build -v ./...`, `go test -v -race -coverprofile=coverage.out ./...`, and `golangci-lint` - plus many more enforcement gates before and after the tests (a new-file gofmt ratchet, `make shell-lint`, the total and per-package coverage ratchets, the G204 exec-site ledger, the `scripts/__tests__/` shell suites, the inline workflow-logic drift check, and the `dashboard-alert-lint.yml` docs gates). Every gate names the file it enforces and is local-runnable; see [`CONTRIBUTING.md`](https://github.com/kubestellar/kubestellar-mcp/blob/main/CONTRIBUTING.md)'s "PR gates beyond `go test`" section for the full list with the local command for each, so a red check you did not expect is diagnosable before your first push rather than after it.
 
 That combination keeps command wiring, MCP protocol handling, and Kubernetes helper logic from drifting out of sync.

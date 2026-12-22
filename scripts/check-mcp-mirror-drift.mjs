@@ -174,10 +174,30 @@ export const TOOL_SCHEMA_SPAN_REWRITES = [
   ],
 ];
 
+/**
+ * The documented link rewrite in architecture/testing.md's CI-gate
+ * sentence: upstream kubestellar-mcp#1779 replaced the three-bullet
+ * CI list with a one-sentence enforcement-gate summary whose only
+ * link is repo-relative (`../CONTRIBUTING.md`). That path resolves
+ * inside the upstream repository but not on the site (the internal
+ * links gate requires a real docs route or an absolute URL), so the
+ * site page repoints it at the CONTRIBUTING.md file on GitHub - the
+ * same homebrew.md convention. Same entry shape as
+ * HOMEBREW_LINK_REWRITES: a rewrite that drifts on either side fails
+ * the gate rather than being silently normalized away.
+ */
+export const TESTING_LINK_REWRITES = [
+  [
+    "see [`CONTRIBUTING.md`](https://github.com/kubestellar/kubestellar-mcp/blob/main/CONTRIBUTING.md)'s",
+    "see [`CONTRIBUTING.md`](../CONTRIBUTING.md)'s",
+  ],
+];
+
 /** All documented per-page site-side rewrites, by page. */
 const PAGE_REWRITES = {
   "setup/homebrew.md": HOMEBREW_LINK_REWRITES,
   "tool-schemas.md": TOOL_SCHEMA_SPAN_REWRITES,
+  "architecture/testing.md": TESTING_LINK_REWRITES,
 };
 
 /** The rewrite pairs for a page (empty list when none are documented). */
