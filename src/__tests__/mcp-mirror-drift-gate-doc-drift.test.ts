@@ -133,12 +133,14 @@ describe("mcp-mirror-drift-gate runbook drift", () => {
 
   it("names the documented rewrites the refresh procedure must preserve", () => {
     // The refresh section tells a responder to keep the site-side
-    // presentation forms; the two rewrite tables are the load-bearing
+    // presentation forms; the three rewrite tables are the load-bearing
     // ones, named in the script and the runbook alike.
     expect(script).toContain("HOMEBREW_LINK_REWRITES");
     expect(script).toContain("TOOL_SCHEMA_SPAN_REWRITES");
+    expect(script).toContain("ARCHITECTURE_LINK_REWRITES");
     expect(runbook).toContain("HOMEBREW_LINK_REWRITES");
     expect(runbook).toContain("TOOL_SCHEMA_SPAN_REWRITES");
+    expect(runbook).toContain("ARCHITECTURE_LINK_REWRITES");
   });
 
   it("has a runbooks/README.md index row stating the headline fact", () => {
