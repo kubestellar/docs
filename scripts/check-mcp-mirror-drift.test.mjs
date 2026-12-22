@@ -14,6 +14,7 @@ import {
   MIRROR_TABLE,
   HOMEBREW_LINK_REWRITES,
   TOOL_SCHEMA_SPAN_REWRITES,
+  ARCHITECTURE_LINK_REWRITES,
   normalizeMarkdown,
   splitSections,
   compareMirror,
@@ -225,6 +226,35 @@ describe("compareMirror", () => {
         page: "tool-schemas.md",
         upstreamPath: "docs/tool-schemas.md",
         sections: null,
+      })
+    ).toThrow(/no longer matches the site text/);
+  });
+
+  it("architecture/testing.md's documented link rewrite normalizes to the same text", () => {
+    // The site repoints upstream's repo-relative CONTRIBUTING.md link
+    // at the absolute upstream URL (the HOMEBREW_LINK_REWRITES README
+    // precedent) so the internal link checker sees a valid link.
+    const upstream = `## Testing approach\n\n${ARCHITECTURE_LINK_REWRITES.map(([, up]) => up).join("\n")}\n`;
+    const site = `---\ntitle: "T"\n---\n\n> Source: x\n\n# Testing\n\n${ARCHITECTURE_LINK_REWRITES.map(([sf]) => sf).join("\n")}\n`;
+    expect(
+      compareMirror(site, upstream, {
+        page: "architecture/testing.md",
+        upstreamPath: "docs/ARCHITECTURE.md",
+        sections: ["Testing approach"],
+      })
+    ).toBeNull();
+  });
+
+  it("an architecture/testing.md rewrite that no longer matches the site fails loudly", () => {
+    const upstream = `## Testing approach\n\n${ARCHITECTURE_LINK_REWRITES.map(([, up]) => up).join("\n")}\n`;
+    // site lost the repointed link (the failure shape: the raw
+    // repo-relative ../CONTRIBUTING.md path breaks the link checker)
+    const site = `---\ntitle: "T"\n---\n\n> Source: x\n\n# Testing\n\nplain text\n`;
+    expect(() =>
+      compareMirror(site, upstream, {
+        page: "architecture/testing.md",
+        upstreamPath: "docs/ARCHITECTURE.md",
+        sections: ["Testing approach"],
       })
     ).toThrow(/no longer matches the site text/);
   });
