@@ -97,7 +97,7 @@
  *     URL, and the runbook's liveness section.
  *   node scripts/startup-failure-patrol.mjs canary-liveness-count
  *     The mirror-observer liveness count for the alert canary itself
- *     (issue #8106, the tap #1136 class): counts the CANARY
+ *     (issue #8154, the tap #1136 class): counts the CANARY
  *     WORKFLOW'S OWN runs over a server-side window, the same query
  *     patrol-liveness-count applies to the patrol but pointed at
  *     alert-canary.yml. The canary is the sole detector for the
@@ -2315,7 +2315,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
     case 'canary-liveness-count': {
       // The mirror-observer liveness count for the alert canary itself
-      // (issue #8106, the tap #1136 class): counts the CANARY
+      // (issue #8154, the tap #1136 class): counts the CANARY
       // WORKFLOW'S OWN runs over a server-side window. The canary is
       // the sole detector for the patrol-liveness, stuck-queued,
       // unvalidated-merge and event-caller windows, and a canary that
