@@ -37,6 +37,19 @@ updates:
       # ignore rule once typescript-eslint adds TypeScript 7 support.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # jsdom >= 31.1.0 requires undici 8 (its lib/api.js destructures
+      # undici's `interceptors.decompress`, an undici-8-only export), but
+      # the overrides block pins undici at ^6.22.0 for the external Prow
+      # presubmit pull-kubestellar-docs-test, whose image runs node:20
+      # (undici 8 needs Node >= 22.19; #7245 / #7243). Every bump to
+      # 31.1.0+ crashes all 78 jsdom-environment vitest workers at
+      # startup (undiciInterceptors.decompress is not a function) and
+      # fails the coverage thresholds on the zeros (#8146). devDependencies
+      # cap jsdom at ~31.0.1 for the same reason. Drop both this rule and
+      # the cap once Prow runs Node >= 22.19 (runbooks/prow-presubmit-slow-runner-timeouts.md,
+      # "What only a Prow owner can do").
+      - dependency-name: "jsdom"
+        versions: [">=31.1.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
