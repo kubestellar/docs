@@ -29,6 +29,9 @@
  *     "Need Help?" section, where the site repoints repo-relative links
  *     at the site's own routes (each pair carries the exact site form
  *     and the exact upstream form; a new rewrite is a new pair here);
+ *   - the documented link rewrite in architecture/testing.md's
+ *     build-test.yml paragraph, where the site repoints upstream's
+ *     repo-relative CONTRIBUTING.md link at the absolute upstream URL;
  *   - tool-schemas.md's repo_url example row, where the site wraps the
  *     URL in a code span so MDX treats its angle-bracket placeholder as
  *     text (a bare `<org>` is an unclosed JSX tag to the MDX compiler,
@@ -174,10 +177,28 @@ export const TOOL_SCHEMA_SPAN_REWRITES = [
   ],
 ];
 
+/**
+ * The documented link rewrite in architecture/testing.md's
+ * build-test.yml paragraph: upstream's prose points the reader at
+ * its own repo-relative `[CONTRIBUTING.md](../CONTRIBUTING.md)`, which
+ * on the site side is repointed at the absolute upstream URL (the
+ * same HOMEBREW_LINK_REWRITES README precedent) so the internal link
+ * checker does not see a broken relative path. A rewrite that drifts
+ * on either side fails the gate rather than being silently
+ * normalized away.
+ */
+export const ARCHITECTURE_LINK_REWRITES = [
+  [
+    "[CONTRIBUTING.md](https://github.com/kubestellar/kubestellar-mcp/blob/main/CONTRIBUTING.md)",
+    "[`CONTRIBUTING.md`](../CONTRIBUTING.md)",
+  ],
+];
+
 /** All documented per-page site-side rewrites, by page. */
 const PAGE_REWRITES = {
   "setup/homebrew.md": HOMEBREW_LINK_REWRITES,
   "tool-schemas.md": TOOL_SCHEMA_SPAN_REWRITES,
+  "architecture/testing.md": ARCHITECTURE_LINK_REWRITES,
 };
 
 /** The rewrite pairs for a page (empty list when none are documented). */
