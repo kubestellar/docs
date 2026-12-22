@@ -67,7 +67,9 @@ so they are unaffected. They stay unaffected through later pin moves too:
 github/gh-aw-actions/setup from 1.4.6 to 1.4.8", the same two files) moved
 their `setup` pin to the v1.4.8 compiler-emitted SHA
 `77d9990c6365a3aec005be071518ac236abafce5` - the same pin the five
-recompiled locks use - without changing what either workflow calls, so this
+recompiled locks use - without changing what either workflow calls, and
+the 2026-12-22 v1.5.0 wave (see "The second firing" below) moved every
+pin again to `6d77ef24e7a61c131f257a3ce1b03d7cca24e34b`, so this
 unaffected-pair record tracks the pin, not the version. Exposure was about
 *when the workflow next ran*, not
 when the bump merged: `daily-team-status.lock.yml` and `devstats.lock.yml`
@@ -222,3 +224,64 @@ records for both nightly checkers). A drift test
 facts this file asserts, so the runbook and the lock files cannot drift
 silently: its first case asserts whichever state the locks are in matches
 what this file records, in both directions.
+
+## The second firing: the Dec-22 v1.5.0 dependabot wave
+
+The class fired a second time, and this time the registry arm caught it
+after the wave had already landed. On 2026-12-22 08:37-08:38Z a
+dependabot wave merged two sibling bumps minutes apart:
+[#8158](https://github.com/kubestellar/docs/pull/8158) ("bump
+github/gh-aw-actions/setup from 1.4.8 to 1.5.0") moved all setup pins in
+`agentics-maintenance.yml` and the six `*.lock.yml` files to the v1.5.0
+SHA `6d77ef24e7a61c131f257a3ce1b03d7cca24e34b` (verified by dereferencing
+the annotated `v1.5.0` tag on `github/gh-aw-actions`: tag object
+`860c085d324f6ee164d2f4e972c28514cc8248db` resolving to that commit),
+and [#8157](https://github.com/kubestellar/docs/pull/8157) ("bump
+github/gh-aw-actions/setup-cli from 1.4.15 to 1.5.0") moved the five
+`setup-cli` pins in `agentics-maintenance.yml` to the same SHA. Neither
+PR can write `.github/aw/actions-lock.json` (that file is written by
+`gh aw update`/`gh aw compile`, which dependabot does not run), so the
+registry kept only its `v1.4.8` and `v1.4.15` entries with no `v1.5.0`
+entry, and the five locks kept `"compiler_version":"v1.4.8"` in their
+metadata while pinning the v1.5.0 setup action - the same
+pin-without-recompile pairing the first firing produced.
+
+Because the wave landed on `main`, the break was inherited by every PR
+after 08:37Z, not just the scheduled runs: the Vitest job
+(`Run unit tests`) failed on `main` itself (run
+[51012958099](https://github.com/kubestellar/docs/actions/runs/51012958099))
+and on PRs touching no workflow file at all (external
+[#8172](https://github.com/kubestellar/docs/pull/8172) is the measured
+instance), in exactly the three arms #8151 landed for this class:
+
+1. `scripts/actions-lock-registry-drift.test.mjs` - 43 pins at the v1.5.0
+   SHA with no registry entry for it.
+2. `src/__tests__/gh-aw-setup-contract-drift-doc-drift.test.ts` - the
+   five affected locks pin neither the v1.4.8 compiler-emitted SHA nor
+   the v1.4.6 bump SHA.
+3. The same suite's unaffected-pair case - `link-checker.lock.yml` and
+   `agentics-maintenance.yml` likewise moved off both recorded SHAs.
+
+The registry half of the fix landed in the same shape as #8151's
+v1.4.15 entry: the `v1.5.0` entry above joined
+`.github/aw/actions-lock.json`, the drift suites re-truthed to accept
+the registered v1.5.0 SHA alongside the compiler-emitted one (still
+both-direction: a future bump onto an unregistered SHA reddens again),
+and this runbook's unaffected-pair record now names the wave. Tracked in
+[#8173](https://github.com/kubestellar/docs/issues/8173).
+
+The recompile half - regenerating the five
+threat-detection-enabled `*.lock.yml` files with a gh-aw compiler whose
+emitted contract pairs with the v1.5.0 setup action - is a
+`.github/workflows/**` change this runbook's Recovery section already
+routes to a maintainer or a workflows-capable lane. The Dec-22 evidence
+says it is not urgent in the way the first firing was: the v1.5.0 setup
+action still ships `prepare_detection_inputs.sh`, and the post-wave
+nightly Typo Checker run
+([50986729359](https://github.com/kubestellar/docs/actions/runs/50986729359))
+failed in its `agent` job on a Copilot API HTTP 429, with `detection`
+green - not the detection-contract signature this runbook records. The
+locks still record `"compiler_version":"v1.4.8"` while pinning the
+v1.5.0 action, so the pairing rule below ("recompile in the same PR or
+hold the bump") remains the standing review rule until that recompile
+lands.
