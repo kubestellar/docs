@@ -527,7 +527,7 @@ Actions UI, a renamed workflow file leaving the pinned path dead)
 completes nothing: no `workflow_run` event, no red X, no issue, while
 the last run's green record sits in the Actions log forever and all
 four windows go quiet together (issue
-[#8106](https://github.com/kubestellar/docs/issues/8106), the
+[#8154](https://github.com/kubestellar/docs/issues/8154), the
 homebrew-tap #1136 class; the other siblings cover the leg or rule on
 it — tap's patrol carries the same mirror step, console-kb's
 scheduled-workflow-failure issue listens for `workflow_run` on its
@@ -568,7 +568,7 @@ so the patrol observes a full canary slot), holds `actions: read` +
 mutual-watch pair loop-free by construction (each observes the other's
 runs, never its output). Right now no workflow invokes the
 canary-liveness mode: the exact step spec is carried on
-[#8106](https://github.com/kubestellar/docs/issues/8106) for a
+[#8154](https://github.com/kubestellar/docs/issues/8154) for a
 workflows-capable lane to apply (this repository's
 `operations`-lane token cannot push `.github/workflows/` files), and
 its shape mirrors the liveness step above:
