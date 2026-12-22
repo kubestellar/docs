@@ -55,19 +55,6 @@ Click "Configure stats" to:
 
 ## All 93+ Stats Blocks
 
-### Main Dashboard Stats (6)
-
-| # | ID | Name | Color | What it shows |
-|---|---|------|-------|---------------|
-| 80 | clusters | Clusters | blue | Total cluster count |
-| 81 | healthy | Healthy | green | Healthy clusters |
-| 82 | warnings | Warnings | yellow | Clusters with warnings |
-| 83 | errors | Errors | red | Unhealthy clusters |
-| 84 | namespaces | Namespaces | purple | Total namespaces |
-| 85 | pods | Pods | cyan | Total pods |
-
----
-
 ### Clusters Dashboard Stats (10)
 
 | # | ID | Name | Color | What it shows |
