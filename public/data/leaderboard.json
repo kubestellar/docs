@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-22T02:10:03.859Z",
-  "git_hash": "2f807f5",
+  "generated_at": "2026-12-22T06:12:46.260Z",
+  "git_hash": "6f53a8b",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-10-05",
@@ -1430,6 +1430,36 @@
       "rank": 47
     },
     {
+      "login": "tunnabri-ops",
+      "avatar_url": "https://avatars.githubusercontent.com/u/244954025?v=4",
+      "total_points": 3700,
+      "level": "Navigator",
+      "level_rank": 3,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 6,
+        "prs_merged": 5
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        3,
+        1
+      ],
+      "recent_activity_score": 5.9,
+      "rank": 48
+    },
+    {
       "login": "AkashKumar7902",
       "avatar_url": "https://avatars.githubusercontent.com/u/91385321?v=4",
       "total_points": 3500,
@@ -1457,7 +1487,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 48
+      "rank": 49
     },
     {
       "login": "burakeyler",
@@ -1487,7 +1517,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 49
+      "rank": 50
     },
     {
       "login": "AresPhoenix345",
@@ -1517,7 +1547,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 50
+      "rank": 51
     },
     {
       "login": "jay23606",
@@ -1547,7 +1577,7 @@
         0
       ],
       "recent_activity_score": 6.56,
-      "rank": 51
+      "rank": 52
     },
     {
       "login": "kr-subh",
@@ -1577,36 +1607,6 @@
         0
       ],
       "recent_activity_score": 6.3,
-      "rank": 52
-    },
-    {
-      "login": "tunnabri-ops",
-      "avatar_url": "https://avatars.githubusercontent.com/u/244954025?v=4",
-      "total_points": 3000,
-      "level": "Navigator",
-      "level_rank": 3,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 5,
-        "prs_merged": 4
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        4,
-        3,
-        0
-      ],
-      "recent_activity_score": 4.9,
       "rank": 53
     },
     {
