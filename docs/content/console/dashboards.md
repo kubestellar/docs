@@ -36,7 +36,7 @@ The main dashboard learns what you care about and shows those things first.
 
 ---
 
-## Dedicated Dashboards (32)
+## Dedicated Dashboards (33)
 
 ### Clusters Dashboard
 
@@ -306,13 +306,18 @@ Manage Helm:
 
 **Route:** `/services`
 
-See all services:
-- ClusterIP services
-- LoadBalancer services
-- NodePort services
-- Endpoints
+Services and network traffic across your clusters:
 
-**Best for:** Understanding service networking
+- **Service Status**: Kubernetes Services across clusters
+- **Ingress Status**: Ingress resources with hosts, paths, and backend services
+- **Gateway Status**: Gateway API resources
+- **Service Exports**: Multi-cluster service exports
+- **Service Imports**: Multi-cluster service imports
+- **Service Topology**: Service connectivity visualization
+
+The stats bar shows six tiles: Services, LoadBalancers, NodePort, ClusterIP, Ingresses, and Endpoints. Cards auto-refresh every 30 seconds and can be rearranged with drag-and-drop or extended via **+ Add Card**.
+
+**Best for:** Understanding service networking across clusters, including Gateway API and multi-cluster ServiceExports/Imports
 
 ---
 
