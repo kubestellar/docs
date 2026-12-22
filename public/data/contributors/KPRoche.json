@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-22T14:16:35.041Z",
+  "generated_at": "2026-12-22T18:16:29.409Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -392,12 +392,6 @@
         "url": "https://github.com/kubestellar/docs/issues/8171",
         "repo": "docs",
         "topic_match": "kc, local, cluster"
-      },
-      {
-        "title": "docs(components): reference the Service Imports card",
-        "url": "https://github.com/kubestellar/console/pull/26331",
-        "repo": "console",
-        "topic_match": "link, doc, changes"
       }
     ],
     "stretch": [

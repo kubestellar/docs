@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-22T14:15:56.018Z",
+  "generated_at": "2026-12-22T18:15:32.989Z",
   "total_issues_opened": 4576,
   "total_prs_opened": 9082,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 1,
-      "closed_count": 176,
+      "open_count": 0,
+      "closed_count": 177,
       "pool_size": 300
     },
     {
@@ -511,14 +511,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs(components): reference the Service Imports card",
-        "url": "https://github.com/kubestellar/console/pull/26331",
-        "repo": "console",
-        "topic_match": "reference, nodes, page"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
