@@ -162,6 +162,35 @@ RUNNER_READS: dict[str, list[str]] = {
 # `--test` flag, so the coverage flags between them do not break the match
 # and a plain script invocation (`node scripts/x.mjs`) does not match.
 NODE_TEST_RUNNER_RE = re.compile(r"\bnode\s+(?:--[\w-]+\s+)*--test\b")
+# The vitest runner (issue #8186): `npx vitest run --coverage` is a
+# command, not a file, and the drift suites it runs read the workflow
+# tree and the gh-aw action-pin registry at test time through
+# ``join(REPO_ROOT, ".github", "workflows")``-style construction -
+# readdirSync over the directory plus reads of individual files - so
+# neither the literal-read scan (_node_suite_reads) nor any workflow-body
+# token names those roots. 18 suites under src/__tests__/ and scripts/
+# read them (actions-lock-registry-drift, gh-aw-setup-contract-drift,
+# aw-lock-body-hash-wiring, check-workflow-paths itself, ...). The live
+# instance: the Dec-22 dependabot wave (#8157/#8158) bumped every
+# gh-aw-actions/setup pin in seven workflow files, vitest.yml's filter
+# skipped both PRs, and the #8151 drift guard first fired on the next
+# push-side run - 11 hours of red main (issue #8173's incident). Matches
+# the repo's invocation shape (`npx vitest run` optionally followed by
+# flags such as --coverage): the `vitest` token after `npx`, with `run`
+# or a flag between them, so a bare `npx vitest` (interactive watch,
+# never a CI invocation) does not match.
+VITEST_RUNNER_RE = re.compile(r"\bnpx\s+vitest(?:\s+(?:run|--[\w-]+))*\b")
+# Data roots the vitest suite reads directly (issue #8186): the whole
+# workflow directory (the drift suites readdirSync it and pin individual
+# files' contents) and the gh-aw registry the actions-lock drift arm
+# checks pins against. Explicit rather than scanned: the suites reach
+# these through join() construction, which no literal scan can see (the
+# same stance RUNNER_READS' pytest entries take for reads that go
+# through no shared constant).
+VITEST_READS: list[str] = [
+    ".github/workflows",
+    ".github/aw/actions-lock.json",
+]
 # The suite glob the runner invocation names (``tests/**/*.test.mjs``
 # today); the source-read scan stays scoped to the files this pattern
 # selects, so a suite the runner does not run cannot widen the edge.
@@ -459,11 +488,13 @@ def _node_suite_reads(root: Path) -> set[str]:
 def runner_data_roots(root: Path, text: str) -> set[str]:
     """Data files a test runner invoked by ``text`` reads at test time.
 
-    Three halves (issues #1255 and #1270): the repo paths named by the
-    pytest suite's own root constants (tests/repo_paths.py), the
-    explicit ``RUNNER_READS`` map for the direct reads that go through
-    no shared constant, and the source paths the node test suites read
-    as drift pins. All are returned as repo-relative paths; the caller's
+    Three halves (issues #1255 and #1270) plus the vitest arm (#8186):
+    the repo paths named by the pytest suite's own root constants
+    (tests/repo_paths.py), the explicit ``RUNNER_READS`` map for the
+    direct reads that go through no shared constant, the source paths
+    the node test suites read as drift pins, and the workflow tree and
+    gh-aw registry the vitest drift suites read through join()
+    construction. All are returned as repo-relative paths; the caller's
     coverage probe treats a directory root as covering its subtree only
     via a ``dir/**``-style filter, so directory roots are normalized to
     the ``dir`` form the probe already handles for local actions.
@@ -474,6 +505,8 @@ def runner_data_roots(root: Path, text: str) -> set[str]:
         roots.update(RUNNER_READS.get("pytest", []))
     if NODE_TEST_RUNNER_RE.search(text):
         roots.update(_node_suite_reads(root))
+    if VITEST_RUNNER_RE.search(text):
+        roots.update(VITEST_READS)
     return roots
 
 
