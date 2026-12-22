@@ -36,7 +36,7 @@ The main dashboard learns what you care about and shows those things first.
 
 ---
 
-## Dedicated Dashboards (33)
+## Dedicated Dashboards (32)
 
 ### Clusters Dashboard
 
