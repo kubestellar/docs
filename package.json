@@ -73,7 +73,7 @@
     "jsdom": "~31.0.1",
     "knip": "6.56.2",
     "markdownlint": "^0.42.2",
-    "markdownlint-cli2": "^0.24.2",
+    "markdownlint-cli2": "^0.25.0",
     "prettier": "^3.10.3",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
