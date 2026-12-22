@@ -52,12 +52,7 @@
  * outranks UNLISTED, because that is the response order the runbook's
  * triage teaches (content first, fetch second, table third).
  */
-export const MIRROR_DRIFT_STATUSES = [
-  "in_sync",
-  "drift",
-  "blind",
-  "unlisted",
-];
+export const MIRROR_DRIFT_STATUSES = ["in_sync", "drift", "blind", "unlisted"];
 
 /**
  * Build the fixed-shape CI-observability summary record for one gate
@@ -83,12 +78,7 @@ export const MIRROR_DRIFT_STATUSES = [
  * three finding lists is non-empty). The record reports the outcome; it
  * never changes it.
  */
-export function buildSummaryRecord({
-  checked,
-  drifted,
-  errors,
-  unlisted,
-}) {
+export function buildSummaryRecord({ checked, drifted, errors, unlisted }) {
   const status =
     drifted > 0
       ? "drift"
@@ -119,8 +109,11 @@ export function buildSummaryRecord({
  * @returns {string} markdown
  */
 export function renderSummaryMarkdown(summary) {
-  const icon =
-    summary.success ? "✅" : summary.status === "blind" ? "🙈" : "❌";
+  const icon = summary.success
+    ? "✅"
+    : summary.status === "blind"
+      ? "🙈"
+      : "❌";
   return [
     "### kubestellar-mcp Mirror Drift",
     "",

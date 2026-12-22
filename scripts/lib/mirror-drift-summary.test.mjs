@@ -175,14 +175,17 @@ describe("emitMirrorDriftObservability", () => {
       /^MIRROR_DRIFT_SUMMARY \{"event":"mirror_drift_summary","success":true,"status":"in_sync","checked":27,"drifted":0,"errors":0,"unlisted":0\}$/
     );
     expect(appends).toEqual([
-      [
-        "/tmp/step-summary.md",
-        expect.stringContaining("| 27 | 0 | 0 | 0 |"),
-      ],
+      ["/tmp/step-summary.md", expect.stringContaining("| 27 | 0 | 0 | 0 |")],
     ]);
   });
 
   it("skips the append entirely when no step summary path is set", () => {
+    // An explicit empty string, not undefined: a default parameter
+    // replaces an undefined argument, so on a runner that exports
+    // GITHUB_STEP_SUMMARY (GitHub Actions sets it on every step) an
+    // undefined here would resolve to the env value and the append
+    // would fire - the exact failure the first CI run of this suite
+    // caught. Empty string is falsy without triggering the default.
     const lines = [];
     let appended = false;
     emitMirrorDriftObservability(
@@ -190,7 +193,7 @@ describe("emitMirrorDriftObservability", () => {
       () => {
         appended = true;
       },
-      undefined,
+      "",
       s => lines.push(s)
     );
     expect(appended).toBe(false);
