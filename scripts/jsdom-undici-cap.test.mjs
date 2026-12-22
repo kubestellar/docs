@@ -60,18 +60,31 @@ function highestMinorLine(range) {
 
 describe("jsdom/undici cap (docs#8146: Prow node:20 constraint)", () => {
   it("package.json keeps the undici ^6 override that the Prow presubmit needs", () => {
-    const pkg = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
+    const pkg = JSON.parse(
+      readFileSync(join(repoRoot, "package.json"), "utf8")
+    );
     const undici = pkg.overrides?.undici;
-    expect(undici, "overrides.undici must stay declared (Prow node:20, #7245/#7243)").toBeDefined();
-    expect(String(undici).startsWith("^6."), "overrides.undici must stay on the 6.x line while Prow runs node:20; undici 8 declares engines.node >= 22.19.0").toBe(true);
+    expect(
+      undici,
+      "overrides.undici must stay declared (Prow node:20, #7245/#7243)"
+    ).toBeDefined();
+    expect(
+      String(undici).startsWith("^6."),
+      "overrides.undici must stay on the 6.x line while Prow runs node:20; undici 8 declares engines.node >= 22.19.0"
+    ).toBe(true);
   });
 
   it("jsdom devDependency is capped at the 31.0.x line (~31.0.1)", () => {
-    const pkg = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
+    const pkg = JSON.parse(
+      readFileSync(join(repoRoot, "package.json"), "utf8")
+    );
     const range = pkg.devDependencies?.jsdom;
     expect(range, "jsdom must stay a devDependency").toBeDefined();
     const line = highestMinorLine(String(range));
-    expect(line, `jsdom range "${range}" must be exact/~/^ shaped so this gate can read its minor line`).not.toBeNull();
+    expect(
+      line,
+      `jsdom range "${range}" must be exact/~/^ shaped so this gate can read its minor line`
+    ).not.toBeNull();
     expect(
       line.major === CAPPED_MAJOR && line.minor === CAPPED_MINOR,
       `jsdom must stay capped at ${CAPPED_MAJOR}.${CAPPED_MINOR}.x (~${CAPPED_MAJOR}.${CAPPED_MINOR}.1) while the undici 6 override stands: jsdom >= 31.1.0 requires undici 8, which cannot run on the Prow node:20 image (docs#8146). Widening requires the Prow Node >= 22.19 move first, in one change with the override drop.`
@@ -83,18 +96,28 @@ describe("jsdom/undici cap (docs#8146: Prow node:20 constraint)", () => {
   });
 
   it("dependabot ignores jsdom >= 31.1.0 for the npm ecosystem", () => {
-    const cfg = loadYaml(readFileSync(join(repoRoot, ".github", "dependabot.yml"), "utf8"));
+    const cfg = loadYaml(
+      readFileSync(join(repoRoot, ".github", "dependabot.yml"), "utf8")
+    );
     const npmUpdate = (cfg.updates ?? []).find(
-      (u) => u["package-ecosystem"] === "npm" && u.directory === "/"
+      u => u["package-ecosystem"] === "npm" && u.directory === "/"
     );
-    expect(npmUpdate, "the root npm dependabot config must stay declared").toBeDefined();
-    const jsdomRules = (npmUpdate.ignore ?? []).filter(
-      (r) => r["dependency-name"] === "jsdom"
-    );
-    expect(jsdomRules.length, "an ignore rule for jsdom must stay declared on the npm update entry (docs#8146): without it dependabot re-proposes the unmergeable >= 31.1.0 bump every Monday").toBeGreaterThanOrEqual(1);
-    const ignored = jsdomRules.flatMap((r) => r.versions ?? []).flatMap((v) => String(v).split(","));
     expect(
-      ignored.some((v) => v.trim() === ">=31.1.0"),
+      npmUpdate,
+      "the root npm dependabot config must stay declared"
+    ).toBeDefined();
+    const jsdomRules = (npmUpdate.ignore ?? []).filter(
+      r => r["dependency-name"] === "jsdom"
+    );
+    expect(
+      jsdomRules.length,
+      "an ignore rule for jsdom must stay declared on the npm update entry (docs#8146): without it dependabot re-proposes the unmergeable >= 31.1.0 bump every Monday"
+    ).toBeGreaterThanOrEqual(1);
+    const ignored = jsdomRules
+      .flatMap(r => r.versions ?? [])
+      .flatMap(v => String(v).split(","));
+    expect(
+      ignored.some(v => v.trim() === ">=31.1.0"),
       `the jsdom ignore rule must cover >=31.1.0 (found: ${JSON.stringify(ignored)}); a narrower rule lets the 31.1.0+ bump come back`
     ).toBe(true);
   });
