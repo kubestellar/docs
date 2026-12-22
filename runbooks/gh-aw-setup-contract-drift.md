@@ -42,13 +42,13 @@ edited the `uses:` lines of six workflows:
 - The `Prepare threat detection files` step in the `detection` job failed
   with exit 1 and the message
   `prepare_threat_detection_files.sh: line 8: 1: Expected an isolated
-  activation artifact directory or --no-activation`. The setup action's
+activation artifact directory or --no-activation`. The setup action's
   script changed its argument contract in v1.4.3: argument 1 must now be an
   isolated activation artifact directory or `--no-activation`, and the
   lock's compiled call passes no arguments.
 - The `Install threat-detect binary` step then logged
   `bash: /home/runner/work/_temp/gh-aw/actions/install_threat_detect_binary.sh:
-  No such file or directory` (exit 127). That script was dropped from the
+No such file or directory` (exit 127). That script was dropped from the
   setup action in v1.4.1 and absent through v1.4.6; the locks still call it
   with the v0.5.3 pin. The step carries `continue-on-error: true`, so the
   run log shows it as a warning, not a second red step.
@@ -68,8 +68,11 @@ github/gh-aw-actions/setup from 1.4.6 to 1.4.8", the same two files) moved
 their `setup` pin to the v1.4.8 compiler-emitted SHA
 `77d9990c6365a3aec005be071518ac236abafce5` - the same pin the five
 recompiled locks use - without changing what either workflow calls, so this
-unaffected-pair record tracks the pin, not the version. Exposure was about
-*when the workflow next ran*, not
+unaffected-pair record tracks the pin, not the version. The 2026-12-22
+wave's #8158 moved both files' pins again (to the v1.5.0 SHA
+`6d77ef24e7a61c131f257a3ce1b03d7cca24e34b`) still without changing what
+either workflow calls. Exposure was about
+_when the workflow next ran_, not
 when the bump merged: `daily-team-status.lock.yml` and `devstats.lock.yml`
 were `disabled_manually` at the Actions level (see
 [`gh-aw-workflow-disabled-monitoring.md`](gh-aw-workflow-disabled-monitoring.md)),
@@ -114,12 +117,12 @@ the same suppression the Link Checker runbook records).
 
 2. Confirm the two script names in the run log: the
    `Expected an isolated activation artifact directory or
-   --no-activation` message and the
+--no-activation` message and the
    `install_threat_detect_binary.sh: No such file or directory` line, both
    in the `detection` job's log (`gh run view <id> --log-failed`).
 
 3. Confirm the pin drift that caused it: compare the `uses:
-   github/gh-aw-actions/setup@` lines in the lock file against the
+github/gh-aw-actions/setup@` lines in the lock file against the
    compiler version in the same file's `# gh-aw-metadata` line. A lock
    with `"compiler_version":"v1.0.1"` was compiled against the old
    detection contract; a setup action at v1.4.1+ no longer ships the
@@ -129,7 +132,7 @@ the same suppression the Link Checker runbook records).
    lock-drift check does not rule this class out.
 
 4. Find the bump that triggered it: `git log --oneline --
-   .github/workflows/<name>.lock.yml` and look for a dependabot
+.github/workflows/<name>.lock.yml` and look for a dependabot
    `chore(deps): bump github/gh-aw-actions/setup` commit between the last
    green run and the first red one.
 
@@ -194,17 +197,21 @@ directions, so a future dependabot re-bump that moves the pin off the
 compiler-emitted SHA fails that case and forces the exposure list and
 framing to flip back.
 
-Still open under Option A (proper fix): nothing, as of the recompile that
-landed. The five locks were recompiled with gh-aw compiler `v1.4.8`
-(`--action-mode action --action-tag 77d9990c6365a3aec005be071518ac236abafce5`,
-the same pin the console repository's v1.4.8 locks use), which emits the
-new detection contract: `prepare_detection_inputs.sh` with an isolated
+Still open under Option A (proper fix): the **2026-12-22 v1.5.0 wave**
+(described in the next section) moved every setup pin again without a
+recompile, so the five locks record `"compiler_version":"v1.4.8"` while
+pinning the v1.5.0 setup action `6d77ef24e7a61c131f257a3ce1b03d7cca24e34b`.
+The original recompile state (gh-aw compiler `v1.4.8`,
+`--action-mode action --action-tag 77d9990c6365a3aec005be071518ac236abafce5`,
+the same pin the console repository's v1.4.8 locks use) emitted the new
+detection contract: `prepare_detection_inputs.sh` with an isolated
 activation artifact directory, and no `install_threat_detect_binary.sh`
-call at all. The pin revert is superseded; the recompile closes #7829
-outright. A dependabot PR that bumps `gh-aw-actions/setup` inside a
-`*.lock.yml` would now move the pin off the compiler-emitted SHA, which
+call at all. The pin revert was superseded and the recompile closed #7829
+outright at the time. A dependabot PR that bumps `gh-aw-actions/setup`
+inside a `*.lock.yml` moves the pin off the compiler-emitted SHA, which
 the PR-time lock-drift check still cannot catch (it verifies hashes, not
-pins), so the prevention pairing below stays the review rule.
+pins), so the prevention pairing below stays the review rule - the v1.5.0
+wave is the second live proof of it.
 
 The typo-checker maintenance note about the threat-detect binary pin
 (`.github/workflows/typo-checker.md`, from #7162/#7178) is also retired by
@@ -222,3 +229,66 @@ records for both nightly checkers). A drift test
 facts this file asserts, so the runbook and the lock files cannot drift
 silently: its first case asserts whichever state the locks are in matches
 what this file records, in both directions.
+
+## The 2026-12-22 v1.5.0 wave: the second firing of the class
+
+The 2026-12-22 08:37-08:38Z dependabot wave landed
+[#8158](https://github.com/kubestellar/docs/pull/8158) (bump
+`github/gh-aw-actions/setup` 1.4.8 -> 1.5.0, merged 08:38:00Z) and
+[#8157](https://github.com/kubestellar/docs/pull/8157) (bump
+`github/gh-aw-actions/setup-cli` 1.4.15 -> 1.5.0, merged 08:38:20Z).
+#8158 moved all 43 `uses: github/gh-aw-actions/setup@` pins - eleven in
+the hand-written `agentics-maintenance.yml`, the rest across the six
+`*.lock.yml` files - from the v1.4.8 compiler-emitted SHA
+`77d9990c6365a3aec005be071518ac236abafce5` to the v1.5.0 SHA
+`6d77ef24e7a61c131f257a3ce1b03d7cca24e34b` (both SHAs verified against
+the `github/gh-aw-actions` tags; the registry entry this runbook's drift
+arms demanded landed with [#8174](https://github.com/kubestellar/docs/pull/8174),
+tracked in [#8173](https://github.com/kubestellar/docs/issues/8173)).
+
+What it broke immediately: not a workflow run but the CI suite itself.
+The three drift arms that guard this class reddened on `main` - the
+actions-lock registry coverage arm
+(`scripts/actions-lock-registry-drift.test.mjs`, the #8148 guard) and this
+runbook's two pin-state arms - so every PR after 08:38Z, including
+docs-only PRs touching nothing under `.github/`, inherited a red
+`Run unit tests` job. The first live instance was the Vitest push run on
+`f0f2aa1` at 08:39:34Z (all three failures); the first external casualty
+was [#8172](https://github.com/kubestellar/docs/pull/8172), whose
+`pull-kubestellar-docs-test` Prow presubmit failed on the same three
+checks with its own diff touching only `docs/content/` and
+`src/app/[locale]/`.
+
+Why the arms did not stop the wave pre-merge: reachability. PR #8158
+touched only `.github/workflows/**` files, and the Vitest workflow's
+`paths:` filter (`vitest.yml`) carries no `.github/workflows/**` or
+`.github/aw/**` entry, so the PR that tripped the arms never ran them -
+they fired only after merge, on the first push-side Vitest run. That is
+the same reachability shape the actionlint workflow's `Check workflow
+path filters` step exists for (`check_workflow_paths.py` models the
+pytest and `node --test` runners but not `npx vitest run`, so the Vitest
+workflow's filter is not gated against the files its suites read). The
+workflow-half fix - adding `.github/workflows/**` and `.github/aw/**` to
+`vitest.yml`'s `paths:` filters - needs `.github/workflows/` write access
+to land; the spec is folded on
+[#8173](https://github.com/kubestellar/docs/issues/8173).
+
+What the v1.5.0 pin means for the detection contract: the wave moved the
+pins **without a recompile**, so all five threat-detection-enabled locks
+record `"compiler_version":"v1.4.8"` while executing the v1.5.0 setup
+action. Verified against the action's tree at
+`6d77ef24e7a61c131f257a3ce1b03d7cca24e34b`: `prepare_detection_inputs.sh`
+and `restore_detection_activation_metadata.sh` are byte-identical to
+v1.4.8's, and `stage_threat_detection_runtime.cjs` changed only its
+engine-adapter plumbing (the `copilot` engine these locks stage stays a
+bundled adapter with the same `copilot_harness.cjs` entry point), so the
+compiled script calls the locks make are still shipped by v1.5.0 and the
+`detection` job is **not** expected to redden the way the v1.4.6 incident
+did. No scheduled run of any bumped workflow had executed between the
+08:38Z merge and the registry landing, so there is no post-wave run
+evidence either way yet: the first typo-checker run under the v1.5.0 pin
+is the next scheduled 06:04Z run. If that run (or a dispatched
+maintainer-metrics batch) turns red in `detection`, treat it as this
+class firing for real: the pin must be reverted to the compiler-emitted
+SHA or the locks recompiled, both of which need `.github/workflows/`
+write access (the Recovery options above).

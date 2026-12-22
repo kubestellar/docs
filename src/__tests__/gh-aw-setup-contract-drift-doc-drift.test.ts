@@ -53,11 +53,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..", "..");
 const WORKFLOWS_DIR = join(REPO_ROOT, ".github", "workflows");
-const RUNBOOK = join(
-  REPO_ROOT,
-  "runbooks",
-  "gh-aw-setup-contract-drift.md"
-);
+const RUNBOOK = join(REPO_ROOT, "runbooks", "gh-aw-setup-contract-drift.md");
 const RUNBOOKS_INDEX = join(REPO_ROOT, "runbooks", "README.md");
 
 // The five threat-detection-enabled gh-aw lock workflows the runbook
@@ -85,25 +81,28 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
   it("the runbook's resolution framing matches the on-disk lock state", () => {
     // Claim 1: the runbook records exactly the state the five
     // threat-detection-enabled lock files are in. Option A (the gh-aw
-    // v1.4.8 recompile) has landed, so every lock records compiler
-    // v1.4.8, pins the compiler-emitted setup SHA, and calls the new
-    // detection contract's scripts. A future dependabot bump that moves
-    // the pin off the compiler-emitted SHA fails this case and forces
-    // the runbook's framing to flip back in the same change.
+    // v1.4.8 recompile) landed first, and the 2026-12-22 v1.5.0
+    // dependabot wave (#8158) then moved the pins again without a
+    // recompile, so every lock still records compiler v1.4.8 and still
+    // calls the new detection contract's scripts while pinning the
+    // v1.5.0 setup SHA. A future dependabot bump that moves the pin
+    // off a known SHA fails this case and forces the runbook's framing
+    // to flip in the same change.
     let recompiled = true;
     for (const lock of AFFECTED_LOCKS) {
       const content = read(join(WORKFLOWS_DIR, lock));
-      const pinsV148 =
-        content.includes(
-          "uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5"
-        );
-      const pinsV146 =
-        content.includes(
-          "uses: github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6"
-        );
+      const pinsV150 = content.includes(
+        "uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b"
+      );
+      const pinsV148 = content.includes(
+        "uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5"
+      );
+      const pinsV146 = content.includes(
+        "uses: github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6"
+      );
       expect(
-        pinsV148 || pinsV146,
-        `${lock} pins neither the v1.4.8 compiler-emitted SHA nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
+        pinsV150 || pinsV148 || pinsV146,
+        `${lock} pins none of the v1.5.0 wave SHA, the v1.4.8 compiler-emitted SHA, or the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
       ).toBe(true);
       if (pinsV146) recompiled = false;
       if (recompiled) {
@@ -132,8 +131,14 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
       expect(runbook).toMatch(/## The fix that landed/);
       expect(runbook).toContain("v1.4.8");
     }
-    // Either way the Option A recompile stays named.
+    // Either way the Option A recompile stays named, and the v1.5.0
+    // wave (the second firing of the class, the pin every lock now
+    // carries) has its own recorded section naming both wave PRs.
     expect(runbook).toMatch(/Option A/);
+    expect(runbook).toMatch(/## The 2026-12-22 v1\.5\.0 wave/);
+    expect(runbook).toContain("#8158");
+    expect(runbook).toContain("#8157");
+    expect(runbook).toContain("#8173");
   });
 
   it("the unaffected claim matches the manifest facts", () => {
@@ -141,11 +146,15 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     // call neither script, and every affected lock's metadata records
     // the recompiled compiler v1.4.8. The pair's pin moved from the
     // v1.4.6 bump SHA to the v1.4.8 compiler-emitted SHA in #7983
-    // (the same dependabot line that touched them in #7798), so this
-    // accepts either pin - the same dual-accept shape Claim 1 uses -
-    // and the runbook records whichever state is on disk.
+    // (the same dependabot line that touched them in #7798), then to
+    // the v1.5.0 wave SHA in #8158, so this accepts any of the three -
+    // the same dual-accept shape Claim 1 uses - and the runbook
+    // records whichever state is on disk.
     for (const file of UNAFFECTED_FILES) {
       const content = read(join(WORKFLOWS_DIR, file));
+      const pinsV150 = content.includes(
+        "github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b"
+      );
       const pinsV148 = content.includes(
         "github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5"
       );
@@ -153,8 +162,8 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
         "github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514"
       );
       expect(
-        pinsV148 || pinsV146,
-        `${file} pins neither the v1.4.8 compiler-emitted SHA nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
+        pinsV150 || pinsV148 || pinsV146,
+        `${file} pins none of the v1.5.0 wave SHA, the v1.4.8 compiler-emitted SHA, or the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
       ).toBe(true);
       expect(content).not.toContain("prepare_threat_detection_files.sh");
       expect(content).not.toContain("install_threat_detect_binary.sh");
@@ -179,9 +188,7 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     expect(runbook).toContain("47999287263");
     expect(runbook).toContain("47761280508");
     expect(runbook).toContain("#7798");
-    expect(runbook).toContain(
-      "b907753c079ddd7d6829a0d8c24e02e818b4b45f"
-    );
+    expect(runbook).toContain("b907753c079ddd7d6829a0d8c24e02e818b4b45f");
     // The two signature lines, quoted so a re-measure cannot drift
     // them. The runbook wraps the first across two lines (markdown
     // line length), so match it with a whitespace-flexible regex.
@@ -230,7 +237,7 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     );
     const row = index
       .split("\n")
-      .find((l) => l.includes("gh-aw-setup-contract-drift.md"));
+      .find(l => l.includes("gh-aw-setup-contract-drift.md"));
     expect(row).toBeTruthy();
     expect(row!).toContain("detection");
     expect(row!).toContain("#7829");
