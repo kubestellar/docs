@@ -79,23 +79,24 @@ function runGate(root: string) {
  * markdownlint-cli2/preview-links filter fixes); the array stays as
  * the enforcement shape.
  *
- * The current four entries are the vitest runner arm's live instance
- * (issue #8186): the Vitest workflow's suites read the whole workflow
- * tree and the gh-aw actions-lock registry at test time, but its
- * `paths:` filter names neither root, so the Dec-22 dependabot setup
- * wave (#8157/#8158) skipped the drift suites that gate it and main
- * went red for 11 hours on the next push-side run (#8173's incident).
- * The workflow-file fix (add `.github/workflows/**` and
- * `.github/aw/**` to both trigger blocks) empties these entries; the
- * gate's vitest arm that found them landed with the ratchet entries so
- * the tree stays green until then.
+ * The vitest runner arm's live instance (issue #8186) was held here
+ * while the two halves landed in order: the gate's vitest arm found
+ * the Vitest workflow's suites reading the whole workflow tree and
+ * the gh-aw actions-lock registry at test time while its `paths:`
+ * filter named neither root - which let the Dec-22 dependabot setup
+ * wave (#8157/#8158) skip the drift suites that gate it and redden
+ * main for 11 hours (#8173's incident). The workflow-file half (the
+ * same PR that lands this comment change) added
+ * `.github/workflows/**` and `.github/aw/**` to both trigger blocks
+ * and emptied the four entries; the ratchet stays as the empty array
+ * so any NEW uncovered root fails the real-repo arm again.
  */
-const KNOWN_VIOLATIONS: readonly string[] = [
-  ".github/workflows/vitest.yml: pull_request.paths does not cover .github/aw/actions-lock.json",
-  ".github/workflows/vitest.yml: push.paths does not cover .github/aw/actions-lock.json",
-  ".github/workflows/vitest.yml: pull_request.paths does not cover .github/workflows/",
-  ".github/workflows/vitest.yml: push.paths does not cover .github/workflows/",
-];
+// Emptied by the workflow-file half of #8186: vitest.yml's paths
+// filters now cover both data roots the vitest runner reads
+// (.github/workflows/** and .github/aw/**), so the four live
+// violations the gate arm found are gone. The ratchet stays as the
+// empty list - a NEW uncovered root fails the suite again.
+const KNOWN_VIOLATIONS: readonly string[] = [];
 
 function workflowWith(paths: string[], run = "echo ok"): string {
   return [
