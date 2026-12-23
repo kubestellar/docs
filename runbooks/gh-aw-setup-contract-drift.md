@@ -276,56 +276,74 @@ threat-detection-enabled `*.lock.yml` files with a gh-aw compiler whose
 emitted contract pairs with the v1.5.0 setup action - is a
 `.github/workflows/**` change this runbook's Recovery section already
 routes to a maintainer or a workflows-capable lane. The urgency
-evidence, corrected against the run records themselves (an earlier
-revision of this section misread the Dec-22 nightly as post-wave; see
-below): **no scheduled run of any bumped workflow has executed under
-the v1.5.0 pin yet.** The Dec-22 06:04Z nightly Typo Checker run
-([50986729359](https://github.com/kubestellar/docs/actions/runs/50986729359))
-started two and a half hours **before** the wave merged (08:38:00Z) and
-its own log shows every job resolving `github/gh-aw-actions/setup@` at
-the pre-wave v1.4.8 SHA `77d9990c6365a3aec005be071518ac236abafce5`, so
-it is not evidence about v1.5.0 in either direction. What it failed on
-is a standing provider class, not the pin: its `agent` job died with
+question this section originally left open ("no scheduled run of any
+bumped workflow has executed under the v1.5.0 pin yet; the next 06:04Z
+nightly is the first live test") is now **answered green**: the Dec-23
+06:04Z nightly Typo Checker run
+([51262108103](https://github.com/kubestellar/docs/actions/runs/51262108103))
+was that first live test, and its own logs resolve every job's
+`github/gh-aw-actions/setup@` at the wave SHA
+`6d77ef24e7a61c131f257a3ce1b03d7cca24e34b` (the `activation` job's
+action-download line at 06:04:26Z records it directly), while its
+`detection` job concluded **success** - every step green including
+`Prepare threat detection files`, `Install AWF binary` and `Execute
+threat detection with AWF`, with zero occurrences of the first firing's
+signature lines (`Expected an isolated activation artifact directory`,
+`install_threat_detect_binary.sh: No such file or directory`). So the
+static contract evidence held: the v1.5.0 action tree still ships the
+v1.4.8 detection contract's scripts, and the un-recompiled locks run
+green against it. The run's overall red is the standing engine-side
+provider class, not the pin: its `agent` job died with
 `InfrastructureReadinessError: Model routing failed
-(provider_unavailable)` (exit 78), the identical failure on the Dec 19,
-20, and 21 nightlies
+(provider_unavailable)` (exit 78), the identical failure on the Dec 19
+through Dec 22 nightlies
 ([50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715),
 [50589105223](https://github.com/kubestellar/docs/actions/runs/50589105223),
-[50740235537](https://github.com/kubestellar/docs/actions/runs/50740235537)),
+[50740235537](https://github.com/kubestellar/docs/actions/runs/50740235537),
+[50986729359](https://github.com/kubestellar/docs/actions/runs/50986729359)),
 all pre-wave and all on the v1.4.8 pin - the same engine-side outage
 shape the maintainer-audit runbook's Dec-21 batch recorded (all 7
 dispatched children exit 78), not a Copilot HTTP 429 and not the
-detection-contract signature this runbook records. The static contract
-evidence stands: the v1.5.0 action tree still ships
-`prepare_detection_inputs.sh` and
-`restore_detection_activation_metadata.sh` byte-identical to v1.4.8's,
-and `stage_threat_detection_runtime.cjs` changed only engine-adapter
-plumbing (the `copilot` engine these locks stage stays a bundled
-adapter on the same `copilot_harness.cjs` entry point), so the compiled
-script calls the locks make are still shipped by v1.5.0. The first
-scheduled typo-checker run under the v1.5.0 pin is the next 06:04Z
-nightly: treat a red `detection` job there as this class firing for
-real (Recovery options above); a green `detection` closes the urgency
-question. The locks still record `"compiler_version":"v1.4.8"` while
-pinning the v1.5.0 action, so the pairing rule below ("recompile in
-the same PR or hold the bump") remains the standing review rule until
-that recompile lands.
+detection-contract signature this runbook records. (Two nuances of that
+Dec-23 run, both engine-side too: the detection engine's own inference
+call was rejected with `429 quota exceeded` - the same Copilot monthly
+quota class the link-checker runbook records - which the lock handles
+as `continue-on-error` on the `Execute threat detection with AWF` step,
+so `detection` stays green with `reason=engine_error` and no security
+verdict, a state the conclusion job warns about; and the Dec-22 nightly
+[50986729359](https://github.com/kubestellar/docs/actions/runs/50986729359)
+started two and a half hours before the wave merged and resolved the
+pre-wave v1.4.8 SHA in every job, so it was never evidence about v1.5.0
+in either direction.) The `agentics-maintenance` workflow also ran
+green under the wave SHA on Dec 23
+([51212151698](https://github.com/kubestellar/docs/actions/runs/51212151698),
+its action-download lines at 00:49:45Z), so both unaffected-class
+workflows that have executed post-wave are green too. The locks still
+record `"compiler_version":"v1.4.8"` while pinning the v1.5.0 action,
+and that pairing is no longer urgent (the live run proves the pin and
+the compiled calls are compatible), but the pairing rule below
+("recompile in the same PR or hold the bump") remains the standing
+review rule until a recompile lands: the next dependabot bump has no
+live-run proof behind it, exactly as this one did not.
 
-The reachability gap that let the wave merge un-checked is the other
-open half: PR #8158 touched only `.github/workflows/**` files, and the
-Vitest workflow's `paths:` filter (`vitest.yml`) carries no
-`.github/workflows/**` or `.github/aw/**` entry, so the PR that tripped
-the three drift arms never ran them - they fired only after merge, on
-the first push-side Vitest run. The exact fix is two filter lines in
-`vitest.yml` (add `".github/workflows/**"` and `".github/aw/**"` to
-both the `pull_request` and `push` `paths:` blocks), a
-`.github/workflows/**` change this lane's token cannot push; it is
-specced for a workflows-capable lane on
-[#8173](https://github.com/kubestellar/docs/issues/8173), which also
-records that `check_workflow_paths.py` models the pytest and
-`node --test` runners but not `npx vitest run`, so the Vitest
-workflow's filter is not gated against the files its suites read (the
-suites' drift pins reach `.github/aw/actions-lock.json`,
-`.github/workflows/*.lock.yml`, `cluster-objects/**`,
-`docs/content/**`, and `public/config/shared.json`, none of which the
-filter names).
+The reachability gap that let the wave merge un-checked was the other
+open half, and it has **closed**: PR #8158 touched only
+`.github/workflows/**` files, and the Vitest workflow's `paths:`
+filter (`vitest.yml`) carried no `.github/workflows/**` or
+`.github/aw/**` entry, so the PR that tripped the three drift arms
+never ran them - they fired only after merge, on the first push-side
+Vitest run. The exact fix - adding `".github/workflows/**"` and
+`".github/aw/**"` to both the `pull_request` and `push` `paths:`
+blocks of `vitest.yml` - landed as
+[#8193](https://github.com/kubestellar/docs/pull/8193) (tracked from
+[#8186](https://github.com/kubestellar/docs/issues/8186), merged
+2026-12-23 01:19Z), which landed the gate half with it:
+`check_workflow_paths.py` now models the `npx vitest run` runner (the
+`VITEST_RUNNER_RE`/`VITEST_READS` arms, its `.github/workflows` tree
+and `.github/aw/actions-lock.json` data roots), and the four live
+`vitest.yml` violations it found on landing are held in that gate's
+`KNOWN_VIOLATIONS` ratchet emptied by the same PR, so a future
+uncovered root fails the gate again. The class that produced the
+Dec-22 11-hour red main is therefore gated twice over: the filter
+runs the drift suites on a workflow-file-only PR, and the gate models
+the runner's data roots directly.
