@@ -1,6 +1,6 @@
 {
   "login": "MikeSpreitzer",
-  "generated_at": "2026-12-23T10:14:48.587Z",
+  "generated_at": "2026-12-23T14:15:33.562Z",
   "total_issues_opened": 115,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/14296719?v=4",
@@ -437,12 +437,6 @@
         "url": "https://github.com/kubestellar/docs/issues/7787",
         "repo": "docs",
         "topic_match": "maintainer, alternatively, forensic"
-      },
-      {
-        "title": "doc: fix hosted Console and kc-agent instructions",
-        "url": "https://github.com/kubestellar/docs/issues/8171",
-        "repo": "docs",
-        "topic_match": "describe, doc, snapshot"
       }
     ],
     "stretch": [

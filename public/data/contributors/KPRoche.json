@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-23T10:14:47.192Z",
+  "generated_at": "2026-12-23T14:15:31.973Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -386,14 +386,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "doc: fix hosted Console and kc-agent instructions",
-        "url": "https://github.com/kubestellar/docs/issues/8171",
-        "repo": "docs",
-        "topic_match": "kc, local, cluster"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Security & RBAC",
