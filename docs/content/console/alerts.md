@@ -3,7 +3,7 @@ title: "Alerts & Token Usage — Multi-Cluster Kubernetes Alerting with AI Token
 linkTitle: "Alerts"
 weight: 11
 description: >
-  Configurable multi-cluster Kubernetes alerts with AI token tracking. Set up alerts across your entire fleet, get notified via browser, Slack, or webhooks, and track AI token usage to control costs. KubeStellar Console alerting saves you time and tokens.
+  Configurable multi-cluster Kubernetes alerts with AI token tracking. Set up alerts across your entire fleet, get notified via browser, Slack, webhooks, PagerDuty, or OpsGenie, and track AI token usage to control costs. KubeStellar Console alerting saves you time and tokens.
 keywords:
   - kubernetes alerts
   - multi-cluster kubernetes alerting
@@ -31,15 +31,18 @@ Alerts tell you when something needs attention. You control:
 
 ## Alert Types
 
+These are the condition types the rule editor's dropdown offers when you create a rule:
+
 | Type | What it watches |
 |------|-----------------|
 | **GPU Usage** | GPU utilization exceeds threshold |
+| **GPU Health CronJob** | CronJob health checks detect issues on GPU nodes |
 | **Node Not Ready** | A node becomes unavailable |
 | **Pod Crash** | Pod enters CrashLoopBackOff |
 | **Memory Pressure** | Memory usage is too high |
-| **CPU Pressure** | CPU usage is too high |
-| **Disk Pressure** | Disk space is running low |
-| **Custom** | Your own conditions |
+| **Weather Alerts** | Severe weather affecting a designated cluster |
+
+Also evaluated (preset-only, not offered in the editor's dropdown): **Disk Pressure**, **Nightly E2E Failure**, **DNS Failure**, **Certificate Error**, and **Cluster Unreachable**. Each ships as a preset rule (see [Built-in Rules](#built-in-rules)) with a working evaluator, so you can enable, tune, or disable them, but you cannot create a new rule of these types through the editor.
 
 ---
 
@@ -59,14 +62,25 @@ Three levels:
 
 ### Built-in Rules
 
-The console comes with preset rules:
+The console comes with 11 preset rules (severities shown as shipped):
 
 | Rule | Condition | Severity |
 |------|-----------|----------|
 | GPU Usage Critical | >90% for 5 min | Critical |
-| Node Not Ready | Any node, 1 min | Critical |
+| Node Not Ready | Any node, 1 min | Warning |
 | Pod Crash Loop | >5 restarts in 10 min | Warning |
-| Memory Pressure | >85% for 5 min | Warning (disabled) |
+| Memory Pressure | >85% for 5 min | Info (disabled) |
+| Disk Pressure | Node reporting DiskPressure | Critical |
+| GPU Health CronJob | GPU node CronJob health issues | Warning (disabled) |
+| Severe Weather Alert | Severe weather on a designated cluster | Warning (disabled) |
+| Nightly E2E Failure | Scheduled end-to-end test failure | Warning |
+| DNS Failure | CoreDNS pods not ready or crashing | Critical |
+| Certificate Error | Cluster connection certificate error | Warning |
+| Cluster Unreachable | Cluster cannot be reached | Critical |
+
+Memory Pressure, GPU Health CronJob, and Severe Weather Alert ship with the rule itself disabled; the other eight seed enabled. Every preset's browser notification channel starts disabled except Disk Pressure, DNS Failure, Certificate Error, and Cluster Unreachable, which start enabled.
+
+Preset rules whose condition type is missing from your stored rules are re-added on load, so deleting a preset rule and reloading the page brings it back. Disable a preset you do not want instead of deleting it.
 
 ### Custom Rules
 
@@ -80,8 +94,7 @@ Create your own rules:
    - **Threshold** - The limit
    - **Duration** - How long before alerting
    - **Severity** - Critical, Warning, or Info
-   - **Clusters** - Which clusters to watch
-   - **Namespaces** - Which namespaces to watch
+   - **Clusters** - Which clusters to watch (exact cluster names; matching is exact-name membership, not glob patterns)
 4. Enable **AI Diagnose** for automatic analysis
 5. Save
 
@@ -92,7 +105,7 @@ Name: High Memory Usage
 Condition: Memory > 80%
 Duration: 10 minutes
 Severity: Warning
-Clusters: production-*
+Clusters: production
 AI Diagnose: Enabled
 ```
 
@@ -144,6 +157,18 @@ Choose how you want to be notified:
   "timestamp": "2024-01-15T10:30:00Z"
 }
 ```
+
+### PagerDuty
+
+- Send alerts to PagerDuty for on-call paging
+- Best for critical severity rules that need a human response
+- Configure in Settings, under Notifications
+
+### OpsGenie
+
+- Send alerts to OpsGenie for on-call scheduling and escalation
+- Alternative paging destination alongside PagerDuty
+- Configure in Settings, under Notifications
 
 ---
 
@@ -249,7 +274,7 @@ The Settings page shows:
 - Current AI mode
 - Token usage this month
 - Alert notification preferences
-- Connected channels (Slack, webhooks)
+- Connected channels (browser, Slack, webhook, PagerDuty, OpsGenie)
 
 ---
 
