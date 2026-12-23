@@ -1,20 +1,20 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-22T22:13:15.839Z",
-  "total_issues_opened": 4576,
+  "generated_at": "2026-12-23T02:16:44.375Z",
+  "total_issues_opened": 4578,
   "total_prs_opened": 9082,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6408200,
+  "total_points": 6408400,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 37.3,
-    "avg_per_day": 27.6,
+    "avg_per_week": 37.2,
+    "avg_per_day": 27.57,
     "by_day_of_week": [
       1447,
       1976,
-      2578,
+      2580,
       2607,
       2250,
       1566,
@@ -22,7 +22,7 @@
     ],
     "by_hour_of_day": [
       519,
-      672,
+      674,
       729,
       381,
       354,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-22T13:22:27.000Z"
+    "last_issue_at": "2026-12-23T01:21:35.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 177,
       "recent_issue": {
-        "title": "[Auto-QA] Touch targets may be too small for mobile",
-        "url": "https://github.com/kubestellar/console/issues/26335",
-        "created_at": "2026-12-22T13:22:27Z"
+        "title": "[Auto-QA] Refresh icon animation consistency issues",
+        "url": "https://github.com/kubestellar/console/issues/26359",
+        "created_at": "2026-12-23T01:21:35Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
-      "closed_count": 177,
+      "open_count": 2,
+      "closed_count": 175,
       "pool_size": 300
     },
     {
@@ -592,14 +592,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 119
+      "issue_count": 121
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 612,
-      "feature_issues": 1581,
+      "feature_issues": 1583,
       "other_issues": 1729,
       "prs_opened": 6181,
       "prs_merged": 5739
