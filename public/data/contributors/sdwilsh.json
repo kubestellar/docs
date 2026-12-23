@@ -1,6 +1,6 @@
 {
   "login": "sdwilsh",
-  "generated_at": "2026-12-23T02:17:23.733Z",
+  "generated_at": "2026-12-23T06:19:56.573Z",
   "total_issues_opened": 2,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/656602?v=4",
@@ -48,7 +48,7 @@
     ],
     "current_streak_weeks": 0,
     "longest_streak_weeks": 1,
-    "trend": "ramping_up",
+    "trend": "slowing_down",
     "first_issue_at": "2026-11-25T04:38:56.000Z",
     "last_issue_at": "2026-11-25T05:13:48.000Z"
   },
