@@ -190,7 +190,9 @@ docs live under [`runbooks/`](./runbooks/):
   upstream drift), its `alert-on-failure` job files a
   `[mcp-mirror-drift-failure]` issue on scheduled failures, and the
   runbook teaches the DRIFT-vs-ERROR-vs-UNLISTED vocabulary a
-  responder needs to tell stale mirrors from a blind fetch.
+  responder needs to tell stale mirrors from a blind fetch, and every
+  run leaves one bounded `MIRROR_DRIFT_SUMMARY` record line whose
+  `status`/`checked` legs carry that vocabulary as a grep.
 - [`runbooks/actionlint-digest-pin.md`](./runbooks/actionlint-digest-pin.md) —
   the `Download actionlint` step's digest pin: the step fetches the
   actionlint release tarball directly and verifies its sha256 before
