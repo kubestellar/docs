@@ -30,7 +30,7 @@ Without a cluster, the cards run on built-in demo data: realistic stacks, KV cac
 You need:
 
 - An llm-d deployment, or vLLM/TGI serving pods, in a cluster reachable from your kubeconfig.
-- The console running locally (`./start.sh`) or the hosted console.
+- The console running locally (`./start.sh`) or self-hosted. The hosted console at [console.kubestellar.io](https://console.kubestellar.io) is demo-only and does not connect to local `kc-agent` instances.
 - `kc-agent` running and connected to your kubeconfig. It provides live cluster data and the Prometheus query proxy that the KV cache and flow cards use.
 
 No llm-d-specific credentials are needed. The console reads cluster state through the same kubectl-proxy path as every other card.

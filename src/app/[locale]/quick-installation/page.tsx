@@ -182,9 +182,9 @@ const QuickInstallationPage = () => {
         'Yes. Without OAuth configured, Console runs in dev mode with a local user. GitHub OAuth is only needed for multi-user authentication and team-based access control. Set DEV_MODE=true in your .env to explicitly enable dev mode.',
     },
     {
-      question: "How do I connect to the hosted Console?",
+      question: "Can I use kc-agent with the hosted Console?",
       answer:
-        "Install kc-agent locally with `brew tap kubestellar/tap && brew install --head kc-agent`, run `kc-agent`, then visit console.kubestellar.io. The hosted Console connects to your local agent automatically.",
+        "No. The hosted Console at console.kubestellar.io runs in demo mode and does not connect to local kc-agent instances. To use kc-agent with your own clusters, run a local or self-hosted Console (for example, with the start script above), then install and start kc-agent with `brew tap kubestellar/tap && brew install --head kc-agent` and `kc-agent`.",
     },
     {
       question: "What Kubernetes distributions are supported?",
@@ -396,11 +396,11 @@ KC_AGENT_TOKEN=my-shared-secret`}
               {/* Homebrew */}
               <div className="rounded-lg border border-gray-700/50 bg-gray-800/30 p-6">
                 <h3 className="text-lg font-semibold text-white mb-2">Homebrew (kc-agent only)</h3>
-                <p className="text-sm text-gray-400 mb-4">Install kc-agent and use the hosted Console at console.kubestellar.io.</p>
+                <p className="text-sm text-gray-400 mb-4">Install kc-agent for use with a local or self-hosted Console.</p>
                 <CodeBlock method="homebrew" code={`brew tap kubestellar/tap
 brew install --head kc-agent
 kc-agent`} />
-                <p className="text-sm text-gray-400">Then visit <a href="https://console.kubestellar.io" target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">console.kubestellar.io</a></p>
+                <p className="text-sm text-gray-400">Then open your local or self-hosted Console (for local installs, <a href="http://localhost:8080" target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">http://localhost:8080</a>).</p>
               </div>
 
               {/* Docker */}
