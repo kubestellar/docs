@@ -1,10 +1,14 @@
 /**
  * Documentation-drift invariants for
  * runbooks/mcp-mirror-drift-gate.md, the runbooks/README.md index row
- * pointing at it, the root README.md Operational Readiness row, and
- * the .github/workflows/check-mcp-mirror-drift.yml alert job the
- * runbook describes (issue #8087, the #7738/#7760 class's third
- * member).
+ * pointing at it, the root README.md Operational Readiness row, the
+ * .github/workflows/check-mcp-mirror-drift.yml alert job the runbook
+ * describes (issue #8087, the #7738/#7760 class's third member), and
+ * the MIRROR_DRIFT_SUMMARY record the gate emits (the telemetry-lane
+ * record finding; before it the gate's newest scheduled run,
+ * 50729203200 on 2026-12-21, printed exactly one stdout line - the
+ * free-text "OK: all 27 ... match" - while every sibling gate in this
+ * repository already left a bounded record).
  *
  * The gate itself landed in #8072 (closing #8066) with no failure
  * signal: no `if: failure()` step, `permissions: read-all` at both
@@ -29,6 +33,18 @@
  *   4. The catalog rows exist: the runbooks/README.md index row and
  *      the root README.md Operational Readiness row cannot drift
  *      into advertising a runbook whose subject changed.
+ *   5. The run record really is emitted by the script on every exit
+ *      path (the MIRROR_DRIFT_SUMMARY line built from the tested
+ *      builders in scripts/lib/mirror-drift-summary.mjs; the
+ *      emission placed ahead of process.exit on the red branch and
+ *      after the OK line on the green one). If the emission is ever
+ *      removed, this test forces the runbook's "The run record"
+ *      section to flip back to a no-record framing in the same
+ *      change; the runbook must not keep advertising a record the
+ *      gate no longer leaves behind. The record's closed status
+ *      vocabulary and leg table stay anchored to the builder module,
+ *      and the unit suite the runbook's verification section names
+ *      must exist.
  *
  * All claims are about files on disk; pure filesystem reads, no
  * network and no GitHub API calls. Mirrors the doc-drift test
@@ -36,7 +52,7 @@
  * (actionlint-failure-doc-drift.test.ts).
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -49,6 +65,18 @@ const WORKFLOW = join(
   "check-mcp-mirror-drift.yml"
 );
 const SCRIPT = join(REPO_ROOT, "scripts", "check-mcp-mirror-drift.mjs");
+const RECORD_BUILDERS = join(
+  REPO_ROOT,
+  "scripts",
+  "lib",
+  "mirror-drift-summary.mjs"
+);
+const RECORD_SUITE = join(
+  REPO_ROOT,
+  "scripts",
+  "lib",
+  "mirror-drift-summary.test.mjs"
+);
 const RUNBOOK = join(REPO_ROOT, "runbooks", "mcp-mirror-drift-gate.md");
 const RUNBOOKS_INDEX = join(REPO_ROOT, "runbooks", "README.md");
 const ROOT_README = join(REPO_ROOT, "README.md");
@@ -202,5 +230,108 @@ describe("mcp-mirror-drift-gate runbook drift", () => {
     // names both prior members, so the class's membership is stated
     // on every member's page.
     expect(priorRunbookLinkNames.every(l => runbook.includes(l))).toBe(true);
+  });
+
+  it("the script really emits the MIRROR_DRIFT_SUMMARY record the runbook advertises", () => {
+    // Claim 5: the emission is present and wired to the tested
+    // builder module, on BOTH exit paths. If any of these fail, the
+    // record was removed or unwired: flip the runbook's "The run
+    // record" section back to a no-record framing in the same change
+    // (the runbook must not keep advertising a record the gate no
+    // longer leaves behind).
+    expect(script).toContain("emitMirrorDriftObservability");
+    expect(script).toContain("MIRROR_DRIFT_SUMMARY ");
+    expect(script).toMatch(
+      /import \{ emitMirrorDriftObservability \} from "\.\/lib\/mirror-drift-summary\.mjs"/
+    );
+    // The red branch emits BEFORE process.exit (record-first: a
+    // failing run still leaves its record behind) and the green
+    // branch emits after the OK line (both orders are after the
+    // vocabulary lines, which stay the human-readable detail).
+    const emitAt = script.indexOf("emitMirrorDriftObservability(");
+    const exitAt = script.indexOf("process.exit(1)");
+    expect(emitAt, "the red-branch emission is missing").toBeGreaterThan(-1);
+    expect(exitAt, "the red-branch exit is missing").toBeGreaterThan(-1);
+    expect(
+      emitAt,
+      "the red-branch record must be emitted before process.exit - a record emitted only on the green path vanishes on every failing run"
+    ).toBeLessThan(exitAt);
+    // There are exactly two emission sites (red and green branches).
+    const emissionCount =
+      script.split("emitMirrorDriftObservability(").length - 1;
+    expect(
+      emissionCount,
+      "expected one red-branch and one green-branch emission"
+    ).toBe(2);
+    // The builder module and its unit suite exist and export the
+    // closed vocabulary the runbook's leg table names.
+    expect(
+      existsSync(RECORD_BUILDERS),
+      "mirror-drift-summary.mjs is missing"
+    ).toBe(true);
+    expect(
+      existsSync(RECORD_SUITE),
+      "the runbook's named unit suite is missing"
+    ).toBe(true);
+    const builders = read(RECORD_BUILDERS);
+    expect(builders).toContain("export const MIRROR_DRIFT_STATUSES");
+    expect(builders).toContain("export function buildSummaryRecord");
+    expect(builders).toContain("export function renderSummaryMarkdown");
+    expect(builders).toContain("export function emitMirrorDriftObservability");
+  });
+
+  it("the run record section and its leg table stay anchored to the builder module", () => {
+    // Claim 5b: the runbook's record section names the record line,
+    // the closed status vocabulary (exactly the four values the
+    // builder module declares), the leg table's legs, and the unit
+    // suite that pins them - so a vocabulary edit cannot leave the
+    // documented how-to-read stale, and a removed emission forces
+    // the section to flip (claim 5's guard).
+    expect(runbook).toMatch(/## The run record/);
+    expect(runbook).toContain("MIRROR_DRIFT_SUMMARY");
+    const builders = read(RECORD_BUILDERS);
+    const m = builders.match(/MIRROR_DRIFT_STATUSES = \[([\s\S]*?)\]/);
+    expect(m, "the builder module's status vocabulary is missing").toBeTruthy();
+    const vocabValues = (m![1].match(/"([a-z_]+)"/g) ?? []).map(s =>
+      s.slice(1, -1)
+    );
+    expect(vocabValues).toEqual(["in_sync", "drift", "blind", "unlisted"]);
+    for (const word of vocabValues) {
+      expect(
+        runbook,
+        `the run record section must name status=${word}`
+      ).toContain(word);
+    }
+    for (const leg of ["checked", "drifted", "errors", "unlisted"]) {
+      expect(runbook, `the leg table must name the ${leg} leg`).toContain(
+        `\`${leg}\``
+      );
+    }
+    expect(runbook).toContain("mirror-drift-summary.test.mjs");
+    expect(runbook).toContain("grep MIRROR_DRIFT_SUMMARY");
+  });
+
+  it("the catalog rows name the run record", () => {
+    // Claim 5c: the runbooks/README.md index row and the root
+    // README.md Operational Readiness row state the record's
+    // existence, so the catalogs cannot drift into advertising a
+    // runbook whose subject changed back.
+    const index = read(RUNBOOKS_INDEX);
+    const row = index
+      .split("\n")
+      .find(l => l.includes("mcp-mirror-drift-gate.md"));
+    expect(row).toBeTruthy();
+    expect(row!).toContain("MIRROR_DRIFT_SUMMARY");
+    const readme = read(ROOT_README);
+    const bullet = readme
+      .split("\n")
+      .slice(
+        readme
+          .split("\n")
+          .findIndex(l => l.includes("mcp-mirror-drift-gate.md"))
+      )
+      .slice(0, 8)
+      .join("\n");
+    expect(bullet).toContain("MIRROR_DRIFT_SUMMARY");
   });
 });

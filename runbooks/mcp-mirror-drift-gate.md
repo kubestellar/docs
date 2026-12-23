@@ -127,6 +127,58 @@ class regardless of what the Actions tab shows.
    `if` excludes `workflow_dispatch`, so the re-run itself files
    nothing).
 
+## The run record
+
+Since the record landed (the telemetry-lane finding this repository
+carries for the gate's no-structured-record gap; before it the gate's
+newest scheduled run, 50729203200 on 2026-12-21, printed exactly one
+stdout line - the free-text `OK: all 27 ... match`), every run leaves
+one bounded, grep-able line on stdout - emitted on every exit path
+(both the green and every red branch, ahead of the exit itself, and on
+`--json` runs too), built from the tested builders in
+`scripts/lib/mirror-drift-summary.mjs`:
+
+```text
+MIRROR_DRIFT_SUMMARY {"event":"mirror_drift_summary","success":true,"status":"in_sync","checked":27,"drifted":0,"errors":0,"unlisted":0}
+```
+
+Plus, when `$GITHUB_STEP_SUMMARY` is set (CI), a short Markdown table
+appended to the run page's Summary tab. Every field is a number,
+boolean, or a value from the closed status vocabulary below - no page
+names, drift diffs, or error strings, which are unbounded and stay on
+the stderr vocabulary lines - the same cardinality discipline
+`DASHBOARD_LINT_SUMMARY` (#8009), `JSCPD_RATCHET_SUMMARY` (#7724) and
+the Internal Links job's `CI_OBSERVABILITY` lines (#8044/#8082) carry.
+
+### How to read the legs
+
+| Leg                               | Meaning                                                                                                                                                                                                                                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `success`                         | Mirrors the exit code: false iff any of `drifted`/`errors`/`unlisted` is non-zero. The record reports the outcome; it never changes it.                                                                                                                                                                 |
+| `status`                          | `in_sync` (exit 0), `drift` (the stale-mirror class), `blind` (ERROR with no DRIFT - the fetch layer failed), or `unlisted` (banner pages missing from `MIRROR_TABLE`). When several classes coincide, `drift` outranks `blind` which outranks `unlisted`, the response order the triage above teaches. |
+| `checked`                         | The size of `MIRROR_TABLE` the run attempted to compare. `checked=27` is the healthy table; a count that drops means the table lost rows, and `checked=0` with `status=in_sync` is the checked-nothing signal (an empty table must not read as a green 27-page verdict).                                |
+| `drifted` / `errors` / `unlisted` | The counts behind the `DRIFT` / `ERROR` / `UNLISTED` stderr lines.                                                                                                                                                                                                                                      |
+
+The record makes the failure vocabulary grep-able: instead of opening
+the raw step log and reading prose, one line answers "stale or blind?"
+(`status`) and "how big?" (`drifted` vs `errors` vs `unlisted`), the
+exact question the `alert-on-failure` tracker issue asks a responder
+to answer first. To read a specific run's record by hand:
+
+```bash
+gh run view <run-id> --repo kubestellar/docs --log | grep MIRROR_DRIFT_SUMMARY
+```
+
+The record's builders and the runner's emission are pinned in both
+directions: `scripts/lib/mirror-drift-summary.test.mjs` unit-tests the
+record shape (the closed vocabulary, the status ranking, the
+checked-nothing shape, the failed-append-never-fails-the-gate
+contract), and the drift suite
+`src/__tests__/mcp-mirror-drift-gate-doc-drift.test.ts` pins the
+coupling between this section and the script - if the emission is
+ever removed, that suite forces this section to flip back to a
+no-record framing in the same change.
+
 ## Refresh procedure (the DRIFT response)
 
 1. Open the drifted site page and its upstream source side by side
