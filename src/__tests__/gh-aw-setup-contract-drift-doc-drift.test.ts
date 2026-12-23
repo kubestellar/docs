@@ -245,4 +245,58 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     expect(row!).toContain("detection");
     expect(row!).toContain("#7829");
   });
+
+  it("records the answered v1.5.0 urgency question (the Dec-23 first live run)", () => {
+    // Claim 5: the second-firing section's open urgency question
+    // ("the next 06:04Z nightly is the first live test under the
+    // v1.5.0 pin") was answered by the Dec-23 06:04Z nightly run
+    // 51262108103: every job resolved the wave SHA, the detection job
+    // stayed green, and the run's red is the standing exit-78 provider
+    // class. The runbook must not keep presenting the question as
+    // open - a reader would conclude the v1.5.0 pin is still unproven
+    // and re-escalate a closed question. The anchors are the run id,
+    // the green-detection statement, and the provider-class framing
+    // that keeps the failure attributed to the engine, not the pin.
+    expect(runbook).toContain("51262108103");
+    expect(runbook).toContain("answered green");
+    // The question-as-open phrasing must be gone from the present
+    // tense: the historical framing keeps it only inside the quoted
+    // parenthetical of what the section originally left open.
+    expect(runbook).not.toMatch(
+      /no scheduled run of any bumped workflow has executed under the\s+v1\.5\.0 pin yet\.\*\*/
+    );
+    expect(runbook).toMatch(/first live test/);
+    expect(runbook).toMatch(/detection.*concluded \*\*success\*\*|concluded \*\*success\*\*/s);
+    // The failure attribution stays engine-side: exit 78 with the
+    // provider class, twin-run framing including the Dec-22 pre-wave
+    // run, so a responder does not chase the pin for the red.
+    expect(runbook).toContain("(exit 78)");
+    expect(runbook).toContain("50986729359");
+    // The pairing rule survives even though the urgency is gone: the
+    // next dependabot bump has no live-run proof behind it. (The
+    // runbook wraps the phrase across lines, so match whitespace-
+    // flexibly.)
+    expect(runbook).toMatch(/no\s+live-run proof behind it/);
+  });
+
+  it("records the landed reachability half (#8193), not a pending spec", () => {
+    // Claim 6: the reachability gap paragraph flipped from "specced
+    // for a workflows-capable lane" to the landed state when #8193
+    // merged (both vitest.yml filter blocks plus the gate's vitest
+    // runner arm and the emptied KNOWN_VIOLATIONS ratchet). The
+    // runbook must name the delivering PR and must not keep telling a
+    // reader the fix is still waiting on a workflows-capable lane.
+    expect(runbook).toContain("#8193");
+    expect(runbook).not.toMatch(
+      /specced for a workflows-capable lane on\s+\[#8173\]/
+    );
+    expect(runbook).not.toMatch(
+      /it is\s+specced for a workflows-capable lane/
+    );
+    // The gate half is named with its arms, so a future edit cannot
+    // claim the filter landed without the gate that holds it.
+    expect(runbook).toContain("VITEST_RUNNER_RE");
+    expect(runbook).toContain("KNOWN_VIOLATIONS");
+    expect(runbook).toContain("#8186");
+  });
 });
