@@ -77,8 +77,25 @@ function runGate(root: string) {
  * port found on 2026-12-18 (main @ 252fc1b) was emptied by the wiring
  * half's workflow-half PR (actionlint/check-internal-links/typecheck/
  * markdownlint-cli2/preview-links filter fixes); the array stays as
- * the enforcement shape, empty while the tree is clean.
+ * the enforcement shape.
+ *
+ * The vitest runner arm's live instance (issue #8186) was held here
+ * while the two halves landed in order: the gate's vitest arm found
+ * the Vitest workflow's suites reading the whole workflow tree and
+ * the gh-aw actions-lock registry at test time while its `paths:`
+ * filter named neither root - which let the Dec-22 dependabot setup
+ * wave (#8157/#8158) skip the drift suites that gate it and redden
+ * main for 11 hours (#8173's incident). The workflow-file half (the
+ * same PR that lands this comment change) added
+ * `.github/workflows/**` and `.github/aw/**` to both trigger blocks
+ * and emptied the four entries; the ratchet stays as the empty array
+ * so any NEW uncovered root fails the real-repo arm again.
  */
+// Emptied by the workflow-file half of #8186: vitest.yml's paths
+// filters now cover both data roots the vitest runner reads
+// (.github/workflows/** and .github/aw/**), so the four live
+// violations the gate arm found are gone. The ratchet stays as the
+// empty list - a NEW uncovered root fails the suite again.
 const KNOWN_VIOLATIONS: readonly string[] = [];
 
 function workflowWith(paths: string[], run = "echo ok"): string {
@@ -330,6 +347,69 @@ describe("check_workflow_paths (homebrew-tap#790 class, docs port)", () => {
       writeTree(dir, {
         ".github/workflows/w.yml": wf,
         "scripts/gate.sh": "echo hi\n",
+      });
+      const res = runGate(dir);
+      expect(res.status, res.stderr).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a vitest invocation's suite reads the workflow tree and gh-aw registry (the #8186 shape)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wf-paths-vitest-"));
+    try {
+      writeTree(dir, {
+        ".github/workflows/w.yml": workflowWith(
+          [".github/workflows/w.yml", "src/**", "scripts/**"],
+          "npx vitest run --coverage"
+        ),
+        "src/x.ts": "export const x = 1;\n",
+        "scripts/x.test.mjs": "import { test } from 'vitest';\n",
+        ".github/aw/actions-lock.json": '{"entries": {}}\n',
+        ".github/workflows/other.yml": "name: O\non: push\njobs: {}\n",
+      });
+      const res = runGate(dir);
+      expect(res.status).toBe(1);
+      expect(res.stderr).toContain(
+        "does not cover .github/aw/actions-lock.json"
+      );
+      expect(res.stderr).toContain("does not cover .github/workflows/");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a vitest workflow whose filter covers the workflow tree and registry passes", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wf-paths-vitest-ok-"));
+    try {
+      writeTree(dir, {
+        ".github/workflows/w.yml": workflowWith(
+          [".github/workflows/**", ".github/aw/**", "src/**", "scripts/**"],
+          "npx vitest run --coverage"
+        ),
+        "src/x.ts": "export const x = 1;\n",
+        "scripts/x.test.mjs": "import { test } from 'vitest';\n",
+        ".github/aw/actions-lock.json": '{"entries": {}}\n',
+        ".github/workflows/other.yml": "name: O\non: push\njobs: {}\n",
+      });
+      const res = runGate(dir);
+      expect(res.status, res.stderr).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a plain script invocation does not open the vitest runner edge", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wf-paths-novitest-"));
+    try {
+      writeTree(dir, {
+        ".github/workflows/w.yml": workflowWith(
+          [".github/workflows/w.yml", "scripts/gate.mjs"],
+          "node scripts/gate.mjs"
+        ),
+        "scripts/gate.mjs": "console.log('hi');\n",
+        ".github/aw/actions-lock.json": '{"entries": {}}\n',
+        ".github/workflows/other.yml": "name: O\non: push\njobs: {}\n",
       });
       const res = runGate(dir);
       expect(res.status, res.stderr).toBe(0);
