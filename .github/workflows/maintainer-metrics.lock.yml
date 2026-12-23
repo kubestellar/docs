@@ -139,7 +139,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # 77d9990c6365a3aec005be071518ac236abafce5
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # 77d9990c6365a3aec005be071518ac236abafce5
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}
@@ -584,7 +584,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # 77d9990c6365a3aec005be071518ac236abafce5
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # 77d9990c6365a3aec005be071518ac236abafce5
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}
@@ -1481,7 +1481,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # 77d9990c6365a3aec005be071518ac236abafce5
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # 77d9990c6365a3aec005be071518ac236abafce5
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}
@@ -1871,7 +1871,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # 77d9990c6365a3aec005be071518ac236abafce5
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # 77d9990c6365a3aec005be071518ac236abafce5
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}
@@ -2304,7 +2304,7 @@ jobs:
           GH_AW_GITHUB_EVENT_INPUTS_MAINTAINER: ${{ github.event.inputs.maintainer }}
           GH_AW_STEPS_DATES_OUTPUTS_DATE_60: ${{ steps.dates.outputs.date_60 }}
       - name: Upload data as artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: metrics-data
           path: /tmp/metrics-data/
@@ -2425,7 +2425,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # 77d9990c6365a3aec005be071518ac236abafce5
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # 77d9990c6365a3aec005be071518ac236abafce5
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}

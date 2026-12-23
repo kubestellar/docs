@@ -103,7 +103,7 @@ jobs:
       discussions: write
     steps:
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -126,7 +126,7 @@ jobs:
       issues: write
     steps:
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -149,7 +149,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -182,7 +182,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -199,7 +199,7 @@ jobs:
             await main();
 
       - name: Install gh-aw
-        uses: github/gh-aw-actions/setup-cli@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6
+        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           version: v1.0.1
 
@@ -235,7 +235,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -288,7 +288,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -342,7 +342,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -359,7 +359,7 @@ jobs:
             await main();
 
       - name: Install gh-aw
-        uses: github/gh-aw-actions/setup-cli@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6
+        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           version: v1.0.1
 
@@ -394,7 +394,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -411,7 +411,7 @@ jobs:
             await main();
 
       - name: Install gh-aw
-        uses: github/gh-aw-actions/setup-cli@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6
+        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           version: v1.0.1
 
@@ -503,7 +503,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -520,7 +520,7 @@ jobs:
             await main();
 
       - name: Install gh-aw
-        uses: github/gh-aw-actions/setup-cli@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6
+        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           version: v1.0.1
 
@@ -600,7 +600,7 @@ jobs:
       issues: write
     steps:
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -643,7 +643,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
 
@@ -660,7 +660,7 @@ jobs:
             await main();
 
       - name: Install gh-aw
-        uses: github/gh-aw-actions/setup-cli@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6
+        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
         with:
           version: v1.0.1
 

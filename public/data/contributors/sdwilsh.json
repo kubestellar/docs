@@ -1,13 +1,13 @@
 {
   "login": "sdwilsh",
-  "generated_at": "2026-12-21T14:15:15.112Z",
+  "generated_at": "2026-12-23T10:14:49.657Z",
   "total_issues_opened": 2,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/656602?v=4",
   "total_points": 100,
   "level": "Observer",
   "level_rank": 1,
-  "rank": 198,
+  "rank": 200,
   "cadence": {
     "avg_per_week": 0.2,
     "avg_per_day": 2,
@@ -48,7 +48,7 @@
     ],
     "current_streak_weeks": 0,
     "longest_streak_weeks": 1,
-    "trend": "ramping_up",
+    "trend": "slowing_down",
     "first_issue_at": "2026-11-25T04:38:56.000Z",
     "last_issue_at": "2026-11-25T05:13:48.000Z"
   },

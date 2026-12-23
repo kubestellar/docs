@@ -2707,7 +2707,7 @@ describe("patrol-liveness wiring drift pins", () => {
   });
 });
 
-// ── canary-liveness-count / canary-liveness-body (issue #8106, the
+// ── canary-liveness-count / canary-liveness-body (issue #8154, the
 // tap #1136 mirror-observer class: nothing watches the alert canary
 // itself) ────────────────────────────────────────────────────────────────
 //
@@ -2999,7 +2999,14 @@ describe("canary-liveness wiring drift pins", () => {
 
   it("the runbook carries the canary-liveness section naming the mode and its issue", () => {
     expect(runbookText).toMatch(/canary-liveness-count/);
-    expect(runbookText).toMatch(/#8106/);
+    expect(runbookText).toMatch(/#8154/);
+    // The section's spec-home citation must name a LIVE tracker: the
+    // founding folded finding lived on dedupe advisory #8106, which
+    // closed 2026-12-21 with the workflow half still unlanded (issue
+    // #8154's founding gap - every surface pointed an applying lane at
+    // a closed issue). A citation of #8106 here is that gap back: the
+    // advisory is closed, so a lane following it finds no open work.
+    expect(runbookText).not.toMatch(/#8106/);
   });
 
   it("while the patrol step is unlanded, the runbook carries the not-yet-wired caveat", () => {

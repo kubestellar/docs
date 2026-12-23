@@ -36,7 +36,7 @@ The main dashboard learns what you care about and shows those things first.
 
 ---
 
-## Dedicated Dashboards (32)
+## Dedicated Dashboards (33)
 
 ### Clusters Dashboard
 
@@ -306,13 +306,18 @@ Manage Helm:
 
 **Route:** `/services`
 
-See all services:
-- ClusterIP services
-- LoadBalancer services
-- NodePort services
-- Endpoints
+Services and network traffic across your clusters:
 
-**Best for:** Understanding service networking
+- **Service Status**: Kubernetes Services across clusters
+- **Ingress Status**: Ingress resources with hosts, paths, and backend services
+- **Gateway Status**: Gateway API resources
+- **Service Exports**: Multi-cluster service exports
+- **Service Imports**: Multi-cluster service imports
+- **Service Topology**: Service connectivity visualization
+
+The stats bar shows six tiles: Services, LoadBalancers, NodePort, ClusterIP, Ingresses, and Endpoints. Cards auto-refresh every 30 seconds and can be rearranged with drag-and-drop or extended via **+ Add Card**.
+
+**Best for:** Understanding service networking across clusters, including Gateway API and multi-cluster ServiceExports/Imports
 
 ---
 
@@ -608,6 +613,24 @@ Tenant isolation across your clusters, covering network isolation with OVN-Kuber
 A collapsible **Isolation Status** stats block at the top summarizes tenants, isolation percentage, control planes, VMs, UDN networks, and component percentage. All seven cards are registered as live-data cards, the dashboard auto-refreshes every 60 seconds, and the layout supports drag-and-drop and adding cards.
 
 **Best for:** Teams running shared clusters who need to verify that tenant isolation is in place across the network, control-plane, and data-plane layers
+
+---
+
+### Quantum Dashboard
+
+**Route:** `/quantum`
+
+Quantum circuit execution and results, a demo of running QASM circuits against a quantum backend:
+
+- **Quantum Control Panel**: configure and trigger quantum circuit execution (backend, QASM file, shot count, loop mode)
+- **Quantum Qubit Grid**: pixel grid of qubit measurement outcomes, one cell per qubit state across recent shots
+- **Quantum Status**: live status of the quantum circuit executor (backend connection, execution mode, shot count, last run time)
+- **Quantum Circuit Viewer**: the active QASM circuit diagram, showing gates and circuit depth from the last execution
+- **Execution Histogram**: measurement result histogram with bit-string outcome counts from the most recent circuit execution
+
+When the `quantum-kc-demo` workload is not detected running in the cluster, the cards fall back to demo mode and the page shows a banner linking the workload repository ([kproche/quantum-kc-demo](https://github.com/kproche/quantum-kc-demo)) and its `CONSOLE_DEPLOYMENT.md` setup instructions. The dashboard auto-refreshes every 60 seconds and supports drag-and-drop and adding cards.
+
+**Best for:** Trying quantum circuit execution and reading measurement results from the demo workload
 
 ---
 

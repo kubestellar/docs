@@ -1,13 +1,13 @@
 {
   "login": "markankamaransheogarat-sys",
-  "generated_at": "2026-12-21T14:15:15.092Z",
+  "generated_at": "2026-12-23T10:14:49.640Z",
   "total_issues_opened": 0,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/279850453?v=4",
   "total_points": 600,
   "level": "Explorer",
   "level_rank": 2,
-  "rank": 153,
+  "rank": 157,
   "cadence": {
     "avg_per_week": 0.3,
     "avg_per_day": 0.96,
@@ -48,7 +48,7 @@
     ],
     "current_streak_weeks": 0,
     "longest_streak_weeks": 1,
-    "trend": "slowing_down",
+    "trend": "inactive",
     "first_issue_at": "2026-10-24T14:05:33.000Z",
     "last_issue_at": "2026-10-27T16:58:52.000Z"
   },

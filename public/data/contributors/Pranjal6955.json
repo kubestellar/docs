@@ -1,6 +1,6 @@
 {
   "login": "Pranjal6955",
-  "generated_at": "2026-12-21T14:15:03.875Z",
+  "generated_at": "2026-12-23T10:14:37.909Z",
   "total_issues_opened": 127,
   "total_prs_opened": 61,
   "avatar_url": "https://avatars.githubusercontent.com/u/181936109?v=4",
@@ -54,7 +54,7 @@
   },
   "topics": [
     {
-      "name": "describe, bug, unit",
+      "name": "describe, bug, environment",
       "issue_count": 155,
       "recent_issue": {
         "title": "🌱 test(e2e): add enterprise compliance portal test suite and stable locators",
@@ -131,21 +131,6 @@
       "pool_size": 188
     },
     {
-      "name": "markdown, bracket, llm",
-      "issue_count": 2,
-      "recent_issue": {
-        "title": "bug: Suboptimal AI Markdown JSON Parsing Execution",
-        "url": "https://github.com/kubestellar/console/issues/10168",
-        "created_at": "2026-04-26T10:24:53Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 2,
-      "pool_size": 188
-    },
-    {
       "name": "e2e, nightly, d28bc",
       "issue_count": 1,
       "recent_issue": {
@@ -197,6 +182,36 @@
         "title": "bug: Permanent WebSocket Client Reconnect Blackouts",
         "url": "https://github.com/kubestellar/console/issues/10169",
         "created_at": "2026-04-26T10:26:49Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 188
+    },
+    {
+      "name": "bracket, markdown, intrinsically",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "bug: Suboptimal AI Markdown JSON Parsing Execution",
+        "url": "https://github.com/kubestellar/console/issues/10168",
+        "created_at": "2026-04-26T10:24:53Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 188
+    },
+    {
+      "name": "contract, rest, suit",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "🌱 : Implement cross-stack API contract validation between Go and TypeScript",
+        "url": "https://github.com/kubestellar/console/pull/10010",
+        "created_at": "2026-04-25T08:48:21Z"
       },
       "repos": [
         "console"

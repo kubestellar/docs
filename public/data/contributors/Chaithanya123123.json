@@ -1,19 +1,19 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-21T14:15:13.659Z",
+  "generated_at": "2026-12-23T10:14:48.125Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 39,
+  "total_prs_opened": 45,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-  "total_points": 27300,
+  "total_points": 31000,
   "level": "Commander",
   "level_rank": 5,
   "rank": 17,
   "cadence": {
-    "avg_per_week": 3.3,
-    "avg_per_day": 3.86,
+    "avg_per_week": 3.8,
+    "avg_per_day": 3.76,
     "by_day_of_week": [
       1,
-      1,
+      7,
       7,
       4,
       1,
@@ -33,8 +33,8 @@
       6,
       1,
       0,
-      0,
-      6,
+      3,
+      9,
       0,
       7,
       8,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 2,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-10T13:55:28.000Z",
-    "last_issue_at": "2026-12-20T16:32:49.000Z"
+    "last_issue_at": "2026-12-22T13:29:34.000Z"
   },
   "topics": [
     {
-      "name": "📌, card, gpu",
-      "issue_count": 38,
+      "name": "📌, 📝, card",
+      "issue_count": 44,
       "recent_issue": {
-        "title": "fix(cards): remove cluster filter buttons that had no effect",
-        "url": "https://github.com/kubestellar/console/pull/26255",
-        "created_at": "2026-12-20T16:32:49Z"
+        "title": "fix(cards): read every pod in the cards that look for or count pods",
+        "url": "https://github.com/kubestellar/console/pull/26338",
+        "created_at": "2026-12-22T13:29:34Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
-      "closed_count": 38,
-      "pool_size": 39
+      "open_count": 1,
+      "closed_count": 43,
+      "pool_size": 45
     },
     {
       "name": "postscript, v0, release",
@@ -81,30 +81,11 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 39
+      "pool_size": 45
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "📖 docs(console): add the 21 missing platform add-on status cards to the card catalog (issue #8095)",
-        "url": "https://github.com/kubestellar/docs/pull/8096",
-        "repo": "docs",
-        "topic_match": "📌, card, gpu"
-      },
-      {
-        "title": "docs(components): add the Service Status card reference page (issue #26282)",
-        "url": "https://github.com/kubestellar/console/pull/26283",
-        "repo": "console",
-        "topic_match": "📌, card, gpu"
-      },
-      {
-        "title": "Reset card pagination to page 1 when any global filter changes",
-        "url": "https://github.com/kubestellar/console/pull/26163",
-        "repo": "console",
-        "topic_match": "📌, card, gpu"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
@@ -131,10 +112,10 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       },
       {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
       }
     ]
   },
@@ -185,7 +166,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 39
+      "issue_count": 45
     }
   ],
   "repo_breakdown": [
@@ -194,8 +175,8 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 39,
-      "prs_merged": 39
+      "prs_opened": 45,
+      "prs_merged": 44
     }
   ]
 }

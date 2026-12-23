@@ -1,20 +1,20 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-21T14:14:24.505Z",
-  "total_issues_opened": 4574,
+  "generated_at": "2026-12-23T10:13:53.906Z",
+  "total_issues_opened": 4580,
   "total_prs_opened": 9082,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6408050,
+  "total_points": 6408500,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 37.7,
-    "avg_per_day": 27.66,
+    "avg_per_week": 36.3,
+    "avg_per_day": 27.56,
     "by_day_of_week": [
-      1446,
-      1975,
-      2578,
+      1447,
+      1976,
+      2582,
       2607,
       2250,
       1566,
@@ -22,19 +22,19 @@
     ],
     "by_hour_of_day": [
       519,
-      672,
+      674,
       729,
       381,
       354,
       372,
-      1799,
+      1800,
       614,
-      407,
+      408,
       262,
       233,
       294,
       308,
-      667,
+      668,
       701,
       667,
       469,
@@ -44,29 +44,29 @@
       801,
       442,
       415,
-      364
+      365
     ],
     "current_streak_weeks": 51,
     "longest_streak_weeks": 51,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-21T06:27:37.000Z"
+    "last_issue_at": "2026-12-23T08:19:54.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 178,
+      "issue_count": 175,
       "recent_issue": {
-        "title": "[Auto-QA] Hardcoded thresholds and magic numbers",
-        "url": "https://github.com/kubestellar/console/issues/26239",
-        "created_at": "2026-12-20T13:23:10Z"
+        "title": "[Auto-QA] Refresh icon animation consistency issues",
+        "url": "https://github.com/kubestellar/console/issues/26359",
+        "created_at": "2026-12-23T01:21:35Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
       "open_count": 0,
-      "closed_count": 178,
+      "closed_count": 175,
       "pool_size": 300
     },
     {
@@ -101,18 +101,18 @@
       "pool_size": 300
     },
     {
-      "name": "hivecommons, hive, bot",
-      "issue_count": 11,
+      "name": "hive, hivecommons, bot",
+      "issue_count": 14,
       "recent_issue": {
-        "title": "🐛 3 test failure(s) in Coverage Suite run #5572",
-        "url": "https://github.com/kubestellar/console/issues/26040",
-        "created_at": "2026-12-17T18:49:02Z"
+        "title": "🐛 12 test failure(s) in Coverage Suite run #5663",
+        "url": "https://github.com/kubestellar/console/issues/26411",
+        "created_at": "2026-12-23T08:19:54Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
-      "closed_count": 11,
+      "open_count": 1,
+      "closed_count": 13,
       "pool_size": 300
     },
     {
@@ -511,32 +511,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs(components): add the Service Status card reference page (issue #26282)",
-        "url": "https://github.com/kubestellar/console/pull/26283",
-        "repo": "console",
-        "topic_match": "reference, nodes, page"
-      },
-      {
-        "title": "🌱 chore(cncf-install): bump Prometheus mission to chart 31.3.1 / app v3.17.0",
-        "url": "https://github.com/kubestellar/console-kb/pull/4353",
-        "repo": "console-kb",
-        "topic_match": "chart, trivy, helm"
-      },
-      {
-        "title": "docs: add HPA Status component reference page (Deployments suite)",
-        "url": "https://github.com/kubestellar/console/pull/26144",
-        "repo": "console",
-        "topic_match": "reference, nodes, page"
-      },
-      {
-        "title": "📖 docs(console): add the 21 missing platform add-on status cards to the card catalog (issue #8095)",
-        "url": "https://github.com/kubestellar/docs/pull/8096",
-        "repo": "docs",
-        "topic_match": "fragment, changelog, weekly"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
@@ -617,15 +592,15 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 117
+      "issue_count": 123
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 612,
-      "feature_issues": 1580,
-      "other_issues": 1728,
+      "feature_issues": 1583,
+      "other_issues": 1731,
       "prs_opened": 6181,
       "prs_merged": 5739
     },

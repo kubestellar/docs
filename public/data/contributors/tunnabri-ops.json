@@ -1,19 +1,19 @@
 {
   "login": "tunnabri-ops",
-  "generated_at": "2026-12-21T14:15:15.046Z",
+  "generated_at": "2026-12-23T10:14:49.435Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 5,
+  "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/244954025?v=4",
-  "total_points": 2500,
+  "total_points": 3700,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 61,
+  "rank": 48,
   "cadence": {
-    "avg_per_week": 0.4,
-    "avg_per_day": 0.78,
+    "avg_per_week": 0.5,
+    "avg_per_day": 0.64,
     "by_day_of_week": [
       0,
-      0,
+      1,
       0,
       1,
       1,
@@ -24,7 +24,7 @@
       0,
       0,
       0,
-      1,
+      2,
       2,
       0,
       0,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 2,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-12T18:51:16.000Z",
-    "last_issue_at": "2026-12-19T04:24:02.000Z"
+    "last_issue_at": "2026-12-22T03:49:57.000Z"
   },
   "topics": [
     {
@@ -64,9 +64,24 @@
       "repos": [
         "docs"
       ],
-      "open_count": 1,
+      "open_count": 0,
+      "closed_count": 2,
+      "pool_size": 6
+    },
+    {
+      "name": "services, service, tile",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "📖 docs(console): update the Services Dashboard section to the six shipped cards",
+        "url": "https://github.com/kubestellar/docs/pull/8153",
+        "created_at": "2026-12-22T03:49:57Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 6
     },
     {
       "name": "tenancy, tenant, isolation",
@@ -81,7 +96,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 6
     },
     {
       "name": "fork, approve, approval",
@@ -96,7 +111,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 6
     },
     {
       "name": "excerpt, compose, editing",
@@ -111,11 +126,18 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 6
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(mcs): count ready endpoints for live Service Imports",
+        "url": "https://github.com/kubestellar/console/pull/26334",
+        "repo": "console",
+        "topic_match": "services, service, tile"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",
@@ -196,7 +218,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 5
+      "issue_count": 6
     }
   ],
   "repo_breakdown": [
@@ -205,8 +227,8 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 5,
-      "prs_merged": 3
+      "prs_opened": 6,
+      "prs_merged": 5
     }
   ]
 }

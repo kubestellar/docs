@@ -86,10 +86,12 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     // Claim 1: the runbook records exactly the state the five
     // threat-detection-enabled lock files are in. Option A (the gh-aw
     // v1.4.8 recompile) has landed, so every lock records compiler
-    // v1.4.8, pins the compiler-emitted setup SHA, and calls the new
+    // v1.4.8, pins a setup SHA the registry carries (the
+    // compiler-emitted v1.4.8 SHA before the Dec-22 dependabot wave,
+    // the v1.5.0 bump SHA #8158 moved it to since), and calls the new
     // detection contract's scripts. A future dependabot bump that moves
-    // the pin off the compiler-emitted SHA fails this case and forces
-    // the runbook's framing to flip back in the same change.
+    // the pin onto an unregistered SHA fails this case and forces the
+    // runbook's framing to flip back in the same change.
     let recompiled = true;
     for (const lock of AFFECTED_LOCKS) {
       const content = read(join(WORKFLOWS_DIR, lock));
@@ -97,13 +99,17 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
         content.includes(
           "uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5"
         );
+      const pinsV150 =
+        content.includes(
+          "uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b"
+        );
       const pinsV146 =
         content.includes(
           "uses: github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6"
         );
       expect(
-        pinsV148 || pinsV146,
-        `${lock} pins neither the v1.4.8 compiler-emitted SHA nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
+        pinsV148 || pinsV150 || pinsV146,
+        `${lock} pins neither the v1.4.8 compiler-emitted SHA, the v1.5.0 wave SHA, nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
       ).toBe(true);
       if (pinsV146) recompiled = false;
       if (recompiled) {
@@ -140,21 +146,25 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     // Claim 2: the two unaffected workflows pin the same action but
     // call neither script, and every affected lock's metadata records
     // the recompiled compiler v1.4.8. The pair's pin moved from the
-    // v1.4.6 bump SHA to the v1.4.8 compiler-emitted SHA in #7983
-    // (the same dependabot line that touched them in #7798), so this
-    // accepts either pin - the same dual-accept shape Claim 1 uses -
-    // and the runbook records whichever state is on disk.
+    // v1.4.6 bump SHA to the v1.4.8 compiler-emitted SHA in #7983,
+    // then to the v1.5.0 wave SHA in #8158 (the same dependabot line
+    // that touched the locks), so this accepts any registered pin -
+    // the same multi-accept shape Claim 1 uses - and the runbook
+    // records whichever state is on disk.
     for (const file of UNAFFECTED_FILES) {
       const content = read(join(WORKFLOWS_DIR, file));
       const pinsV148 = content.includes(
         "github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5"
       );
+      const pinsV150 = content.includes(
+        "github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b"
+      );
       const pinsV146 = content.includes(
         "github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514"
       );
       expect(
-        pinsV148 || pinsV146,
-        `${file} pins neither the v1.4.8 compiler-emitted SHA nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
+        pinsV148 || pinsV150 || pinsV146,
+        `${file} pins neither the v1.4.8 compiler-emitted SHA, the v1.5.0 wave SHA, nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
       ).toBe(true);
       expect(content).not.toContain("prepare_threat_detection_files.sh");
       expect(content).not.toContain("install_threat_detect_binary.sh");
@@ -234,5 +244,59 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     expect(row).toBeTruthy();
     expect(row!).toContain("detection");
     expect(row!).toContain("#7829");
+  });
+
+  it("records the answered v1.5.0 urgency question (the Dec-23 first live run)", () => {
+    // Claim 5: the second-firing section's open urgency question
+    // ("the next 06:04Z nightly is the first live test under the
+    // v1.5.0 pin") was answered by the Dec-23 06:04Z nightly run
+    // 51262108103: every job resolved the wave SHA, the detection job
+    // stayed green, and the run's red is the standing exit-78 provider
+    // class. The runbook must not keep presenting the question as
+    // open - a reader would conclude the v1.5.0 pin is still unproven
+    // and re-escalate a closed question. The anchors are the run id,
+    // the green-detection statement, and the provider-class framing
+    // that keeps the failure attributed to the engine, not the pin.
+    expect(runbook).toContain("51262108103");
+    expect(runbook).toContain("answered green");
+    // The question-as-open phrasing must be gone from the present
+    // tense: the historical framing keeps it only inside the quoted
+    // parenthetical of what the section originally left open.
+    expect(runbook).not.toMatch(
+      /no scheduled run of any bumped workflow has executed under the\s+v1\.5\.0 pin yet\.\*\*/
+    );
+    expect(runbook).toMatch(/first live test/);
+    expect(runbook).toMatch(/detection.*concluded \*\*success\*\*|concluded \*\*success\*\*/s);
+    // The failure attribution stays engine-side: exit 78 with the
+    // provider class, twin-run framing including the Dec-22 pre-wave
+    // run, so a responder does not chase the pin for the red.
+    expect(runbook).toContain("(exit 78)");
+    expect(runbook).toContain("50986729359");
+    // The pairing rule survives even though the urgency is gone: the
+    // next dependabot bump has no live-run proof behind it. (The
+    // runbook wraps the phrase across lines, so match whitespace-
+    // flexibly.)
+    expect(runbook).toMatch(/no\s+live-run proof behind it/);
+  });
+
+  it("records the landed reachability half (#8193), not a pending spec", () => {
+    // Claim 6: the reachability gap paragraph flipped from "specced
+    // for a workflows-capable lane" to the landed state when #8193
+    // merged (both vitest.yml filter blocks plus the gate's vitest
+    // runner arm and the emptied KNOWN_VIOLATIONS ratchet). The
+    // runbook must name the delivering PR and must not keep telling a
+    // reader the fix is still waiting on a workflows-capable lane.
+    expect(runbook).toContain("#8193");
+    expect(runbook).not.toMatch(
+      /specced for a workflows-capable lane on\s+\[#8173\]/
+    );
+    expect(runbook).not.toMatch(
+      /it is\s+specced for a workflows-capable lane/
+    );
+    // The gate half is named with its arms, so a future edit cannot
+    // claim the filter landed without the gate that holds it.
+    expect(runbook).toContain("VITEST_RUNNER_RE");
+    expect(runbook).toContain("KNOWN_VIOLATIONS");
+    expect(runbook).toContain("#8186");
   });
 });
