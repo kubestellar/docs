@@ -48,11 +48,26 @@
  *   node scripts/check-mcp-mirror-drift.mjs --json     # machine-readable
  *
  * Exits 1 naming every drifted pair; exits 0 with an in-sync line.
+ *
+ * CI observability: on every exit path (including --json runs) the
+ * runner emits one bounded `MIRROR_DRIFT_SUMMARY {...}` JSON line on
+ * stdout and, when $GITHUB_STEP_SUMMARY is set (CI), a short Markdown
+ * table - the same convention as the Internal Links job's
+ * CI_OBSERVABILITY lines and the sibling *_SUMMARY records
+ * (DASHBOARD_LINT_SUMMARY, JSCPD_RATCHET_SUMMARY,
+ * PRETTIER_RATCHET_SUMMARY, ACMM_HISTORY_SUMMARY). The record's
+ * checked/drifted/errors/unlisted counts make the runbook's
+ * DRIFT-vs-ERROR (stale-vs-blind) vocabulary grep-able as one line,
+ * and `checked=0` is the checked-nothing signal. The builders live in
+ * scripts/lib/mirror-drift-summary.mjs so the shape is unit-testable
+ * independently of the network fetch.
  */
 
-import { readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { emitMirrorDriftObservability } from "./lib/mirror-drift-summary.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..");
@@ -499,6 +514,20 @@ async function main() {
     }
   }
   if (drifted.length || unlisted.length || errors.length) {
+    // Record-first on every exit path: the summary line is emitted
+    // before process.exit so a red run still leaves its record behind
+    // (the same contract the Internal Links gates and the sibling
+    // *_SUMMARY records carry). The stderr vocabulary lines above stay
+    // the human-readable detail; this line is the grep target.
+    emitMirrorDriftObservability(
+      {
+        checked: MIRROR_TABLE.length,
+        drifted: drifted.length,
+        errors: errors.length,
+        unlisted: unlisted.length,
+      },
+      appendFileSync
+    );
     if (!asJson) {
       console.error(
         "Mirror drift: refresh the site pages from their upstream sources (the Source banner on each page names the upstream path)."
@@ -508,6 +537,15 @@ async function main() {
   }
   console.log(
     `OK: all ${MIRROR_TABLE.length} kubestellar-mcp mirror pages match their upstream sources.`
+  );
+  emitMirrorDriftObservability(
+    {
+      checked: MIRROR_TABLE.length,
+      drifted: 0,
+      errors: 0,
+      unlisted: 0,
+    },
+    appendFileSync
   );
 }
 
