@@ -1,6 +1,6 @@
 {
   "login": "aashu2006",
-  "generated_at": "2026-12-24T18:15:22.912Z",
+  "generated_at": "2026-12-24T22:13:39.088Z",
   "total_issues_opened": 594,
   "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/170659176?v=4",
@@ -161,7 +161,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "bug: marketplace registry fetch blocked by Content Security Policy",
+        "url": "https://github.com/kubestellar/docs/issues/8223",
+        "repo": "docs",
+        "topic_match": "activate, marketplace, monitoring"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
