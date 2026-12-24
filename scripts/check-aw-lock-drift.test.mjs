@@ -7,14 +7,33 @@
  * covers the folded telemetry finding on the tracker issue: a body-only
  * .md edit (the agent prompt the lock runtime-imports) previously left
  * every recorded hash the gate checked unchanged.
+ *
+ * The real-tree enforcement block at the bottom (the check-news-index
+ * .test.mjs real-tree shape, issue #8065/#8068) runs the gate's own CLI
+ * against the actual .github/workflows tree: the fixture cases above pin
+ * the pure functions, but the main() loop that walks the directory,
+ * pairs each .md source with its .lock.yml, and prints the ok/skip/stale
+ * verdicts is a separate execution surface. Its exit contract (0 in
+ * sync, 1 with ::error annotations naming each stale lock) is what the
+ * check-aw-lock-drift.yml step consumes, and nothing else in the suite
+ * executes it — the workflow's own paths filter fires only on
+ * .github/workflows/*.md and *.lock.yml edits, so a break in the walk
+ * itself (a renamed constant, a moved WORKFLOWS_DIR) ships silently
+ * between workflow runs. This arm fails `npm test` instead (the Vitest
+ * workflow's paths filter covers scripts/**).
  */
 import { describe, it, expect } from "vitest";
+import { execFileSync } from "node:child_process";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   computeFrontmatterHash,
   computeBodyHash,
   extractLockHash,
   extractLockBodyHash,
 } from "./check-aw-lock-drift.mjs";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 function withFrontmatter(frontmatter, body = "") {
   return `---\n${frontmatter}\n---\n${body}`;
@@ -23,7 +42,9 @@ function withFrontmatter(frontmatter, body = "") {
 describe("computeFrontmatterHash", () => {
   it("is deterministic for the same content", () => {
     const content = withFrontmatter("on: push", "echo hi");
-    expect(computeFrontmatterHash(content)).toBe(computeFrontmatterHash(content));
+    expect(computeFrontmatterHash(content)).toBe(
+      computeFrontmatterHash(content)
+    );
   });
 
   it("changes when the frontmatter text changes", () => {
@@ -41,20 +62,32 @@ describe("computeFrontmatterHash", () => {
   it("folds in env./vars. template expressions from the body", () => {
     const base = withFrontmatter("on: push", "run: ${{ env.FOO }}");
     const changedExpr = withFrontmatter("on: push", "run: ${{ env.BAR }}");
-    expect(computeFrontmatterHash(base)).not.toBe(computeFrontmatterHash(changedExpr));
+    expect(computeFrontmatterHash(base)).not.toBe(
+      computeFrontmatterHash(changedExpr)
+    );
   });
 
   it("ignores non env./vars. template expressions (e.g. secrets.*) in the body", () => {
     const withSecret = withFrontmatter("on: push", "run: ${{ secrets.TOKEN }}");
     const withoutSecret = withFrontmatter("on: push", "run: plain text");
-    expect(computeFrontmatterHash(withSecret)).toBe(computeFrontmatterHash(withoutSecret));
+    expect(computeFrontmatterHash(withSecret)).toBe(
+      computeFrontmatterHash(withoutSecret)
+    );
   });
 
   it("dedupes and sorts repeated template expressions", () => {
-    const content = withFrontmatter("on: push", "${{ env.B }} ${{ env.A }} ${{ env.A }}");
+    const content = withFrontmatter(
+      "on: push",
+      "${{ env.B }} ${{ env.A }} ${{ env.A }}"
+    );
     // Order of occurrence must not matter.
-    const reordered = withFrontmatter("on: push", "${{ env.A }} ${{ env.B }} ${{ env.A }}");
-    expect(computeFrontmatterHash(content)).toBe(computeFrontmatterHash(reordered));
+    const reordered = withFrontmatter(
+      "on: push",
+      "${{ env.A }} ${{ env.B }} ${{ env.A }}"
+    );
+    expect(computeFrontmatterHash(content)).toBe(
+      computeFrontmatterHash(reordered)
+    );
   });
 
   it("treats content with no frontmatter delimiter as frontmatter-less", () => {
@@ -68,7 +101,9 @@ describe("computeFrontmatterHash", () => {
 
   it("throws when frontmatter is never closed", () => {
     const unclosed = "---\non: push\nno closing delimiter";
-    expect(() => computeFrontmatterHash(unclosed)).toThrow(/frontmatter not properly closed/);
+    expect(() => computeFrontmatterHash(unclosed)).toThrow(
+      /frontmatter not properly closed/
+    );
   });
 });
 
@@ -122,7 +157,10 @@ describe("computeBodyHash", () => {
     // prompt-body edit was invisible to it. computeBodyHash is the half that
     // must see it.
     const src = withFrontmatter("on: push", "You are an agent. Check links.");
-    const edited = withFrontmatter("on: push", "You are an agent. Check links. Also check images.");
+    const edited = withFrontmatter(
+      "on: push",
+      "You are an agent. Check links. Also check images."
+    );
     expect(computeFrontmatterHash(src)).toBe(computeFrontmatterHash(edited));
     expect(computeBodyHash(src)).not.toBe(computeBodyHash(edited));
   });
@@ -146,7 +184,9 @@ describe("computeBodyHash", () => {
     // the whole text IS the body, so wrapping the same text in frontmatter
     // does not change the body hash (only the frontmatter hash).
     expect(computeBodyHash(noFrontmatter)).toBe(
-      computeBodyHash(withFrontmatter("on: push", "just a body\nwith no frontmatter"))
+      computeBodyHash(
+        withFrontmatter("on: push", "just a body\nwith no frontmatter")
+      )
     );
   });
 });
@@ -175,5 +215,49 @@ describe("extractLockBodyHash", () => {
   it("returns an empty string when no recognizable metadata comment is present", () => {
     const lock = `name: test\non: push\n`;
     expect(extractLockBodyHash(lock)).toBe("");
+  });
+});
+
+// The real-tree enforcement block (the check-news-index.test.mjs shape,
+// issues #8065/#8068): the fixture cases above pin the pure hash
+// functions, but the main() walk is what the CI step executes. Both
+// surfaces must agree, so this arm never needs removing when the
+// workflow step runs — it goes red the moment the walk itself breaks
+// (a lock that drifts on main fails here the same way it fails the
+// workflow).
+describe("real tree: gh-aw locks in sync (the walk main() performs)", () => {
+  it("every compiled lock matches its .md source on the real tree", () => {
+    const cli = join(__dirname, "check-aw-lock-drift.mjs");
+    let stderr = "";
+    let stdout = "";
+    try {
+      // cwd-independent: the CLI resolves .github/workflows relative to
+      // its own file, so it runs from any cwd; stdio pipes capture the
+      // per-file verdicts the ::error annotations ride on.
+      stdout = execFileSync(process.execPath, [cli], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    } catch (err) {
+      stderr = err.stderr?.toString() ?? "(no stderr)";
+    }
+    // The green path's last stdout line is the checked count; assert it
+    // so a walk that checked nothing (an empty directory read, a broken
+    // glob) cannot pass vacuously — the repo carries six compiled locks
+    // today, so zero checked is the checked-nothing signal.
+    expect(
+      stderr === "",
+      `gh-aw lock drift gate red on the real tree (the workflow step for it is the same gate; this arm surfaces it in npm test):\n${stderr}`
+    ).toBe(true);
+    expect(stdout).toMatch(
+      /gh-aw workflow\(s\) in sync with their lock files$/m
+    );
+    const checked = Number(
+      stdout.match(/^(\d+) gh-aw workflow\(s\) in sync/m)?.[1]
+    );
+    expect(
+      checked,
+      `the walk checked ${checked} lock(s); the repo carries 6 compiled .lock.yml files — a drop means the walk broke, not that locks disappeared (the checked-nothing signal)`
+    ).toBeGreaterThanOrEqual(6);
   });
 });
