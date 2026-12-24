@@ -1027,30 +1027,61 @@ produce: the patrol reads runs that concluded `startup_failure`
 still `queued` (these concluded), and a `workflow_run`-triggered arm
 can never observe a run that never started.
 
-The signature, verified on every instance: a fork PR carries the
-`needs-ok-to-test` label from opening until merge (prow never received
-`/ok-to-test`, so prow's own test job never ran either); a maintainer
-adds `lgtm` + `approved` labels manually; tide merges minutes later;
-every `pull_request` workflow at the PR's head concludes `failure`
-with `total_count: 0` from the jobs endpoint, `run_attempt: 1`, logs
-404 (never ran), `created_at` = push time and `updated_at` = merge
-time to the second. The merged commit's own push-event runs are
-path-filtered, so a docs-only merge runs nothing on main either: the
-content landed with zero validation of any kind.
+The signature, corrected against the commit-status record
+([#8215](https://github.com/kubestellar/docs/issues/8215)): a fork PR
+whose GitHub Actions workflows were never approved ("Approve and run"
+was never clicked for the head); a maintainer adds `lgtm` +
+`approved` labels manually; tide merges minutes later; every
+`pull_request` workflow at the PR's head concludes `failure` with
+`total_count: 0` from the jobs endpoint, `run_attempt: 1`, logs 404
+(never ran), `created_at` = push time and `updated_at` = merge time
+to the second. What the zero-job record alone cannot tell you — and
+what the earlier wording of this section got wrong on all three
+documented instances — is whether the OTHER halves of validation ran:
+prow's own presubmits (`pull-kubestellar-docs-build/-verify/-test/
+-markdown-lint`) run on the fork PR's head independently of the
+GitHub workflow-approval gate, and the merge commit's own push-event
+runs re-run every gate whose paths filter the merged files hit.
+Verified per instance (issue
+[#8215](https://github.com/kubestellar/docs/issues/8215)):
+[#7909](https://github.com/kubestellar/docs/pull/7909)'s head
+`bd18efe1` carried green prow presubmits minutes before its merge
+(the test job's `finished.json` reads `passed: true` at that revision,
+2441 tests); [#7917](https://github.com/kubestellar/docs/pull/7917)'s
+head `2f5db58a` the same (2462 tests), and the `scripts/` test file
+its zero-job runs sat on ran again in the merge commit's own green
+push Vitest 30 seconds after the merge; #8172's head `e889a792` the
+same (2874 tests) plus a green Netlify deploy preview and six green
+merge-commit push gates. So the constant across the class is the
+never-approved GitHub-workflow half, NOT "zero validation of any
+kind": read the merged head's combined status
+(`gh api repos/kubestellar/docs/commits/<head_sha>/status`) and the
+merge commit's push runs BEFORE treating a counted window as
+unvalidated-merged content.
 
-This happened twice in this repository on 2026-12-11/12 (issue
-[#7929](https://github.com/kubestellar/docs/issues/7929)):
+This class was detected in this repository on 2026-12-11/12 (issue
+[#7929](https://github.com/kubestellar/docs/issues/7929)) and again
+on 2026-12-23 (tracker
+[#8214](https://github.com/kubestellar/docs/issues/8214), the
+9-run window of PR
+[#8172](https://github.com/kubestellar/docs/pull/8172)):
 [#7909](https://github.com/kubestellar/docs/pull/7909) (5 zero-job
-red runs, merged 19:15Z Dec 11) and
+red runs, merged 19:15Z Dec 11),
 [#7917](https://github.com/kubestellar/docs/pull/7917) (7 zero-job
-red runs, merged 03:19Z Dec 12 — including a `scripts/` test file
-that landed unvalidated). The contrast that isolates the cause:
+red runs, merged 03:19Z Dec 12), and #8172 (9 zero-job red runs,
+merged 13:53:14Z Dec 23). On every one of the three, prow's
+presubmits ran green at the exact head that merged (the per-instance
+record is in the corrected signature above), so the zero-job runs are
+the GitHub-workflow half's record, not evidence that the content
+landed unvalidated. The contrast that isolates the cause:
 [#7916](https://github.com/kubestellar/docs/pull/7916), the same
-author on the same fork the same night, had its workflows approved
-("Approve and run") and ran green at its final head. Four sibling
+author on the same fork the same night as #7917, had its workflows
+approved ("Approve and run") and ran green at its final head. Four
+sibling
 repositories carried the same class the same week (console-kb
-#4161/#4167, console-marketplace #1305 — which landed an unvalidated
-edit to `.github/workflows/marketplace-auto-qa.yml` — and
+#4161/#4167, console-marketplace #1305 — whose zero-job window hid a
+workflow-file edit whose prow-side validation state was never checked
+against the commit-status record — and
 homebrew-tap #860/#962).
 
 The tested script half is landed: the `merged-fork-unvalidated-count`
@@ -1094,14 +1125,30 @@ REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs merged-fork-
 
 A non-zero count is the record, not an alarm to fix by re-running:
 for a run whose PR is confirmed merged, the runs cannot start now.
-Triage the merged content instead — re-run the validation the merge
-skipped (checkout the merge commit, run the suite) and, if the
-content broke something, fix forward. For a counted run whose PR
+**Triage order (the #8215 correction): read the commit-status record
+first, re-run only what it shows as never-run.** For the merged
+head, `gh api repos/kubestellar/docs/commits/<head_sha>/status`
+answers whether prow's presubmits ran (they run on the fork head
+independently of the workflow-approval gate — on all three of this
+repository's instances they were green at the head that merged), and
+the merge commit's own push-event runs answer whether the gates whose
+paths filters the merged files hit re-ran on main (a `scripts/` or
+`src/` file almost always re-runs Vitest this way; a docs-only file
+re-runs the link and lint gates). Only when BOTH halves read
+unvalidated — no prow presubmits at the head and no push run covering
+the changed paths — re-run the validation the merge skipped
+(checkout the merge commit, run the suite) and, if the content broke
+something, fix forward. For a counted run whose PR
 association could not be resolved, first confirm its PR's outcome —
 do not assert a merge until the PR is identified. The prevention is
-upstream of the detector: leave `/ok-to-test` (or "Approve and run" in
-the Actions tab) BEFORE
-`lgtm`/`approve` on a fork PR, or make tide's merge query exclude PRs
+upstream of the detector, and it is TWO approvals, not one
+(the #8172 lesson): `/ok-to-test` clears prow's trigger gate only,
+while "Approve and run" in the Actions tab clears the fork-PR
+workflow-approval gate — PR #8172 was given `ok-to-test` (prow
+removed `needs-ok-to-test`, prow ran green) and still merged with
+its GitHub-workflow half dark, because the two gates are different
+things. Leave BOTH on a fork PR BEFORE
+`lgtm`/`approve`, or make tide's merge query exclude PRs
 still carrying `needs-ok-to-test` (an org-level prow config change,
 kubestellar/infra — an owner decision, not a repository edit). The
 drift pins in `scripts/lib/startup-failure-patrol.test.mjs`

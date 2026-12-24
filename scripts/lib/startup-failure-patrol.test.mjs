@@ -5855,6 +5855,72 @@ describe("merged-fork-unvalidated wiring drift pins", () => {
       expect(runbookText).not.toMatch(/The workflow half is unwired/);
     }
   });
+
+  // ── The #8215 signature correction pins ─────────────────────────────────
+  //
+  // The section's signature once claimed "prow never received
+  // /ok-to-test, so prow's own test job never ran either" and called
+  // the class "zero validation of any kind". Both claims are
+  // falsified by the commit-status record on every documented
+  // instance (7909, 7917, 8172: prow presubmits green at the exact
+  // head that merged; #7917's scripts test file re-ran in the merge
+  // commit's own green push Vitest). The corrected signature names
+  // the constant (the never-approved GitHub-workflow half), the
+  // triage-order rule (read the commit-status endpoint before
+  // re-running anything), and the two-approvals prevention lesson
+  // (ok-to-test clears prow's gate only; PR #8172 was given
+  // ok-to-test and still merged with the GitHub-workflow half dark).
+  // These pins hold the correction in both directions: the falsified
+  // wording cannot come back, and the corrected claims cannot be
+  // silently dropped.
+  it("the unvalidated section's signature names the GitHub-workflow half as the constant, not zero validation (issue #8215)", () => {
+    // the corrected constant: workflows never approved
+    expect(runbookText).toMatch(
+      /workflows were never approved \("Approve and run"\s+was never clicked/
+    );
+    // the correction names its own issue
+    expect(runbookText).toMatch(/#8215/);
+    // the triage-order rule: the commit-status read precedes any
+    // re-run, because the zero-job record alone cannot answer it
+    expect(runbookText).toMatch(
+      /gh api repos\/kubestellar\/docs\/commits\/<head_sha>\/status/
+    );
+    expect(runbookText).toMatch(
+      /BEFORE treating a counted window as\s+unvalidated-merged content/
+    );
+    // the per-instance evidence: prow green at every documented head
+    expect(runbookText).toMatch(/bd18efe1/);
+    expect(runbookText).toMatch(/2f5db58a/);
+    expect(runbookText).toMatch(/e889a792/);
+  });
+
+  it("the falsified prow-never-ran claim cannot come back (issue #8215)", () => {
+    // the old signature's parenthetical, verbatim enough to catch a
+    // revert of the correction
+    expect(runbookText).not.toMatch(
+      /so prow's own test job never ran either/
+    );
+    // and the old class claim
+    expect(runbookText).not.toMatch(
+      /the\s+content landed with zero validation of any kind/
+    );
+    // the old instance-history claim about #7917's scripts file
+    expect(runbookText).not.toMatch(
+      /including a `scripts\/` test file\s+that landed unvalidated/
+    );
+  });
+
+  it("the prevention paragraph teaches the two-approvals lesson of PR #8172 (issue #8215)", () => {
+    // ok-to-test clears prow's gate ONLY - the #8172 instance where
+    // ok-to-test was given, prow ran green, and the GitHub-workflow
+    // half still merged dark
+    expect(runbookText).toMatch(
+      /`\/ok-to-test` clears prow's trigger gate only/
+    );
+    expect(runbookText).toMatch(/TWO approvals, not one/);
+    // both gates before lgtm/approve
+    expect(runbookText).toMatch(/Leave BOTH on a fork PR BEFORE/);
+  });
 });
 
 // ── 8c. patrol-summary in-process seam for the coherence guards ────────────
