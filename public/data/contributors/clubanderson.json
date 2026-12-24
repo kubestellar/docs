@@ -1,28 +1,28 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-23T22:13:21.123Z",
-  "total_issues_opened": 4581,
+  "generated_at": "2026-12-24T02:16:32.340Z",
+  "total_issues_opened": 4583,
   "total_prs_opened": 9082,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6409800,
+  "total_points": 6410200,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 35.4,
-    "avg_per_day": 27.54,
+    "avg_per_week": 35.1,
+    "avg_per_day": 27.53,
     "by_day_of_week": [
       1447,
       1976,
       2583,
-      2607,
+      2609,
       2250,
       1566,
       1234
     ],
     "by_hour_of_day": [
       519,
-      674,
+      676,
       729,
       381,
       354,
@@ -46,26 +46,26 @@
       415,
       365
     ],
-    "current_streak_weeks": 51,
-    "longest_streak_weeks": 51,
+    "current_streak_weeks": 52,
+    "longest_streak_weeks": 52,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-23T19:22:22.000Z"
+    "last_issue_at": "2026-12-24T01:23:00.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 176,
+      "issue_count": 178,
       "recent_issue": {
-        "title": "[Auto-QA] INVENTORY.md references missing component files",
-        "url": "https://github.com/kubestellar/console/issues/26422",
-        "created_at": "2026-12-23T19:22:22Z"
+        "title": "[Auto-QA] Potential memory leaks in component cleanup",
+        "url": "https://github.com/kubestellar/console/issues/26440",
+        "created_at": "2026-12-24T01:23:00Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
+      "open_count": 2,
       "closed_count": 176,
       "pool_size": 300
     },
@@ -101,8 +101,8 @@
       "pool_size": 300
     },
     {
-      "name": "hive, bot, hivecommons",
-      "issue_count": 13,
+      "name": "bot, suite, hive",
+      "issue_count": 11,
       "recent_issue": {
         "title": "🐛 12 test failure(s) in Coverage Suite run #5663",
         "url": "https://github.com/kubestellar/console/issues/26411",
@@ -112,7 +112,7 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 13,
+      "closed_count": 11,
       "pool_size": 300
     },
     {
@@ -592,14 +592,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 124
+      "issue_count": 126
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
-      "bug_issues": 613,
-      "feature_issues": 1583,
+      "bug_issues": 614,
+      "feature_issues": 1584,
       "other_issues": 1731,
       "prs_opened": 6181,
       "prs_merged": 5739

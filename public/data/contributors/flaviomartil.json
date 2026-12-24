@@ -1,6 +1,6 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-23T22:14:00.438Z",
+  "generated_at": "2026-12-24T02:17:19.213Z",
   "total_issues_opened": 4,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
@@ -46,7 +46,7 @@
       0,
       0
     ],
-    "current_streak_weeks": 1,
+    "current_streak_weeks": 0,
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-11T19:33:42.000Z",
