@@ -14,17 +14,38 @@
  * Only aggregate counts are emitted — no test names, file paths, or error
  * text (those remain in the existing default reporter's output, unbounded
  * and unchanged).
+ *
+ * Coverage-run extension (issue #8212): when the run wrote a
+ * coverage/coverage-summary.json (every `vitest run --coverage`), the
+ * reporter also runs the coverage thresholds ceiling check
+ * (scripts/check-coverage-ratchet-ceiling.mjs) after the counts, the same
+ * post-run hook this reporter already owns. That check compares the
+ * measured global totals against vitest.config.ts's global floors and
+ * flags both drift directions of the hand-pinned-floor defect (stale
+ * floors; at-birth margins - the #8209 failure mode). It is
+ * warning-only until ENFORCE_STALE_FLOORS flips in its helpers, and a
+ * missing summary file is a skip here (the standalone CLI is the
+ * surface that names it), because a plain `vitest run` without
+ * --coverage must not grow a new stderr line or a non-zero exit.
  */
-import fs from 'node:fs'
-import type { Reporter, TestModule, SerializedError, TestRunEndReason } from 'vitest/node'
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import type {
+  Reporter,
+  TestModule,
+  SerializedError,
+  TestRunEndReason,
+} from "vitest/node";
 
 export interface VitestRunCounts {
-  suites: number
-  tests: number
-  passed: number
-  failed: number
-  skipped: number
-  status: 'pass' | 'fail'
+  suites: number;
+  tests: number;
+  passed: number;
+  failed: number;
+  skipped: number;
+  status: "pass" | "fail";
 }
 
 /** Pure counting logic, extracted so it can be unit tested without a real Vitest run. */
@@ -32,44 +53,98 @@ export function summarizeTestModules(
   testModules: ReadonlyArray<TestModule>,
   unhandledErrors: ReadonlyArray<SerializedError>
 ): VitestRunCounts {
-  let passed = 0
-  let failed = 0
-  let skipped = 0
+  let passed = 0;
+  let failed = 0;
+  let skipped = 0;
 
   for (const testModule of testModules) {
     for (const test of testModule.children.allTests()) {
-      const state = test.result().state
-      if (state === 'passed') passed++
-      else if (state === 'failed') failed++
-      else if (state === 'skipped') skipped++
+      const state = test.result().state;
+      if (state === "passed") passed++;
+      else if (state === "failed") failed++;
+      else if (state === "skipped") skipped++;
     }
   }
 
-  const tests = passed + failed + skipped
-  const status: VitestRunCounts['status'] = failed > 0 || unhandledErrors.length > 0 ? 'fail' : 'pass'
+  const tests = passed + failed + skipped;
+  const status: VitestRunCounts["status"] =
+    failed > 0 || unhandledErrors.length > 0 ? "fail" : "pass";
 
-  return { suites: testModules.length, tests, passed, failed, skipped, status }
+  return { suites: testModules.length, tests, passed, failed, skipped, status };
 }
 
 export function formatObservabilityLine(counts: VitestRunCounts): string {
   return (
     `CI_OBSERVABILITY check=vitest tests=${counts.tests} passed=${counts.passed} ` +
     `failed=${counts.failed} skipped=${counts.skipped} suites=${counts.suites} status=${counts.status}`
-  )
+  );
 }
 
 export function formatStepSummaryTable(counts: VitestRunCounts): string {
   return (
-    '## Vitest\n\n' +
-    '| Metric | Value |\n' +
-    '| --- | --- |\n' +
+    "## Vitest\n\n" +
+    "| Metric | Value |\n" +
+    "| --- | --- |\n" +
     `| Test files | ${counts.suites} |\n` +
     `| Tests | ${counts.tests} |\n` +
     `| Passed | ${counts.passed} |\n` +
     `| Failed | ${counts.failed} |\n` +
     `| Skipped | ${counts.skipped} |\n` +
     `| Status | ${counts.status} |\n`
-  )
+  );
+}
+
+/**
+ * Resolve the coverage summary path the ceiling check reads: the
+ * collector writes it under the config's coverage.reportsDirectory
+ * (default `coverage/`) relative to the process working directory.
+ * Exported so the tests can pin the resolution rule.
+ */
+export function coverageSummaryPath(cwd: string = process.cwd()): string {
+  return path.join(cwd, "coverage", "coverage-summary.json");
+}
+
+/**
+ * Run the coverage thresholds ceiling check (issue #8212) when the
+ * coverage run produced its json-summary. Returns the check's exit
+ * code (0/1) or 0 when skipped, never throws: the reporter must not
+ * turn an observability append or a check failure into a reporter
+ * crash. The ceiling check's own exit-1 (enforcement window) is
+ * surfaced by printing its stderr; vitest's process exit code is not
+ * changed by this reporter (vitest has already set it from the test
+ * results and the coverage thresholds), so the enforcement arm is the
+ * standalone CLI's to carry once the ruling's window flips.
+ */
+export function runCeilingCheck(cwd: string = process.cwd()): number {
+  const summaryPath = coverageSummaryPath(cwd);
+  if (!fs.existsSync(summaryPath)) {
+    return 0;
+  }
+  // Resolve the CLI from this reporter's own module location, not the
+  // run cwd: the reporter runs from the repo root in CI, but a vitest
+  // invocation from a subdirectory (or a unit test passing a tempdir)
+  // still finds the repo's script, which in turn resolves
+  // vitest.config.ts the same way.
+  const cli = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "check-coverage-ratchet-ceiling.mjs"
+  );
+  const run = spawnSync(process.execPath, [cli, summaryPath], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    cwd,
+  });
+  if (run.stdout) process.stdout.write(run.stdout);
+  if (run.stderr) process.stderr.write(run.stderr);
+  if (run.error) {
+    // spawn failure (missing node, unreadable script): observability
+    // only, same rule as the step-summary append.
+    process.stderr.write(
+      `vitest-ci-observability-reporter: ceiling check did not run: ${run.error.message}\n`
+    );
+    return 0;
+  }
+  return run.status ?? 0;
 }
 
 export class CiObservabilityReporter implements Reporter {
@@ -78,14 +153,19 @@ export class CiObservabilityReporter implements Reporter {
     unhandledErrors: ReadonlyArray<SerializedError>,
     _reason: TestRunEndReason
   ): void {
-    const counts = summarizeTestModules(testModules, unhandledErrors)
+    const counts = summarizeTestModules(testModules, unhandledErrors);
 
     // eslint-disable-next-line no-console
-    console.log(formatObservabilityLine(counts))
+    console.log(formatObservabilityLine(counts));
 
-    const summaryPath = process.env.GITHUB_STEP_SUMMARY
+    const summaryPath = process.env.GITHUB_STEP_SUMMARY;
     if (summaryPath) {
-      fs.appendFileSync(summaryPath, formatStepSummaryTable(counts))
+      fs.appendFileSync(summaryPath, formatStepSummaryTable(counts));
     }
+
+    // Post-coverage-run ceiling check (issue #8212): runs only when the
+    // collector wrote its json-summary (i.e. a --coverage run); a plain
+    // `vitest run` skips it entirely.
+    runCeilingCheck();
   }
 }

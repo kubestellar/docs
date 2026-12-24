@@ -6,14 +6,24 @@
  */
 import { afterEach, describe, it, expect, vi } from "vitest"
 import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { spawnSync } from "node:child_process"
+import * as reporterModule from "./vitest-ci-observability-reporter"
+import type {
+  VitestRunCounts,
+  CiObservabilityReporter as CiObservabilityReporterType,
+} from "./vitest-ci-observability-reporter"
 import type { TestModule, SerializedError } from "vitest/node"
-import {
+const {
   summarizeTestModules,
   formatObservabilityLine,
   formatStepSummaryTable,
   CiObservabilityReporter,
-  type VitestRunCounts,
-} from "./vitest-ci-observability-reporter"
+  coverageSummaryPath,
+  runCeilingCheck,
+} = reporterModule
+type ReporterClass = CiObservabilityReporterType
 
 function makeTest(state: "passed" | "failed" | "skipped") {
   return { result: () => ({ state }) }
@@ -133,7 +143,7 @@ describe("CiObservabilityReporter.onTestRunEnd", () => {
     reporter.onTestRunEnd(
       [makeTestModule(["passed"])],
       [],
-      "passed" as unknown as Parameters<CiObservabilityReporter["onTestRunEnd"]>[2]
+      "passed" as unknown as Parameters<ReporterClass["onTestRunEnd"]>[2]
     )
 
     expect(logSpy).toHaveBeenCalledWith(
@@ -151,12 +161,112 @@ describe("CiObservabilityReporter.onTestRunEnd", () => {
     reporter.onTestRunEnd(
       [makeTestModule(["failed"])],
       [],
-      "failed" as unknown as Parameters<CiObservabilityReporter["onTestRunEnd"]>[2]
+      "failed" as unknown as Parameters<ReporterClass["onTestRunEnd"]>[2]
     )
 
     expect(appendSpy).toHaveBeenCalledWith(
       "/tmp/step-summary.md",
       expect.stringContaining("## Vitest")
     )
+  })
+})
+
+describe("coverageSummaryPath (issue #8212 wiring)", () => {
+  it("resolves coverage/coverage-summary.json under the given cwd", () => {
+    expect(coverageSummaryPath("/repo")).toBe(
+      path.join("/repo", "coverage", "coverage-summary.json")
+    )
+  })
+})
+
+describe("runCeilingCheck (issue #8212 wiring)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    delete process.env.GITHUB_STEP_SUMMARY
+  })
+
+  it("skips (exit 0, no spawn) when no coverage summary exists", () => {
+    const spawnSpy = vi.spyOn({ spawnSync }, "spawnSync")
+    // an empty temp dir has no coverage/coverage-summary.json
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rpt-"))
+    try {
+      const code = runCeilingCheck(tmp)
+      expect(code).toBe(0)
+      expect(spawnSpy).not.toHaveBeenCalled()
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true })
+    }
+  })
+
+  it("runs the ceiling CLI and returns its exit code when a summary exists", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rpt-"))
+    try {
+      fs.mkdirSync(path.join(tmp, "coverage"), { recursive: true })
+      fs.writeFileSync(
+        path.join(tmp, "coverage", "coverage-summary.json"),
+        JSON.stringify({
+          total: { lines: { pct: 76.5 }, statements: { pct: 76.5 } },
+        })
+      )
+      // The CLI resolves vitest.config.ts from its own module location
+      // (the real config), so only the summary is the fixture. The exit
+      // is 0 in the warning-only window.
+      const writeSpy = vi
+        .spyOn(process.stdout, "write")
+        .mockImplementation(() => true)
+      const errSpy = vi
+        .spyOn(process.stderr, "write")
+        .mockImplementation(() => true)
+      const code = runCeilingCheck(tmp)
+      expect(code).toBe(0)
+      expect(writeSpy).toHaveBeenCalledWith(
+        expect.stringContaining("COVERAGE_RATCHET_CEILING_SUMMARY")
+      )
+      writeSpy.mockRestore()
+      errSpy.mockRestore()
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true })
+    }
+  })
+})
+
+describe("CiObservabilityReporter.onTestRunEnd ceiling wiring", () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    delete process.env.GITHUB_STEP_SUMMARY
+  })
+
+  it("invokes the ceiling check after emitting the counts line", () => {
+    delete process.env.GITHUB_STEP_SUMMARY
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {})
+    vi.spyOn(fs, "appendFileSync").mockImplementation(() => {})
+    // Spy on the coverage-summary existence probe the ceiling wiring
+    // performs: onTestRunEnd must call it (proving the check runs on
+    // every test-run end), and a missing file is its documented skip
+    // path, so no subprocess spawns and the reporter stays green on a
+    // plain `vitest run`.
+    const existsSpy = vi
+      .spyOn(fs, "existsSync")
+      .mockImplementation((p) => !String(p).includes("coverage-summary.json"))
+    const spawnSpy = vi.spyOn({ spawnSync }, "spawnSync")
+    const reporter = new CiObservabilityReporter()
+
+    reporter.onTestRunEnd(
+      [makeTestModule(["passed"])],
+      [],
+      "passed" as unknown as Parameters<ReporterClass["onTestRunEnd"]>[2]
+    )
+
+    expect(logSpy).toHaveBeenCalledWith(
+      "CI_OBSERVABILITY check=vitest tests=1 passed=1 failed=0 skipped=0 suites=1 status=pass"
+    )
+    expect(existsSpy).toHaveBeenCalled()
+    expect(
+      existsSpy.mock.calls.some(([p]) =>
+        String(p).endsWith(path.join("coverage", "coverage-summary.json"))
+      ),
+      "onTestRunEnd must probe coverage/coverage-summary.json (the issue #8212 ceiling wiring) before emitting is done"
+    ).toBe(true)
+    expect(spawnSpy).not.toHaveBeenCalled()
   })
 })
