@@ -1,6 +1,6 @@
 {
   "login": "khushiiagrawal",
-  "generated_at": "2026-12-24T06:20:16.822Z",
+  "generated_at": "2026-12-24T10:14:37.495Z",
   "total_issues_opened": 157,
   "total_prs_opened": 13,
   "avatar_url": "https://avatars.githubusercontent.com/u/149886195?v=4",
@@ -267,14 +267,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "[Auto-QA] Potential memory leaks in component cleanup",
-        "url": "https://github.com/kubestellar/console/issues/26440",
-        "repo": "console",
-        "topic_match": "dropdown, navbar, listener"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Marketplace & Operators",

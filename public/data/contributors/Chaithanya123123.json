@@ -1,21 +1,21 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-24T06:20:21.436Z",
+  "generated_at": "2026-12-24T10:14:41.701Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 45,
+  "total_prs_opened": 48,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-  "total_points": 31000,
+  "total_points": 31600,
   "level": "Commander",
   "level_rank": 5,
   "rank": 17,
   "cadence": {
-    "avg_per_week": 3.8,
-    "avg_per_day": 3.76,
+    "avg_per_week": 4,
+    "avg_per_day": 3.47,
     "by_day_of_week": [
       1,
       7,
       7,
-      4,
+      7,
       1,
       11,
       14
@@ -30,8 +30,8 @@
       1,
       2,
       0,
-      6,
-      1,
+      8,
+      2,
       0,
       3,
       9,
@@ -46,27 +46,27 @@
       0,
       0
     ],
-    "current_streak_weeks": 2,
-    "longest_streak_weeks": 2,
+    "current_streak_weeks": 3,
+    "longest_streak_weeks": 3,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-10T13:55:28.000Z",
-    "last_issue_at": "2026-12-22T13:29:34.000Z"
+    "last_issue_at": "2026-12-24T10:07:01.000Z"
   },
   "topics": [
     {
       "name": "📌, 📝, card",
-      "issue_count": 44,
+      "issue_count": 47,
       "recent_issue": {
-        "title": "fix(cards): read every pod in the cards that look for or count pods",
-        "url": "https://github.com/kubestellar/console/pull/26338",
-        "created_at": "2026-12-22T13:29:34Z"
+        "title": "fix(insights): read the rollout version from the image tag only",
+        "url": "https://github.com/kubestellar/console/pull/26459",
+        "created_at": "2026-12-24T10:07:01Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 1,
+      "open_count": 4,
       "closed_count": 43,
-      "pool_size": 45
+      "pool_size": 48
     },
     {
       "name": "postscript, v0, release",
@@ -81,7 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 45
+      "pool_size": 48
     }
   ],
   "suggestions": {
@@ -106,16 +106,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
       },
       {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
-      },
-      {
         "name": "Marketplace & Operators",
         "path": "web/src/components/marketplace/, web/src/components/operators/",
         "description": "Plugin marketplace, operator management, extensions",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       }
     ]
   },
@@ -166,7 +166,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 45
+      "issue_count": 48
     }
   ],
   "repo_breakdown": [
@@ -175,7 +175,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 45,
+      "prs_opened": 48,
       "prs_merged": 44
     }
   ]
