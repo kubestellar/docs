@@ -85,7 +85,6 @@
     "scripts/assemble-changelog.mjs",
     "scripts/assemble-changelog.test.mjs",
     "scripts/check-aw-lock-drift.mjs",
-    "scripts/check-aw-lock-drift.test.mjs",
     "scripts/check-content-twins.test.mjs",
     "scripts/check-internal-links-helpers.test.ts",
     "scripts/check-internal-links-helpers.ts",
