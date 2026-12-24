@@ -1,6 +1,6 @@
 {
   "login": "tunnabri-ops",
-  "generated_at": "2026-12-24T10:14:43.041Z",
+  "generated_at": "2026-12-24T14:15:29.714Z",
   "total_issues_opened": 0,
   "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/244954025?v=4",
@@ -134,12 +134,6 @@
       {
         "title": "fix(mcs): count ready endpoints for live Service Imports",
         "url": "https://github.com/kubestellar/console/pull/26334",
-        "repo": "console",
-        "topic_match": "services, service, tile"
-      },
-      {
-        "title": "fix(cards): keep three more cards refreshing every two minutes",
-        "url": "https://github.com/kubestellar/console/pull/26457",
         "repo": "console",
         "topic_match": "services, service, tile"
       }

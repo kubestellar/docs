@@ -1,21 +1,21 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-24T10:14:41.701Z",
+  "generated_at": "2026-12-24T14:15:28.512Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 48,
+  "total_prs_opened": 49,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-  "total_points": 31600,
+  "total_points": 33800,
   "level": "Commander",
   "level_rank": 5,
   "rank": 17,
   "cadence": {
-    "avg_per_week": 4,
-    "avg_per_day": 3.47,
+    "avg_per_week": 4.1,
+    "avg_per_day": 3.54,
     "by_day_of_week": [
       1,
       7,
       7,
-      7,
+      8,
       1,
       11,
       14
@@ -31,7 +31,7 @@
       2,
       0,
       8,
-      2,
+      3,
       0,
       3,
       9,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 3,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-10T13:55:28.000Z",
-    "last_issue_at": "2026-12-24T10:07:01.000Z"
+    "last_issue_at": "2026-12-24T10:08:34.000Z"
   },
   "topics": [
     {
       "name": "📌, 📝, card",
-      "issue_count": 47,
+      "issue_count": 48,
       "recent_issue": {
-        "title": "fix(insights): read the rollout version from the image tag only",
-        "url": "https://github.com/kubestellar/console/pull/26459",
-        "created_at": "2026-12-24T10:07:01Z"
+        "title": "fix(insights): skip clusters without data in the imbalance check",
+        "url": "https://github.com/kubestellar/console/pull/26460",
+        "created_at": "2026-12-24T10:08:34Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 4,
-      "closed_count": 43,
-      "pool_size": 48
+      "open_count": 1,
+      "closed_count": 47,
+      "pool_size": 49
     },
     {
       "name": "postscript, v0, release",
@@ -81,23 +81,23 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 48
+      "pool_size": 49
     }
   ],
   "suggestions": {
     "deepen": [],
     "stretch": [
       {
-        "name": "Cost Management",
-        "path": "web/src/components/cost/",
-        "description": "Cloud cost analysis, resource cost allocation, budgeting",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
-      },
-      {
         "name": "Authentication & Settings",
         "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
         "description": "OAuth flow, user settings, preferences, API middleware, authentication",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+      },
+      {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
         "name": "Missions & AI Agent",
@@ -166,7 +166,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 48
+      "issue_count": 49
     }
   ],
   "repo_breakdown": [
@@ -175,8 +175,8 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 48,
-      "prs_merged": 44
+      "prs_opened": 49,
+      "prs_merged": 48
     }
   ]
 }
