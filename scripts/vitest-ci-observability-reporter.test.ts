@@ -230,25 +230,24 @@ describe("runCeilingCheck (issue #8212 wiring)", () => {
   })
 })
 
-describe("CiObservabilityReporter.onTestRunEnd ceiling wiring", () => {
+describe("CiObservabilityReporter.onFinishedReportCoverage ceiling wiring", () => {
   afterEach(() => {
     vi.restoreAllMocks()
     delete process.env.GITHUB_STEP_SUMMARY
   })
 
-  it("invokes the ceiling check after emitting the counts line", () => {
+  it("onTestRunEnd emits the counts and does NOT run the ceiling check", () => {
+    // The ordering contract (issue #8212's first CI run proved it):
+    // onTestRunEnd fires before coverageProvider.reportCoverage()
+    // writes the json-summary, so a ceiling check hung there always
+    // skipped. The counts line must stay, and no summary probe may
+    // happen yet.
     delete process.env.GITHUB_STEP_SUMMARY
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {})
     vi.spyOn(fs, "appendFileSync").mockImplementation(() => {})
-    // Spy on the coverage-summary existence probe the ceiling wiring
-    // performs: onTestRunEnd must call it (proving the check runs on
-    // every test-run end), and a missing file is its documented skip
-    // path, so no subprocess spawns and the reporter stays green on a
-    // plain `vitest run`.
     const existsSpy = vi
       .spyOn(fs, "existsSync")
       .mockImplementation((p) => !String(p).includes("coverage-summary.json"))
-    const spawnSpy = vi.spyOn({ spawnSync }, "spawnSync")
     const reporter = new CiObservabilityReporter()
 
     reporter.onTestRunEnd(
@@ -260,13 +259,86 @@ describe("CiObservabilityReporter.onTestRunEnd ceiling wiring", () => {
     expect(logSpy).toHaveBeenCalledWith(
       "CI_OBSERVABILITY check=vitest tests=1 passed=1 failed=0 skipped=0 suites=1 status=pass"
     )
-    expect(existsSpy).toHaveBeenCalled()
     expect(
       existsSpy.mock.calls.some(([p]) =>
         String(p).endsWith(path.join("coverage", "coverage-summary.json"))
       ),
-      "onTestRunEnd must probe coverage/coverage-summary.json (the issue #8212 ceiling wiring) before emitting is done"
+      "onTestRunEnd must not probe coverage-summary.json: the reports are not written yet at that point (the reporter would silently skip)"
+    ).toBe(false)
+  })
+
+  it("onFinishedReportCoverage probes the summary and skips the spawn when it is absent", () => {
+    const existsSpy = vi
+      .spyOn(fs, "existsSync")
+      .mockImplementation((p) => !String(p).includes("coverage-summary.json"))
+    const spawnSpy = vi.spyOn({ spawnSync }, "spawnSync")
+    const reporter = new CiObservabilityReporter()
+
+    reporter.onFinishedReportCoverage()
+
+    expect(
+      existsSpy.mock.calls.some(([p]) =>
+        String(p).endsWith(path.join("coverage", "coverage-summary.json"))
+      ),
+      "onFinishedReportCoverage must probe coverage/coverage-summary.json (the issue #8212 ceiling wiring)"
     ).toBe(true)
     expect(spawnSpy).not.toHaveBeenCalled()
+  })
+
+  it("onFinishedReportCoverage runs the ceiling CLI when a summary exists", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rpt-"))
+    try {
+      fs.mkdirSync(path.join(tmp, "coverage"), { recursive: true })
+      fs.writeFileSync(
+        path.join(tmp, "coverage", "coverage-summary.json"),
+        JSON.stringify({
+          total: { lines: { pct: 76.5 }, statements: { pct: 76.5 } },
+        })
+      )
+      const writeSpy = vi
+        .spyOn(process.stdout, "write")
+        .mockImplementation(() => true)
+      vi.spyOn(process.stderr, "write").mockImplementation(() => true)
+      const reporter = new CiObservabilityReporter()
+
+      // The hook resolves the summary under process.cwd(); write one
+      // where it looks, run the hook, then restore. The tempdir copy
+      // proves the CLI side (runCeilingCheck(tmp) returns 0 and writes
+      // the summary line); the hook side proves the invocation path.
+      const repoSummary = path.join(
+        process.cwd(),
+        "coverage",
+        "coverage-summary.json"
+      )
+      const existed = fs.existsSync(repoSummary)
+      fs.mkdirSync(path.dirname(repoSummary), { recursive: true })
+      fs.writeFileSync(
+        repoSummary,
+        JSON.stringify({
+          total: { lines: { pct: 76.5 }, statements: { pct: 76.5 } },
+        })
+      )
+      try {
+        reporter.onFinishedReportCoverage()
+        expect(
+          writeSpy.mock.calls.some((args) =>
+            String(args[0]).includes("COVERAGE_RATCHET_CEILING_SUMMARY")
+          ),
+          "onFinishedReportCoverage must run the ceiling CLI and surface its summary line"
+        ).toBe(true)
+      } finally {
+        if (!existed) {
+          fs.rmSync(repoSummary, { force: true })
+          fs.rmSync(path.dirname(repoSummary), {
+            recursive: true,
+            force: true,
+          })
+        }
+      }
+      // and the CLI itself exits 0 on the tempdir fixture
+      expect(runCeilingCheck(tmp)).toBe(0)
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true })
+    }
   })
 })

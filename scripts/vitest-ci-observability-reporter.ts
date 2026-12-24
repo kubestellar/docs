@@ -15,18 +15,24 @@
  * text (those remain in the existing default reporter's output, unbounded
  * and unchanged).
  *
- * Coverage-run extension (issue #8212): when the run wrote a
- * coverage/coverage-summary.json (every `vitest run --coverage`), the
- * reporter also runs the coverage thresholds ceiling check
- * (scripts/check-coverage-ratchet-ceiling.mjs) after the counts, the same
- * post-run hook this reporter already owns. That check compares the
- * measured global totals against vitest.config.ts's global floors and
- * flags both drift directions of the hand-pinned-floor defect (stale
- * floors; at-birth margins - the #8209 failure mode). It is
- * warning-only until ENFORCE_STALE_FLOORS flips in its helpers, and a
- * missing summary file is a skip here (the standalone CLI is the
- * surface that names it), because a plain `vitest run` without
- * --coverage must not grow a new stderr line or a non-zero exit.
+ * Coverage-run extension (issue #8212): when the coverage provider
+ * wrote its reports (every `vitest run --coverage`), the reporter runs
+ * the coverage thresholds ceiling check
+ * (scripts/check-coverage-ratchet-ceiling.mjs) through vitest's
+ * onFinishedReportCoverage hook, which fires after
+ * coverageProvider.reportCoverage() has written every reporter file -
+ * onTestRunEnd fires BEFORE the reports are written (vitest 5's
+ * TestRun.end reports onCoverage then onTestRunEnd, and only then does
+ * the runner call reportCoverage), so a ceiling check hung off
+ * onTestRunEnd always finds no coverage-summary.json and silently
+ * skips: the green-reads-nothing shape this issue exists to close. The
+ * check compares the measured global totals against
+ * vitest.config.ts's global floors and flags both drift directions of
+ * the hand-pinned-floor defect (stale floors; at-birth margins - the
+ * #8209 failure mode). It is warning-only until ENFORCE_STALE_FLOORS
+ * flips in its helpers, and the hook itself never fires without a
+ * coverage provider, so a plain `vitest run` without --coverage grows
+ * no new output and no exit change.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -162,10 +168,22 @@ export class CiObservabilityReporter implements Reporter {
     if (summaryPath) {
       fs.appendFileSync(summaryPath, formatStepSummaryTable(counts));
     }
+  }
 
-    // Post-coverage-run ceiling check (issue #8212): runs only when the
-    // collector wrote its json-summary (i.e. a --coverage run); a plain
-    // `vitest run` skips it entirely.
+  /**
+   * Post-coverage-report hook (issue #8212): vitest calls this on every
+   * reporter that defines it, after coverageProvider.reportCoverage()
+   * has written every reporter file (json-summary included) and before
+   * the process exits. Not part of the public Reporter type in vitest
+   * 5.1.2 (the runner duck-types it: "onFinishedReportCoverage" in
+   * reporter), so it is declared as a plain method - which also means
+   * a vitest version that stops calling it fails the wiring test in
+   * vitest-ci-observability-reporter.test.ts rather than silently
+   * disarming the check. A run without a coverage provider never
+   * reaches reportCoverage(), so this never fires on a plain
+   * `vitest run`.
+   */
+  onFinishedReportCoverage(): void {
     runCeilingCheck();
   }
 }
