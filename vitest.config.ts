@@ -89,8 +89,26 @@ export default defineConfig({
         // move unchanged to the explicit 'src/**' glob key right after, so
         // src protection is not diluted by the scripts entry mains that sit
         // at 0% today; scripts/** gets its own aggregate floor further down.
-        lines: 78,
-        statements: 78,
+        //
+        // Re-measured 2026-12-24 at main 711473ea8 (run 51494550458,
+        // coverage-report artifact): 78.06 S / 80.99 B / 90.36 F / 78.06 L.
+        // The 2026-12-04 floors (78/78 S/L) were by then a 4-statement
+        // margin: the scripts/** denominator grew ~20 days of new gate
+        // mains (the patrol script, check-mcp-mirror-drift.mjs,
+        // check-news-index.mjs, prettier-ratchet.mjs) while the numerator
+        // grew slower, and the three subprocess-attribution mains the
+        // config names below sit permanently in the denominator at 0%.
+        // At that margin the gate blocks new work at birth instead of
+        // catching regressions (a new CI-invoked script main at 0%
+        // in-process coverage fails CI the moment it lands ~50
+        // statements), which inverts the #7720 ruling's starts-life-
+        // guarded design. S/L floors drop to 75 (~3pp under measured,
+        // the convention's original gap; absorbs ~200 new untested
+        // statements); B/F margins (0.99pp / 2.36pp) are healthy and
+        // stay. The per-glob keys below are where regressions are
+        // actually caught; the union floor is the backstop only.
+        lines: 75,
+        statements: 75,
         functions: 88,
         branches: 80,
         // src/** floor — the exact former global floors, now scoped to the
