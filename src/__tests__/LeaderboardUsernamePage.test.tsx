@@ -40,6 +40,17 @@ vi.mock("../app/[locale]/leaderboard/[username]/components/TimelineSparkline", (
   TimelineSparkline: () => React.createElement("div", { "data-testid": "timeline" }),
 }));
 
+// The full-suite profile render exceeds vitest's 5s default under
+// isolate-mode worker contention + coverage instrumentation on the 1-CPU
+// Prow pod (pull-kubestellar-docs-test): observed 5.9s on a local
+// full-suite run of pristine main while the same test passes in ~5s
+// isolated (the runbooks/prow-presubmit-slow-runner-timeouts.md class,
+// its render-suite leg). Same remedy as
+// src/__tests__/AcmmLeaderboardPage.test.tsx (the #6923 class): raise
+// this file's timeout above the default rather than the global
+// vitest.config.ts, so no other test's timeout is softened.
+vi.setConfig({ testTimeout: 20000 });
+
 import ContributorProfilePage from "../app/[locale]/leaderboard/[username]/page";
 
 // Already-fulfilled thenable so React's use() resolves synchronously.

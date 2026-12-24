@@ -29,7 +29,8 @@ The signature is:
   out in 5000ms` on **one** test;
 - the failing test is **different on every PR** (update-version,
   startup-failure-patrol, assemble-changelog, check-mdx-compile-helpers
-  were all observed);
+  were all observed; the jsdom render suites joined the class on
+  2026-12-23 — see the render-suite leg below);
 - the GitHub Actions `Run unit tests` check on the **same head** is green;
 - failures cluster on unrelated PRs (dependency bumps included) over days,
   not on one diff — the shared-CI incident [#8000](https://github.com/kubestellar/docs/issues/8000).
@@ -63,7 +64,23 @@ paths with narrower per-describe or per-test budgets instead and need
 no file-level value: `scripts/knip-gate-membership.test.ts` (240s on
 the one graph-walking test), `scripts/check-leaderboard-regression.test.ts`
 and `scripts/lib/burst-tracker-close-audit.test.mjs` (30s describe
-blocks over their spawned-CLI arms). The value is
+blocks over their spawned-CLI arms).
+
+The class is not spawn-only: the jsdom/SSR render suites carry the same
+exposure, because a React render through jsdom plus coverage
+instrumention competes for the same single core the spawned children
+do. The render-suite leg landed 2026-12-23 after three of its members
+fired on local full-suite runs of pristine main (the Prow pod only
+amplifies the contention): `src/__tests__/LeaderboardUsernamePage.test.tsx`
+timed its profile render out at the 5s default (5.3-5.9s) while passing
+at ~4.9s in every calmer run — it now carries the same 20s file budget
+`AcmmLeaderboardPage.test.tsx` set for the #6923 class;
+`AcmmLeaderboardPage.test.tsx` itself had its 20s budget breached once
+(21.4s on "merges live history into the snapshot" beside 9-13s file
+durations in sibling runs) and doubles to 60s; and
+`src/__tests__/docs-page-render.branches.test.ts`'s 120s slow-path
+budget was breached once (120.9s beside 110-111s passes) and doubles to
+240s, matching the knip gate's graph-walk budget. The value is
 set per file, not in the global `vitest.config.ts`, so no other test's
 timeout is softened. It is not CI-gated because the Prow pod's bash
 command sets no `CI` env var — an env-gated timeout would leave the

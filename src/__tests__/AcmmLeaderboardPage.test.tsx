@@ -29,8 +29,13 @@ vi.mock("../components/GoogleAnalytics", () => ({
 
 // Rendering all 289 snapshot rows (and re-rendering on each interaction) is
 // slow under coverage instrumentation + parallel worker contention; raise
-// this file's test timeout above the 5s default to avoid CI flakes.
-vi.setConfig({ testTimeout: 20000 });
+// this file's test timeout above the 5s default to avoid CI flakes. 20s
+// proved too tight for the same class on a loaded runner: one full-suite
+// run of pristine main timed "merges live history into the snapshot" out
+// at 21.4s while every sibling run passed at 9-13s per file, so the file
+// budget doubles to 60s (still far under the Prow job's 2h limit; a
+// genuinely hung test still fails).
+vi.setConfig({ testTimeout: 60000 });
 
 afterEach(() => {
   cleanup();

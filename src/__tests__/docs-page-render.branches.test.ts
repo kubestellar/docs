@@ -67,8 +67,13 @@ async function renderDocsRoute(slug: string[]): Promise<string> {
 // Isolated runtime for the slow known-project rendering path is ~40s
 // (real filesystem read + Next.js SSR + Nextra MDX pipeline). Under
 // full-suite load with 100+ concurrent worker spawns the 60s default
-// is not reliable; bump to 120s for the slow paths.
-const RENDER_TIMEOUT_MS = 120_000
+// is not reliable; bump to 120s for the slow paths. 120s itself proved
+// marginal on a loaded runner (one full-suite coverage run timed the
+// known-project render out at 120.9s while sibling runs passed at
+// 110-111s), so the slow-path budget doubles to 240s — the same value
+// scripts/knip-gate-membership.test.ts carries for its graph walk, and
+// still far under the Prow job's 2h limit.
+const RENDER_TIMEOUT_MS = 240_000
 
 describe('docs page branch coverage', () => {
   it(
