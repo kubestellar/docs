@@ -1,6 +1,6 @@
 {
   "login": "tunnabri-ops",
-  "generated_at": "2026-12-25T06:20:17.229Z",
+  "generated_at": "2026-12-25T10:15:35.112Z",
   "total_issues_opened": 0,
   "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/244954025?v=4",
@@ -131,6 +131,12 @@
   ],
   "suggestions": {
     "deepen": [
+      {
+        "title": "fix(cards): count all exports in the Service Exports tiles",
+        "url": "https://github.com/kubestellar/console/pull/26477",
+        "repo": "console",
+        "topic_match": "services, service, tile"
+      },
       {
         "title": "fix(mcs): count ready endpoints for live Service Imports",
         "url": "https://github.com/kubestellar/console/pull/26334",

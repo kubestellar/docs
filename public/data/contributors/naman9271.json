@@ -1,6 +1,6 @@
 {
   "login": "naman9271",
-  "generated_at": "2026-12-25T06:20:17.388Z",
+  "generated_at": "2026-12-25T10:15:35.280Z",
   "total_issues_opened": 41,
   "total_prs_opened": 71,
   "avatar_url": "https://avatars.githubusercontent.com/u/179296103?v=4",
@@ -445,7 +445,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(insights): show rollout progress of the new image only",
+        "url": "https://github.com/kubestellar/console/pull/26474",
+        "repo": "console",
+        "topic_match": "@vedansh, progress, idea"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",
