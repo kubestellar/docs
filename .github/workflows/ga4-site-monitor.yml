@@ -1,0 +1,115 @@
+name: GA4 Site Monitor
+
+# The workflow half of the GA4 site monitor (issue #8226, the finding's
+# spec; runbooks/ga4-site-monitor.md is its contract record). The docs
+# site reports 22 bounded GA4 event names from 33 call sites into
+# property G-PXWNVQ8D1T, several carrying failure outcomes
+# (marketplace_registry_load error/timeout, marketplace_install
+# manual_fallback, contact_form_submit error), and nothing anywhere
+# read the property back - the org's only GA4 consumers live in the
+# console repository and read the console property. The #8223 CSP
+# break was the gap's first proven uncaught instance: every visitor's
+# failed registry fetch landed as an error-outcome event no monitor
+# queried.
+#
+# Two-half split (the convention scripts/startup-failure-patrol.mjs
+# established): the query-body builders, outcome aggregation, threshold
+# evaluation and tracker-body rendering live in the regression-tested
+# scripts/lib/ga4-site-monitor.mjs (pinned by
+# scripts/lib/ga4-site-monitor.test.mjs in the Vitest suite); this
+# workflow holds only orchestration - the query, the dedup/file pass,
+# and the summary record.
+#
+# Exit contracts this wiring leans on (the CLI's, pinned by its suite):
+#   query: 0 = window evaluated (detected or clean), 1 = query error (a
+#     dead query never reads as a clean window), 2 = credentials
+#     missing (the owner's secrets step on #8226 is not done).
+#   file: 0 = filing pass evaluated, 1 = the filing pass itself failed.
+# A credentials outage (exit 2) fails the run visibly instead of
+# silently writing nothing: until the owner lands
+# GA4_SERVICE_ACCOUNT_KEY (service-account JSON, analytics.readonly on
+# the property) and GA4_PROPERTY_ID (the numeric property ID), every
+# scheduled run reds on the query step - the adoption-collector
+# contract, never a silent green.
+
+on:
+  schedule:
+    # Daily at 07:23 UTC, offset from the patrol's 08:13 slot so this
+    # monitor does not contend with the same-window runner batch
+    # (devstats 06:00, patrol 08:13, canary 09:05).
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+    inputs:
+      lookback_days:
+        description: 'Days to look back (default 1)'
+        required: false
+        default: '1'
+        type: string
+
+permissions: read-all  # default read; writes scoped to the job below
+
+concurrency:
+  group: ga4-site-monitor
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    if: github.repository == 'kubestellar/docs'
+    permissions:
+      issues: write   # needed: comment on / open the GA4-Site tracker
+      contents: read  # needed: checkout for the monitor script
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b408c0fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Query GA4 and evaluate the failure window
+        # Delegated to the tested query mode of
+        # scripts/ga4-site-monitor.mjs: authenticates with the two
+        # secrets, runs the split report and the event report for every
+        # watched event, evaluates the window against the threshold,
+        # and writes the result JSON (the file mode's input) to a path
+        # under $GITHUB_WORKSPACE. The record line prints on stderr on
+        # every exit path (emit-before-exit); the exit code carries the
+        # verdict: 1 on a query error reds this step so a dead query
+        # never reads as a clean window, 2 on missing credentials so
+        # the owner's pending secrets step fails visibly rather than
+        # silently writing nothing.
+        id: query
+        env:
+          GA4_SERVICE_ACCOUNT_KEY: ${{ secrets.GA4_SERVICE_ACCOUNT_KEY }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '1' }}
+        run: |
+          set -euo pipefail
+          node scripts/ga4-site-monitor.mjs query \
+            --lookback-days "$LOOKBACK_DAYS" \
+            > "$GITHUB_WORKSPACE/ga4-site-result.json"
+
+      - name: File or comment on the tracker issue
+        # The dedup/file pass, delegated to the tested file mode: reads
+        # the query result, renders the tracker body from the lib, and
+        # comments on the open tracker titled by trackerTitle() (the
+        # suite-pinned dedup key) or creates it labeled ga4-site,bug; a
+        # clean window comments the all-clear on an OPEN tracker and
+        # exits 0 when none exists; never closes an issue (ending an
+        # incident stays a human act). Runs only after a successful
+        # query (a dead query must not file anything): the query step's
+        # exit 1 already redded the run.
+        if: steps.query.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          node scripts/ga4-site-monitor.mjs file \
+            --result "$GITHUB_WORKSPACE/ga4-site-result.json"
+          rm -f "$GITHUB_WORKSPACE/ga4-site-result.json"
