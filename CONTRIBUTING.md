@@ -240,9 +240,40 @@ so the `--check` gate passes by construction. A maintainer may still run
 accumulated fragments, but the per-PR fold is required to keep the CI check
 green.
 
-Between folds, the GitHub compare view remains the per-commit record. This
-repository has no tags or releases yet, so `[Unreleased]` is the only
-destination a fold targets.
+### When two PRs fold at the same time
+
+Because every fold commits its bullet to the same insertion point (the end
+of the matching `[Unreleased]` subsection), two PRs opened from the same
+`main` and folded independently will both edit the same lines of
+`CHANGELOG.md` and conflict on the second merge. GitHub reports this as
+`mergeable_state: dirty` on the PR, and re-running the fold alone is not
+enough to recover: the fold script appends only what it finds in
+`changelog.d/`, so on a branch whose fragment was already consumed the
+rebase leaves nothing to re-fold.
+
+The recovery is to rebase onto the new `main` and re-apply your bullet by
+hand, because `main` has meanwhile gained the other PR's bullet in the
+same place:
+
+```sh
+git fetch origin main
+git rebase origin/main
+# resolve the CHANGELOG.md conflict by keeping BOTH bullets
+# (yours and the one that merged first) in the same subsection
+git add CHANGELOG.md && git rebase --continue
+```
+
+Keep both bullets, in either order; the file has no per-bullet ordering
+contract, and the fold's `--check` gate only requires that
+`changelog.d/` stay empty, never that `CHANGELOG.md` match a single
+ordering. Verify with `node scripts/assemble-changelog.mjs --check` and
+the changelog suite (`npx vitest run scripts/assemble-changelog.test.mjs`)
+before pushing.
+
+Before opening a second PR that touches `CHANGELOG.md` while another is
+open, rebase onto `main` first and fold only on top of the merged state -
+starting your branch from a `main` that already carries the other PR's
+bullet is the only way to avoid the conflict entirely.
 
 ---
 
