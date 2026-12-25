@@ -1,22 +1,22 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-25T18:14:44.763Z",
-  "total_issues_opened": 4585,
+  "generated_at": "2026-12-25T22:13:10.605Z",
+  "total_issues_opened": 4587,
   "total_prs_opened": 9082,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6410400,
+  "total_points": 6410600,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 34.3,
-    "avg_per_day": 27.45,
+    "avg_per_week": 34.4,
+    "avg_per_day": 27.44,
     "by_day_of_week": [
       1447,
       1976,
       2583,
       2609,
-      2252,
+      2254,
       1566,
       1234
     ],
@@ -40,7 +40,7 @@
       469,
       533,
       674,
-      980,
+      982,
       801,
       442,
       415,
@@ -50,22 +50,22 @@
     "longest_streak_weeks": 52,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-25T13:22:44.000Z"
+    "last_issue_at": "2026-12-25T19:20:54.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 180,
+      "issue_count": 182,
       "recent_issue": {
-        "title": "[Auto-QA] Oversized source files detected",
-        "url": "https://github.com/kubestellar/console/issues/26492",
-        "created_at": "2026-12-25T13:22:44Z"
+        "title": "[Auto-QA] Components missing dark mode support",
+        "url": "https://github.com/kubestellar/console/issues/26500",
+        "created_at": "2026-12-25T19:20:54Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
+      "open_count": 2,
       "closed_count": 180,
       "pool_size": 300
     },
@@ -131,21 +131,6 @@
       "pool_size": 300
     },
     {
-      "name": "live, synthetic, promote",
-      "issue_count": 4,
-      "recent_issue": {
-        "title": "🐛 Fix Node Status card: demo badge on live data + broken cluster filter",
-        "url": "https://github.com/kubestellar/console/pull/26037",
-        "created_at": "2026-12-17T18:07:40Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 4,
-      "pool_size": 300
-    },
-    {
       "name": "fragment, changelog, weekly",
       "issue_count": 3,
       "recent_issue": {
@@ -205,6 +190,21 @@
       ],
       "open_count": 0,
       "closed_count": 3,
+      "pool_size": 300
+    },
+    {
+      "name": "live, ci, semantic",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "🐛 Fix Node Status card: demo badge on live data + broken cluster filter",
+        "url": "https://github.com/kubestellar/console/pull/26037",
+        "created_at": "2026-12-17T18:07:40Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2,
       "pool_size": 300
     },
     {
@@ -511,7 +511,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "docs(components): document Kagenti Agent Fleet card",
+        "url": "https://github.com/kubestellar/console/pull/26501",
+        "repo": "console",
+        "topic_match": "reference, nodes, page"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
@@ -538,10 +545,10 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
       },
       {
-        "name": "Backend API & Handlers",
-        "path": "pkg/api/, pkg/models/, pkg/store/",
-        "description": "Go backend REST API, request handlers, data models, persistence layer",
-        "url": "https://github.com/kubestellar/console/tree/main/pkg/api"
+        "name": "Observability & Logs",
+        "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
+        "description": "Log streaming, event timeline, alerting, notifications",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
       }
     ]
   },
@@ -592,14 +599,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 128
+      "issue_count": 130
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 614,
-      "feature_issues": 1586,
+      "feature_issues": 1588,
       "other_issues": 1731,
       "prs_opened": 6181,
       "prs_merged": 5739

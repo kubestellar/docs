@@ -1,6 +1,6 @@
 {
   "login": "ashnaaseth2325-oss",
-  "generated_at": "2026-12-25T18:15:21.486Z",
+  "generated_at": "2026-12-25T22:13:54.521Z",
   "total_issues_opened": 2,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/226311472?v=4",
@@ -100,7 +100,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(filters): restore local cluster filter when global filter clears",
+        "url": "https://github.com/kubestellar/console/pull/26503",
+        "repo": "console",
+        "topic_match": "filter, dataset, localized"
+      }
+    ],
     "stretch": [
       {
         "name": "Security & RBAC",
