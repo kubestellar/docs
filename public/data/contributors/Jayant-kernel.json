@@ -1,6 +1,6 @@
 {
   "login": "Jayant-kernel",
-  "generated_at": "2026-12-24T22:14:07.382Z",
+  "generated_at": "2026-12-25T02:17:58.593Z",
   "total_issues_opened": 0,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/212013719?v=4",
@@ -176,12 +176,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "bug: marketplace registry fetch blocked by Content Security Policy",
-        "url": "https://github.com/kubestellar/docs/issues/8223",
-        "repo": "docs",
-        "topic_match": "marketplace, readme, doc"
-      },
       {
         "title": "bug: marketplace catalog missing from initial server-rendered HTML",
         "url": "https://github.com/kubestellar/docs/issues/8224",

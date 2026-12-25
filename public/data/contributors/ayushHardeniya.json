@@ -1,6 +1,6 @@
 {
   "login": "ayushHardeniya",
-  "generated_at": "2026-12-24T22:14:07.529Z",
+  "generated_at": "2026-12-25T02:17:58.792Z",
   "total_issues_opened": 3,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/195630088?v=4",
@@ -64,8 +64,8 @@
       "repos": [
         "docs"
       ],
-      "open_count": 2,
-      "closed_count": 0,
+      "open_count": 1,
+      "closed_count": 1,
       "pool_size": 4
     },
     {
