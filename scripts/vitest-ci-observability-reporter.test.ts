@@ -36,21 +36,29 @@ type ReporterClass = CiObservabilityReporterType;
 // keeps their real-CLI behavior via the mock delegating to the
 // original spawnSync.
 let mockSpawnStatus = 0;
+// Issue #8233: track every spawnSync invocation this module makes. The
+// two no-spawn arms assert on spawnCalls, because vi.spyOn(
+// { spawnSync }, "spawnSync") spies on its own fresh object literal
+// and can never observe the reporter's import binding - the
+// vacuous-assertion shape those arms landed with in PR #8213.
+const spawnCalls: Array<unknown[]> = [];
 vi.mock("node:child_process", async importOriginal => {
   const actual = await importOriginal<typeof import("node:child_process")>();
   return {
     ...actual,
     spawnSync: ((
       ...args: Parameters<typeof spawnSync>
-    ): ReturnType<typeof spawnSync> =>
-      mockSpawnStatus === 0
+    ): ReturnType<typeof spawnSync> => {
+      spawnCalls.push(args);
+      return mockSpawnStatus === 0
         ? (actual.spawnSync as typeof spawnSync)(...args)
         : ({
             status: mockSpawnStatus,
             stdout: "::error::enforced (stubbed ceiling exit)",
             stderr: "",
             error: undefined,
-          } as ReturnType<typeof spawnSync>)) as typeof spawnSync,
+          } as ReturnType<typeof spawnSync>);
+    }) as typeof spawnSync,
   };
 });
 
@@ -223,13 +231,19 @@ describe("runCeilingCheck (issue #8212 wiring)", () => {
   });
 
   it("skips (exit 0, no spawn) when no coverage summary exists", () => {
-    const spawnSpy = vi.spyOn({ spawnSync }, "spawnSync");
+    // Assert the skip through behavior, not a spy on a throwaway object
+    // literal: vi.spyOn({ spawnSync }, "spawnSync") watches only its own
+    // fresh object, never the reporter's module-scope import binding, so
+    // the old `expect(spawnSpy).not.toHaveBeenCalled()` arm passed
+    // unconditionally (issue #8233). The module-level vi.mock of
+    // node:child_process records every spawn this file makes.
+    spawnCalls.length = 0;
     // an empty temp dir has no coverage/coverage-summary.json
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rpt-"));
     try {
       const code = runCeilingCheck(tmp);
       expect(code).toBe(0);
-      expect(spawnSpy).not.toHaveBeenCalled();
+      expect(spawnCalls).toHaveLength(0);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -308,7 +322,9 @@ describe("CiObservabilityReporter.onFinishedReportCoverage ceiling wiring", () =
     const existsSpy = vi
       .spyOn(fs, "existsSync")
       .mockImplementation(p => !String(p).includes("coverage-summary.json"));
-    const spawnSpy = vi.spyOn({ spawnSync }, "spawnSync");
+    // Same issue #8233 fix as the runCeilingCheck arm: count the real
+    // spawns through the module-level vi.mock, not a throwaway literal.
+    spawnCalls.length = 0;
     const reporter = new CiObservabilityReporter();
 
     reporter.onFinishedReportCoverage();
@@ -319,7 +335,7 @@ describe("CiObservabilityReporter.onFinishedReportCoverage ceiling wiring", () =
       ),
       "onFinishedReportCoverage must probe coverage/coverage-summary.json (the issue #8212 ceiling wiring)"
     ).toBe(true);
-    expect(spawnSpy).not.toHaveBeenCalled();
+    expect(spawnCalls).toHaveLength(0);
   });
 
   it("onFinishedReportCoverage runs the ceiling CLI when a summary exists", () => {

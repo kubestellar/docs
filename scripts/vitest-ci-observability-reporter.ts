@@ -3,8 +3,10 @@
  * single bounded, grep-friendly `CI_OBSERVABILITY` line (and a short
  * $GITHUB_STEP_SUMMARY table) summarizing a `vitest run` invocation.
  *
- * Re-exported for the tests: spawnSync (the ceiling check's child
- * process spawn), so the exit-code propagation arm can stub it.
+ * The exit-code propagation test arm stubs spawnSync through
+ * vi.mock("node:child_process") on the test side (the ESM namespace
+ * cannot be redefined by vi.spyOn), so nothing here is re-exported for
+ * the tests.
  *
  * Why a reporter and not a wrapping script: `.github/workflows/vitest.yml`
  * invokes `npx vitest run --coverage` directly, with no wrapping script to
@@ -46,7 +48,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-export { spawnSync };
 import { fileURLToPath } from "node:url";
 import type {
   Reporter,
