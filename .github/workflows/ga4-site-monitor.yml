@@ -37,16 +37,16 @@ on:
     # Daily at 07:23 UTC, offset from the patrol's 08:13 slot so this
     # monitor does not contend with the same-window runner batch
     # (devstats 06:00, patrol 08:13, canary 09:05).
-    - cron: '23 7 * * *'
+    - cron: "23 7 * * *"
   workflow_dispatch:
     inputs:
       lookback_days:
-        description: 'Days to look back (default 1)'
+        description: "Days to look back (default 1)"
         required: false
-        default: '1'
+        default: "1"
         type: string
 
-permissions: read-all  # default read; writes scoped to the job below
+permissions: read-all # default read; writes scoped to the job below
 
 concurrency:
   group: ga4-site-monitor
@@ -56,8 +56,8 @@ jobs:
   monitor:
     if: github.repository == 'kubestellar/docs'
     permissions:
-      issues: write   # needed: comment on / open the GA4-Site tracker
-      contents: read  # needed: checkout for the monitor script
+      issues: write # needed: comment on / open the GA4-Site tracker
+      contents: read # needed: checkout for the monitor script
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
