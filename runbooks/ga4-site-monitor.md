@@ -7,7 +7,7 @@ Applies to the docs site's GA4 property (measurement ID `G-PXWNVQ8D1T`,
 back: `scripts/ga4-site-monitor.mjs` (script half,
 [#8226](https://github.com/kubestellar/docs/issues/8226)) and the
 scheduled workflow that runs it (`.github/workflows/ga4-site-monitor.yml`,
-the workflow half on that issue's folded spec).
+daily 07:23 UTC, the issue's workflow half).
 
 The property is the site's only signal that reaches real user sessions:
 the docs site is a static Netlify deploy with no server-side request
@@ -32,21 +32,27 @@ lands a bounded failure outcome and a row here in the same change.
 
 ## Current Status
 
-**Script half landed; workflow half waiting on the owner's credentials.**
+**Both halves landed; the monitor is waiting on the owner's
+credentials.**
 The query/aggregation/threshold/rendering logic lives in
 `scripts/lib/ga4-site-monitor.mjs` (pure functions, tested by
 `scripts/lib/ga4-site-monitor.test.mjs` in the Vitest suite at the
 repo's scripts/lib coverage floor) with the auth and process plumbing
 in the thin CLI `scripts/ga4-site-monitor.mjs` (the lib-plus-CLI
 convention `scripts/startup-failure-patrol.mjs` established). The
-scheduled workflow and the repository secrets it needs
-(`GA4_SERVICE_ACCOUNT_KEY` with `analytics.readonly` on the property,
-`GA4_PROPERTY_ID`) are the folded spec plus owner step on
-[#8226](https://github.com/kubestellar/docs/issues/8226): no agent lane
-can create the Google service account or add the secrets.
+scheduled workflow (`.github/workflows/ga4-site-monitor.yml`, daily
+07:23 UTC) landed as the workflow half of
+[#8226](https://github.com/kubestellar/docs/issues/8226). The
+repository secrets it needs (`GA4_SERVICE_ACCOUNT_KEY` with
+`analytics.readonly` on the property, `GA4_PROPERTY_ID`) are the
+remaining owner step on that issue: no agent lane can create the
+Google service account or add the secrets. Until they exist, every
+scheduled run reddens on the query step's exit 2 (a credentials
+outage fails the run visibly instead of silently writing nothing);
+the first green run is the signal the owner step is done.
 
-Until the workflow half lands, the manual detection command in the next
-section is the only way to run the monitor.
+Until the secrets exist, the manual detection command in the next
+section is the only way to run the monitor against the property.
 
 ## Detecting a Failure Manually
 
@@ -121,13 +127,16 @@ GA4_SITE_MONITOR_SUMMARY: {"lookback_days":"1","status":"clean","detected_events
 - `splits`: per-event `available` / `unavailable`, naming the basis the
   verdict used.
 
-## Applying the workflow half (for a workflows-capable lane)
+## The workflow half
 
-The exact YAML lives on
-[#8226](https://github.com/kubestellar/docs/issues/8226)'s "The
-workflow half" section; this runbook and that spec move together (the
-both-directions pattern every sibling monitor's runbook carries). The
-workflow is a daily cron that checks out the repository, runs
-`node scripts/ga4-site-monitor.mjs query` with the two secrets, and
-runs the `file` mode on the result. It cannot land until the owner adds
-the secrets; the runbook's Current Status flips in the same change.
+Landed as `.github/workflows/ga4-site-monitor.yml` (the workflow half
+of [#8226](https://github.com/kubestellar/docs/issues/8226), landed by
+the workflows-capable scanner lane; the issue's folded spec and this
+runbook moved together). The workflow is a daily 07:23 UTC cron that
+checks out the repository, runs `node scripts/ga4-site-monitor.mjs
+query --lookback-days 1` with the two secrets, and runs the `file` mode
+on the result JSON. A `workflow_dispatch` input widens the lookback for
+backfills. The query step's exit 2 on missing credentials reddens the
+run visibly, so until the owner adds the secrets every scheduled run
+red on that step - never a silent green - and the first green run is
+the signal the owner step is done.

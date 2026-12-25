@@ -280,9 +280,10 @@ docs live under [`runbooks/`](./runbooks/):
   outcomes (`marketplace_registry_load`, `marketplace_install`,
   `contact_form_submit`) that no other signal sees (issue
   [#8226](https://github.com/kubestellar/docs/issues/8226)); the
-  script half is landed and the runbook holds the manual detection
-  command, the custom-dimension caveat, and the triage split while the
-  workflow half waits on the owner's service-account step.
+  script half and the daily workflow are landed; the runbook holds
+  the manual detection command, the custom-dimension caveat, and the
+  triage split, and the workflow's exit-2 credentials refusal reddens
+  every scheduled run until the owner's service-account step lands.
 
 To record a production incident affecting the docs site, open an issue
 using the "Incident Postmortem" template
