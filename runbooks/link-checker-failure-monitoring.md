@@ -87,8 +87,8 @@ The gap is not theoretical. Measured 2026-12-05 over the run history
 Every one of those nights, the repo had **no external-link signal** and
 nobody was told. The December 1-4 successes were the only consecutive
 green streak since mid-October **at the 2026-12-05 writing**; the
-record has since moved twice, both times in the runbook's own recorded
-classes:
+record has since moved three times, each time in the runbook's own
+recorded classes:
 
 - **2026-12-05 through 2026-12-08: 3 failures in 4 nights.** Dec 5,
   Dec 6, and Dec 8 were `report_incomplete` nights (runs 47487765157,
@@ -105,16 +105,61 @@ classes:
   (runs 48242435579 through 50238081377), the longest streak in the
   recorded history - the window PR #7867 (the #7711 probe-method fix,
   landed Dec 9) was merged into.
-- **2026-12-19 (run 50452808923): quota, again.** The `agent` job's
-  `Execute GitHub Copilot CLI` step failed with the `partial_execution`
-  class and the log line `You have exceeded your monthly quota`
-  (4 attempts, engine-side, 0 tokens burned) - the November
-  `request_rejection` class returning at the top of a new quota month.
-  The typo checker failed the same morning (run 50452217715) with a
-  different engine-side class (AWF model routing,
+- **2026-12-19 onward (issue
+  [#8227](https://github.com/kubestellar/docs/issues/8227)): an open
+  engine-side outage, both nightlies, every run red.** The `agent`
+  job's `Execute GitHub Copilot CLI` step failed with the
+  `partial_execution` class and the log line `You have exceeded your
+  monthly quota` (4 attempts, engine-side, 0 tokens burned) - the
+  November `request_rejection` class returning at the top of a new
+  quota month. The typo checker failed the same morning (run
+  50452217715) with a different engine-side class (AWF model routing,
   `provider_unavailable`, exit 78 before the copilot harness started).
-  Both are engine-side: nothing in this repository fixes either, and
-  the last recorded green scan for each is its Dec 18 run.
+  Both are engine-side: nothing in this repository fixes either. What
+  began as one night each became a standing outage: at the
+  **2026-12-25 writing**, every nightly run of both workflows since
+  the Dec 18 green pair has failed, seven consecutive nights, 14 of
+  14 runs red (Link Checker quota class: runs
+  [50452808923](https://github.com/kubestellar/docs/actions/runs/50452808923)
+  Dec 19,
+  [50589722738](https://github.com/kubestellar/docs/actions/runs/50589722738)
+  Dec 20,
+  [50741700126](https://github.com/kubestellar/docs/actions/runs/50741700126)
+  Dec 21,
+  [50988084386](https://github.com/kubestellar/docs/actions/runs/50988084386)
+  Dec 22,
+  [51263464485](https://github.com/kubestellar/docs/actions/runs/51263464485)
+  Dec 23,
+  [51524449482](https://github.com/kubestellar/docs/actions/runs/51524449482)
+  Dec 24,
+  [51737646042](https://github.com/kubestellar/docs/actions/runs/51737646042)
+  Dec 25; Typo Checker routing class: runs
+  [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
+  through
+  [51736555240](https://github.com/kubestellar/docs/actions/runs/51736555240)
+  same nights) - which passes the November window this runbook was
+  written for on outage length, with the same zero-signal cost: no
+  issue is filed on any of these nights either (`report-failure-as-issue:
+  false` swallows both engine classes the same way), and the last
+  green scan for each remains its Dec 18 run (Link Checker
+  [50238081377](https://github.com/kubestellar/docs/actions/runs/50238081377),
+  Typo Checker
+  [50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395)).
+  The unverified window that boundary defines is the stale-coverage
+  answer this runbook's detection step 6 exists to give: measured at
+  the same 2026-12-25 writing, 81 PRs had merged to main since the
+  Link Checker's last green run, 47 of them touching markdown, 13 of
+  those under `docs/content/` (the published site's own pages) - none
+  of it scanned. The quota class's "top of a new quota month" framing
+  is falsified by the outage itself: the same monthly-quota refusal
+  was still answering on Dec 25, six nights past the boundary it was
+  named for, so treat the class as "engine-side refusal of unknown
+  duration", not as a calendar event. The typo checker's engine class
+  has its own record now:
+  [`typo-checker-network-coverage.md`](typo-checker-network-coverage.md)
+  carries the outage's typo half in its own terms (the exit-78
+  model-routing signature, distinct from the registry-blackout class
+  that runbook was written for).
 
 ## Why the workflow cannot alert on its own failure
 

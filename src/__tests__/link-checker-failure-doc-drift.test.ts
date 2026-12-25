@@ -129,6 +129,56 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     );
   });
 
+  it("runbook's December record carries the open outage window, not the Dec-19 one-night shape (issue #8227)", () => {
+    // Claim 2d: the Dec-19 entry PR #8098 wrote ("quota, again", one
+    // night, "the last recorded green scan for each is its Dec 18
+    // run" as the closing word) described the outage's FIRST night.
+    // The record then froze on it for six more failing nights because
+    // the existing arms pinned the calendar as a fixed string, so the
+    // suite stayed green on a six-day-stale record - the same rot
+    // #8098 was merged to stop, protected this time by its own test.
+    // The entry must now describe the outage as a window (dated
+    // writing, run-per-night evidence, the November comparison, and
+    // the stale-coverage count), and the one-night shape must not
+    // come back as the section's last word.
+    expect(runbook).toContain("#8227");
+    expect(runbook).toContain("**2026-12-25 writing**");
+    expect(runbook).toContain("seven consecutive nights");
+    expect(runbook).toContain("14 of");
+    // Every night's Link Checker run id stays named (the per-run
+    // evidence the table cites).
+    expect(runbook).toContain("50452808923");
+    expect(runbook).toContain("50589722738");
+    expect(runbook).toContain("50741700126");
+    expect(runbook).toContain("50988084386");
+    expect(runbook).toContain("51263464485");
+    expect(runbook).toContain("51524449482");
+    expect(runbook).toContain("51737646042");
+    // The typo sibling's boundary runs stay named on both ends.
+    expect(runbook).toContain("50452217715");
+    expect(runbook).toContain("51736555240");
+    // The last-green pair and the stale-coverage measurement.
+    expect(runbook).toContain("50238081377");
+    expect(runbook).toContain("50237014395");
+    expect(runbook).toContain("81 PRs had merged");
+    expect(runbook).toContain("47 of them touching markdown");
+    // The November precedent comparison and the quota-month
+    // correction: the outage falsified "top of a new quota month" as
+    // a calendar event.
+    expect(runbook).toContain("passes the November window this runbook was");
+    expect(runbook).toContain("engine-side refusal of unknown");
+    // The typo half is cross-referenced to its own runbook.
+    expect(runbook).toContain("](typo-checker-network-coverage.md)");
+    // The frozen one-night closing shape must not come back: the
+    // Dec-18 sentence as the section's final calendar word.
+    expect(runbook).not.toMatch(
+      /last recorded green scan for each is its Dec 18 run\n\n## /
+    );
+    // And the count-of-record moves: "moved twice" was the pre-outage
+    // tally.
+    expect(runbook).not.toMatch(/record has since moved twice/);
+  });
+
   it("runbook's spec does not claim gh-aw dedupes failure issues (the July record proves it does not)", () => {
     // Claim 2b: the closing-the-gap spec must stay honest about what
     // enabling report-failure-as-issue would do. Before PR #6430
