@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-25T14:14:02.899Z",
+  "generated_at": "2026-12-25T18:14:44.763Z",
   "total_issues_opened": 4585,
   "total_prs_opened": 9082,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 2,
-      "closed_count": 178,
+      "open_count": 0,
+      "closed_count": 180,
       "pool_size": 300
     },
     {
