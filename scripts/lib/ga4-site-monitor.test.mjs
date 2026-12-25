@@ -440,8 +440,12 @@ describe("CLI (runCli seam)", () => {
       calls.push(String(url));
       // The OAuth token leg posts a URLSearchParams body (not JSON):
       // answer it before any JSON parsing of the request body, the way
-      // the real endpoint's content types differ.
-      if (String(url).startsWith("https://oauth2.googleapis.com")) {
+      // the real endpoint's content types differ. The parsed origin
+      // (scheme + host + port), never a startsWith on the raw string:
+      // a prefix match would also route an
+      // oauth2.googleapis.com.<arbitrary-host> URL down the token leg
+      // (CodeQL's incomplete-URL-substring-sanitization class).
+      if (new URL(String(url)).origin === "https://oauth2.googleapis.com") {
         return { ok: true, json: async () => ({ access_token: "stub-token" }) };
       }
       const body =
