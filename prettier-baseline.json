@@ -144,8 +144,6 @@
     "scripts/update-version.js",
     "scripts/update-version.test.ts",
     "scripts/verify-site-health.test.ts",
-    "scripts/vitest-ci-observability-reporter.test.ts",
-    "scripts/vitest-ci-observability-reporter.ts",
     "src/__tests__/AboutSection.clicks.test.tsx",
     "src/__tests__/AboutSection.gtag.test.tsx",
     "src/__tests__/AboutSection.render.test.tsx",

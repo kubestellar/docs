@@ -33,7 +33,15 @@ export default defineConfig({
     reporters: ['default', new CiObservabilityReporter()],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'lcov'],
+      // json-summary feeds the coverage thresholds ceiling check
+      // (scripts/check-coverage-ratchet-ceiling.mjs, issue #8212 - the
+      // console-kb#4123 ruling port): it reads total.{lines,statements,
+      // functions,branches}.pct after the run and flags both drift
+      // directions of these hand-pinned floors (stale slack above;
+      // at-birth margin under, the #8209 failure mode). The
+      // CiObservabilityReporter invokes it on every --coverage run, so
+      // this reporter entry is the whole wiring - no workflow edit.
+      reporter: ['text', 'lcov', 'json-summary'],
       // scripts/** is in scope per the homebrew-tap#816 ruling ported to
       // this repo (#7720): coverage-gate membership is mandatory-by-default
       // for CI-invoked scripts, so a new script starts life guarded rather
