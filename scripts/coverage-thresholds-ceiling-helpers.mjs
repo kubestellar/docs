@@ -152,23 +152,32 @@ export function atBirthMarginMetrics(
  * The exact bump line a maintainer applies for a flagged metric: the
  * check's whole point is naming the fix, not just the finding.
  *
- * Floor-aware: the suggestion is `max(current floor + 1, round(measured - 2))`,
- * so it always names a value strictly above the floor it just called
- * stale (or found with no headroom) - never a no-op and never a
- * lowering. Without the floor in hand a bare `round(measured - 3)` is
- * the measured value minus the loose 3pp edge of the 2-5pp pinning
- * convention, which in the (2, 3.5)pp slack band rounds back to the
- * current floor (a no-op "bump") or one point below it (a lowering) -
- * live CI at head acc05cc2 emitted exactly that for lines/functions.
- * Clamping to the floor also accepts the tighter 2pp edge of the
- * convention when the slack is under 3pp, which stays inside the
- * documented band.
+ * Direction-aware: the two arms call for opposite remedies. The stale
+ * arm (slack above the tolerance) passes the current floor and gets
+ * `max(current floor + 1, round(measured - 2))`, always a value
+ * strictly above the floor it just called stale - never a no-op and
+ * never a lowering. Without the floor in hand a bare
+ * `round(measured - 3)` is the measured value minus the loose 3pp edge
+ * of the 2-5pp pinning convention, which in the (2, 3.5)pp slack band
+ * rounds back to the current floor (a no-op "bump") or one point below
+ * it (a lowering) - live CI at head acc05cc2 emitted exactly that for
+ * lines/functions. Clamping to the floor also accepts the tighter 2pp
+ * edge of the convention when the slack is under 3pp, which stays
+ * inside the documented band. The at-birth margin arm (and its
+ * failing-now leg) instead calls WITHOUT the floor: its remedy lowers
+ * the floor away from the measurement (#8210 resolved #8209 by
+ * lowering the S/L floors 78 -> 75 against a measured 78.06), so the
+ * floor-free `max(0, round(measured - 2))` is the value it names - a
+ * floor-clamped suggestion there would sit above the measurement and
+ * deepen the failure mode the notice reports.
  *
  * @param {string} metric - one of COVERAGE_METRICS.
  * @param {number} measured - the metric's measured percentage.
- * @param {number} [currentFloor] - the metric's configured floor; when
- *   omitted (tests, callers without the config side) the suggestion
- *   falls back to the floor-free `max(0, round(measured - 2))`.
+ * @param {number} [currentFloor] - the metric's configured floor;
+ *   pass it only for the stale direction (the raise remedy); when
+ *   omitted the suggestion is the floor-free `max(0, round(measured - 2))`,
+ *   which the at-birth margin and failing-now arms want (the lower
+ *   remedy).
  * @returns {string} e.g. "statements: 76 (measured 78.06; pin 2-5pp
  *   under the measured baseline per the vitest.config.ts convention)"
  */
@@ -223,10 +232,20 @@ export function evaluateCeiling(totals, floors, options = {}) {
   for (const metric of atBirthMargins) {
     const below =
       typeof totals?.[metric] === "number" && totals[metric] < floors[metric];
+    // Floor-free suggestion: unlike the stale arm, whose remedy raises
+    // the floor toward the measurement, this arm's remedy lowers the
+    // floor away from it (#8210 resolved #8209 by lowering the S/L
+    // floors 78 -> 75 against a measured 78.06). Clamping to
+    // floor + 1 here would name a value ABOVE the measurement, which
+    // applied deepens the very failure mode the notice reports; the
+    // floor-free measured-side value is the lower pin the fix calls
+    // for. The failing-now leg (measured under the floor) keeps the
+    // same rule: once a real full-suite measurement exists, re-pin
+    // 2-5pp under it, never above.
     logLines.push(
       below
-        ? `::notice::Coverage floor ${floors[metric]} for ${metric} is failing now: measured ${totals[metric].toFixed(2)} is under the floor (vitest's own threshold check reports this run red). Once the real full-suite measurement is restored, re-pin per - ${suggestedBumpLine(metric, totals[metric], floors[metric])}`
-        : `::notice::Coverage floor ${floors[metric]} for ${metric} has no headroom left: measured ${totals[metric].toFixed(2)} is within ${margin} points of the floor, so the gate blocks new work at birth (the #8209 failure mode). Suggested bump - ${suggestedBumpLine(metric, totals[metric], floors[metric])}`
+        ? `::notice::Coverage floor ${floors[metric]} for ${metric} is failing now: measured ${totals[metric].toFixed(2)} is under the floor (vitest's own threshold check reports this run red). Once the real full-suite measurement is restored, re-pin per - ${suggestedBumpLine(metric, totals[metric])}`
+        : `::notice::Coverage floor ${floors[metric]} for ${metric} has no headroom left: measured ${totals[metric].toFixed(2)} is within ${margin} points of the floor, so the gate blocks new work at birth (the #8209 failure mode). Suggested bump - ${suggestedBumpLine(metric, totals[metric])}`
     );
   }
 

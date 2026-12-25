@@ -236,7 +236,7 @@ describe("suggestedBumpLine", () => {
     expect(functionsNotice).not.toContain("Suggested bump - functions: 87 ");
   });
 
-  it("the at-birth and failing-now notices carry the floor-aware suggestion too", () => {
+  it("the at-birth and failing-now notices carry the floor-free (lowering) suggestion", () => {
     const result = evaluateCeiling(
       { lines: 78.06, statements: 78.06, functions: 88.5, branches: 80.6 },
       ERODED_FLOORS
@@ -244,10 +244,14 @@ describe("suggestedBumpLine", () => {
     const linesNotice = result.logLines.find(
       l => l.includes("::notice::") && l.includes("for lines")
     );
-    // measured 78.06, floor 78: round(78.06 - 2) = 76 < 79, so the
-    // clamp names 79 (one above the floor), not the 76 a floor-free
-    // computation would suggest (a lowering).
-    expect(linesNotice).toContain("Suggested bump - lines: 79 ");
+    // measured 78.06, floor 78: the at-birth remedy lowers the floor
+    // away from the measurement (#8210 lowered 78 -> 75 against a
+    // measured 78.06), so the notice names the floor-free
+    // round(78.06 - 2) = 76 - never floor + 1 = 79, a value above the
+    // measurement that applied would fail the gate immediately and
+    // deepen the failure mode the notice reports.
+    expect(linesNotice).toContain("Suggested bump - lines: 76 ");
+    expect(linesNotice).not.toContain("Suggested bump - lines: 79 ");
   });
 });
 
