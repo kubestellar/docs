@@ -19,7 +19,14 @@ looks like. It is a different surface from the ones covered by
 workflow too) and
 [`gh-aw-uncompiled-source-monitoring.md`](gh-aw-uncompiled-source-monitoring.md)
 (no compiled lock at all): here the runs stay green, and the degradation
-is visible only inside the run log and the tracker bodies.
+is visible only inside the run log and the tracker bodies. The
+engine-side outage surface - runs that end RED before the agent ever
+starts, the exit-78 model-routing class below - is this workflow's
+other failure mode and has its own section
+([Engine-side outage](#engine-side-outage-dec-19-onward-runs-red-before-the-agent-starts)),
+because it is the one state this runbook's "Detecting the state by
+hand" steps were not written for: those steps read an agent log that
+an engine-side outage never produces.
 
 ## The declared policy (widened for the python ecosystem, 2026-12-14)
 
@@ -91,6 +98,72 @@ purposes (the word "only" is absent from it). So even the
 dictionary-only fallback the pre-widening agent improvised each night
 was knowingly weaker than a real spell-checker, and the agent said so
 in its output.
+
+## Engine-side outage (Dec 19 onward): runs red before the agent starts
+
+The registry blackout this runbook was written for and the engine-side
+outage that began 2026-12-19 are different failure modes with the same
+cost - no completed scan - and they are distinguishable at one glance
+by WHERE the run dies:
+
+- **The registry-blackout class (this runbook's original subject)**:
+  the run ends GREEN (or `report_incomplete`), the `agent` job's log
+  shows the agent working - a venv `pip install` that fails with `No
+  matching distribution found`, a cargo SNI-guard rejection, an npm
+  timeout - and then a fallback scan. The agent ran; the install
+  could not.
+- **The engine-side class (issue
+  [#8227](https://github.com/kubestellar/docs/issues/8227))**: the run
+  ends RED, and the `agent` job's `Execute GitHub Copilot CLI` step
+  dies before the copilot harness starts at all:
+  `Fatal error: InfrastructureReadinessError: Model routing failed
+  (provider_unavailable)` then `AWF model routing failed (exit code
+  78)`. No spell-checker install is ever attempted, because no agent
+  session ever starts; there is no agent log to read, no
+  safe-output, and no tracker comment. `report-failure-as-issue:
+  false` (the flag the link-checker runbook records for both
+  nightlies) swallows this class here exactly as it swallows the
+  quota class there.
+
+The outage's measured shape at the **2026-12-25 writing**: every
+nightly run since the Dec 18 green run
+([50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395))
+has failed on this class - seven consecutive nights, runs
+[50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
+(Dec 19),
+[50589105223](https://github.com/kubestellar/docs/actions/runs/50589105223)
+(Dec 20),
+[50740235537](https://github.com/kubestellar/docs/actions/runs/50740235537)
+(Dec 21),
+[50986729359](https://github.com/kubestellar/docs/actions/runs/50986729359)
+(Dec 22),
+[51262108103](https://github.com/kubestellar/docs/actions/runs/51262108103)
+(Dec 23),
+[51523204995](https://github.com/kubestellar/docs/actions/runs/51523204995)
+(Dec 24) and
+[51736555240](https://github.com/kubestellar/docs/actions/runs/51736555240)
+(Dec 25), each verified from its own run log, not from any tracker's
+prose. The same class took down the Dec 21 maintainer-metrics batch
+(tracked in
+[#8121](https://github.com/kubestellar/docs/issues/8121)), so the
+outage is engine-wide, not typo-checker-specific. Nothing in this
+repository fixes it; the recovery is the engine-side wait, and the
+stale-coverage accounting lives in the link-checker runbook's
+measured-record section (the sibling workflow failed the same nights
+on its own engine class, and the last-green boundary is shared).
+
+For triage, the discriminator is the first error line in the `agent`
+job: a model-routing fatal (exit 78, `provider_unavailable`) is the
+engine-side outage - wait, and read the sibling nightly before
+concluding anything about this workflow's own config; a failed
+`pip`/`cargo`/`npm` install inside a started agent session is the
+registry class this runbook's detection steps were written for; a
+`You have exceeded your monthly quota` harness tail is the Copilot
+quota class the link-checker runbook records (both classes can
+coexist - the detection engine's own inference call was rejected with
+`429 quota exceeded` on the Dec 23 run while the agent job died on
+model routing, which is why the two nightlies' classes are named
+separately everywhere above).
 
 ## The cost
 

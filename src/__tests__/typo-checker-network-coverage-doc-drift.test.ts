@@ -166,6 +166,50 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("#7924");
   });
 
+  it("runbook records the engine-side outage as its own class, distinct from the registry blackout (issue #8227)", () => {
+    // Claim 5: the runbook's detection steps were written for a
+    // started agent whose installs fail. The Dec-19-onward outage is
+    // the other failure mode - the run dies exit-78 before any agent
+    // session starts, so there is no agent log to read - and without
+    // this record a responder reading only this runbook during the
+    // outage found detection steps that assume the workflow runs.
+    // The outage section must stay, anchored to its runs and its
+    // discriminator, and the registry-only scope framing must not
+    // come back as the whole story.
+    expect(runbook).toContain("#8227");
+    expect(runbook).toContain("Engine-side outage");
+    expect(runbook).toContain("exit code");
+    expect(unwrapped(runbook)).toContain(
+      "Model routing failed (provider_unavailable)"
+    );
+    // The discriminator a responder triages on.
+    expect(unwrapped(runbook)).toContain(
+      "the discriminator is the first error line"
+    );
+    expect(unwrapped(runbook)).toContain("wait, and read the sibling nightly");
+    // Every night's run id stays named (the per-run evidence).
+    expect(runbook).toContain("50452217715");
+    expect(runbook).toContain("50589105223");
+    expect(runbook).toContain("50740235537");
+    expect(runbook).toContain("50986729359");
+    expect(runbook).toContain("51262108103");
+    expect(runbook).toContain("51523204995");
+    expect(runbook).toContain("51736555240");
+    // The last-green boundary and the engine-wide sibling evidence.
+    expect(runbook).toContain("50237014395");
+    expect(runbook).toContain("#8121");
+    // The scope section must keep naming the outage surface so the
+    // index-level reader is routed to it.
+    expect(unwrapped(runbook)).toContain(
+      "Engine-side outage (Dec 19 onward): runs red before the agent starts"
+    );
+    // The pre-outage scope framing (degraded-coverage only) must not
+    // come back as the runbook's whole subject.
+    expect(unwrapped(runbook)).not.toMatch(
+      /This runbook covers the workflow's degraded-coverage surface[^.]*\.$/
+    );
+  });
+
   it("runbook records the by-hand backstop and the dispatch caveat", () => {
     // Claim 2c: the backstop names the two CLIs, points at
     // _typos.toml as what it is, and states that a `workflow_dispatch`
