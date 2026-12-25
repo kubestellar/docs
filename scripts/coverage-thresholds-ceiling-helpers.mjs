@@ -152,14 +152,32 @@ export function atBirthMarginMetrics(
  * The exact bump line a maintainer applies for a flagged metric: the
  * check's whole point is naming the fix, not just the finding.
  *
+ * Floor-aware: the suggestion is `max(current floor + 1, round(measured - 2))`,
+ * so it always names a value strictly above the floor it just called
+ * stale (or found with no headroom) - never a no-op and never a
+ * lowering. Without the floor in hand a bare `round(measured - 3)` is
+ * the measured value minus the loose 3pp edge of the 2-5pp pinning
+ * convention, which in the (2, 3.5)pp slack band rounds back to the
+ * current floor (a no-op "bump") or one point below it (a lowering) -
+ * live CI at head acc05cc2 emitted exactly that for lines/functions.
+ * Clamping to the floor also accepts the tighter 2pp edge of the
+ * convention when the slack is under 3pp, which stays inside the
+ * documented band.
+ *
  * @param {string} metric - one of COVERAGE_METRICS.
  * @param {number} measured - the metric's measured percentage.
- * @returns {string} e.g. "statements: 75 -> 76 (measured 78.06; pin
- *   2-5pp under the measured baseline per the vitest.config.ts
- *   convention)"
+ * @param {number} [currentFloor] - the metric's configured floor; when
+ *   omitted (tests, callers without the config side) the suggestion
+ *   falls back to the floor-free `max(0, round(measured - 2))`.
+ * @returns {string} e.g. "statements: 76 (measured 78.06; pin 2-5pp
+ *   under the measured baseline per the vitest.config.ts convention)"
  */
-export function suggestedBumpLine(metric, measured) {
-  const floor = Math.max(0, Math.round(measured - 3));
+export function suggestedBumpLine(metric, measured, currentFloor) {
+  const floorFree = Math.max(0, Math.round(measured - 2));
+  const floor =
+    typeof currentFloor === "number" && Number.isFinite(currentFloor)
+      ? Math.max(currentFloor + 1, floorFree)
+      : floorFree;
   return `${metric}: ${floor} (measured ${measured.toFixed(2)}; pin 2-5pp under the measured baseline per the vitest.config.ts convention)`;
 }
 
@@ -199,7 +217,7 @@ export function evaluateCeiling(totals, floors, options = {}) {
 
   for (const metric of staleFloors) {
     logLines.push(
-      `::notice::Coverage floor ${floors[metric]} for ${metric} is stale: measured ${totals[metric].toFixed(2)} exceeds it by more than ${tolerance} points (console-kb#4123 ruling port, docs#8212). Suggested bump - ${suggestedBumpLine(metric, totals[metric])}`
+      `::notice::Coverage floor ${floors[metric]} for ${metric} is stale: measured ${totals[metric].toFixed(2)} exceeds it by more than ${tolerance} points (console-kb#4123 ruling port, docs#8212). Suggested bump - ${suggestedBumpLine(metric, totals[metric], floors[metric])}`
     );
   }
   for (const metric of atBirthMargins) {
@@ -207,8 +225,8 @@ export function evaluateCeiling(totals, floors, options = {}) {
       typeof totals?.[metric] === "number" && totals[metric] < floors[metric];
     logLines.push(
       below
-        ? `::notice::Coverage floor ${floors[metric]} for ${metric} is failing now: measured ${totals[metric].toFixed(2)} is under the floor (vitest's own threshold check reports this run red). Once the real full-suite measurement is restored, re-pin per - ${suggestedBumpLine(metric, totals[metric])}`
-        : `::notice::Coverage floor ${floors[metric]} for ${metric} has no headroom left: measured ${totals[metric].toFixed(2)} is within ${margin} points of the floor, so the gate blocks new work at birth (the #8209 failure mode). Suggested bump - ${suggestedBumpLine(metric, totals[metric])}`
+        ? `::notice::Coverage floor ${floors[metric]} for ${metric} is failing now: measured ${totals[metric].toFixed(2)} is under the floor (vitest's own threshold check reports this run red). Once the real full-suite measurement is restored, re-pin per - ${suggestedBumpLine(metric, totals[metric], floors[metric])}`
+        : `::notice::Coverage floor ${floors[metric]} for ${metric} has no headroom left: measured ${totals[metric].toFixed(2)} is within ${margin} points of the floor, so the gate blocks new work at birth (the #8209 failure mode). Suggested bump - ${suggestedBumpLine(metric, totals[metric], floors[metric])}`
     );
   }
 

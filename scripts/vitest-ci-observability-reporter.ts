@@ -3,6 +3,9 @@
  * single bounded, grep-friendly `CI_OBSERVABILITY` line (and a short
  * $GITHUB_STEP_SUMMARY table) summarizing a `vitest run` invocation.
  *
+ * Re-exported for the tests: spawnSync (the ceiling check's child
+ * process spawn), so the exit-code propagation arm can stub it.
+ *
  * Why a reporter and not a wrapping script: `.github/workflows/vitest.yml`
  * invokes `npx vitest run --coverage` directly, with no wrapping script to
  * edit the way `check-internal-links.ts` / `fuzz-mdx-sanitizer.ts` do, and
@@ -30,13 +33,20 @@
  * vitest.config.ts's global floors and flags both drift directions of
  * the hand-pinned-floor defect (stale floors; at-birth margins - the
  * #8209 failure mode). It is warning-only until ENFORCE_STALE_FLOORS
- * flips in its helpers, and the hook itself never fires without a
- * coverage provider, so a plain `vitest run` without --coverage grows
- * no new output and no exit change.
+ * flips in its helpers, at which point the check's non-zero exit is
+ * folded into process.exitCode (Math.max, never downgrading a failure
+ * vitest already recorded) so the vitest process itself ends non-zero
+ * - the vitest workflow invokes only `npx vitest run --coverage`, so
+ * this hook is the only automated path that runs the check and an
+ * unpropagated exit code would leave the CI job green while printing
+ * ::error:: (PR #8213 review finding). The hook itself never fires
+ * without a coverage provider, so a plain `vitest run` without
+ * --coverage grows no new output and no exit change.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+export { spawnSync };
 import { fileURLToPath } from "node:url";
 import type {
   Reporter,
@@ -115,11 +125,15 @@ export function coverageSummaryPath(cwd: string = process.cwd()): string {
  * coverage run produced its json-summary. Returns the check's exit
  * code (0/1) or 0 when skipped, never throws: the reporter must not
  * turn an observability append or a check failure into a reporter
- * crash. The ceiling check's own exit-1 (enforcement window) is
- * surfaced by printing its stderr; vitest's process exit code is not
- * changed by this reporter (vitest has already set it from the test
- * results and the coverage thresholds), so the enforcement arm is the
- * standalone CLI's to carry once the ruling's window flips.
+ * crash. When the check exits non-zero (the ENFORCE_STALE_FLOORS
+ * window), the exit code is folded into process.exitCode with
+ * Math.max, so the vitest process itself ends non-zero too - without
+ * this the enforcement arm printed its ::error:: line but left the CI
+ * job green, because nothing invokes the standalone CLI in the
+ * workflow and the onFinishedReportCoverage hook was the only path
+ * that ran the check (finding from PR #8213 review). Math.max keeps
+ * a failure already recorded by vitest (failing tests, a thresholds
+ * breach) from being downgraded to 0.
  */
 export function runCeilingCheck(cwd: string = process.cwd()): number {
   const summaryPath = coverageSummaryPath(cwd);
@@ -150,7 +164,12 @@ export function runCeilingCheck(cwd: string = process.cwd()): number {
     );
     return 0;
   }
-  return run.status ?? 0;
+  const code = run.status ?? 0;
+  if (code !== 0) {
+    const prior = process.exitCode;
+    process.exitCode = typeof prior === "number" ? Math.max(prior, code) : code;
+  }
+  return code;
 }
 
 export class CiObservabilityReporter implements Reporter {

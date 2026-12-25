@@ -226,7 +226,12 @@ describe("CLI exit contract (fixtures)", () => {
       expect(run.status).toBe(0);
       expect(run.stdout).toContain("::notice::");
       expect(run.stdout).toContain("is stale");
-      expect(run.stdout).toContain("statements: 75");
+      expect(run.stdout).toContain("statements: 76");
+      // the suggestion is floor-aware: never the current floor (a
+      // no-op) and never below it (a lowering) - the live CI run at
+      // this PR's head emitted both before the fix
+      expect(run.stdout).not.toContain("Suggested bump - statements: 75 ");
+      expect(run.stdout).not.toContain("functions: 87 ");
       expect(run.stdout).toContain('"status":"stale_floors"');
       // every thresholded metric appears in the record's floors block
       expect(run.stdout).toContain(

@@ -25,6 +25,35 @@ const {
 } = reporterModule;
 type ReporterClass = CiObservabilityReporterType;
 
+// The exit-code propagation arm (PR #8213 review finding) needs the
+// ceiling CLI's spawn to report a non-zero status without flipping
+// ENFORCE_STALE_FLOORS (which stays false on this branch per the
+// ruling). vi.spyOn cannot touch node:child_process's ESM namespace
+// ("Cannot redefine property: spawnSync"), so the spawn is stubbed
+// through vi.mock with a mutable status the zero-exit arm can flip.
+// Default 0: every other test in this file either never spawns (no
+// summary on disk) or expects the warning-only exit, so the default
+// keeps their real-CLI behavior via the mock delegating to the
+// original spawnSync.
+let mockSpawnStatus = 0;
+vi.mock("node:child_process", async importOriginal => {
+  const actual = await importOriginal<typeof import("node:child_process")>();
+  return {
+    ...actual,
+    spawnSync: ((
+      ...args: Parameters<typeof spawnSync>
+    ): ReturnType<typeof spawnSync> =>
+      mockSpawnStatus === 0
+        ? (actual.spawnSync as typeof spawnSync)(...args)
+        : ({
+            status: mockSpawnStatus,
+            stdout: "::error::enforced (stubbed ceiling exit)",
+            stderr: "",
+            error: undefined,
+          } as ReturnType<typeof spawnSync>)) as typeof spawnSync,
+  };
+});
+
 function makeTest(state: "passed" | "failed" | "skipped") {
   return { result: () => ({ state }) };
 }
@@ -347,6 +376,69 @@ describe("CiObservabilityReporter.onFinishedReportCoverage ceiling wiring", () =
       // and the CLI itself exits 0 on the tempdir fixture
       expect(runCeilingCheck(tmp)).toBe(0);
     } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("runCeilingCheck folds a non-zero ceiling exit into process.exitCode (PR #8213 review finding)", () => {
+    // The enforcement arm's flip moment: ENFORCE_STALE_FLOORS=true makes
+    // the CLI exit 1, but the vitest workflow invokes only
+    // `npx vitest run --coverage` - the hook is the only automated path
+    // that runs the check - so unless the code is folded into
+    // process.exitCode the job stays green while printing ::error::.
+    // The spawn is stubbed through the module mock above (the ESM
+    // namespace of node:child_process cannot be vi.spyOn'd); the
+    // stubbed status plays the enforced CLI's exit 1 without flipping
+    // ENFORCE_STALE_FLOORS, which stays false on this branch per the
+    // ruling.
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rpt-"));
+    const before = process.exitCode;
+    try {
+      fs.mkdirSync(path.join(tmp, "coverage"), { recursive: true });
+      fs.writeFileSync(
+        path.join(tmp, "coverage", "coverage-summary.json"),
+        JSON.stringify({ total: { lines: { pct: 78.06 } } })
+      );
+      vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+      vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+      mockSpawnStatus = 1;
+      const code = runCeilingCheck(tmp);
+      expect(code).toBe(1);
+      expect(process.exitCode).toBe(1);
+      // and Math.max never downgrades a failure vitest already recorded
+      process.exitCode = 2;
+      runCeilingCheck(tmp);
+      expect(process.exitCode).toBe(2);
+    } finally {
+      mockSpawnStatus = 0;
+      // restore the pre-test exitCode (undefined on a green test run)
+      process.exitCode = before;
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("runCeilingCheck leaves process.exitCode untouched on a zero ceiling exit", () => {
+    // The default mock delegates to the real spawnSync (mockSpawnStatus
+    // stays 0 outside the fold arm's body), so this arm runs the real
+    // CLI on an in-band fixture (76.5 over a floor of 75 = 1.5pp, under
+    // the tolerance) and pins the zero-exit side of the contract: the
+    // fold is conditional on code !== 0, so a green ceiling check never
+    // touches process.exitCode.
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rpt-"));
+    const before = process.exitCode;
+    try {
+      fs.mkdirSync(path.join(tmp, "coverage"), { recursive: true });
+      fs.writeFileSync(
+        path.join(tmp, "coverage", "coverage-summary.json"),
+        JSON.stringify({ total: { lines: { pct: 76.5 } } })
+      );
+      vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+      vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+      const code = runCeilingCheck(tmp);
+      expect(code).toBe(0);
+      expect(process.exitCode).toBe(before);
+    } finally {
+      process.exitCode = before;
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });

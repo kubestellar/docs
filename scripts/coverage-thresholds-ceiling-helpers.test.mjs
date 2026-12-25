@@ -187,12 +187,67 @@ describe("atBirthMarginMetrics", () => {
 describe("suggestedBumpLine", () => {
   it("names the metric, the suggested floor, and the convention", () => {
     expect(suggestedBumpLine("statements", 78.06)).toBe(
-      "statements: 75 (measured 78.06; pin 2-5pp under the measured baseline per the vitest.config.ts convention)"
+      "statements: 76 (measured 78.06; pin 2-5pp under the measured baseline per the vitest.config.ts convention)"
     );
   });
 
   it("never suggests a negative floor", () => {
     expect(suggestedBumpLine("lines", 1.2)).toContain("lines: 0 ");
+  });
+
+  it("is floor-aware: never a no-op and never a lowering (PR #8213 review finding)", () => {
+    // Live CI at head acc05cc2 flagged lines (measured 78.06, floor 75)
+    // and functions (measured 90.36, floor 88) stale; the floor-free
+    // suggestion emitted "lines: 75" (the current floor - a no-op) and
+    // "functions: 87" (one BELOW the floor - a lowering).
+    expect(suggestedBumpLine("lines", 78.06, 75)).toBe(
+      "lines: 76 (measured 78.06; pin 2-5pp under the measured baseline per the vitest.config.ts convention)"
+    );
+    expect(suggestedBumpLine("functions", 90.36, 88)).toContain(
+      "functions: 89 "
+    );
+  });
+
+  it("takes the measured-side value when it exceeds floor + 1", () => {
+    // Slack 3.06 -> round(78.06 - 2) = 76 > 75 + 1 = 76 both equal;
+    // a wider slack (measured 85, floor 75) takes the measured side.
+    expect(suggestedBumpLine("lines", 85, 75)).toContain("lines: 83 ");
+  });
+
+  it("clamps the floor-side suggestion to one point above the current floor in the (2, 2.5) band", () => {
+    // Slack 2.3 (measured 77.3, floor 75): round(77.3 - 2) = 75 would
+    // round one point BELOW the floor; the floor-aware suggestion
+    // clamps to 76, accepting the tighter 2pp edge of the convention.
+    expect(suggestedBumpLine("lines", 77.3, 75)).toContain("lines: 76 ");
+  });
+
+  it("the stale notice in evaluateCeiling carries the floor-aware suggestion", () => {
+    const result = evaluateCeiling(MEASURED, CURRENT_FLOORS);
+    const linesNotice = result.logLines.find(
+      l => l.includes("::notice::") && l.includes("for lines")
+    );
+    expect(linesNotice).toContain("Suggested bump - lines: 76 ");
+    // and never the no-op/lowering values the live CI run emitted
+    expect(linesNotice).not.toContain("Suggested bump - lines: 75 ");
+    const functionsNotice = result.logLines.find(
+      l => l.includes("::notice::") && l.includes("for functions")
+    );
+    expect(functionsNotice).toContain("Suggested bump - functions: 89 ");
+    expect(functionsNotice).not.toContain("Suggested bump - functions: 87 ");
+  });
+
+  it("the at-birth and failing-now notices carry the floor-aware suggestion too", () => {
+    const result = evaluateCeiling(
+      { lines: 78.06, statements: 78.06, functions: 88.5, branches: 80.6 },
+      ERODED_FLOORS
+    );
+    const linesNotice = result.logLines.find(
+      l => l.includes("::notice::") && l.includes("for lines")
+    );
+    // measured 78.06, floor 78: round(78.06 - 2) = 76 < 79, so the
+    // clamp names 79 (one above the floor), not the 76 a floor-free
+    // computation would suggest (a lowering).
+    expect(linesNotice).toContain("Suggested bump - lines: 79 ");
   });
 });
 
