@@ -1,6 +1,6 @@
 {
   "login": "naman9271",
-  "generated_at": "2026-12-25T10:15:35.280Z",
+  "generated_at": "2026-12-25T14:14:54.130Z",
   "total_issues_opened": 41,
   "total_prs_opened": 71,
   "avatar_url": "https://avatars.githubusercontent.com/u/179296103?v=4",
@@ -447,10 +447,10 @@
   "suggestions": {
     "deepen": [
       {
-        "title": "fix(insights): show rollout progress of the new image only",
-        "url": "https://github.com/kubestellar/console/pull/26474",
+        "title": "[Auto-QA] Bundle has JS chunks over 300KB",
+        "url": "https://github.com/kubestellar/console/issues/26491",
         "repo": "console",
-        "topic_match": "@vedansh, progress, idea"
+        "topic_match": "js, docs, project"
       }
     ],
     "stretch": [

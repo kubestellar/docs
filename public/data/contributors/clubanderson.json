@@ -1,22 +1,22 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-25T10:14:36.098Z",
-  "total_issues_opened": 4583,
+  "generated_at": "2026-12-25T14:14:02.899Z",
+  "total_issues_opened": 4585,
   "total_prs_opened": 9082,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6410200,
+  "total_points": 6410400,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 34.3,
-    "avg_per_day": 27.53,
+    "avg_per_day": 27.45,
     "by_day_of_week": [
       1447,
       1976,
       2583,
       2609,
-      2250,
+      2252,
       1566,
       1234
     ],
@@ -34,7 +34,7 @@
       233,
       294,
       308,
-      668,
+      670,
       701,
       667,
       469,
@@ -50,22 +50,22 @@
     "longest_streak_weeks": 52,
     "trend": "steady",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-24T01:23:00.000Z"
+    "last_issue_at": "2026-12-25T13:22:44.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 178,
+      "issue_count": 180,
       "recent_issue": {
-        "title": "[Auto-QA] Potential memory leaks in component cleanup",
-        "url": "https://github.com/kubestellar/console/issues/26440",
-        "created_at": "2026-12-24T01:23:00Z"
+        "title": "[Auto-QA] Oversized source files detected",
+        "url": "https://github.com/kubestellar/console/issues/26492",
+        "created_at": "2026-12-25T13:22:44Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
+      "open_count": 2,
       "closed_count": 178,
       "pool_size": 300
     },
@@ -101,8 +101,8 @@
       "pool_size": 300
     },
     {
-      "name": "bot, suite, hive",
-      "issue_count": 11,
+      "name": "bot, suite, test",
+      "issue_count": 10,
       "recent_issue": {
         "title": "🐛 12 test failure(s) in Coverage Suite run #5663",
         "url": "https://github.com/kubestellar/console/issues/26411",
@@ -112,22 +112,7 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 11,
-      "pool_size": 300
-    },
-    {
-      "name": "live, synthetic, red",
-      "issue_count": 5,
-      "recent_issue": {
-        "title": "🐛 Fix Node Status card: demo badge on live data + broken cluster filter",
-        "url": "https://github.com/kubestellar/console/pull/26037",
-        "created_at": "2026-12-17T18:07:40Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 5,
+      "closed_count": 10,
       "pool_size": 300
     },
     {
@@ -143,6 +128,21 @@
       ],
       "open_count": 0,
       "closed_count": 5,
+      "pool_size": 300
+    },
+    {
+      "name": "live, synthetic, promote",
+      "issue_count": 4,
+      "recent_issue": {
+        "title": "🐛 Fix Node Status card: demo badge on live data + broken cluster filter",
+        "url": "https://github.com/kubestellar/console/pull/26037",
+        "created_at": "2026-12-17T18:07:40Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 4,
       "pool_size": 300
     },
     {
@@ -532,16 +532,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       },
       {
-        "name": "Backend API & Handlers",
-        "path": "pkg/api/, pkg/models/, pkg/store/",
-        "description": "Go backend REST API, request handlers, data models, persistence layer",
-        "url": "https://github.com/kubestellar/console/tree/main/pkg/api"
-      },
-      {
         "name": "Authentication & Settings",
         "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
         "description": "OAuth flow, user settings, preferences, API middleware, authentication",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+      },
+      {
+        "name": "Backend API & Handlers",
+        "path": "pkg/api/, pkg/models/, pkg/store/",
+        "description": "Go backend REST API, request handlers, data models, persistence layer",
+        "url": "https://github.com/kubestellar/console/tree/main/pkg/api"
       }
     ]
   },
@@ -592,14 +592,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 126
+      "issue_count": 128
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 614,
-      "feature_issues": 1584,
+      "feature_issues": 1586,
       "other_issues": 1731,
       "prs_opened": 6181,
       "prs_merged": 5739
