@@ -36,21 +36,27 @@ type ReporterClass = CiObservabilityReporterType;
 // keeps their real-CLI behavior via the mock delegating to the
 // original spawnSync.
 let mockSpawnStatus = 0;
+// Every spawn that reaches the mock, delegate or stub (issue #8233):
+// the no-spawn arms count this instead of spying on a throwaway object
+// literal, which cannot observe the reporter's own module import.
+let mockSpawnCalls = 0;
 vi.mock("node:child_process", async importOriginal => {
   const actual = await importOriginal<typeof import("node:child_process")>();
   return {
     ...actual,
     spawnSync: ((
       ...args: Parameters<typeof spawnSync>
-    ): ReturnType<typeof spawnSync> =>
-      mockSpawnStatus === 0
+    ): ReturnType<typeof spawnSync> => {
+      mockSpawnCalls += 1;
+      return mockSpawnStatus === 0
         ? (actual.spawnSync as typeof spawnSync)(...args)
         : ({
             status: mockSpawnStatus,
             stdout: "::error::enforced (stubbed ceiling exit)",
             stderr: "",
             error: undefined,
-          } as ReturnType<typeof spawnSync>)) as typeof spawnSync,
+          } as ReturnType<typeof spawnSync>);
+    }) as typeof spawnSync,
   };
 });
 
@@ -223,13 +229,20 @@ describe("runCeilingCheck (issue #8212 wiring)", () => {
   });
 
   it("skips (exit 0, no spawn) when no coverage summary exists", () => {
-    const spawnSpy = vi.spyOn({ spawnSync }, "spawnSync");
+    // The no-spawn half is asserted through the module mock above, the
+    // same shape the exit-code propagation arm uses: vi.spyOn cannot
+    // touch node:child_process's ESM namespace, and a spy on a fresh
+    // object literal ({ spawnSync }) observes nothing the reporter does
+    // (issue #8233: the old arm passed unconditionally). mockSpawnCalls
+    // counts every call that reaches the mock, delegate or stub, so a
+    // future edit that makes the skip path spawn fails here.
+    const before = mockSpawnCalls;
     // an empty temp dir has no coverage/coverage-summary.json
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rpt-"));
     try {
       const code = runCeilingCheck(tmp);
       expect(code).toBe(0);
-      expect(spawnSpy).not.toHaveBeenCalled();
+      expect(mockSpawnCalls).toBe(before);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -308,7 +321,12 @@ describe("CiObservabilityReporter.onFinishedReportCoverage ceiling wiring", () =
     const existsSpy = vi
       .spyOn(fs, "existsSync")
       .mockImplementation(p => !String(p).includes("coverage-summary.json"));
-    const spawnSpy = vi.spyOn({ spawnSync }, "spawnSync");
+    // The no-spawn half counts calls through the module mock (the
+    // vi.spyOn({ spawnSync }) shape this arm used before was vacuous -
+    // issue #8233: the reporter imports spawnSync through its own
+    // module binding, so a spy on a throwaway object literal never saw
+    // it and the assertion passed unconditionally).
+    const before = mockSpawnCalls;
     const reporter = new CiObservabilityReporter();
 
     reporter.onFinishedReportCoverage();
@@ -319,7 +337,7 @@ describe("CiObservabilityReporter.onFinishedReportCoverage ceiling wiring", () =
       ),
       "onFinishedReportCoverage must probe coverage/coverage-summary.json (the issue #8212 ceiling wiring)"
     ).toBe(true);
-    expect(spawnSpy).not.toHaveBeenCalled();
+    expect(mockSpawnCalls).toBe(before);
   });
 
   it("onFinishedReportCoverage runs the ceiling CLI when a summary exists", () => {
