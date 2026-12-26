@@ -179,6 +179,10 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("#8227");
     expect(runbook).toContain("Engine-side outage");
     expect(runbook).toContain("exit code");
+    // The outage record's dated writing matches the link-checker
+    // sibling's (the shared-boundary rule the pointer below states).
+    expect(runbook).toContain("**2026-12-26 writing**");
+    expect(runbook).toContain("seven consecutive nights completed");
     expect(unwrapped(runbook)).toContain(
       "Model routing failed (provider_unavailable)"
     );
@@ -252,6 +256,26 @@ describe("typo-checker-network-coverage runbook drift", () => {
     // change was named for. The declared-policy suite (claim 1) fails
     // first on the ecosystem edit; this assertion then forces the
     // consumer note to be re-derived rather than kept half-true.
+  });
+
+  it("the outage section defers its continuation clock to the link-checker runbook's shared record (issue #8236)", () => {
+    // The typo half's outage record shares the boundary run pair and
+    // the night count with the link-checker half, so it must not
+    // invent a second clock: the continuation contract (the
+    // dated-writing freshness bound) lives in the sibling runbook's
+    // measured-record section, and this runbook's section must say
+    // so, keeping both records moving in one change. The sibling
+    // suite enforces the freshness bound itself; this arm enforces
+    // the deferral, so the two records can never disagree about
+    // which writing date they carry.
+    const outage = runbook.slice(
+      runbook.indexOf("## Engine-side outage")
+    );
+    expect(outage).toContain("continuation contract");
+    expect(outage).toContain("in one change");
+    expect(outage).toContain("Nothing here invents a second clock");
+    // And the deferral is to the sibling runbook, named.
+    expect(outage).toContain("measured-record section");
   });
 
   it("README index row agrees with the runbook's headline", () => {

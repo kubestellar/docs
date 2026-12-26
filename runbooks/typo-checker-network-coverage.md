@@ -125,10 +125,11 @@ by WHERE the run dies:
   nightlies) swallows this class here exactly as it swallows the
   quota class there.
 
-The outage's measured shape at the **2026-12-25 writing**: every
+The outage's measured shape at the **2026-12-26 writing**: every
 nightly run since the Dec 18 green run
 ([50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395))
-has failed on this class - seven consecutive nights, runs
+has failed on this class - seven consecutive nights completed (the
+Dec 26 run had not fired at this writing), runs
 [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
 (Dec 19),
 [50589105223](https://github.com/kubestellar/docs/actions/runs/50589105223)
@@ -151,6 +152,12 @@ repository fixes it; the recovery is the engine-side wait, and the
 stale-coverage accounting lives in the link-checker runbook's
 measured-record section (the sibling workflow failed the same nights
 on its own engine class, and the last-green boundary is shared).
+That section also owns this outage's continuation contract - the
+dated-writing freshness bound both runbooks' drift suites enforce -
+because the boundary and the night count are shared: this section's
+writing date moves with the link-checker record's, and the same
+re-measurement (night count, run ids, merged-PR counts) updates both
+in one change. Nothing here invents a second clock.
 
 For triage, the discriminator is the first error line in the `agent`
 job: a model-routing fatal (exit 78, `provider_unavailable`) is the
