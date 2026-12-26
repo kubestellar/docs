@@ -219,13 +219,19 @@ describe("evaluateEvent", () => {
     expect(verdict.split).toBe("available");
   });
 
-  it("falls back to the event count only when the split is unavailable", () => {
+  it("falls back to the event count only when the split is unavailable, recording it as context that never fires the tracker", () => {
     const split = aggregateOutcomes([row("e", "(not set)", 20, 8)]);
     const verdict = evaluateEvent(spec, { split, eventCount: 20 });
     expect(verdict.basis).toBe("event_count");
     expect(verdict.failureCount).toBe(20);
-    expect(verdict.thresholdMet).toBe(true);
     expect(verdict.split).toBe("unavailable");
+    // The event-level count cannot tell a failure burst from a
+    // success burst (a marketplace_install spike of direct_api
+    // outcomes is the funnel working, not an incident), so an
+    // unclassified count never meets the threshold: the degraded
+    // basis is recorded, the tracker is not fired. Registering the
+    // dimension upgrades the verdict, not the volume.
+    expect(verdict.thresholdMet).toBe(false);
   });
 
   it("a split whose failure outcomes sit below the threshold is not detected", () => {
@@ -352,6 +358,42 @@ describe("clean-window and summary records", () => {
     expect(line).toContain('"status":"clean"');
   });
 
+  it("a status override is composed before serialization, never string-surgery on a rendered record", () => {
+    // The degenerate arms name themselves through the override
+    // argument, not by post-serializing `.replace` on a clean record:
+    // the replace form no-ops silently on any key-order or
+    // formatting change to this function and reads a dead query back
+    // as clean — the polarity inversion the record exists to
+    // prevent. This pins the override leg and its precedence over
+    // the verdict-derived status.
+    const line = renderSummaryRecord({
+      lookbackDays: 1,
+      perEvent: [],
+      verdict: { detected: false, detectedEvents: [] },
+      action: "unknown",
+      statusOverride: "query_error",
+    });
+    const record = JSON.parse(line.slice("GA4_SITE_MONITOR_SUMMARY: ".length));
+    expect(record.status).toBe("query_error");
+    // precedence: the override wins over a detected verdict too
+    const detectedLine = renderSummaryRecord({
+      lookbackDays: 1,
+      perEvent: [],
+      verdict: { detected: true, detectedEvents: ["e"] },
+      action: "unknown",
+      statusOverride: "credentials_missing",
+    });
+    expect(detectedLine).toContain('"status":"credentials_missing"');
+    // and no override falls back to the verdict's own status
+    const cleanLine = renderSummaryRecord({
+      lookbackDays: 1,
+      perEvent: [],
+      verdict: { detected: false, detectedEvents: [] },
+      action: "unknown",
+    });
+    expect(cleanLine).toContain('"status":"clean"');
+  });
+
   it("the default lookback is one day", () => {
     expect(DEFAULT_LOOKBACK_DAYS).toBe(1);
   });
@@ -411,6 +453,18 @@ describe("CLI (runCli seam)", () => {
     expect(code).toBe(2);
     expect(err.toString()).toContain("GA4_SERVICE_ACCOUNT_KEY");
     expect(err.toString()).toContain("G-PXWNVQ8D1T");
+    // Emit-before-exit holds on the credentials arm: the interim red
+    // runs (this monitor's whole existence until the owner's secrets
+    // step lands) leave the same grep-able trace every other path
+    // does, with a status that names the expected red.
+    const line = err
+      .toString()
+      .split("\n")
+      .find(l => l.startsWith("GA4_SITE_MONITOR_SUMMARY: "));
+    expect(line).toBeDefined();
+    expect(
+      JSON.parse(line.slice("GA4_SITE_MONITOR_SUMMARY: ".length)).status
+    ).toBe("credentials_missing");
   });
 
   /** Runs the query mode against a fetch stub, returning { code, out, err }. */
@@ -525,6 +579,18 @@ describe("CLI (runCli seam)", () => {
     const { code, err } = await runQuery(fetchImpl);
     expect(code).toBe(1);
     expect(err.toString()).toContain("query failed");
+    // The record's polarity is pinned, not just the message: a dead
+    // query's summary must read status=query_error (composed by the
+    // renderSummaryRecord override, never string-surgery on a clean
+    // record — see the lib suite's override case).
+    const line = err
+      .toString()
+      .split("\n")
+      .find(l => l.startsWith("GA4_SITE_MONITOR_SUMMARY: "));
+    expect(line).toBeDefined();
+    expect(
+      JSON.parse(line.slice("GA4_SITE_MONITOR_SUMMARY: ".length)).status
+    ).toBe("query_error");
   });
 
   it("an unknown mode prints usage and exits 1", async () => {
@@ -605,14 +671,15 @@ describe("CLI file mode (gh stub)", () => {
 
   /**
    * Runs the file mode against a fresh gh stub with the given routes,
-   * returning { code, out, calls } (the stub's recorded invocations).
-   * Owns its tmpdir.
+   * returning { code, out, err, calls } (the stub's recorded
+   * invocations). Owns its tmpdir.
    */
   async function runFile(resultPath, routes) {
     const dir = mkdtempSync(join(tmpdir(), "ga4-site-file-"));
     try {
       const stub = writeGhStub(dir, routes);
       const out = capture();
+      const err = capture();
       const code = await runCli({
         argv: ["file", "--result", resultPath],
         env: {
@@ -622,9 +689,9 @@ describe("CLI file mode (gh stub)", () => {
           GH: stub.gh,
         },
         stdout: out,
-        stderr: capture(),
+        stderr: err,
       });
-      return { code, out, calls: stub.readCalls() };
+      return { code, out, err, calls: stub.readCalls() };
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -632,6 +699,7 @@ describe("CLI file mode (gh stub)", () => {
 
   it("a detected window with no open tracker files a new issue", async () => {
     const { code, out, calls } = await runFile(detectedResult(), [
+      ["label create", ""],
       ["state:open", "[]"],
       ["issue create", "https://github.com/kubestellar/docs/issues/1000"],
     ]);
@@ -643,10 +711,24 @@ describe("CLI file mode (gh stub)", () => {
     expect(
       calls.some(c => c.includes("--label") && c.join(" ").includes("ga4-site"))
     ).toBe(true);
+    // The CLI ensures the label exists before gh issue create cites
+    // it (gh validates labels on create and exits non-zero when one
+    // is missing, so the first detected window's filing pass would
+    // die instead of filing). Idempotent: an already-exists failure
+    // is swallowed, so the create is unconditional here.
+    expect(
+      calls.some(
+        c =>
+          c[0] === "label" &&
+          c[1] === "create" &&
+          c.join(" ").includes("ga4-site")
+      )
+    ).toBe(true);
   });
 
   it("a detected window with an open tracker comments instead of filing", async () => {
     const { code, out, calls } = await runFile(detectedResult(), [
+      ["label create", ""],
       ["state:open", JSON.stringify([{ number: 999 }])],
       ["issue comment", ""],
     ]);
@@ -657,11 +739,42 @@ describe("CLI file mode (gh stub)", () => {
         c => c.includes("issue") && c.includes("comment") && c.includes("999")
       )
     ).toBe(true);
-    expect(calls.some(c => c.includes("create"))).toBe(false);
+    // no ISSUE create (the label-create call is expected and separate)
+    expect(calls.some(c => c.includes("issue") && c.includes("create"))).toBe(
+      false
+    );
+  });
+
+  it("a multi-match dedup acts on the oldest open tracker and warns, never the relevance-first", async () => {
+    // The select-tracker contract the patrol landed for exactly this
+    // dedup (issue #7860): gh search returns best-match relevance
+    // order, so the numbers arrive unsorted; the reduce is to the
+    // lowest number (the oldest open tracker) with a warning, not a
+    // silent numbers[0]. Here the relevance order puts 1203 first —
+    // the comment must land on 788.
+    const { code, out, err, calls } = await runFile(detectedResult(), [
+      ["label create", ""],
+      [
+        "state:open",
+        JSON.stringify([{ number: 1203 }, { number: 788 }, { number: 942 }]),
+      ],
+      ["issue comment", ""],
+    ]);
+    expect(code).toBe(0);
+    expect(out.toString()).toContain('"action":"comment"');
+    expect(calls.some(c => c.includes("comment") && c.includes("788"))).toBe(
+      true
+    );
+    expect(calls.some(c => c.includes("comment") && c.includes("1203"))).toBe(
+      false
+    );
+    expect(err.toString()).toContain("matched 3 open issues");
+    expect(err.toString()).toContain("acting on the oldest only (#788)");
   });
 
   it("a clean window with an open tracker posts the all-clear and never closes", async () => {
     const { code, out, calls } = await runFile(cleanResult(), [
+      ["label create", ""],
       ["state:open", JSON.stringify([{ number: 999 }])],
       ["issue comment", ""],
     ]);
@@ -671,19 +784,49 @@ describe("CLI file mode (gh stub)", () => {
   });
 
   it("a clean window with no open tracker records action none", async () => {
-    const { code, out } = await runFile(cleanResult(), [["state:open", "[]"]]);
+    const { code, out } = await runFile(cleanResult(), [
+      ["label create", ""],
+      ["state:open", "[]"],
+    ]);
     expect(code).toBe(0);
     expect(out.toString()).toContain('"action":"none"');
   });
 
-  it("file mode without REPOSITORY/GH_TOKEN exits 2", async () => {
+  it("a label-create failure (already exists, no permission) never kills the filing pass", async () => {
+    // The ensure-label create is best-effort from the CLI's side: gh
+    // label create exits non-zero when the label already exists (the
+    // common case, since the workflow's own step creates it first)
+    // and when the token lacks label-admin. The stub serves no route
+    // for `label create`, so it fails — and the filing pass must
+    // still run to completion against the issue-create route.
+    const { code, out } = await runFile(detectedResult(), [
+      ["state:open", "[]"],
+      ["issue create", "https://github.com/kubestellar/docs/issues/1000"],
+    ]);
+    expect(code).toBe(0);
+    expect(out.toString()).toContain('"action":"issue"');
+  });
+
+  it("file mode without REPOSITORY/GH_TOKEN exits 2 and still emits the record", async () => {
+    const err = capture();
     const code = await runCli({
       argv: ["file", "--result", cleanResult()],
       env: {},
       stdout: capture(),
-      stderr: capture(),
+      stderr: err,
     });
     expect(code).toBe(2);
+    // Emit-before-exit holds on this credentials arm too: a
+    // missing-token refusal names itself in the record rather than
+    // reading as a run that produced no trace.
+    const line = err
+      .toString()
+      .split("\n")
+      .find(l => l.startsWith("GA4_SITE_MONITOR_SUMMARY: "));
+    expect(line).toBeDefined();
+    expect(
+      JSON.parse(line.slice("GA4_SITE_MONITOR_SUMMARY: ".length)).status
+    ).toBe("credentials_missing");
   });
 
   it("file mode with a missing result file prints usage and exits 1", async () => {

@@ -76,11 +76,18 @@ step under Admin → Custom definitions. Nothing in this repository can
 verify registration status; the console repository hit the same class
 with `http_status` (kubestellar/console#26412). The monitor is designed
 for it: the primary query is `eventName` + `eventCount` (always
-queryable), the outcome split degrades to the event-level count when
-the dimension is unregistered, and the record's `splits` leg names
-which basis decided (`available` / `unavailable` per event). If the
-split reads `unavailable`, registering the dimension upgrades the
-monitor's resolution without any code change.
+queryable), the outcome split degrades to recording the event-level
+count when the dimension is unregistered, and the record's `splits`
+leg names which basis decided (`available` / `unavailable` per event).
+
+While the split reads `unavailable`, the tracker does **not** fire:
+the event-level count cannot tell a failure-outcome burst from a
+success burst (a `marketplace_install` day of ten-plus `direct_api`
+outcomes is the funnel working, not an incident), so an unclassified
+count is recorded as degraded context, never acted on. Registering the
+dimension upgrades the monitor's resolution without any code change —
+until then, the manual query above (whose JSON carries the per-event
+`basis` and counts) is the detection path.
 
 ## Triage
 
@@ -108,19 +115,35 @@ issue titled `[GA4-Site] docs site client-side failure outcomes
 detected`, comments on it when one exists, and creates it labeled
 `ga4-site,bug` when none does. The title is the dedup key — it is
 pinned by the test suite so a refactor cannot silently change it and
-file a duplicate per run. A clean window comments the all-clear on the
-open tracker; closing stays a human act.
+file a duplicate per run. If several same-titled open trackers ever
+coexist (a human reopens an old one after the monitor files a new
+one), the selection reduces to the oldest open tracker and logs a
+warning naming every match — the select-tracker contract the
+startup-failure patrol landed for the same dedup class (issue #7860)
+— rather than acting on whichever the search's relevance order
+returns first. The `ga4-site` label is ensured (created idempotently
+by the workflow before the filing step, and again by the CLI's file
+mode) because `gh issue create` exits non-zero when a cited label
+does not exist. A clean window comments the all-clear on the open
+tracker; closing stays a human act.
 
 ## The record
 
-Every run (manual or scheduled) emits one grep-able line:
+Every run (manual or scheduled) emits one grep-able line, on every
+exit path including the degenerate arms — a dead query, a missing
+credentials refusal, and every evaluated window all leave the same
+trace:
 
 ```text
 GA4_SITE_MONITOR_SUMMARY: {"lookback_days":"1","status":"clean","detected_events":"","action":"none","splits":"..."}
 ```
 
-- `status`: `clean` / `detected` / `query_error` — a dead query never
-  reads as clean (exit 1 carries it).
+- `status`: `clean` / `detected` / `query_error` / `credentials_missing`
+  — a dead query never reads as clean (exit 1 carries `query_error`),
+  and the exit-2 credentials refusal (every scheduled run until the
+  owner's secrets step on #8226 lands) carries `credentials_missing`,
+  so the expected interim red is distinguishable from any other
+  failure by the record alone.
 - `action`: `issue` / `comment` / `clean_window` / `none` / `unknown` —
   absent reads `unknown`, never `none` (an unmeasured arm is not a
   measured did-nothing).

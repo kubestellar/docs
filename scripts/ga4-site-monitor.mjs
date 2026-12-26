@@ -26,10 +26,15 @@
  *     (title from trackerTitle()) through `gh` with GH_TOKEN. A
  *     detected window files/comments; a clean window comments the
  *     all-clear on an OPEN tracker and exits 0 when none exists.
- *     Never closes an issue (ending an incident stays a human act).
+ *     Same-titled open trackers reduce to the oldest with a logged
+ *     warning (the select-tracker contract, issue #7860). The
+ *     ga4-site label is ensured before gh issue create cites it. Never
+ *     closes an issue (ending an incident stays a human act).
  *
  * Both modes print the bounded GA4_SITE_MONITOR_SUMMARY record on
- * every exit path (emit-before-exit).
+ * every exit path (emit-before-exit), including the exit-2 arms: a
+ * dead query records status=query_error and a credentials refusal
+ * records status=credentials_missing.
  *
  * The GA4 Data API is reached with plain fetch (no dependency): a
  * service-account JWT signed through node:crypto against the OAuth
@@ -169,6 +174,21 @@ export async function runCli({
       stderr.write(
         "ga4-site-monitor: GA4_SERVICE_ACCOUNT_KEY and GA4_PROPERTY_ID must both be set (the service account needs analytics.readonly on the docs property, G-PXWNVQ8D1T); exiting 2 so a credentials outage fails the run visibly\n"
       );
+      // Emit-before-exit holds on the credentials arm too: the interim
+      // red runs (the whole of this monitor's existence until the
+      // owner's secrets step on #8226 lands) must leave the same
+      // grep-able trace every other path does, with a status that
+      // distinguishes the expected credentials red from any other
+      // failure without opening the step log.
+      stderr.write(
+        renderSummaryRecord({
+          lookbackDays,
+          perEvent: [],
+          verdict: { detected: false, detectedEvents: [] },
+          action: "unknown",
+          statusOverride: "credentials_missing",
+        }) + "\n"
+      );
       return 2;
     }
     try {
@@ -217,7 +237,8 @@ export async function runCli({
           perEvent: [],
           verdict: { detected: false, detectedEvents: [] },
           action: "unknown",
-        }).replace('"status":"clean"', '"status":"query_error"') + "\n"
+          statusOverride: "query_error",
+        }) + "\n"
       );
       return 1;
     }
@@ -235,6 +256,19 @@ export async function runCli({
       stderr.write(
         "ga4-site-monitor: REPOSITORY and GH_TOKEN (or GITHUB_TOKEN) must be set for file mode\n"
       );
+      // Emit-before-exit holds on this credentials arm for the same
+      // reason the query mode's does: every exit path leaves the
+      // record, and a missing-token refusal names itself rather than
+      // reading as a run that produced no trace.
+      stderr.write(
+        renderSummaryRecord({
+          lookbackDays,
+          perEvent: [],
+          verdict: { detected: false, detectedEvents: [] },
+          action: "unknown",
+          statusOverride: "credentials_missing",
+        }) + "\n"
+      );
       return 2;
     }
     const ghEnv = { ...env, GH_TOKEN: token };
@@ -248,6 +282,32 @@ export async function runCli({
     try {
       const result = JSON.parse(readFileSync(resultPath, "utf8"));
       const title = trackerTitle();
+      // The label the tracker files under must exist before gh issue
+      // create cites it: gh validates labels on create and exits
+      // non-zero when one is missing, so the first detected window's
+      // filing pass would die instead of filing. Idempotent create:
+      // an already-exists failure is swallowed (the `|| true` shape
+      // every sibling monitor's ensure-label step carries; the
+      // workflow runs its own copy before this step, and a local
+      // file-mode run creates it here when the workflow step was
+      // skipped). Any other failure surfaces on the filing pass
+      // itself, which is where a missing label is fatal.
+      try {
+        gh([
+          "label",
+          "create",
+          "ga4-site",
+          "--repo",
+          repository,
+          "--description",
+          "Automated: the docs site's GA4 property monitor (ga4-site-monitor.yml)",
+          "--color",
+          "b60205",
+        ]);
+      } catch {
+        // already exists (or no permission to create): the filing
+        // pass below is the authority on whether that is fatal.
+      }
       const existing = JSON.parse(
         gh([
           "search",
@@ -263,6 +323,20 @@ export async function runCli({
         ]) || "[]"
       );
       const numbers = existing.map(i => i.number);
+      // The select-tracker contract the patrol landed for exactly
+      // this dedup (issue #7860, after console-marketplace #1192/#1238
+      // showed a same-titled pair breaking the single-issue
+      // assumption): exact-title matches reduce to the lowest number
+      // — the oldest open tracker — and a multi-match is announced,
+      // not silent. gh search returns best-match relevance order, so
+      // the sort is what makes the selection stable across daily runs
+      // instead of flapping between two same-titled trackers.
+      numbers.sort((a, b) => a - b);
+      if (numbers.length > 1) {
+        stderr.write(
+          `ga4-site-monitor: title dedup matched ${numbers.length} open issues (${numbers.join(", ")}); acting on the oldest only (#${numbers[0]})\n`
+        );
+      }
       let action;
       // Scratch bodies go to the OS tmpdir (never the checkout): the
       // workflow's runner workspace stays clean and a local run leaves

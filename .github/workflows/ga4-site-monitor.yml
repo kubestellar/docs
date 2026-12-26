@@ -25,6 +25,12 @@ name: GA4 Site Monitor
 #     dead query never reads as a clean window), 2 = credentials
 #     missing (the owner's secrets step on #8226 is not done).
 #   file: 0 = filing pass evaluated, 1 = the filing pass itself failed.
+# Every exit path emits the bounded GA4_SITE_MONITOR_SUMMARY record on
+# stderr, including the degenerate arms: a dead query records
+# status=query_error and a credentials refusal records
+# status=credentials_missing, so the interim red runs while the owner
+# step is pending are distinguishable from any other failure by the
+# record alone.
 # A credentials outage (exit 2) fails the run visibly instead of
 # silently writing nothing: until the owner lands
 # GA4_SERVICE_ACCOUNT_KEY (service-account JSON, analytics.readonly on
@@ -67,9 +73,25 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b408c0fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+
+      - name: Ensure label exists
+        # The sibling convention every other issue-filing monitor in this
+        # repository follows (startup-failure-patrol.yml, alert-canary.yml,
+        # healthz-monitor.yml): gh validates labels on issue create and
+        # exits non-zero when one is missing, so the label the tracker
+        # files under must be created first. Idempotent - the CLI's file
+        # mode also ensures it (below), and the create is a no-op once
+        # the label exists.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          gh label create "ga4-site" --repo "$REPOSITORY" \
+            --description "Automated: the docs site's GA4 property monitor (ga4-site-monitor.yml)" \
+            --color "b60205" 2>/dev/null || true
 
       - name: Query GA4 and evaluate the failure window
         # Delegated to the tested query mode of
@@ -98,12 +120,15 @@ jobs:
         # The dedup/file pass, delegated to the tested file mode: reads
         # the query result, renders the tracker body from the lib, and
         # comments on the open tracker titled by trackerTitle() (the
-        # suite-pinned dedup key) or creates it labeled ga4-site,bug; a
-        # clean window comments the all-clear on an OPEN tracker and
-        # exits 0 when none exists; never closes an issue (ending an
-        # incident stays a human act). Runs only after a successful
-        # query (a dead query must not file anything): the query step's
-        # exit 1 already redded the run.
+        # suite-pinned dedup key; same-titled matches reduce to the
+        # oldest open tracker with a logged warning, the select-tracker
+        # contract) or creates it labeled ga4-site,bug (the label was
+        # ensured above and the CLI re-ensures it, so the create cannot
+        # die on a missing label); a clean window comments the all-clear
+        # on an OPEN tracker and exits 0 when none exists; never closes
+        # an issue (ending an incident stays a human act). Runs only
+        # after a successful query (a dead query must not file
+        # anything): the query step's exit 1 already redded the run.
         if: steps.query.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}

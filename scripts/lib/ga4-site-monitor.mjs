@@ -121,8 +121,10 @@ export function isoDaysAgo(days, now = new Date()) {
  *      as "no split available".
  *   2. the event report (eventCountBody): eventName only, always
  *      queryable, so the monitor never fails because a dimension was
- *      never registered — it degrades to the event-level count and
- *      says so in the record it emits.
+ *      never registered — it degrades to recording the event-level
+ *      count (context only: an unclassified count never fires the
+ *      tracker; see evaluateEvent) and says so in the record it
+ *      emits.
  *
  * No hostname filter is applied: the site serves from kubestellar.io,
  * docs.kubestellar.io and the netlify.app host behind them, and the
@@ -233,10 +235,11 @@ export function eventTotal(rows) {
 /**
  * The failure-outcome count for one watched event, from its
  * aggregation. When the split is unavailable the function returns
- * `null` (not 0): the caller records `split: "unavailable"` and falls
- * back to the event-level count against the threshold, so an
- * unregistered dimension degrades the monitor's resolution without
- * either fabricating a clean window or silencing the event.
+ * `null` (not 0): the caller records `split: "unavailable"` with the
+ * event-level count as context, so an unregistered dimension
+ * degrades the monitor's resolution without either fabricating a
+ * clean window, silencing the event, or firing the tracker on
+ * success-only volume the event count cannot classify.
  */
 export function failureOutcomeCount(eventSpec, aggregation) {
   if (!aggregation.splitAvailable) return null;
@@ -250,10 +253,23 @@ export function failureOutcomeCount(eventSpec, aggregation) {
 /**
  * The per-event detection verdict.
  *
- * `detected` fires when the failure-outcome count (or, with no split,
- * the event-level count) meets the threshold. The `basis` field names
- * which count decided, so the issue body and the record never let a
- * reader mistake an event-level count for a measured outcome split.
+ * `detected` fires when the failure-outcome count meets the
+ * threshold. The `basis` field names which count decided, so the issue
+ * body and the record never let a reader mistake an event-level count
+ * for a measured outcome split.
+ *
+ * The event-level fallback never sets `thresholdMet`. The fallback
+ * exists so an unregistered customEvent:outcome dimension degrades
+ * the monitor's resolution (the record says `split:
+ * "unavailable"` with the raw count recorded) — but the event-level
+ * count cannot tell a failure-outcome burst from a success burst: a
+ * healthy site where `marketplace_install` records ten-plus
+ * `direct_api` outcomes a day is the funnel working (this module's
+ * own watch-list comment), and firing the detected-window tracker on
+ * that volume would file a false incident every day until someone
+ * closed it. The tracker fires only on a measured outcome split; the
+ * unregistered-dimension state is surfaced as a degraded record, and
+ * the runbook names registering the dimension as the fix.
  */
 export function evaluateEvent(eventSpec, { split, eventCount }) {
   const failureCount = failureOutcomeCount(eventSpec, split);
@@ -262,7 +278,7 @@ export function evaluateEvent(eventSpec, { split, eventCount }) {
       eventName: eventSpec.eventName,
       basis: "event_count",
       failureCount: eventCount,
-      thresholdMet: eventCount >= DEFAULT_FAILURE_THRESHOLD,
+      thresholdMet: false,
       split: "unavailable",
       failureKind: eventSpec.failureKind,
     };
@@ -382,16 +398,27 @@ export function renderCleanWindowBody({ lookbackDays } = {}) {
  * (emit-before-exit): one grep-able line carrying the window's verdict,
  * the per-event split availability and the action taken, so a skipped
  * or failing monitor run leaves a trace in the log rather than nothing.
+ *
+ * `statusOverride` is how the degenerate arms name themselves: a dead
+ * query records status=query_error and a credentials refusal records
+ * status=credentials_missing by passing the word here, NOT by
+ * post-serializing string surgery on a rendered clean record (a
+ * `.replace` on the serialized JSON silently no-ops on any key-order
+ * or formatting change here and would read a dead query back as
+ * clean — the exact polarity inversion the record exists to prevent;
+ * the override composes the status before serialization, so the
+ * record's polarity is this function's contract, not its formatting).
  */
 export function renderSummaryRecord({
   lookbackDays,
   perEvent,
   verdict,
   action,
+  statusOverride,
 }) {
   const record = {
     lookback_days: String(lookbackDays),
-    status: verdict.detected ? "detected" : "clean",
+    status: statusOverride ?? (verdict.detected ? "detected" : "clean"),
     detected_events: verdict.detectedEvents.join(","),
     action: action ?? "unknown",
     splits: perEvent.map(e => `${e.eventName}=${e.split}`).join(","),
