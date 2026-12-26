@@ -33,8 +33,11 @@ nightly run (see the July issue record under "Closing the gap", item 1).
 Re-enabling it restores the gh-aw failure issue for every class where
 the agent ran and reported failure/incomplete (the engine-quota and
 driver-crash classes of the November 2026 window); the per-run spam
-concern is real but bounded (each issue carries a `gh-aw-expires` stamp)
-and the deduped self-alert step (edit 2, still open) is the arm that
+concern is real but bounded (each issue carries a `gh-aw-expires` stamp,
+the 168-hour `GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS` the compiler
+derives from the flag and that this repo's
+`agentics-maintenance.yml` closes on), and the deduped self-alert step
+(edit 2, still open) is the arm that
 covers the activation class no safe-output can reach. Every scheduled
 workflow in this
 repository that can fail had a `if: failure()` step that opens or
@@ -147,9 +150,10 @@ recorded classes:
   [51906702485](https://github.com/kubestellar/docs/actions/runs/51906702485)
   (Dec 26), same nights) - which passes the November window this runbook was
   written for on outage length, with the same zero-signal cost: no
-  issue is filed on any of these nights either (`report-failure-as-issue:
-  false` swallows both engine classes the same way), and the last
-  green scan for each remains its Dec 18 run (Link Checker
+  issue is filed on any of these nights either (the pre-#7738
+  disabled flag swallowed both engine classes the same way; the
+  first post-landing run had not yet fired at this writing), and the
+  last green scan for each remains its Dec 18 run (Link Checker
   [50238081377](https://github.com/kubestellar/docs/actions/runs/50238081377),
   Typo Checker
   [50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395)).
@@ -217,11 +221,15 @@ the suite's record-freshness arm:
 
 The `conclusion` job's `Handle agent failure` step is what turns a red
 run into (potentially) a notification. Before the #7738 edit 1 landed,
-its own log line stated the blocker: `Failure issue reporting is
-disabled (report-failure-as-issue: false), skipping failure issue
-creation`. The flag is now `true`, so every run where the agent started
-and reported failure/incomplete files (or comments on) the gh-aw
-failure issue. What remains unreachable is the activation class: on
+its own log line stated the blocker: the step ran, classified the
+failure, reached the flag check, and stopped there because
+`report-failure-as-issue` was `false` (the Dec 25 conclusion logs are
+the citation - link run 51737646042 and typo run 51736555240 both end
+their handling at that disabled-reporting line, after `activating
+failure handling`). The flag is now `true`, so every run where the
+agent started and reported failure/incomplete files (or comments on)
+the gh-aw failure issue. What remains unreachable is the activation
+class: on
 runs where the `activation` job failed without tripping one of the
 eight activation-failure flags, the agent never started, no
 safe-output of any kind can fire, and the compiled `conclusion` job is
@@ -339,14 +347,23 @@ second should make unnecessary:
    was merged to stop. The compiled lock already carries the handler
    plumbing (`create_report_incomplete_issue` appears in
    `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG`), and `GH_AW_GROUP_REPORTS` is
-   `"false"` in the lock's conclusion env, so enabling the flag changes
-   only the `GH_AW_FAILURE_REPORT_AS_ISSUE` value. Mirror any change
-   into the compiled lock exactly as #7722 did for
-   `maintainer-metrics`: edit the `GH_AW_SAFE_OUTPUTS_CONFIG` /
-   `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG` JSON lines and recompute the
-   `# gh-aw-metadata` `frontmatter_hash` the way
-   `scripts/check-aw-lock-drift.mjs` computes it. The
-   `gh-aw frontmatter hash matches lock file` CI check is the verifier.
+   `"false"` in the lock's conclusion env. Mirror the flag into the
+   compiled lock as the pair the gh-aw compiler derives from it, not
+   as the one env line alone: `GH_AW_FAILURE_REPORT_AS_ISSUE` flips to
+   `"true"` and `GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS` flips from
+   `"0"` to `"168"` (the compiler zeroes that value only when the
+   flag is false; with it true it emits the repo-config/default 168
+   hours, which is what all four sibling locks compiled with the flag
+   true carry). The expires half is what makes the bounded-noise
+   claim above true at runtime - the handler writes no
+   `gh-aw-expires` stamp when it is 0, so the daily
+   `agentics-maintenance.yml` close-expired-issues job would never
+   close the filed issues and a repeat quota month would accumulate
+   them until manually closed. Recompute the `# gh-aw-metadata`
+   `frontmatter_hash` the way `scripts/check-aw-lock-drift.mjs`
+   computes it (the env lines are lock body, so the expires flip
+   itself needs no hash change). The `gh-aw frontmatter hash matches
+   lock file` CI check is the verifier.
 2. Add a label-scoped self-alert step, following the exact shape of
    `netlify-error-reporter.yml`'s `Create issue on freshness-check
    failure` step: dedicated `label:link-checker-failure` search (never

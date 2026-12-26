@@ -17,6 +17,14 @@
  *      lock). If someone regresses the flag to false, this test forces
  *      the runbook's "Known gap" framing to flip back in the same change;
  *      the runbook must not keep describing as landed what regressed.
+ *      The lock mirror must also be compiler-faithful in its derived
+ *      env: GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS is 168 when the
+ *      flag is true (the compiler zeroes it only for flag false), the
+ *      pair that makes the runbook's bounded-noise claim true at
+ *      runtime (0 disables the gh-aw-expires stamp, so the daily
+ *      maintenance job would never close the filed issues).
+ *      The pre-landing log-quote guard is whitespace-normalized so it
+ *      cannot pass vacuously on a line-wrapped quote again.
  *   2. The measured failure claims (November 2026: 29 of 30 runs
  *      failed; the 2026-07-30..2026-09-14 unregistered window opened by
  *      PR #6468 and closed by PR #6956) stay anchored to the issues and
@@ -54,6 +62,12 @@ const REPO_ROOT = join(__dirname, "..", "..");
 const LINK_MD = join(REPO_ROOT, ".github", "workflows", "link-checker.md");
 const TYPO_MD = join(REPO_ROOT, ".github", "workflows", "typo-checker.md");
 const LOCK = join(REPO_ROOT, ".github", "workflows", "link-checker.lock.yml");
+const TYPO_LOCK = join(
+  REPO_ROOT,
+  ".github",
+  "workflows",
+  "typo-checker.lock.yml"
+);
 const RUNBOOK = join(
   REPO_ROOT,
   "runbooks",
@@ -63,6 +77,22 @@ const RUNBOOKS_INDEX = join(REPO_ROOT, "runbooks", "README.md");
 
 function read(p: string): string {
   return readFileSync(p, "utf8");
+}
+
+/**
+ * Whitespace-normalized text: the runbook is hard-wrapped at ~72
+ * columns, so a phrase broken across a line break does not match a
+ * plain substring test. The negative guards below must match the
+ * phrase the runbook actually carries regardless of where prettier
+ * wraps it - the not.toContain("skipping failure issue creation")
+ * guard once passed only because the historical log quote it existed
+ * to catch was wrapped mid-phrase, giving false assurance that the
+ * pre-landing framing was gone (review on #8239). Every plain-text
+ * containment assertion in this suite that names a runbook phrase
+ * the wrapping could split uses this instead of raw text.
+ */
+function unwrapped(s: string): string {
+  return s.replace(/\s+/g, " ");
 }
 
 /**
@@ -144,7 +174,36 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     expect(lock).not.toMatch(/if:\s*failure\(\)/);
     // And the runbook must be the one saying so.
     expect(runbook).toContain("report-failure-as-issue: true");
-    expect(runbook).not.toContain("skipping failure issue creation");
+    // Wrapping-insensitive: the guard once passed vacuously because the
+    // historical log quote it names was wrapped mid-phrase across
+    // lines; normalizing whitespace makes the guard test the framing
+    // it actually names, in any reflow prettier produces.
+    expect(unwrapped(runbook)).not.toContain("skipping failure issue creation");
+    // Claim 1b, the lock mirror is compiler-faithful: the gh-aw
+    // compiler derives GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS from
+    // the same flag (zeroed only when the flag is false; 168
+    // otherwise - the value all four sibling locks compiled with the
+    // flag true carry). A flag=true/expires=0 pair is a state
+    // `gh aw compile` cannot produce, and at runtime it disables the
+    // `gh-aw-expires` stamp (the handler guards the expiration node
+    // on expiresHours > 0), so the issues would never auto-close and
+    // the runbook's bounded-noise claim would be false. The
+    // check-aw-lock-drift gate cannot catch this class - it verifies
+    // only the .md frontmatter/body hashes, and the env line is lock
+    // body - so this arm is the only guard on the pairing.
+    expect(lock).toContain('GH_AW_FAILURE_REPORT_AS_ISSUE: "true"');
+    expect(lock).toContain('GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS: "168"');
+    expect(lock).not.toContain('GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS: "0"');
+    // The typo-checker's compiled lock mirrors the same pair (its own
+    // conclusion job), pinned by the same compiler-faithfulness rule.
+    const typoLock = read(TYPO_LOCK);
+    expect(typoLock).toContain('GH_AW_FAILURE_REPORT_AS_ISSUE: "true"');
+    expect(typoLock).toContain(
+      'GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS: "168"'
+    );
+    expect(typoLock).not.toContain(
+      'GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS: "0"'
+    );
   });
 
   it("runbook's measured-failure claims keep their issue/PR citations and numbers", () => {

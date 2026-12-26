@@ -125,10 +125,33 @@ by WHERE the run dies:
   `report-failure-as-issue: false` (the flag then shared by both
   nightlies) swallowed this class here exactly as it swallowed the
   quota class there; the #7738 edit 1 has since flipped the flag to
-  `true`, so the engine classes where the agent session starts now
-  file the gh-aw failure issue - this exit-78 class kills the session
-  before any safe-output can fire, so it needs the runbook's manual
-  steps (and the still-open edit 2) either way.
+  `true`, and that covers this exit-78 class too: the failure is
+  agent-job-classified (the collector records `engine_driver_failure`
+  and a `report_incomplete` signal), the conclusion job's `Handle
+  agent failure` step runs and activates failure handling on it, and
+  the only thing that stopped it filing on Dec 25 (run 51736555240,
+  its own conclusion log: `Agent emitted 1 report_incomplete
+  signal(s) - activating failure handling` then `Failure issue
+  reporting is disabled (report-failure-as-issue: false), skipping
+  failure issue creation`) was the flag this edit flips. The
+  activation class - the `activation` job failing on ordinary steps,
+  where the agent never starts - is covered here too, and by the
+  compiled lock itself rather than by edit 1: this lock was
+  recompiled with the newer gh-aw compiler (#7870's v1.4.8 wave),
+  whose `conclusion` job condition carries
+  `needs.activation.result == 'failure'` alongside the seven
+  activation-failure flag checks (the lockdown, oauth-token-check,
+  stale-lock-file, secret-verification and daily-credits guards)
+  and whose `Handle agent failure` step
+  passes `GH_AW_ACTIVATION_RESULT` to the runtime handler - the
+  handler's `hasActivationFailure` gate (activation failed without
+  any of those flags) is one of the arms that defeat its
+  skip-if-nothing-failed return, and `activation_failed` is one of
+  the categories it files. The link-checker's lock, compiled with
+  the older v1.0.1 compiler, has neither half, which is why the
+  activation-class residual (edit 2's `if: failure()` step and
+  widened job condition) is that runbook's open spec, not this
+  one's.
 
 The outage's measured shape at the **2026-12-26 writing**: every
 nightly run since the Dec 18 green run
