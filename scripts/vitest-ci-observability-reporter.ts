@@ -3,9 +3,6 @@
  * single bounded, grep-friendly `CI_OBSERVABILITY` line (and a short
  * $GITHUB_STEP_SUMMARY table) summarizing a `vitest run` invocation.
  *
- * Re-exported for the tests: spawnSync (the ceiling check's child
- * process spawn), so the exit-code propagation arm can stub it.
- *
  * Why a reporter and not a wrapping script: `.github/workflows/vitest.yml`
  * invokes `npx vitest run --coverage` directly, with no wrapping script to
  * edit the way `check-internal-links.ts` / `fuzz-mdx-sanitizer.ts` do, and
@@ -46,7 +43,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-export { spawnSync };
 import { fileURLToPath } from "node:url";
 import type {
   Reporter,
