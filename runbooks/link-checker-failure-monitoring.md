@@ -118,9 +118,8 @@ recorded classes:
   Both are engine-side: nothing in this repository fixes either. What
   began as one night each became a standing outage: at the
   **2026-12-26 writing**, every nightly run of both workflows since
-  the Dec 18 green pair has failed, seven consecutive nights completed
-  (14 of 14 runs red through Dec 25; the Dec 26 pair had not run at
-  this writing) (Link Checker quota class: runs
+  the Dec 18 green pair has failed, eight consecutive nights completed
+  (16 of 16 runs red through Dec 26) (Link Checker quota class: runs
   [50452808923](https://github.com/kubestellar/docs/actions/runs/50452808923)
   Dec 19,
   [50589722738](https://github.com/kubestellar/docs/actions/runs/50589722738)
@@ -134,11 +133,15 @@ recorded classes:
   [51524449482](https://github.com/kubestellar/docs/actions/runs/51524449482)
   Dec 24,
   [51737646042](https://github.com/kubestellar/docs/actions/runs/51737646042)
-  Dec 25; Typo Checker routing class: runs
+  Dec 25,
+  [51907467098](https://github.com/kubestellar/docs/actions/runs/51907467098)
+  Dec 26; Typo Checker routing class: runs
   [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
-  through
+  (Dec 19) through
   [51736555240](https://github.com/kubestellar/docs/actions/runs/51736555240)
-  same nights) - which passes the November window this runbook was
+  (Dec 25) and
+  [51906702485](https://github.com/kubestellar/docs/actions/runs/51906702485)
+  (Dec 26), same nights) - which passes the November window this runbook was
   written for on outage length, with the same zero-signal cost: no
   issue is filed on any of these nights either (`report-failure-as-issue:
   false` swallows both engine classes the same way), and the last
@@ -148,16 +151,17 @@ recorded classes:
   [50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395)).
   The unverified window that boundary defines is the stale-coverage
   answer this runbook's detection step 6 exists to give: measured at
-  the same 2026-12-26 writing, 85 PRs had merged to main since the
-  Link Checker's last green run, 51 of them touching markdown, 13 of
+  the same 2026-12-26 writing, 88 PRs had merged to main since the
+  Link Checker's last green run, 54 of them touching markdown, 13 of
   those under `docs/content/` (the published site's own pages) - none
   of it scanned. Both boundary counts move on their own while the
-  outage stands open (the 2026-12-25 writing measured 81/47/13): a
+  outage stands open (the prior 2026-12-26 writing, before night 8
+  completed, measured 85/51/13): a
   PR merged today lands unscanned the moment it merges, with no
   repository event marking it, which is exactly why the
   record-freshness contract below pins the writing date itself. The quota class's "top of a new quota month" framing
   is falsified by the outage itself: the same monthly-quota refusal
-  was still answering on Dec 25, six nights past the boundary it was
+  was still answering on Dec 26, seven nights past the boundary it was
   named for, so treat the class as "engine-side refusal of unknown
   duration", not as a calendar event. The typo checker's engine class
   has its own record now:
@@ -175,8 +179,10 @@ issue, no PR, no push. Every guard that holds this file honest
 and pushes that change repository content, so a standing outage is
 exactly the window in which a dated record goes stale behind a green
 suite. That is how this section froze at the Dec-19 one-night entry
-for six nights (#8227), and the 2026-12-25 writing itself went stale
-on boundary counts within a day of landing. The contract, enforced by
+for six nights (#8227), the 2026-12-25 writing went stale on boundary
+counts within a day of landing, and the pre-night-8 2026-12-26
+writing (85/51, written before that morning's pair fired) was
+superseded the same day by the night-8 re-measurement below. The contract, enforced by
 the suite's record-freshness arm:
 
 - **While the outage is open, this section's writing date moves with

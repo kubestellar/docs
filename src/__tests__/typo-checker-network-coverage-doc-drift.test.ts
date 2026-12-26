@@ -182,7 +182,7 @@ describe("typo-checker-network-coverage runbook drift", () => {
     // The outage record's dated writing matches the link-checker
     // sibling's (the shared-boundary rule the pointer below states).
     expect(runbook).toContain("**2026-12-26 writing**");
-    expect(runbook).toContain("seven consecutive nights completed");
+    expect(runbook).toContain("eight consecutive nights completed");
     expect(unwrapped(runbook)).toContain(
       "Model routing failed (provider_unavailable)"
     );
@@ -199,6 +199,7 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("51262108103");
     expect(runbook).toContain("51523204995");
     expect(runbook).toContain("51736555240");
+    expect(runbook).toContain("51906702485");
     // The last-green boundary and the engine-wide sibling evidence.
     expect(runbook).toContain("50237014395");
     expect(runbook).toContain("#8121");
