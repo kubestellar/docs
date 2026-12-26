@@ -1,23 +1,23 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-26T06:17:46.654Z",
-  "total_issues_opened": 4591,
-  "total_prs_opened": 9082,
+  "generated_at": "2026-12-26T10:12:40.617Z",
+  "total_issues_opened": 4594,
+  "total_prs_opened": 9084,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6411400,
+  "total_points": 6412000,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 34.5,
-    "avg_per_day": 27.43,
+    "avg_per_week": 34.6,
+    "avg_per_day": 27.42,
     "by_day_of_week": [
       1447,
       1976,
       2583,
       2609,
       2254,
-      1570,
+      1575,
       1234
     ],
     "by_hour_of_day": [
@@ -27,11 +27,11 @@
       381,
       354,
       372,
-      1800,
-      614,
-      408,
+      1802,
+      615,
+      409,
       262,
-      233,
+      234,
       294,
       308,
       670,
@@ -50,37 +50,37 @@
     "longest_streak_weeks": 52,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-26T01:21:39.000Z"
+    "last_issue_at": "2026-12-26T10:04:56.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 183,
+      "issue_count": 180,
       "recent_issue": {
-        "title": "[Auto-QA] Silent failures in error handling detected",
-        "url": "https://github.com/kubestellar/console/issues/26510",
-        "created_at": "2026-12-26T01:21:39Z"
+        "title": "[Auto-QA] React efficiency improvements available",
+        "url": "https://github.com/kubestellar/console/issues/26530",
+        "created_at": "2026-12-26T07:21:51Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 6,
+      "open_count": 3,
       "closed_count": 177,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 37,
+      "issue_count": 39,
       "recent_issue": {
-        "title": "🌱 caddy: caddytls: add secp256r1mlkem768 and secp384r1mlkem1024 curve names",
-        "url": "https://github.com/kubestellar/console-kb/pull/4373",
-        "created_at": "2026-12-21T06:27:37Z"
+        "title": "🌱 gitea: [Feature Request] Add code suggestion for PR review comments",
+        "url": "https://github.com/kubestellar/console-kb/pull/4471",
+        "created_at": "2026-12-26T06:27:31Z"
       },
       "repos": [
         "console-kb"
       ],
-      "open_count": 1,
+      "open_count": 3,
       "closed_count": 36,
       "pool_size": 300
     },
@@ -101,18 +101,18 @@
       "pool_size": 300
     },
     {
-      "name": "bot, suite, test",
-      "issue_count": 10,
+      "name": "bot, suite, coverage",
+      "issue_count": 12,
       "recent_issue": {
-        "title": "🐛 12 test failure(s) in Coverage Suite run #5663",
-        "url": "https://github.com/kubestellar/console/issues/26411",
-        "created_at": "2026-12-23T08:19:54Z"
+        "title": "🐛 1 test failure(s) in Coverage Suite run #5698",
+        "url": "https://github.com/kubestellar/console/issues/26540",
+        "created_at": "2026-12-26T10:04:56Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
-      "closed_count": 10,
+      "open_count": 1,
+      "closed_count": 11,
       "pool_size": 300
     },
     {
@@ -478,21 +478,6 @@
       "open_count": 0,
       "closed_count": 1,
       "pool_size": 300
-    },
-    {
-      "name": "install, schema, batches",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "✨ CNCF install mission generation 2026-10-21",
-        "url": "https://github.com/kubestellar/console-kb/pull/3864",
-        "created_at": "2026-10-21T06:27:46Z"
-      },
-      "repos": [
-        "console-kb"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 300
     }
   ],
   "suggestions": {
@@ -584,15 +569,15 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 134
+      "issue_count": 139
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 616,
-      "feature_issues": 1590,
-      "other_issues": 1731,
+      "feature_issues": 1591,
+      "other_issues": 1733,
       "prs_opened": 6181,
       "prs_merged": 5739
     },
@@ -601,7 +586,7 @@
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2145,
+      "prs_opened": 2147,
       "prs_merged": 1797
     },
     {
