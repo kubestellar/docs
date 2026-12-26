@@ -426,6 +426,23 @@ function capture() {
 }
 
 /**
+ * The parsed status of the one GA4_SITE_MONITOR_SUMMARY record in a
+ * captured stream (undefined when no record was emitted): the
+ * emit-before-exit contract asserts the record's STATUS, not the
+ * surrounding prose, so every exit-path arm reduces to this call
+ * instead of repeating the find-and-parse block.
+ */
+function recordStatus(stream) {
+  const line = stream
+    .toString()
+    .split("\n")
+    .find(l => l.startsWith("GA4_SITE_MONITOR_SUMMARY: "));
+  return line === undefined
+    ? undefined
+    : JSON.parse(line.slice("GA4_SITE_MONITOR_SUMMARY: ".length)).status;
+}
+
+/**
  * A throwaway RSA keypair per suite run, so the service-account JWT
  * signing path is exercised against a key node:crypto can actually
  * parse (a placeholder PEM fails at createPrivateKey, which is the
@@ -457,14 +474,7 @@ describe("CLI (runCli seam)", () => {
     // runs (this monitor's whole existence until the owner's secrets
     // step lands) leave the same grep-able trace every other path
     // does, with a status that names the expected red.
-    const line = err
-      .toString()
-      .split("\n")
-      .find(l => l.startsWith("GA4_SITE_MONITOR_SUMMARY: "));
-    expect(line).toBeDefined();
-    expect(
-      JSON.parse(line.slice("GA4_SITE_MONITOR_SUMMARY: ".length)).status
-    ).toBe("credentials_missing");
+    expect(recordStatus(err)).toBe("credentials_missing");
   });
 
   /** Runs the query mode against a fetch stub, returning { code, out, err }. */
@@ -583,14 +593,7 @@ describe("CLI (runCli seam)", () => {
     // query's summary must read status=query_error (composed by the
     // renderSummaryRecord override, never string-surgery on a clean
     // record — see the lib suite's override case).
-    const line = err
-      .toString()
-      .split("\n")
-      .find(l => l.startsWith("GA4_SITE_MONITOR_SUMMARY: "));
-    expect(line).toBeDefined();
-    expect(
-      JSON.parse(line.slice("GA4_SITE_MONITOR_SUMMARY: ".length)).status
-    ).toBe("query_error");
+    expect(recordStatus(err)).toBe("query_error");
   });
 
   it("an unknown mode prints usage and exits 1", async () => {
@@ -819,14 +822,7 @@ describe("CLI file mode (gh stub)", () => {
     // Emit-before-exit holds on this credentials arm too: a
     // missing-token refusal names itself in the record rather than
     // reading as a run that produced no trace.
-    const line = err
-      .toString()
-      .split("\n")
-      .find(l => l.startsWith("GA4_SITE_MONITOR_SUMMARY: "));
-    expect(line).toBeDefined();
-    expect(
-      JSON.parse(line.slice("GA4_SITE_MONITOR_SUMMARY: ".length)).status
-    ).toBe("credentials_missing");
+    expect(recordStatus(err)).toBe("credentials_missing");
   });
 
   it("file mode with a missing result file prints usage and exits 1", async () => {
