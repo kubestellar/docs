@@ -128,8 +128,7 @@ by WHERE the run dies:
 The outage's measured shape at the **2026-12-26 writing**: every
 nightly run since the Dec 18 green run
 ([50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395))
-has failed on this class - seven consecutive nights completed (the
-Dec 26 run had not fired at this writing), runs
+has failed on this class - eight consecutive nights completed, runs
 [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
 (Dec 19),
 [50589105223](https://github.com/kubestellar/docs/actions/runs/50589105223)
@@ -141,9 +140,11 @@ Dec 26 run had not fired at this writing), runs
 [51262108103](https://github.com/kubestellar/docs/actions/runs/51262108103)
 (Dec 23),
 [51523204995](https://github.com/kubestellar/docs/actions/runs/51523204995)
-(Dec 24) and
+(Dec 24),
 [51736555240](https://github.com/kubestellar/docs/actions/runs/51736555240)
-(Dec 25), each verified from its own run log, not from any tracker's
+(Dec 25) and
+[51906702485](https://github.com/kubestellar/docs/actions/runs/51906702485)
+(Dec 26), each verified from its own run log, not from any tracker's
 prose. The same class took down the Dec 21 maintainer-metrics batch
 (tracked in
 [#8121](https://github.com/kubestellar/docs/issues/8121)), so the
