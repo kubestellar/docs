@@ -1,6 +1,6 @@
 {
   "login": "rakshityadav1868",
-  "generated_at": "2026-12-26T02:16:51.824Z",
+  "generated_at": "2026-12-26T06:18:37.175Z",
   "total_issues_opened": 8,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/227184454?v=4",
@@ -115,7 +115,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 Show deployments scaled to zero as 0/0 and running",
+        "url": "https://github.com/kubestellar/console/pull/26517",
+        "repo": "console",
+        "topic_match": "deployment, bb3d79a, af90"
+      },
+      {
+        "title": "🐛 Keep the newest warning events of all clusters",
+        "url": "https://github.com/kubestellar/console/pull/26518",
+        "repo": "console",
+        "topic_match": "event, events, @rakshityadav1868"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

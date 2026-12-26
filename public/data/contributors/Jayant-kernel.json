@@ -1,6 +1,6 @@
 {
   "login": "Jayant-kernel",
-  "generated_at": "2026-12-26T02:16:51.690Z",
+  "generated_at": "2026-12-26T06:18:36.998Z",
   "total_issues_opened": 0,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/212013719?v=4",
@@ -176,6 +176,12 @@
   ],
   "suggestions": {
     "deepen": [
+      {
+        "title": "fix: server-render marketplace registry",
+        "url": "https://github.com/kubestellar/docs/pull/8241",
+        "repo": "docs",
+        "topic_match": "marketplace, readme, doc"
+      },
       {
         "title": "bug: marketplace catalog missing from initial server-rendered HTML",
         "url": "https://github.com/kubestellar/docs/issues/8224",

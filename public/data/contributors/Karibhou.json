@@ -1,6 +1,6 @@
 {
   "login": "Karibhou",
-  "generated_at": "2026-12-26T02:16:47.739Z",
+  "generated_at": "2026-12-26T06:18:31.996Z",
   "total_issues_opened": 0,
   "total_prs_opened": 101,
   "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
@@ -464,7 +464,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 Keep the newest warning events of all clusters",
+        "url": "https://github.com/kubestellar/console/pull/26518",
+        "repo": "console",
+        "topic_match": "cluster, gitops, usegitops"
+      }
+    ],
     "stretch": [
       {
         "name": "Networking & Services",
