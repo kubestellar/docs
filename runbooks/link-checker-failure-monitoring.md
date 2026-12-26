@@ -117,9 +117,10 @@ recorded classes:
   `provider_unavailable`, exit 78 before the copilot harness started).
   Both are engine-side: nothing in this repository fixes either. What
   began as one night each became a standing outage: at the
-  **2026-12-25 writing**, every nightly run of both workflows since
-  the Dec 18 green pair has failed, seven consecutive nights, 14 of
-  14 runs red (Link Checker quota class: runs
+  **2026-12-26 writing**, every nightly run of both workflows since
+  the Dec 18 green pair has failed, seven consecutive nights completed
+  (14 of 14 runs red through Dec 25; the Dec 26 pair had not run at
+  this writing) (Link Checker quota class: runs
   [50452808923](https://github.com/kubestellar/docs/actions/runs/50452808923)
   Dec 19,
   [50589722738](https://github.com/kubestellar/docs/actions/runs/50589722738)
@@ -147,10 +148,14 @@ recorded classes:
   [50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395)).
   The unverified window that boundary defines is the stale-coverage
   answer this runbook's detection step 6 exists to give: measured at
-  the same 2026-12-25 writing, 81 PRs had merged to main since the
-  Link Checker's last green run, 47 of them touching markdown, 13 of
+  the same 2026-12-26 writing, 85 PRs had merged to main since the
+  Link Checker's last green run, 51 of them touching markdown, 13 of
   those under `docs/content/` (the published site's own pages) - none
-  of it scanned. The quota class's "top of a new quota month" framing
+  of it scanned. Both boundary counts move on their own while the
+  outage stands open (the 2026-12-25 writing measured 81/47/13): a
+  PR merged today lands unscanned the moment it merges, with no
+  repository event marking it, which is exactly why the
+  record-freshness contract below pins the writing date itself. The quota class's "top of a new quota month" framing
   is falsified by the outage itself: the same monthly-quota refusal
   was still answering on Dec 25, six nights past the boundary it was
   named for, so treat the class as "engine-side refusal of unknown
@@ -160,6 +165,43 @@ recorded classes:
   carries the outage's typo half in its own terms (the exit-78
   model-routing signature, distinct from the registry-blackout class
   that runbook was written for).
+
+### Keeping the outage record current (the continuation contract)
+
+The outage is engine-side, so the event that extends this record -
+another red nightly pair - produces no repository event at all: no
+issue, no PR, no push. Every guard that holds this file honest
+(`src/__tests__/link-checker-failure-doc-drift.test.ts`) runs on PRs
+and pushes that change repository content, so a standing outage is
+exactly the window in which a dated record goes stale behind a green
+suite. That is how this section froze at the Dec-19 one-night entry
+for six nights (#8227), and the 2026-12-25 writing itself went stale
+on boundary counts within a day of landing. The contract, enforced by
+the suite's record-freshness arm:
+
+- **While the outage is open, this section's writing date moves with
+  every night that reddens.** The dated writing (`**2026-12-NN
+  writing**`) must be within three days of today whenever the section
+  still describes the outage as open; the suite reddens on the fourth
+  day, and the red is cleared by re-measuring and moving the record
+  (night count and boundary run ids from the [Link Checker run
+  history](https://github.com/kubestellar/docs/actions/workflows/link-checker.lock.yml)
+  and the Typo Checker's own; merged-PR and markdown counts from the
+  last green run's timestamp), not by editing the test's bound.
+- **When either nightly goes green, the outage is closing**: the
+  section must move to the closed shape in the same change - the
+  final night count, the recovery run's id as the new last-green
+  boundary, and the accumulated stale-coverage number the outage
+  leaves behind (the recovery step below already prescribes the
+  `workflow_dispatch` re-run that drains it).
+- **The bound is a staleness bound, not a deadline**: nothing here
+  claims the engine recovers on any schedule. Three days is the
+  longest window in which this record's numbers stay useful to a
+  responder reading them for the first time (the boundary counts move
+  daily; a week-old count understates the unscanned window by
+  exactly the week's merges), chosen so the suite does not demand a
+  record edit on every single red night while still refusing the
+  fortnight-scale freeze this section already lived through once.
 
 ## Why the workflow cannot alert on its own failure
 

@@ -27,10 +27,21 @@
  *      exists and states the same headline fact (failures file no
  *      issue), so the index cannot drift into advertising a runbook
  *      whose subject changed.
+ *   4. While the outage record describes the engine-side outage as
+ *      open, its dated writing is fresh: the "**2026-12-NN writing**"
+ *      the record hangs its counts on is within RECORD_FRESHNESS_DAYS
+ *      of the test clock. This is the one arm that is NOT a
+ *      filesystem-identity pin - it compares the record against the
+ *      wall clock, because the event that makes the record stale
+ *      (another engine-side red night) produces no repository event
+ *      this suite could ever be triggered by. When the outage closes,
+ *      the closed-shape arm (the last-green boundary moving forward)
+ *      takes over and this arm is satisfied by the closing change
+ *      itself.
  *
- * All claims are about files on disk; pure filesystem reads, no network
- * and no GitHub API calls. Mirrors the doc-drift test pattern this
- * repository already uses (netlify-freshness-doc-drift.test.ts).
+ * All other claims are about files on disk; pure filesystem reads, no
+ * network and no GitHub API calls. Mirrors the doc-drift test pattern
+ * this repository already uses (netlify-freshness-doc-drift.test.ts).
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -51,6 +62,60 @@ const RUNBOOKS_INDEX = join(REPO_ROOT, "runbooks", "README.md");
 
 function read(p: string): string {
   return readFileSync(p, "utf8");
+}
+
+/**
+ * The record-freshness bound (issue #8236): while the outage record
+ * still describes the engine-side outage as open, its dated writing
+ * may lag the wall clock by at most this many days. Not a deadline on
+ * the engine - a staleness bound on the record (see the runbook's
+ * "Keeping the outage record current" section for why three days and
+ * not one: the counts move daily, but the contract must not demand a
+ * record edit on every single red night).
+ */
+const RECORD_FRESHNESS_DAYS = 3;
+
+/**
+ * All dated writings carried by a text slice, in order. The outage
+ * record states its writing date more than once and in two shapes:
+ * the bolded "**2026-12-26 writing**" that opens the night-count
+ * sentence, and the unbolded "the same 2026-12-26 writing" that ties
+ * the stale-coverage paragraph to it. Both shapes are extracted,
+ * because a record that updates one and forgets the other is
+ * exactly the half-moved state the freshness arm exists to refuse.
+ */
+function extractWritingDates(text: string): string[] {
+  const bolded = [...text.matchAll(/\*\*(\d{4}-\d{2}-\d{2}) writing\*\*/g)].map(
+    m => m[1]
+  );
+  const tied = [...text.matchAll(/the same (\d{4}-\d{2}-\d{2}) writing/g)].map(
+    m => m[1]
+  );
+  return [...bolded, ...tied];
+}
+
+/** UTC calendar-day index of a date (the record's dates are UTC). */
+function utcDayIndex(d: Date): number {
+  return Math.floor(d.getTime() / 86_400_000);
+}
+
+/**
+ * Calendar-day age of a dated writing at `now`, in UTC days. Zero on
+ * the writing's own day; negative for a future-dated writing (which
+ * the freshness arm rejects separately).
+ */
+function writingAgeDays(writing: Date, now: Date): number {
+  return utcDayIndex(now) - utcDayIndex(writing);
+}
+
+/** The outage record slice: from the Dec-19-onward bullet to the next
+ * top-level heading (the continuation-contract subsection sits inside
+ * this slice, so its own dated-writing template is covered too). */
+function outageSection(text: string): string {
+  const start = text.indexOf("2026-12-19 onward");
+  expect(start).toBeGreaterThan(-1);
+  const end = text.indexOf("\n## ", start);
+  return text.slice(start, end === -1 ? undefined : end);
 }
 
 describe("link-checker-failure-monitoring runbook drift", () => {
@@ -142,8 +207,8 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // the stale-coverage count), and the one-night shape must not
     // come back as the section's last word.
     expect(runbook).toContain("#8227");
-    expect(runbook).toContain("**2026-12-25 writing**");
-    expect(runbook).toContain("seven consecutive nights");
+    expect(runbook).toContain("**2026-12-26 writing**");
+    expect(runbook).toContain("seven consecutive nights completed");
     expect(runbook).toContain("14 of");
     // Every night's Link Checker run id stays named (the per-run
     // evidence the table cites).
@@ -160,8 +225,11 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // The last-green pair and the stale-coverage measurement.
     expect(runbook).toContain("50238081377");
     expect(runbook).toContain("50237014395");
-    expect(runbook).toContain("81 PRs had merged");
-    expect(runbook).toContain("47 of them touching markdown");
+    expect(runbook).toContain("85 PRs had merged");
+    expect(runbook).toContain("51 of them touching markdown");
+    // The stale-coverage paragraph's writing statement stays tied to
+    // the record's dated writing, not stranded at an older one.
+    expect(runbook).toContain("the same 2026-12-26 writing");
     // The November precedent comparison and the quota-month
     // correction: the outage falsified "top of a new quota month" as
     // a calendar event.
@@ -233,6 +301,63 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     expect(runbook).toContain("failureCause");
     expect(runbook).toContain("request_rejection");
     expect(runbook).toContain("driver_crash");
+  });
+
+  it("the outage record's continuation contract is written into the section it governs (issue #8236)", () => {
+    // Claim 4 prelude: the record moved once already on its own
+    // numbers (81/47 went stale within a day of the 2026-12-25
+    // writing) because nothing in the repository moves it - the
+    // outage is engine-side and produces no repository event any
+    // guard could be triggered by. The contract must therefore be
+    // stated in the runbook itself, not left as a convention: the
+    // section names its own freshness bound, its re-measurement
+    // procedure, and its closed shape.
+    const section = outageSection(runbook);
+    expect(section).toContain("Keeping the outage record current");
+    expect(section).toContain("the continuation contract");
+    // The bound is stated, and it is the staleness bound the test
+    // enforces - not a different number the section invented.
+    expect(section).toContain("within three days");
+    // The re-measurement procedure names both halves of the count:
+    // the run history for nights, the last-green boundary for the
+    // merged-PR counts.
+    expect(section).toContain("merged-PR and markdown counts");
+    // And the closed shape is specified: when a nightly goes green,
+    // the section moves in the same change, not at the next sweep.
+    expect(section).toContain("the outage is closing");
+    // The contract must teach the failure mode it exists to prevent,
+    // in the section a future editor reads first.
+    expect(section).toContain("goes stale behind a green");
+  });
+
+  it("while the outage is open, the record's dated writing is fresh within RECORD_FRESHNESS_DAYS (issue #8236)", () => {
+    // Claim 4, the wall-clock leg: every other arm in this suite is a
+    // filesystem-identity pin, which is exactly why the record could
+    // rot - the event that makes it stale (another engine-side red
+    // night) fires no repository event, so the suite stays green on a
+    // stale record between repo changes. This arm compares the
+    // record against the test clock instead.
+    const section = outageSection(runbook);
+    // The outage section is still describing an open outage (when it
+    // closes, this arm's sibling - the closed-shape requirement in
+    // the contract section - governs instead, and the closing change
+    // carries a fresh dated writing by construction).
+    expect(section).toContain("2026-12-19 onward");
+    expect(section).not.toMatch(/outage (closed|ended) on/);
+    const dates = extractWritingDates(section);
+    // The record states its writing date, and every statement of it
+    // in the section agrees (the night-count sentence and the
+    // stale-coverage paragraph are tied by "the same ... writing").
+    expect(dates.length).toBeGreaterThan(0);
+    expect(new Set(dates).size).toBe(1);
+    const writing = new Date(`${dates[0]}T00:00:00Z`);
+    expect(Number.isNaN(writing.getTime())).toBe(false);
+    const now = new Date();
+    const age = writingAgeDays(writing, now);
+    // Future-dated writings are rejected outright (a typo'd or
+    // speculative date must not satisfy the bound by going forward).
+    expect(age).toBeGreaterThanOrEqual(0);
+    expect(age).toBeLessThanOrEqual(RECORD_FRESHNESS_DAYS);
   });
 
   it("README index row exists and states the no-issue failure headline", () => {
