@@ -275,6 +275,15 @@ docs live under [`runbooks/`](./runbooks/):
 - [`runbooks/contributor-profiles-failure-monitoring.md`](./runbooks/contributor-profiles-failure-monitoring.md) —
   detecting a silently-failed `Generate contributor profiles` step in
   `generate-leaderboard.yml` (masked by `continue-on-error: true`).
+- [`runbooks/ga4-site-monitor.md`](./runbooks/ga4-site-monitor.md) —
+  reading the docs site's GA4 property back: the client-side failure
+  outcomes (`marketplace_registry_load`, `marketplace_install`,
+  `contact_form_submit`) that no other signal sees (issue
+  [#8226](https://github.com/kubestellar/docs/issues/8226)); the
+  script half and the daily workflow are landed; the runbook holds
+  the manual detection command, the custom-dimension caveat, and the
+  triage split, and the workflow's exit-2 credentials refusal reddens
+  every scheduled run until the owner's service-account step lands.
 
 To record a production incident affecting the docs site, open an issue
 using the "Incident Postmortem" template
