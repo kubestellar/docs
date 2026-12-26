@@ -1,23 +1,23 @@
 {
   "login": "rajatkolhapure",
-  "generated_at": "2026-12-26T14:13:27.515Z",
+  "generated_at": "2026-12-26T18:15:11.182Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 5,
+  "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/97215372?v=4",
-  "total_points": 2000,
+  "total_points": 2600,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 71,
+  "rank": 59,
   "cadence": {
-    "avg_per_week": 0.4,
-    "avg_per_day": 5,
+    "avg_per_week": 0.7,
+    "avg_per_day": 7.3,
     "by_day_of_week": [
       0,
       0,
       0,
       0,
       5,
-      0,
+      3,
       0
     ],
     "by_hour_of_day": [
@@ -37,8 +37,8 @@
       0,
       2,
       0,
-      0,
-      0,
+      2,
+      1,
       0,
       3,
       0,
@@ -50,9 +50,24 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-25T14:42:00.000Z",
-    "last_issue_at": "2026-12-25T19:25:28.000Z"
+    "last_issue_at": "2026-12-26T17:00:04.000Z"
   },
   "topics": [
+    {
+      "name": "props, kagenti, sources",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "docs(components): document Kagenti Tool Registry card",
+        "url": "https://github.com/kubestellar/console/pull/26552",
+        "created_at": "2026-12-26T17:00:04Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 2,
+      "closed_count": 0,
+      "pool_size": 8
+    },
     {
       "name": "criterion, filter, restore",
       "issue_count": 2,
@@ -66,22 +81,37 @@
       ],
       "open_count": 2,
       "closed_count": 0,
-      "pool_size": 5
+      "pool_size": 8
     },
     {
-      "name": "order, machinery, skeleto",
+      "name": "docstrings, wiring, script",
       "issue_count": 1,
       "recent_issue": {
-        "title": "docs(components): document Kagenti Agent Fleet card",
-        "url": "https://github.com/kubestellar/console/pull/26501",
-        "created_at": "2026-12-25T19:21:03Z"
+        "title": "docs(scripts): flip 4 summary-script docstrings to wired state (#1522)",
+        "url": "https://github.com/kubestellar/console-marketplace/pull/1527",
+        "created_at": "2026-12-26T16:47:40Z"
       },
       "repos": [
-        "console"
+        "console-marketplace"
       ],
       "open_count": 1,
       "closed_count": 0,
-      "pool_size": 5
+      "pool_size": 8
+    },
+    {
+      "name": "2.5.1, touches, chart",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "chore(missions): bump Argo Events install mission to chart 2.5.1 (v1.9.14)",
+        "url": "https://github.com/kubestellar/console-kb/pull/4479",
+        "created_at": "2026-12-26T16:47:13Z"
+      },
+      "repos": [
+        "console-kb"
+      ],
+      "open_count": 1,
+      "closed_count": 0,
+      "pool_size": 8
     },
     {
       "name": "line, save, usepersistedsettings",
@@ -96,7 +126,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 8
     },
     {
       "name": "codemirroreditor, chunk, bundle",
@@ -111,7 +141,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 8
     }
   ],
   "suggestions": {
@@ -196,7 +226,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 5
+      "issue_count": 8
     }
   ],
   "repo_breakdown": [
@@ -205,8 +235,24 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 5,
+      "prs_opened": 6,
       "prs_merged": 2
+    },
+    {
+      "repo": "console-marketplace",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 1,
+      "prs_merged": 0
+    },
+    {
+      "repo": "console-kb",
+      "bug_issues": 0,
+      "feature_issues": 0,
+      "other_issues": 0,
+      "prs_opened": 1,
+      "prs_merged": 0
     }
   ]
 }

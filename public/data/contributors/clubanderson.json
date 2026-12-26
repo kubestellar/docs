@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-26T14:12:42.813Z",
+  "generated_at": "2026-12-26T18:14:13.366Z",
   "total_issues_opened": 4595,
   "total_prs_opened": 9084,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -9,7 +9,7 @@
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 34.5,
+    "avg_per_week": 34.4,
     "avg_per_day": 27.42,
     "by_day_of_week": [
       1447,
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 2,
-      "closed_count": 179,
+      "open_count": 1,
+      "closed_count": 180,
       "pool_size": 300
     },
     {
@@ -300,7 +300,7 @@
       "pool_size": 300
     },
     {
-      "name": "shellcheck, lint, record",
+      "name": "shellcheck, lint, advisory",
       "issue_count": 1,
       "recent_issue": {
         "title": "feat(lint): add and wire the LINT_SUMMARY record for actionlint.yml and shellcheck.yml (issue #1376)",
@@ -487,6 +487,18 @@
         "url": "https://github.com/kubestellar/console/pull/26501",
         "repo": "console",
         "topic_match": "reference, nodes, page"
+      },
+      {
+        "title": "docs(components): document Kagenti Tool Registry card",
+        "url": "https://github.com/kubestellar/console/pull/26552",
+        "repo": "console",
+        "topic_match": "reference, nodes, page"
+      },
+      {
+        "title": "chore(missions): bump Argo Events install mission to chart 2.5.1 (v1.9.14)",
+        "url": "https://github.com/kubestellar/console-kb/pull/4479",
+        "repo": "console-kb",
+        "topic_match": "chart, trivy, helm"
       }
     ],
     "stretch": [
