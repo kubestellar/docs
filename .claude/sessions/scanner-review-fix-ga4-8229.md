@@ -10,10 +10,16 @@ findings.
    v7.2.0 SHA (verified against repos/actions/setup-node tags and
    byte-compared with actionlint.yml/dashboard-lint.yml/
    create-version-branch.yml/check-shared-config-drift.yml).
-2. HIGH ga4-site label not ensured: added the sibling-shape `gh label
-   create ... || true` step before the query step AND a tolerant
-   ensure in the CLI's file mode (label-create failure swallowed;
-   filing pass is the authority on fatality). Pinned by two new arms.
+2. HIGH ga4-site label not ensured: the CLI's file mode now creates
+   it idempotently before `gh issue create` cites it (label-create
+   failure swallowed; filing pass is the authority on fatality).
+   First tried the sibling-shape workflow step TOO - CI reddened the
+   inline-drift pin (6 drifted label-create pairs vs the tree's
+   pinned 5; the #7860 rule is extract-don't-paste, and five sibling
+   pairs already sit in the warning-only ratchet), so the workflow
+   step was dropped and the CLI seat is the whole fix - the finding
+   named both options. The job's issues: write permission is the same
+   one the siblings' inline creates use. Pinned by two new arms.
 3. MEDIUM event-count fallback fired the tracker on success volume:
    evaluateEvent now records the degraded basis (split unavailable,
    failureCount = raw count) but never sets thresholdMet on the
@@ -54,3 +60,18 @@ findings.
   /data/agents/pr-8229-fix has a stripped tree; only carried its
   uncommitted workflow edit forward).
 - The commit carries Hive-Fix-Attempt: 4/6 and Signed-off-by.
+
+## Post-push CI round
+
+- First push (a06ca30d) reddened two gates invisible locally: the
+  jscpd ratchet (17 clones vs baseline 14 - the three new exit-path
+  arms each repeated the find-and-parse block) and, after the
+  recordStatus() dedup (0ca2b05e), the inline-drift pin (6 pairs vs
+  pinned 5, from the workflow-level ensure-label step). Both fixed by
+  narrowing to the minimal correct shapes; final head re-verified:
+  ga4 suite 43/43, drift suite 14/14 (57 total with ga4), actionlint
+  clean, jscpd 14 clones, prettier clean, changelog folded, drift
+  pairs 5.
+- Live re-check after the step removal: label create + filing pass
+  still exercise end-to-end through the CLI (fake-gh run comments on
+  788 with the multi-match warning; label-create failure tolerated).

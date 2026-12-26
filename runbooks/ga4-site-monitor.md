@@ -121,11 +121,14 @@ one), the selection reduces to the oldest open tracker and logs a
 warning naming every match — the select-tracker contract the
 startup-failure patrol landed for the same dedup class (issue #7860)
 — rather than acting on whichever the search's relevance order
-returns first. The `ga4-site` label is ensured (created idempotently
-by the workflow before the filing step, and again by the CLI's file
-mode) because `gh issue create` exits non-zero when a cited label
-does not exist. A clean window comments the all-clear on the open
-tracker; closing stays a human act.
+returns first. The `ga4-site` label is ensured idempotently by the
+CLI's file mode before the create (an already-exists failure is
+tolerated), because `gh issue create` exits non-zero when a cited
+label does not exist; it lives in the CLI rather than a pasted
+workflow step because the repo's inline-copy drift rule (#7860)
+already flags the sibling label-create pastes. A clean window
+comments the all-clear on the open tracker; closing stays a human
+act.
 
 ## The record
 

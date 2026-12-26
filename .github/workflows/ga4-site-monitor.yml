@@ -77,22 +77,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Ensure label exists
-        # The sibling convention every other issue-filing monitor in this
-        # repository follows (startup-failure-patrol.yml, alert-canary.yml,
-        # healthz-monitor.yml): gh validates labels on issue create and
-        # exits non-zero when one is missing, so the label the tracker
-        # files under must be created first. Idempotent - the CLI's file
-        # mode also ensures it (below), and the create is a no-op once
-        # the label exists.
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-        run: |
-          gh label create "ga4-site" --repo "$REPOSITORY" \
-            --description "Automated: the docs site's GA4 property monitor (ga4-site-monitor.yml)" \
-            --color "b60205" 2>/dev/null || true
-
       - name: Query GA4 and evaluate the failure window
         # Delegated to the tested query mode of
         # scripts/ga4-site-monitor.mjs: authenticates with the two
@@ -122,13 +106,16 @@ jobs:
         # comments on the open tracker titled by trackerTitle() (the
         # suite-pinned dedup key; same-titled matches reduce to the
         # oldest open tracker with a logged warning, the select-tracker
-        # contract) or creates it labeled ga4-site,bug (the label was
-        # ensured above and the CLI re-ensures it, so the create cannot
-        # die on a missing label); a clean window comments the all-clear
-        # on an OPEN tracker and exits 0 when none exists; never closes
-        # an issue (ending an incident stays a human act). Runs only
-        # after a successful query (a dead query must not file
-        # anything): the query step's exit 1 already redded the run.
+        # contract) or creates it labeled ga4-site,bug — the CLI
+        # ensures the label exists before the create (gh exits non-zero
+        # when a cited label is missing), so no separate ensure-label
+        # step is pasted here (the #7860 inline-copy rule; five drifted
+        # label-create pairs already sit in the warning-only ratchet);
+        # a clean window comments the all-clear on an OPEN tracker and
+        # exits 0 when none exists; never closes an issue (ending an
+        # incident stays a human act). Runs only after a successful
+        # query (a dead query must not file anything): the query step's
+        # exit 1 already redded the run.
         if: steps.query.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}

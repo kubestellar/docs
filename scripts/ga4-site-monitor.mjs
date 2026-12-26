@@ -287,11 +287,14 @@ export async function runCli({
       // non-zero when one is missing, so the first detected window's
       // filing pass would die instead of filing. Idempotent create:
       // an already-exists failure is swallowed (the `|| true` shape
-      // every sibling monitor's ensure-label step carries; the
-      // workflow runs its own copy before this step, and a local
-      // file-mode run creates it here when the workflow step was
-      // skipped). Any other failure surfaces on the filing pass
-      // itself, which is where a missing label is fatal.
+      // every sibling monitor's ensure-label carries). This lives in
+      // the CLI rather than a pasted workflow step because the repo's
+      // inline-copy drift rule (#7860) already flags five drifted
+      // label-create pairs - a sixth paste would trip the tree's
+      // drifted-pair pin - and the CLI seat covers both the workflow
+      // run and a local file-mode invocation. Any other failure
+      // surfaces on the filing pass itself, which is where a missing
+      // label is fatal.
       try {
         gh([
           "label",
