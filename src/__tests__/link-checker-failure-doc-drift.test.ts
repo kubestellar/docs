@@ -3,19 +3,20 @@
  * runbooks/link-checker-failure-monitoring.md and the runbooks/README.md
  * index row pointing at it.
  *
- * The runbook records the nightly Link Checker's silent-failure surface:
- * `report-failure-as-issue: false` means a red run files no issue, and
- * the workflow has no `if: failure()` step of its own. Without a guard,
- * any of these claims can rot silently and the runbook goes back to
- * understating a signal blackout:
+ * The runbook records the nightly Link Checker's silent-failure surface.
+ * The #7738 edit 1 landed: both gh-aw sources now carry
+ * `report-failure-as-issue: true` (the gh-aw failure issue fires when the
+ * agent ran and reported failure), while the workflow still has no
+ * `if: failure()` step of its own (the activation-class half, edit 2,
+ * stays open). Without a guard, any of these claims can rot silently and
+ * the runbook goes back to misstating the signal surface:
  *
- *   1. The workflow sources really do disable failure-as-issue today
- *      (`report-failure-as-issue: false` in link-checker.md and
- *      typo-checker.md, and no `if: failure()` step in the compiled
- *      lock). If someone lands the spec in the runbook's closing
- *      section, this test forces the runbook's "Known gap" framing to
- *      flip in the same change; the runbook must not keep describing
- *      a gap that is closed.
+ *   1. The workflow sources really do enable failure-as-issue today
+ *      (`report-failure-as-issue: true` in link-checker.md and
+ *      typo-checker.md, and still no `if: failure()` step in the compiled
+ *      lock). If someone regresses the flag to false, this test forces
+ *      the runbook's "Known gap" framing to flip back in the same change;
+ *      the runbook must not keep describing as landed what regressed.
  *   2. The measured failure claims (November 2026: 29 of 30 runs
  *      failed; the 2026-07-30..2026-09-14 unregistered window opened by
  *      PR #6468 and closed by PR #6956) stay anchored to the issues and
@@ -130,17 +131,20 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     expect(lock).toContain('name: "Link Checker"');
   });
 
-  it("runbook's 'failures file no issue' claim matches the workflow sources (report-failure-as-issue still false)", () => {
-    // Claim 1: the gap is real on disk. Both gh-aw sources disable the
-    // failure issue, and the compiled lock has no if: failure() step.
-    // If this assertion fails, the spec landed: flip the runbook's
-    // "Known gap" section to record the landed state in the same change.
-    expect(linkMd).toContain("report-failure-as-issue: false");
-    expect(typoMd).toContain("report-failure-as-issue: false");
+  it("runbook's failure-signal state matches the workflow sources (report-failure-as-issue true since #7738 landed)", () => {
+    // Claim 1, post-landing direction: both gh-aw sources now enable the
+    // gh-aw failure issue (the #7738 edit 1), so a regression back to
+    // false fails here and the runbook's "Known gap" section must not
+    // regain the pre-landing framing. The activation-class gap (no
+    // if: failure() step) is what the closing section still records.
+    expect(linkMd).toContain("report-failure-as-issue: true");
+    expect(typoMd).toContain("report-failure-as-issue: true");
+    // The self-alert step has not landed: the compiled lock still has
+    // no if: failure() step (edit 2 of the spec stays open).
     expect(lock).not.toMatch(/if:\s*failure\(\)/);
-    // And the runbook must still be the one saying so.
-    expect(runbook).toContain("report-failure-as-issue: false");
-    expect(runbook).toContain("skipping failure issue creation");
+    // And the runbook must be the one saying so.
+    expect(runbook).toContain("report-failure-as-issue: true");
+    expect(runbook).not.toContain("skipping failure issue creation");
   });
 
   it("runbook's measured-failure claims keep their issue/PR citations and numbers", () => {

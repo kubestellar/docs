@@ -95,8 +95,11 @@ verdict, the run's `detection_success` output is false, and the nightly
 leg is the only scheduled spell-check the docs tree has. The failure is
 deterministic - every scheduled run after the bump fails identically until
 the contract is fixed, so the signal degrades to "red X in the Actions tab"
-with no issue filed (the Typo Checker sets `report-failure-as-issue: false`,
-the same suppression the Link Checker runbook records).
+with no issue filed for the agent-ran classes the Typo Checker's
+`report-failure-as-issue: false` then suppressed; the flag is `true`
+since the #7738 edit 1 landed, so agent-ran failures now file the
+gh-aw failure issue (activation-class failures still do not - see the
+Link Checker runbook's still-open edit 2).
 
 ## Detecting the break manually
 
@@ -215,11 +218,13 @@ this recompile: the new contract stages the threat-detection runtime via
 `threat-detect` binary, so the `install_threat_detect_binary.sh` pin the
 note guarded no longer exists to drift.
 
-This runbook's manual steps remain the only detection path for a
-re-occurrence: nothing in the repo alerts on the Typo Checker's red runs
-(`report-failure-as-issue: false`, the gap
-[`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)
-records for both nightly checkers). A drift test
+The Typo Checker now carries `report-failure-as-issue: true` (the
+[#7738](https://github.com/kubestellar/docs/issues/7738) edit 1), so its
+agent-ran red runs file the gh-aw failure issue; the activation-class
+half of the gap
+([`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md),
+edit 2) is what this runbook's manual steps still cover for both nightly
+checkers. A drift test
 (`src/__tests__/gh-aw-setup-contract-drift-doc-drift.test.ts`) pins the
 facts this file asserts, so the runbook and the lock files cannot drift
 silently: its first case asserts whichever state the locks are in matches

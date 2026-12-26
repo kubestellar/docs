@@ -34,7 +34,7 @@ network:
     - python # codespell (pypi.org, files.pythonhosted.org)
 
 safe-outputs:
-  report-failure-as-issue: false
+  report-failure-as-issue: true
   noop:
     report-as-issue: false
   create-issue:

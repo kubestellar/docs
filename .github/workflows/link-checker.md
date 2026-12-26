@@ -54,7 +54,7 @@ safe-outputs:
   # Threat detection runs inside the agent sandbox (AWF) and cannot run with
   # sandbox.agent: false (#7484); safe-outputs sanitization still applies.
   threat-detection: false
-  report-failure-as-issue: false
+  report-failure-as-issue: true
   noop:
     report-as-issue: false
   create-issue:

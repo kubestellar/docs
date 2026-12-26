@@ -15,8 +15,9 @@ spell-checkers, so the present-tense sections below now describe what
 to check for a healthy run and what a regression back to the blackout
 looks like. It is a different surface from the ones covered by
 [`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)
-(red runs and `report-failure-as-issue: false`, which applies to this
-workflow too) and
+(red runs; the `report-failure-as-issue: false` suppression that
+applied to this workflow too is gone since the #7738 edit 1 flipped
+both nightlies to `true`) and
 [`gh-aw-uncompiled-source-monitoring.md`](gh-aw-uncompiled-source-monitoring.md)
 (no compiled lock at all): here the runs stay green, and the degradation
 is visible only inside the run log and the tracker bodies. The
@@ -120,10 +121,14 @@ by WHERE the run dies:
   (provider_unavailable)` then `AWF model routing failed (exit code
   78)`. No spell-checker install is ever attempted, because no agent
   session ever starts; there is no agent log to read, no
-  safe-output, and no tracker comment. `report-failure-as-issue:
-  false` (the flag the link-checker runbook records for both
-  nightlies) swallows this class here exactly as it swallows the
-  quota class there.
+  safe-output, and no tracker comment. At the 2026-12-25 writing
+  `report-failure-as-issue: false` (the flag then shared by both
+  nightlies) swallowed this class here exactly as it swallowed the
+  quota class there; the #7738 edit 1 has since flipped the flag to
+  `true`, so the engine classes where the agent session starts now
+  file the gh-aw failure issue - this exit-78 class kills the session
+  before any safe-output can fire, so it needs the runbook's manual
+  steps (and the still-open edit 2) either way.
 
 The outage's measured shape at the **2026-12-26 writing**: every
 nightly run since the Dec 18 green run
