@@ -285,7 +285,6 @@
     "src/__tests__/transformMdx.lt-paren.test.ts",
     "src/__tests__/transformMdx.test.ts",
     "src/__tests__/transformMdx.tilde-fence-and-closer.test.ts",
-    "src/__tests__/typo-checker-network-coverage-doc-drift.test.ts",
     "src/__tests__/url.extra.test.ts",
     "src/__tests__/url.test.ts",
     "src/__tests__/useBackToTop.test.tsx",

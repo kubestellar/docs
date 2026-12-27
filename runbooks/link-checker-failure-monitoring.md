@@ -124,9 +124,9 @@ recorded classes:
   `provider_unavailable`, exit 78 before the copilot harness started).
   Both are engine-side: nothing in this repository fixes either. What
   began as one night each became a standing outage: at the
-  **2026-12-26 writing**, every nightly run of both workflows since
-  the Dec 18 green pair has failed, eight consecutive nights completed
-  (16 of 16 runs red through Dec 26) (Link Checker quota class: runs
+  **2026-12-27 writing**, every nightly run of both workflows since
+  the Dec 18 green pair has failed, nine consecutive nights completed
+  (18 of 18 runs red through Dec 27) (Link Checker quota class: runs
   [50452808923](https://github.com/kubestellar/docs/actions/runs/50452808923)
   Dec 19,
   [50589722738](https://github.com/kubestellar/docs/actions/runs/50589722738)
@@ -142,34 +142,47 @@ recorded classes:
   [51737646042](https://github.com/kubestellar/docs/actions/runs/51737646042)
   Dec 25,
   [51907467098](https://github.com/kubestellar/docs/actions/runs/51907467098)
-  Dec 26; Typo Checker routing class: runs
+  Dec 26,
+  [52067219562](https://github.com/kubestellar/docs/actions/runs/52067219562)
+  Dec 27; Typo Checker routing class: runs
   [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
   (Dec 19) through
   [51736555240](https://github.com/kubestellar/docs/actions/runs/51736555240)
-  (Dec 25) and
+  (Dec 25),
   [51906702485](https://github.com/kubestellar/docs/actions/runs/51906702485)
-  (Dec 26), same nights) - which passes the November window this runbook was
-  written for on outage length, with the same zero-signal cost: no
-  issue is filed on any of these nights either (the pre-#7738
-  disabled flag swallowed both engine classes the same way; the
-  first post-landing run had not yet fired at this writing), and the
+  (Dec 26) and
+  [52066421467](https://github.com/kubestellar/docs/actions/runs/52066421467)
+  (Dec 27), same nights) - which passes the November window this runbook was
+  written for on outage length. The signal cost split when the #7738
+  edit 1 landed (2026-12-26 20:21Z, PR #8239): nights 1 through 8
+  filed nothing (the disabled flag swallowed both engine classes the
+  whole time), and night 9 was the flag's first firing - the Dec 27
+  pair's conclusion jobs filed the gh-aw failure issues themselves
+  (this runbook's
+  [#8254](https://github.com/kubestellar/docs/issues/8254), the typo
+  checker's
+  [#8253](https://github.com/kubestellar/docs/issues/8253), both
+  carrying the 168-hour `gh-aw-expires` stamp the daily
+  `agentics-maintenance.yml` close-expired-issues job drains), so
+  every agent-ran night from here on alerts instead of dying as a
+  silent red X. The outage itself is unchanged and the
   last green scan for each remains its Dec 18 run (Link Checker
   [50238081377](https://github.com/kubestellar/docs/actions/runs/50238081377),
   Typo Checker
   [50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395)).
   The unverified window that boundary defines is the stale-coverage
   answer this runbook's detection step 6 exists to give: measured at
-  the same 2026-12-26 writing, 88 PRs had merged to main since the
-  Link Checker's last green run, 54 of them touching markdown, 13 of
+  the same 2026-12-27 writing, 93 PRs had merged to main since the
+  Link Checker's last green run, 58 of them touching markdown, 13 of
   those under `docs/content/` (the published site's own pages) - none
   of it scanned. Both boundary counts move on their own while the
-  outage stands open (the prior 2026-12-26 writing, before night 8
-  completed, measured 85/51/13): a
+  outage stands open (the prior 2026-12-26 writing, after night 8
+  completed, measured 88/54/13): a
   PR merged today lands unscanned the moment it merges, with no
   repository event marking it, which is exactly why the
   record-freshness contract below pins the writing date itself. The quota class's "top of a new quota month" framing
   is falsified by the outage itself: the same monthly-quota refusal
-  was still answering on Dec 26, seven nights past the boundary it was
+  was still answering on Dec 27, eight nights past the boundary it was
   named for, so treat the class as "engine-side refusal of unknown
   duration", not as a calendar event. The typo checker's engine class
   has its own record now:
@@ -188,9 +201,12 @@ and pushes that change repository content, so a standing outage is
 exactly the window in which a dated record goes stale behind a green
 suite. That is how this section froze at the Dec-19 one-night entry
 for six nights (#8227), the 2026-12-25 writing went stale on boundary
-counts within a day of landing, and the pre-night-8 2026-12-26
+counts within a day of landing, the pre-night-8 2026-12-26
 writing (85/51, written before that morning's pair fired) was
-superseded the same day by the night-8 re-measurement below. The contract, enforced by
+superseded the same day by the night-8 re-measurement, and the
+night-8 writing itself (88/54, predicting the #7738 flag's first
+firing) was superseded the next morning when night 9 reddened and
+that firing landed (#8253, #8254). The contract, enforced by
 the suite's record-freshness arm:
 
 - **While the outage is open, this section's writing date moves with
@@ -228,7 +244,8 @@ the citation - link run 51737646042 and typo run 51736555240 both end
 their handling at that disabled-reporting line, after `activating
 failure handling`). The flag is now `true`, so every run where the
 agent started and reported failure/incomplete files (or comments on)
-the gh-aw failure issue. What remains unreachable is the activation
+the gh-aw failure issue - verified by its first firing, the night-9
+pair's #8253/#8254 (Dec 27). What remains unreachable is the activation
 class: on
 runs where the `activation` job failed without tripping one of the
 eight activation-failure flags, the agent never started, no

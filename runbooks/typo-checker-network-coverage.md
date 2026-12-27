@@ -153,10 +153,10 @@ by WHERE the run dies:
   widened job condition) is that runbook's open spec, not this
   one's.
 
-The outage's measured shape at the **2026-12-26 writing**: every
+The outage's measured shape at the **2026-12-27 writing**: every
 nightly run since the Dec 18 green run
 ([50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395))
-has failed on this class - eight consecutive nights completed, runs
+has failed on this class - nine consecutive nights completed, runs
 [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
 (Dec 19),
 [50589105223](https://github.com/kubestellar/docs/actions/runs/50589105223)
@@ -170,10 +170,17 @@ has failed on this class - eight consecutive nights completed, runs
 [51523204995](https://github.com/kubestellar/docs/actions/runs/51523204995)
 (Dec 24),
 [51736555240](https://github.com/kubestellar/docs/actions/runs/51736555240)
-(Dec 25) and
+(Dec 25),
 [51906702485](https://github.com/kubestellar/docs/actions/runs/51906702485)
-(Dec 26), each verified from its own run log, not from any tracker's
-prose. The same class took down the Dec 21 maintainer-metrics batch
+(Dec 26) and
+[52066421467](https://github.com/kubestellar/docs/actions/runs/52066421467)
+(Dec 27), each verified from its own run log, not from any tracker's
+prose. Night 9 was also the #7738 edit 1's first firing on this
+workflow: its conclusion job filed the gh-aw failure issue
+([#8253](https://github.com/kubestellar/docs/issues/8253), the
+168-hour `gh-aw-expires` stamp included), so this engine class now
+alerts instead of dying as a silent red X - the nights before the
+flag landed (Dec 19 through Dec 26, 20:21Z) filed nothing. The same class took down the Dec 21 maintainer-metrics batch
 (tracked in
 [#8121](https://github.com/kubestellar/docs/issues/8121)), so the
 outage is engine-wide, not typo-checker-specific. Nothing in this

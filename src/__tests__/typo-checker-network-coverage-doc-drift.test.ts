@@ -105,7 +105,9 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(typoMd).toMatch(/^network:$/m);
     expect(typoMd).toMatch(/^ {2}allowed:$/m);
     expect(typoMd).toMatch(/^ {4}- defaults$/m);
-    expect(typoMd).toMatch(/^ {4}- python # codespell \(pypi\.org, files\.pythonhosted\.org\)$/m);
+    expect(typoMd).toMatch(
+      /^ {4}- python # codespell \(pypi\.org, files\.pythonhosted\.org\)$/m
+    );
     // The other known ecosystem identifiers stay absent: `node` (cspell)
     // and `rust` (typos) were named as alternatives and not taken. If
     // one is added later, the runbook's declared-policy section must
@@ -123,9 +125,13 @@ describe("typo-checker-network-coverage runbook drift", () => {
     // The other ecosystems' registries stay out: only python was added.
     expect(lock).not.toMatch(/allowDomains[^}]*registry\.npmjs\.org/);
     expect(lock).not.toMatch(/allowDomains[^}]*crates\.io/);
-    expect(lock).not.toMatch(/GH_AW_ALLOWED_DOMAINS:[^\n]*registry\.npmjs\.org/);
+    expect(lock).not.toMatch(
+      /GH_AW_ALLOWED_DOMAINS:[^\n]*registry\.npmjs\.org/
+    );
     // The info leg records the declared ecosystems for run readers.
-    expect(lock).toContain('GH_AW_INFO_ALLOWED_DOMAINS: \'["defaults","python"]\'');
+    expect(lock).toContain(
+      'GH_AW_INFO_ALLOWED_DOMAINS: \'["defaults","python"]\''
+    );
   });
 
   it("runbook documents the widened state, not a blackout the workflow no longer has", () => {
@@ -181,8 +187,8 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("exit code");
     // The outage record's dated writing matches the link-checker
     // sibling's (the shared-boundary rule the pointer below states).
-    expect(runbook).toContain("**2026-12-26 writing**");
-    expect(runbook).toContain("eight consecutive nights completed");
+    expect(runbook).toContain("**2026-12-27 writing**");
+    expect(runbook).toContain("nine consecutive nights completed");
     expect(unwrapped(runbook)).toContain(
       "Model routing failed (provider_unavailable)"
     );
@@ -200,6 +206,10 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("51523204995");
     expect(runbook).toContain("51736555240");
     expect(runbook).toContain("51906702485");
+    expect(runbook).toContain("52066421467");
+    // Night 9 was the #7738 edit 1's first firing on this workflow:
+    // the issue it filed is named (the prediction is now a record).
+    expect(runbook).toContain("#8253");
     // The last-green boundary and the engine-wide sibling evidence.
     expect(runbook).toContain("50237014395");
     expect(runbook).toContain("#8121");
@@ -213,6 +223,9 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(unwrapped(runbook)).not.toMatch(
       /This runbook covers the workflow's degraded-coverage surface[^.]*\.$/
     );
+    // The eight-nights shape must not come back: the record moves
+    // with the sibling's shared night count.
+    expect(runbook).not.toContain("eight consecutive nights completed");
   });
 
   it("runbook records the by-hand backstop and the dispatch caveat", () => {
@@ -269,9 +282,7 @@ describe("typo-checker-network-coverage runbook drift", () => {
     // suite enforces the freshness bound itself; this arm enforces
     // the deferral, so the two records can never disagree about
     // which writing date they carry.
-    const outage = runbook.slice(
-      runbook.indexOf("## Engine-side outage")
-    );
+    const outage = runbook.slice(runbook.indexOf("## Engine-side outage"));
     expect(outage).toContain("continuation contract");
     expect(outage).toContain("in one change");
     expect(outage).toContain("Nothing here invents a second clock");
@@ -313,8 +324,6 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(index).toContain("49731604068");
     // Both directions, like claim 4: the open-prediction voice is
     // gone from the row while the outcome is recorded.
-    expect(unwrapped(index)).not.toContain(
-      "codespell installs should succeed"
-    );
+    expect(unwrapped(index)).not.toContain("codespell installs should succeed");
   });
 });
