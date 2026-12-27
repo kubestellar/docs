@@ -43,6 +43,7 @@ import {
   buildLeaderboardEntries,
   applyBonusPoints,
   resolveSnapshotCutoff,
+  shouldWriteLeaderboard,
 } from "./lib/leaderboard-merge.mjs";
 import { fetchBonusPoints } from "./lib/bonus-points.mjs";
 import { startOfDayUTC, addDays } from "./lib/dates.mjs";
@@ -172,6 +173,11 @@ async function main() {
   // ── Live window: re-fetch last 7 days fresh ─────────────────────
   console.log(`\nFetching live window (last ${LIVE_WINDOW_DAYS} days) from API...\n`);
 
+  // Set when a live-window fetch fails; the write guard below refuses to
+  // publish a window EVERY repo failed to measure (the live complement of
+  // freezeFetchFailed's snapshot-cutoff guard).
+  let liveFetchFailures = 0;
+
   let liveItems = [];
   for (const repo of REPOS) {
     try {
@@ -183,11 +189,27 @@ async function main() {
         `  ${repo}: ${items.length} live items (${issueCount} issues, ${prCount} PRs)`
       );
     } catch (err) {
+      liveFetchFailures += 1;
       console.warn(`  Warning: failed to fetch ${repo}: ${err.message}`);
     }
   }
 
   console.log(`\nLive items fetched: ${liveItems.length}`);
+
+  // The all-repos-failed shape is a spent quota or a total outage, not a
+  // measured empty window: writing would commit a leaderboard whose delta
+  // scored zero items as if it were authoritative (run 50429648274's shape).
+  // A single failed repo still writes - its data self-heals on the next
+  // run, unlike the frozen half's permanent-loss rule.
+  if (!shouldWriteLeaderboard({ liveFetchFailures, trackedRepoCount: REPOS.length })) {
+    console.error(
+      "generate-leaderboard: every tracked repo's live-window fetch failed " +
+        `(failed ${liveFetchFailures} of ${REPOS.length}); refusing to write ` +
+        "leaderboard.json - an unmeasured window must not be published as a " +
+        "measured one (the live complement of the #7476 snapshot-cutoff guard)"
+    );
+    process.exit(1);
+  }
 
   // ── Merge: snapshot (frozen) + live (fresh) ─────────────────────
   const merged = mergeSnapshotWithLive(state, liveItems, YEAR_START);
