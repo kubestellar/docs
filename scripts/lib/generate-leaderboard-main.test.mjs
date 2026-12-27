@@ -103,7 +103,17 @@ vi.setConfig({ testTimeout: 45000 });
  *   liveError: reject only the live-window call (the failed-live arm).
  * The stub distinguishes windows by comparing the request's `since`
  * param against script.liveSince (the boundary the test computes the
- * same way the runner does: today 00:00 UTC minus 7 days).
+ * same way the runner does: today 00:00 UTC minus 7 days). The
+ * comparison is EQUALITY, not >= : the runner's live walk passes the
+ * boundary ISO string verbatim as the walk's since, while the freeze
+ * walk chunks forward in 30-day steps from YEAR_START or the snapshot
+ * cutoff, so a freeze chunk's since only ever COINCIDES with the
+ * boundary, never follows it. A >= comparison misroutes the freeze
+ * walk's final chunk down the live branch whenever that chunk starts
+ * inside the live window (from 2026-12-27, the 2026 chunk grid's last
+ * boundary Dec-27 sits inside every Dec-27..Jan-3 live window), which
+ * made the failed-live arm also fail the repo's FREEZE fetch on those
+ * dates - a date-dependent red the code under test never caused.
  *
  * Bonus-point issues (repos/kubestellar/console/issues?labels=...)
  * answer a shared list (bonusIssues, default empty).
@@ -129,7 +139,7 @@ function preloadSource(logPath, repoScripts, bonusIssues = []) {
     "  }",
     "  const script = repo ? scripts[repo] : null",
     "  if (!script) throw new Error('unexpected fetch: ' + url)",
-    "  const isLive = script.liveSince && since && since >= script.liveSince",
+    "  const isLive = script.liveSince && since && since === script.liveSince",
     "  if (isLive && script.liveError) throw new Error(script.liveError)",
     "  if (!isLive && script.error) throw new Error(script.error)",
     "  const items = isLive ? script.live ?? [] : script.ok ?? []",

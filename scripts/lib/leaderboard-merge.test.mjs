@@ -19,6 +19,7 @@ import {
   buildLeaderboardEntries,
   applyBonusPoints,
   resolveSnapshotCutoff,
+  shouldWriteLeaderboard,
 } from "./leaderboard-merge.mjs";
 import { POINTS_PR_OPENED, getLevelForPoints, computeRecentScore } from "./scoring.mjs";
 
@@ -150,6 +151,40 @@ describe("resolveSnapshotCutoff (the #7476/#7475 data-loss guard)", () => {
       liveWindowStart: "2026-12-01T00:00:00Z",
     });
     expect(cutoff).toBeNull();
+  });
+});
+
+describe("shouldWriteLeaderboard (the live-window write guard)", () => {
+  // The live complement of resolveSnapshotCutoff's #7476 guard: the live
+  // loop's catch is warn-and-continue, so a spent fetch-PAT quota empties
+  // the window and run 50429648274 (2026-12-19 02:08Z) still committed a
+  // leaderboard whose delta scored zero items ("Live items scored: 0", top
+  // contributor -21900 points, job green). Until this guard the decision
+  // to write ran unconditionally in generate-leaderboard.mjs's main().
+
+  it("refuses the write when every tracked repo's live fetch failed", () => {
+    // The fix's core assertion: the all-repos-failed shape (a spent quota
+    // or total outage) is an unmeasured window, not an empty one, and
+    // must not be published as a measurement.
+    expect(
+      shouldWriteLeaderboard({ liveFetchFailures: 4, trackedRepoCount: 4 })
+    ).toBe(false);
+  });
+
+  it("writes on a clean run", () => {
+    expect(
+      shouldWriteLeaderboard({ liveFetchFailures: 0, trackedRepoCount: 4 })
+    ).toBe(true);
+  });
+
+  it("writes when a single repo failed while others succeeded", () => {
+    // One repo's transient failure must not discard the other repos'
+    // fresh data: the 7-day window is re-fetched next run, so the loss
+    // self-heals (unlike the frozen half's permanent-loss rule, which is
+    // why that helper fails on ANY failed fetch and this one only on all).
+    expect(
+      shouldWriteLeaderboard({ liveFetchFailures: 1, trackedRepoCount: 4 })
+    ).toBe(true);
   });
 });
 
