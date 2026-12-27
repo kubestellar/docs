@@ -1,6 +1,6 @@
 {
   "login": "shreyashsri79",
-  "generated_at": "2026-12-27T06:18:58.975Z",
+  "generated_at": "2026-12-27T10:13:24.825Z",
   "total_issues_opened": 3,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/147693784?v=4",
@@ -48,7 +48,7 @@
     ],
     "current_streak_weeks": 0,
     "longest_streak_weeks": 2,
-    "trend": "slowing_down",
+    "trend": "inactive",
     "first_issue_at": "2026-10-24T13:30:51.000Z",
     "last_issue_at": "2026-11-01T09:58:36.000Z"
   },

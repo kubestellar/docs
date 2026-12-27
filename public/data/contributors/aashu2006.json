@@ -1,6 +1,6 @@
 {
   "login": "aashu2006",
-  "generated_at": "2026-12-27T06:18:15.137Z",
+  "generated_at": "2026-12-27T10:12:57.532Z",
   "total_issues_opened": 594,
   "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/170659176?v=4",
@@ -69,7 +69,7 @@
       "pool_size": 300
     },
     {
-      "name": "activate, marketplace, monitoring",
+      "name": "activate, monitoring, marketplace",
       "issue_count": 8,
       "recent_issue": {
         "title": "feat: activate Harbor Registry monitoring card in marketplace",
@@ -166,7 +166,7 @@
         "title": "fix: server-render marketplace registry",
         "url": "https://github.com/kubestellar/docs/pull/8241",
         "repo": "docs",
-        "topic_match": "activate, marketplace, monitoring"
+        "topic_match": "activate, monitoring, marketplace"
       }
     ],
     "stretch": [
