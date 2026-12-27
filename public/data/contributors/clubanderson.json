@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-27T10:12:46.641Z",
+  "generated_at": "2026-12-27T14:12:54.891Z",
   "total_issues_opened": 4598,
   "total_prs_opened": 9086,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -9,7 +9,7 @@
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 34.4,
+    "avg_per_week": 34.3,
     "avg_per_day": 27.39,
     "by_day_of_week": [
       1447,
@@ -499,6 +499,18 @@
         "url": "https://github.com/kubestellar/console-kb/pull/4479",
         "repo": "console-kb",
         "topic_match": "chart, trivy, helm"
+      },
+      {
+        "title": "🐛 Show match expressions of network policies",
+        "url": "https://github.com/kubestellar/console/pull/26599",
+        "repo": "console",
+        "topic_match": "patrol, burst, policy"
+      },
+      {
+        "title": "🐛 Take the job status from its conditions",
+        "url": "https://github.com/kubestellar/console/pull/26597",
+        "repo": "console",
+        "topic_match": "job, noemit, symlinked"
       }
     ],
     "stretch": [

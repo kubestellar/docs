@@ -1,6 +1,6 @@
 {
   "login": "Darshit42",
-  "generated_at": "2026-12-27T10:13:24.592Z",
+  "generated_at": "2026-12-27T14:13:54.813Z",
   "total_issues_opened": 27,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/166272518?v=4",
@@ -220,7 +220,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 Read fractional and reordered resource requests of Kubara charts",
+        "url": "https://github.com/kubestellar/console/pull/26593",
+        "repo": "console",
+        "topic_match": "kubara, button, browser"
+      },
+      {
+        "title": "🐛 Keep dollar signs in runbook prompts",
+        "url": "https://github.com/kubestellar/console/pull/26591",
+        "repo": "console",
+        "topic_match": "runbook, idempotent, helm"
+      }
+    ],
     "stretch": [
       {
         "name": "Networking & Services",

@@ -1,6 +1,6 @@
 {
   "login": "jay23606",
-  "generated_at": "2026-12-27T10:13:24.667Z",
+  "generated_at": "2026-12-27T14:13:54.932Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
@@ -121,6 +121,12 @@
         "url": "https://github.com/kubestellar/console/pull/26503",
         "repo": "console",
         "topic_match": "filter, global, cluster"
+      },
+      {
+        "title": "🐛 Take the job status from its conditions",
+        "url": "https://github.com/kubestellar/console/pull/26597",
+        "repo": "console",
+        "topic_match": "cancel, job, queue"
       }
     ],
     "stretch": [

@@ -1,6 +1,6 @@
 {
   "login": "waltforme",
-  "generated_at": "2026-12-27T10:13:24.823Z",
+  "generated_at": "2026-12-27T14:13:55.157Z",
   "total_issues_opened": 6,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/8633434?v=4",
@@ -115,7 +115,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 Group restarts by the real workload name",
+        "url": "https://github.com/kubestellar/console/pull/26588",
+        "repo": "console",
+        "topic_match": "statement, workload, unclear"
+      }
+    ],
     "stretch": [
       {
         "name": "Security & RBAC",

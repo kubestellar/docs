@@ -1,6 +1,6 @@
 {
   "login": "nancysangani",
-  "generated_at": "2026-12-27T10:13:24.651Z",
+  "generated_at": "2026-12-27T14:13:54.906Z",
   "total_issues_opened": 27,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/205338758?v=4",
@@ -115,7 +115,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 Show match expressions of network policies",
+        "url": "https://github.com/kubestellar/console/pull/26599",
+        "repo": "console",
+        "topic_match": "pod, healthy, diagnosis"
+      },
+      {
+        "title": "🐛 Take the job status from its conditions",
+        "url": "https://github.com/kubestellar/console/pull/26597",
+        "repo": "console",
+        "topic_match": "pod, healthy, diagnosis"
+      }
+    ],
     "stretch": [
       {
         "name": "Networking & Services",

@@ -1,6 +1,6 @@
 {
   "login": "naman9271",
-  "generated_at": "2026-12-27T10:13:24.775Z",
+  "generated_at": "2026-12-27T14:13:55.097Z",
   "total_issues_opened": 41,
   "total_prs_opened": 71,
   "avatar_url": "https://avatars.githubusercontent.com/u/179296103?v=4",
@@ -429,7 +429,7 @@
       "pool_size": 112
     },
     {
-      "name": "js, docs, project",
+      "name": "js, docs, turbopack",
       "issue_count": 1,
       "recent_issue": {
         "title": "Initial Next.js Project Setup for Kubestellar Docs",

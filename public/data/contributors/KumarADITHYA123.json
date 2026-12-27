@@ -1,6 +1,6 @@
 {
   "login": "KumarADITHYA123",
-  "generated_at": "2026-12-27T10:13:24.807Z",
+  "generated_at": "2026-12-27T14:13:55.135Z",
   "total_issues_opened": 2,
   "total_prs_opened": 1,
   "avatar_url": "https://avatars.githubusercontent.com/u/163162210?v=4",
@@ -85,7 +85,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 Show match expressions of network policies",
+        "url": "https://github.com/kubestellar/console/pull/26599",
+        "repo": "console",
+        "topic_match": "pod, crash, evaluatepodcrash"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

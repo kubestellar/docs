@@ -1,6 +1,6 @@
 {
   "login": "khushiiagrawal",
-  "generated_at": "2026-12-27T10:13:20.811Z",
+  "generated_at": "2026-12-27T14:13:48.725Z",
   "total_issues_opened": 157,
   "total_prs_opened": 13,
   "avatar_url": "https://avatars.githubusercontent.com/u/149886195?v=4",
@@ -267,7 +267,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 Show match expressions of network policies",
+        "url": "https://github.com/kubestellar/console/pull/26599",
+        "repo": "console",
+        "topic_match": "policy, footer, terms"
+      }
+    ],
     "stretch": [
       {
         "name": "Marketplace & Operators",
