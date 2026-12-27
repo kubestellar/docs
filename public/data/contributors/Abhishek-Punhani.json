@@ -1,6 +1,6 @@
 {
   "login": "Abhishek-Punhani",
-  "generated_at": "2026-12-27T18:15:07.551Z",
+  "generated_at": "2026-12-27T22:14:02.683Z",
   "total_issues_opened": 150,
   "total_prs_opened": 10,
   "avatar_url": "https://avatars.githubusercontent.com/u/137152932?v=4",
@@ -116,14 +116,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "🐛 Mask the last-applied annotation in Secret and ConfigMap YAML",
-        "url": "https://github.com/kubestellar/console/pull/26600",
-        "repo": "console",
-        "topic_match": "kubeconfig, helm, template"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Marketplace & Operators",

@@ -1,6 +1,6 @@
 {
   "login": "Darshit42",
-  "generated_at": "2026-12-27T18:15:10.122Z",
+  "generated_at": "2026-12-27T22:14:06.831Z",
   "total_issues_opened": 27,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/166272518?v=4",
@@ -220,14 +220,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "🐛 Keep dollar signs in runbook prompts",
-        "url": "https://github.com/kubestellar/console/pull/26591",
-        "repo": "console",
-        "topic_match": "runbook, idempotent, helm"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Networking & Services",
