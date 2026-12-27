@@ -225,7 +225,7 @@ export default function MaintainerLadderPage() {
                 <div className="relative group">
                   <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-lg blur opacity-60 group-hover:opacity-100 transition duration-300 animate-pulse"></div>
                   <a
-                    href="http://kubestellar.io/ladder_stats"
+                    href="https://kubestellar.io/ladder_stats"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="relative flex items-center gap-3 px-8 py-4 bg-gray-900 rounded-lg border border-blue-500/30 hover:border-blue-400/50 transition-all duration-300 group-hover:scale-105"

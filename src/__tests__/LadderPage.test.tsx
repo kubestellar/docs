@@ -96,7 +96,7 @@ describe("MaintainerLadderPage", () => {
     const statsLink = getByText("ladderPage.viewStats").closest("a")!;
 
     expect(statsLink.getAttribute("href")).toBe(
-      "http://kubestellar.io/ladder_stats"
+      "https://kubestellar.io/ladder_stats"
     );
     expect(statsLink.getAttribute("target")).toBe("_blank");
     expect(statsLink.getAttribute("rel")).toBe("noopener noreferrer");
