@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
  * CLI entry point for the docs site's GA4 property monitor (issue
- * #8226, the script half; the workflow half is the folded spec on that
- * issue, waiting for a workflows-capable lane plus the owner's
- * service-account step). The pure half lives in
+ * #8226, the script half; the workflow half landed as part of the same
+ * issue's delivery, PR #8229). The pure half lives in
  * scripts/lib/ga4-site-monitor.mjs; this file holds the auth and
  * process plumbing, mirroring the lib-plus-thin-CLI convention
  * scripts/startup-failure-patrol.mjs established.
@@ -176,7 +175,8 @@ export async function runCli({
       );
       // Emit-before-exit holds on the credentials arm too: the interim
       // red runs (the whole of this monitor's existence until the
-      // owner's secrets step on #8226 lands) must leave the same
+      // owner's secrets step, tracked on issue #8258, lands) must
+      // leave the same
       // grep-able trace every other path does, with a status that
       // distinguishes the expected credentials red from any other
       // failure without opening the step log.

@@ -3,8 +3,8 @@
  *
  * Pure query-shaping, aggregation and rendering helpers for the docs
  * site's GA4 property monitor (issue #8226, the script half; the
- * workflow half is the folded spec on that issue, waiting for a
- * workflows-capable lane plus the owner's service-account step).
+ * workflow half landed as part of the same issue's delivery, PR
+ * #8229).
  *
  * Why a monitor at all: the docs site reports 22 bounded event names
  * from 33 call sites into exactly one GA4 property (G-PXWNVQ8D1T,

@@ -283,7 +283,8 @@ docs live under [`runbooks/`](./runbooks/):
   script half and the daily workflow are landed; the runbook holds
   the manual detection command, the custom-dimension caveat, and the
   triage split, and the workflow's exit-2 credentials refusal reddens
-  every scheduled run until the owner's service-account step lands.
+  every scheduled run until the owner's service-account step (tracked
+  on [#8258](https://github.com/kubestellar/docs/issues/8258)) lands.
 
 To record a production incident affecting the docs site, open an issue
 using the "Incident Postmortem" template
