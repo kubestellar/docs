@@ -1,6 +1,6 @@
 {
   "login": "khushal-winner",
-  "generated_at": "2026-12-27T14:13:53.637Z",
+  "generated_at": "2026-12-27T18:15:09.400Z",
   "total_issues_opened": 29,
   "total_prs_opened": 43,
   "avatar_url": "https://avatars.githubusercontent.com/u/175409209?v=4",
@@ -295,14 +295,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "🐛 Report failing init containers through the agent",
-        "url": "https://github.com/kubestellar/console/pull/26587",
-        "repo": "console",
-        "topic_match": "init, container, resource"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Onboarding & Rewards",

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-27T14:06:16.061Z",
-  "git_hash": "ef21993",
+  "generated_at": "2026-12-27T18:07:48.378Z",
+  "git_hash": "88022de",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-10-05",
@@ -350,6 +350,36 @@
       "rank": 11
     },
     {
+      "login": "Chaithanya123123",
+      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
+      "total_points": 48100,
+      "level": "Commander",
+      "level_rank": 5,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 73,
+        "prs_merged": 67
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        28,
+        39,
+        34
+      ],
+      "recent_activity_score": 82.59,
+      "rank": 12
+    },
+    {
       "login": "Karibhou",
       "avatar_url": "https://avatars.githubusercontent.com/u/157208370?v=4",
       "total_points": 46700,
@@ -377,7 +407,7 @@
         0
       ],
       "recent_activity_score": 224.48,
-      "rank": 12
+      "rank": 13
     },
     {
       "login": "Abhishek-Punhani",
@@ -407,7 +437,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 13
+      "rank": 14
     },
     {
       "login": "Arpit529Srivastava",
@@ -437,36 +467,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 14
-    },
-    {
-      "login": "Chaithanya123123",
-      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-      "total_points": 44400,
-      "level": "Commander",
-      "level_rank": 5,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 72,
-        "prs_merged": 60
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        28,
-        39,
-        33
-      ],
-      "recent_activity_score": 81.59,
       "rank": 15
     },
     {
