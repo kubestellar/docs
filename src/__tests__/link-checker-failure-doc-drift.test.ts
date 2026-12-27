@@ -270,9 +270,9 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // the stale-coverage count), and the one-night shape must not
     // come back as the section's last word.
     expect(runbook).toContain("#8227");
-    expect(runbook).toContain("**2026-12-26 writing**");
-    expect(runbook).toContain("eight consecutive nights completed");
-    expect(runbook).toContain("16 of");
+    expect(runbook).toContain("**2026-12-27 writing**");
+    expect(runbook).toContain("nine consecutive nights completed");
+    expect(runbook).toContain("18 of");
     // Every night's Link Checker run id stays named (the per-run
     // evidence the table cites).
     expect(runbook).toContain("50452808923");
@@ -283,18 +283,29 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     expect(runbook).toContain("51524449482");
     expect(runbook).toContain("51737646042");
     expect(runbook).toContain("51907467098");
+    expect(runbook).toContain("52067219562");
     // The typo sibling's boundary runs stay named on both ends.
     expect(runbook).toContain("50452217715");
     expect(runbook).toContain("51736555240");
     expect(runbook).toContain("51906702485");
+    expect(runbook).toContain("52066421467");
     // The last-green pair and the stale-coverage measurement.
     expect(runbook).toContain("50238081377");
     expect(runbook).toContain("50237014395");
-    expect(runbook).toContain("88 PRs had merged");
-    expect(runbook).toContain("54 of them touching markdown");
+    expect(runbook).toContain("93 PRs had merged");
+    expect(runbook).toContain("58 of them touching markdown");
+    // Night 9 was the flag's first firing: the record names both
+    // issues the night-9 pair filed (the prediction is now a record).
+    expect(runbook).toContain("#8254");
+    expect(runbook).toContain("#8253");
+    // The pre-landing "no issue is filed" prediction must not come
+    // back as the record's statement of the signal state.
+    expect(unwrapped(runbook)).not.toContain(
+      "the first post-landing run had not yet fired at this writing"
+    );
     // The stale-coverage paragraph's writing statement stays tied to
     // the record's dated writing, not stranded at an older one.
-    expect(runbook).toContain("the same 2026-12-26 writing");
+    expect(runbook).toContain("the same 2026-12-27 writing");
     // The November precedent comparison and the quota-month
     // correction: the outage falsified "top of a new quota month" as
     // a calendar event.
@@ -310,6 +321,11 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // And the count-of-record moves: "moved twice" was the pre-outage
     // tally.
     expect(runbook).not.toMatch(/record has since moved twice/);
+    // The eight-nights shape must not come back either: the record's
+    // night count moves with every reddening night, so the night-8
+    // phrasing is the stale shape this arm refuses.
+    expect(runbook).not.toMatch(/eight consecutive nights completed/);
+    expect(runbook).not.toContain("16 of 16");
   });
 
   it("runbook's spec does not claim gh-aw dedupes failure issues (the July record proves it does not)", () => {
