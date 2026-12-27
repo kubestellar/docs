@@ -45,11 +45,14 @@ scheduled workflow (`.github/workflows/ga4-site-monitor.yml`, daily
 [#8226](https://github.com/kubestellar/docs/issues/8226). The
 repository secrets it needs (`GA4_SERVICE_ACCOUNT_KEY` with
 `analytics.readonly` on the property, `GA4_PROPERTY_ID`) are the
-remaining owner step on that issue: no agent lane can create the
-Google service account or add the secrets. Until they exist, every
-scheduled run reddens on the query step's exit 2 (a credentials
-outage fails the run visibly instead of silently writing nothing);
-the first green run is the signal the owner step is done.
+remaining owner step, now tracked on
+[#8258](https://github.com/kubestellar/docs/issues/8258) (the issue
+#8226 closed when PR #8229 landed both halves, taking its owner-step
+remainder with it): no agent lane can create the Google service
+account or add the secrets. Until they exist, every scheduled run
+reddens on the query step's exit 2 (a credentials outage fails the
+run visibly instead of silently writing nothing); the first green run
+is the signal the owner step is done.
 
 Until the secrets exist, the manual detection command in the next
 section is the only way to run the monitor against the property.
@@ -144,7 +147,7 @@ GA4_SITE_MONITOR_SUMMARY: {"lookback_days":"1","status":"clean","detected_events
 - `status`: `clean` / `detected` / `query_error` / `credentials_missing`
   — a dead query never reads as clean (exit 1 carries `query_error`),
   and the exit-2 credentials refusal (every scheduled run until the
-  owner's secrets step on #8226 lands) carries `credentials_missing`,
+  owner's secrets step on [#8258](https://github.com/kubestellar/docs/issues/8258) lands) carries `credentials_missing`,
   so the expected interim red is distinguishable from any other
   failure by the record alone.
 - `action`: `issue` / `comment` / `clean_window` / `none` / `unknown` —
