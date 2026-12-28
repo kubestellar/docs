@@ -1,13 +1,13 @@
 {
   "login": "kr-subh",
-  "generated_at": "2026-12-28T18:15:59.253Z",
+  "generated_at": "2026-12-28T22:15:13.198Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/230871912?v=4",
   "total_points": 3000,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 53,
+  "rank": 54,
   "cadence": {
     "avg_per_week": 0.4,
     "avg_per_day": 3.52,
@@ -101,14 +101,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs(components): document Kagenti Tool Registry card",
-        "url": "https://github.com/kubestellar/console/pull/26552",
-        "repo": "console",
-        "topic_match": "readmes, document, landing"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Missions & AI Agent",

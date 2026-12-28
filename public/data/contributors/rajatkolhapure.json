@@ -1,13 +1,13 @@
 {
   "login": "rajatkolhapure",
-  "generated_at": "2026-12-28T18:15:59.364Z",
+  "generated_at": "2026-12-28T22:15:13.186Z",
   "total_issues_opened": 0,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/97215372?v=4",
-  "total_points": 2600,
-  "level": "Navigator",
-  "level_rank": 3,
-  "rank": 59,
+  "total_points": 5100,
+  "level": "Pilot",
+  "level_rank": 4,
+  "rank": 43,
   "cadence": {
     "avg_per_week": 0.7,
     "avg_per_day": 7.3,
@@ -64,8 +64,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 2,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 2,
       "pool_size": 8
     },
     {
@@ -79,8 +79,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 2,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 2,
       "pool_size": 8
     },
     {
@@ -109,8 +109,8 @@
       "repos": [
         "console-kb"
       ],
-      "open_count": 1,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 8
     },
     {
@@ -145,14 +145,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "bump Argo Workflows install mission to chart 2.0.23",
-        "url": "https://github.com/kubestellar/console-kb/pull/4483",
-        "repo": "console-kb",
-        "topic_match": "2.5.1, touches, chart"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "GPU & AI/ML",
@@ -243,7 +236,7 @@
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 6,
-      "prs_merged": 2
+      "prs_merged": 6
     },
     {
       "repo": "console-marketplace",
@@ -259,7 +252,7 @@
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 1,
-      "prs_merged": 0
+      "prs_merged": 1
     }
   ]
 }
