@@ -69,7 +69,10 @@ their `setup` pin to the v1.4.8 compiler-emitted SHA
 `77d9990c6365a3aec005be071518ac236abafce5` - the same pin the five
 recompiled locks use - without changing what either workflow calls, and
 the 2026-12-22 v1.5.0 wave (see "The second firing" below) moved every
-pin again to `6d77ef24e7a61c131f257a3ce1b03d7cca24e34b`, so this
+pin again to `6d77ef24e7a61c131f257a3ce1b03d7cca24e34b`, then the
+2026-12-28 v1.5.6 bump ([#8268](https://github.com/kubestellar/docs/pull/8268)
+and the superseding PR that landed it) moved every pin to
+`29b01478ccbdb65ea27177feaa565e847ff2c698`, so this
 unaffected-pair record tracks the pin, not the version. Exposure was about
 _when the workflow next ran_, not
 when the bump merged: `daily-team-status.lock.yml` and `devstats.lock.yml`
@@ -324,12 +327,42 @@ green under the wave SHA on Dec 23
 ([51212151698](https://github.com/kubestellar/docs/actions/runs/51212151698),
 its action-download lines at 00:49:45Z), so both unaffected-class
 workflows that have executed post-wave are green too. The locks still
-record `"compiler_version":"v1.4.8"` while pinning the v1.5.0 action,
-and that pairing is no longer urgent (the live run proves the pin and
+record `"compiler_version":"v1.4.8"` while pinning the v1.5.0 action
+(the v1.5.6 wave below has since moved the pins again), and that
+pairing is no longer urgent (the live run proves the pin and
 the compiled calls are compatible), but the pairing rule below
 ("recompile in the same PR or hold the bump") remains the standing
 review rule until a recompile lands: the next dependabot bump has no
 live-run proof behind it, exactly as this one did not.
+
+## The third wave: the Dec-28 v1.5.6 bump, caught pre-merge
+
+The class fired a third time, and this time the gating worked as
+[#8193](https://github.com/kubestellar/docs/pull/8193) designed it: the
+bump failed its own PR-time check instead of reddening `main` after
+merge. On 2026-12-28 dependabot opened
+[#8268](https://github.com/kubestellar/docs/pull/8268) ("bump
+github/gh-aw-actions/setup from 1.5.0 to 1.5.6"), moving all 43 setup
+pins to the v1.5.6 SHA `29b01478ccbdb65ea27177feaa565e847ff2c698`
+(verified by dereferencing the `v1.5.6` tag on `github/gh-aw-actions`)
+without a registry entry, so the PR-time Vitest run failed the same two
+drift suites this section records: the registry arm (43 pins at an
+unregistered SHA) and the runbook-drift arm (the locks and the
+unaffected pair pin none of the recorded SHAs). Because the dependabot
+branch cannot carry the registry half (dependabot never runs
+`gh aw update`), the fix landed as a superseding PR that applies the
+same pin bump, adds the `v1.5.6` entry to
+`.github/aw/actions-lock.json`, re-truths the drift suites to accept
+the registered v1.5.6 SHA alongside the earlier ones (still
+both-direction: a future bump onto an unregistered SHA reddens again),
+and updates this runbook's pin records in the same change - the #8176
+shape, applied before merge instead of after. The locks still record
+`"compiler_version":"v1.4.8"` while pinning the v1.5.6 action, and no
+scheduled run of any bumped workflow has executed under the v1.5.6 pin
+yet, so the pairing rule above is live again: this bump has no
+live-run proof behind it, exactly as the v1.5.0 wave did not until run
+[51262108103](https://github.com/kubestellar/docs/actions/runs/51262108103)
+answered it green.
 
 The reachability gap that let the wave merge un-checked was the other
 open half, and it has **closed**: PR #8158 touched only

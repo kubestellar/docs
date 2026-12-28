@@ -88,7 +88,8 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     // v1.4.8 recompile) has landed, so every lock records compiler
     // v1.4.8, pins a setup SHA the registry carries (the
     // compiler-emitted v1.4.8 SHA before the Dec-22 dependabot wave,
-    // the v1.5.0 bump SHA #8158 moved it to since), and calls the new
+    // the v1.5.0 bump SHA #8158 moved it to, then the v1.5.6 bump SHA
+    // the #8268 superseding PR moved it to since), and calls the new
     // detection contract's scripts. A future dependabot bump that moves
     // the pin onto an unregistered SHA fails this case and forces the
     // runbook's framing to flip back in the same change.
@@ -103,13 +104,17 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
         content.includes(
           "uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b"
         );
+      const pinsV156 =
+        content.includes(
+          "uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698"
+        );
       const pinsV146 =
         content.includes(
           "uses: github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514 # v1.4.6"
         );
       expect(
-        pinsV148 || pinsV150 || pinsV146,
-        `${lock} pins neither the v1.4.8 compiler-emitted SHA, the v1.5.0 wave SHA, nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
+        pinsV148 || pinsV150 || pinsV156 || pinsV146,
+        `${lock} pins neither the v1.4.8 compiler-emitted SHA, the v1.5.0 wave SHA, the v1.5.6 bump SHA, nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
       ).toBe(true);
       if (pinsV146) recompiled = false;
       if (recompiled) {
@@ -148,7 +153,8 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     // the recompiled compiler v1.4.8. The pair's pin moved from the
     // v1.4.6 bump SHA to the v1.4.8 compiler-emitted SHA in #7983,
     // then to the v1.5.0 wave SHA in #8158 (the same dependabot line
-    // that touched the locks), so this accepts any registered pin -
+    // that touched the locks), then to the v1.5.6 bump SHA in the
+    // #8268 superseding PR, so this accepts any registered pin -
     // the same multi-accept shape Claim 1 uses - and the runbook
     // records whichever state is on disk.
     for (const file of UNAFFECTED_FILES) {
@@ -159,12 +165,15 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
       const pinsV150 = content.includes(
         "github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b"
       );
+      const pinsV156 = content.includes(
+        "github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698"
+      );
       const pinsV146 = content.includes(
         "github/gh-aw-actions/setup@a2b1229fe98b05bde43bbab67d4985650da08514"
       );
       expect(
-        pinsV148 || pinsV150 || pinsV146,
-        `${file} pins neither the v1.4.8 compiler-emitted SHA, the v1.5.0 wave SHA, nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
+        pinsV148 || pinsV150 || pinsV156 || pinsV146,
+        `${file} pins neither the v1.4.8 compiler-emitted SHA, the v1.5.0 wave SHA, the v1.5.6 bump SHA, nor the v1.4.6 bump SHA - a different pin landed; update this test and the runbook in the same change`
       ).toBe(true);
       expect(content).not.toContain("prepare_threat_detection_files.sh");
       expect(content).not.toContain("install_threat_detect_binary.sh");
