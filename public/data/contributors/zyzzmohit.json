@@ -1,6 +1,6 @@
 {
   "login": "zyzzmohit",
-  "generated_at": "2026-12-28T02:18:46.226Z",
+  "generated_at": "2026-12-28T06:24:43.442Z",
   "total_issues_opened": 0,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/237704724?v=4",
@@ -119,6 +119,12 @@
       {
         "title": "fix(filters): restore local cluster filter when global filter clears",
         "url": "https://github.com/kubestellar/console/pull/26503",
+        "repo": "console",
+        "topic_match": "filter, global, status"
+      },
+      {
+        "title": "fix(ci): filter stuck-detection runs query by status=in_progress",
+        "url": "https://github.com/kubestellar/console/pull/26613",
         "repo": "console",
         "topic_match": "filter, global, status"
       }

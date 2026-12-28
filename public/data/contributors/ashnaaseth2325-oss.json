@@ -1,6 +1,6 @@
 {
   "login": "ashnaaseth2325-oss",
-  "generated_at": "2026-12-28T02:18:46.010Z",
+  "generated_at": "2026-12-28T06:24:43.230Z",
   "total_issues_opened": 2,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/226311472?v=4",
@@ -104,6 +104,12 @@
       {
         "title": "fix(filters): restore local cluster filter when global filter clears",
         "url": "https://github.com/kubestellar/console/pull/26503",
+        "repo": "console",
+        "topic_match": "filter, dataset, localized"
+      },
+      {
+        "title": "fix(ci): filter stuck-detection runs query by status=in_progress",
+        "url": "https://github.com/kubestellar/console/pull/26613",
         "repo": "console",
         "topic_match": "filter, dataset, localized"
       }

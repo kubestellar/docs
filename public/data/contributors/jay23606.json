@@ -1,18 +1,18 @@
 {
   "login": "jay23606",
-  "generated_at": "2026-12-28T02:18:46.033Z",
+  "generated_at": "2026-12-28T06:24:43.251Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 5,
+  "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
-  "total_points": 3000,
+  "total_points": 3200,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 52,
+  "rank": 51,
   "cadence": {
-    "avg_per_week": 0.4,
-    "avg_per_day": 0.07,
+    "avg_per_week": 0.5,
+    "avg_per_day": 0.08,
     "by_day_of_week": [
-      0,
+      1,
       1,
       1,
       0,
@@ -23,7 +23,7 @@
     "by_hour_of_day": [
       0,
       0,
-      0,
+      1,
       1,
       0,
       1,
@@ -46,13 +46,28 @@
       0,
       0
     ],
-    "current_streak_weeks": 2,
-    "longest_streak_weeks": 2,
+    "current_streak_weeks": 3,
+    "longest_streak_weeks": 3,
     "trend": "ramping_up",
     "first_issue_at": "2026-10-13T21:01:02.000Z",
-    "last_issue_at": "2026-12-20T03:03:10.000Z"
+    "last_issue_at": "2026-12-28T02:46:24.000Z"
   },
   "topics": [
+    {
+      "name": "cancel, patrol, run",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "fix(ci): filter stuck-detection runs query by status=in_progress",
+        "url": "https://github.com/kubestellar/console/pull/26613",
+        "created_at": "2026-12-28T02:46:24Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 1,
+      "pool_size": 6
+    },
     {
       "name": "filter, global, cluster",
       "issue_count": 2,
@@ -66,7 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 2,
-      "pool_size": 5
+      "pool_size": 6
     },
     {
       "name": "fallback, offline, snapshot",
@@ -81,22 +96,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
-    },
-    {
-      "name": "cancel, job, queue",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "fix(patrol): skip queued runs with jobs in stuck-queued-cancel sweep",
-        "url": "https://github.com/kubestellar/console/pull/25790",
-        "created_at": "2026-12-13T05:14:24Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 6
     },
     {
       "name": "self, workflow, reference",
@@ -111,7 +111,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 5
+      "pool_size": 6
     }
   ],
   "suggestions": {
@@ -121,12 +121,6 @@
         "url": "https://github.com/kubestellar/console/pull/26503",
         "repo": "console",
         "topic_match": "filter, global, cluster"
-      },
-      {
-        "title": "🐛 Take the job status from its conditions",
-        "url": "https://github.com/kubestellar/console/pull/26597",
-        "repo": "console",
-        "topic_match": "cancel, job, queue"
       }
     ],
     "stretch": [
@@ -135,18 +129,6 @@
         "path": "web/src/components/security/, web/src/components/rbac/",
         "description": "Security scanning, RBAC management, role bindings, compliance",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/security"
-      },
-      {
-        "name": "Networking & Services",
-        "path": "web/src/components/network/, web/src/components/services/",
-        "description": "Service mesh, ingress, network policies, service discovery",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
-      },
-      {
-        "name": "Backend API & Handlers",
-        "path": "pkg/api/, pkg/models/, pkg/store/",
-        "description": "Go backend REST API, request handlers, data models, persistence layer",
-        "url": "https://github.com/kubestellar/console/tree/main/pkg/api"
       },
       {
         "name": "Charts & Visualizations",
@@ -159,6 +141,18 @@
         "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
         "description": "OAuth flow, user settings, preferences, API middleware, authentication",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/auth"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
+      },
+      {
+        "name": "Missions & AI Agent",
+        "path": "web/src/components/missions/, web/src/components/mission-control/, pkg/agent/",
+        "description": "AI-driven missions, mission browser, agent protocol, MCP integration",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/missions"
       }
     ]
   },
@@ -209,7 +203,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 4
+      "issue_count": 5
     }
   ],
   "repo_breakdown": [
@@ -218,7 +212,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 4,
+      "prs_opened": 5,
       "prs_merged": 4
     },
     {

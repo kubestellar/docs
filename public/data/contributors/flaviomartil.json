@@ -1,6 +1,6 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-28T02:18:46.018Z",
+  "generated_at": "2026-12-28T06:24:43.238Z",
   "total_issues_opened": 4,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
@@ -145,7 +145,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(ci): filter stuck-detection runs query by status=in_progress",
+        "url": "https://github.com/kubestellar/console/pull/26613",
+        "repo": "console",
+        "topic_match": "stick, additive, stuck"
+      }
+    ],
     "stretch": [
       {
         "name": "Missions & AI Agent",
