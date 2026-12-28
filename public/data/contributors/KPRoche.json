@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-28T06:24:40.884Z",
+  "generated_at": "2026-12-28T10:15:26.735Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -175,7 +175,7 @@
       "pool_size": 131
     },
     {
-      "name": "dark, gray, item",
+      "name": "dark, gray, highlight",
       "issue_count": 2,
       "recent_issue": {
         "title": "📖 fix: improve sidebar text contrast in dark and light modes",

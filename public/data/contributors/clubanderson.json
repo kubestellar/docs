@@ -1,18 +1,18 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-28T06:23:42.819Z",
-  "total_issues_opened": 4598,
+  "generated_at": "2026-12-28T10:14:31.301Z",
+  "total_issues_opened": 4599,
   "total_prs_opened": 9086,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6414000,
+  "total_points": 6414100,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
     "avg_per_week": 33.7,
-    "avg_per_day": 27.39,
+    "avg_per_day": 27.34,
     "by_day_of_week": [
-      1447,
+      1448,
       1976,
       2583,
       2609,
@@ -27,7 +27,7 @@
       381,
       354,
       373,
-      1806,
+      1807,
       615,
       409,
       262,
@@ -50,16 +50,16 @@
     "longest_streak_weeks": 52,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-27T06:21:55.000Z"
+    "last_issue_at": "2026-12-28T06:24:15.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 179,
       "recent_issue": {
-        "title": "[Auto-QA] Installability: 0 error(s), 22 warning(s)",
-        "url": "https://github.com/kubestellar/console-marketplace/issues/1536",
-        "created_at": "2026-12-27T06:15:51Z"
+        "title": "[Auto-QA] Registry Staleness: 0 error(s), 1 warning(s)",
+        "url": "https://github.com/kubestellar/console-marketplace/issues/1546",
+        "created_at": "2026-12-28T06:24:15Z"
       },
       "repos": [
         "console-marketplace",
@@ -593,7 +593,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 145
+      "issue_count": 146
     }
   ],
   "repo_breakdown": [
@@ -624,7 +624,7 @@
     {
       "repo": "console-marketplace",
       "bug_issues": 12,
-      "feature_issues": 21,
+      "feature_issues": 22,
       "other_issues": 146,
       "prs_opened": 98,
       "prs_merged": 90
