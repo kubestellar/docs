@@ -24,6 +24,7 @@ Request logs from an app by name, and kubestellar-deploy will aggregate logs fro
 - Logs from all pods matching the app across all clusters
 - Each log line is prefixed with cluster and pod name
 - Can filter by time range and line count
+- `uncheckedClusters`: clusters whose log fetch failed (connectivity, RBAC, timeout), so missing logs are never mistaken for an app that logs nothing
 
 ## MCP Tools Used
 

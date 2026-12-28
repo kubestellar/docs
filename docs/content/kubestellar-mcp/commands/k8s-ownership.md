@@ -35,6 +35,8 @@ Ask to check, install, or manage the ownership policy. The command verifies Gate
 - `set_ownership_policy_mode` - Change enforcement mode
 - `uninstall_ownership_policy` - Remove the ownership labels policy
 
+These tools need RBAC on the `templates.gatekeeper.sh` and `constraints.gatekeeper.sh` API groups; see [Kubernetes RBAC](https://github.com/kubestellar/kubestellar-mcp/blob/main/README.md#kubernetes-rbac).
+
 ## Implementation
 
 Use the `install_ownership_policy` tool with:

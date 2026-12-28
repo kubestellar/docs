@@ -26,6 +26,8 @@ Deploy a workload to clusters. You can specify target clusters explicitly or let
 2. Applies the manifest to each target cluster
 3. Reports success/failure per cluster
 
+Clusters whose capability query failed (connectivity, credentials, RBAC, timeout) are never treated as matching: their zero-value measurements are a placeholder, not a real reading. `find_clusters_for_workload` and `list_cluster_capabilities` name them in the response's `uncheckedClusters` key (present only when at least one cluster could not be queried), so an unreachable cluster is not mistaken for an empty-but-valid placement target.
+
 ## MCP Tools Used
 
 - `deploy_app` - Deploy an app to clusters
@@ -48,3 +50,4 @@ If you don't specify clusters, kubestellar-deploy can:
 - Filter to clusters with specific GPU types
 - Filter to clusters with minimum CPU/memory
 - Filter to clusters with specific node labels
+- Never filter in a cluster it could not query: an unreachable cluster is reported in `uncheckedClusters`, not recommended as a target

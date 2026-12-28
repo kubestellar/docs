@@ -6,9 +6,6 @@ description: "How a kubestellar-mcp tool call flows through the MCP server"
 > Source: the "Request/response lifecycle for an MCP tool call" section of [`kubestellar/kubestellar-mcp/docs/ARCHITECTURE.md`](https://github.com/kubestellar/kubestellar-mcp/blob/main/docs/ARCHITECTURE.md)
 
 # Request and Response Lifecycle
-
-## Overview
-
 The two binaries implement the same lifecycle, with slightly different internal helper packages.
 
 ### 1. Process startup
@@ -27,7 +24,7 @@ Once started, the server reads JSON-RPC messages from stdin.
 - `initialized` / `notifications/initialized` is accepted as a notification without a response
 
 Both servers share one stdio loop: `pkg/mcp/rpcloop` owns newline-delimited framing (`bufio.Scanner`, bounded by `rpcloop.DefaultMaxFrameSize`, 1 MiB), parse-error replies, context cancellation, EOF-as-clean-shutdown, and mutex-serialized response writes.
-`rpcloop.Dispatch` owns the shared method table (`initialized` / `notifications/initialized`, `ping`, and `-32601 Method not found: <method>`), so `pkg/mcp/server/server.go` and `pkg/deploy/mcp/server.go` each supply only their own `initialize`, `tools/list`, and `tools/call` handlers. Since kubestellar-mcp#1643 the `tools/call` body is shared too: `rpcloop.ToolsCall` owns the params-decode failure reply, the `InstrumentToolCall` wrap, the single `-32602` unknown-tool reply code (both binaries; `kubestellar-deploy` previously replied `-32601`), and the deprecated-alias record/log leg, so each server supplies only its decode, registry lookup plus handler invocation, and reply shaping.
+`rpcloop.Dispatch` owns the shared method table (`initialized` / `notifications/initialized`, `ping`, and `-32601 Method not found: <method>`), so `pkg/mcp/server/server.go` and `pkg/deploy/mcp/server.go` each supply only their own `initialize`, `tools/list`, and `tools/call` handlers. Since kubestellar-mcp#1804 an id-less unrecognized method under the `notifications/` prefix (`notifications/cancelled`, `notifications/roots/list_changed`, ...) is swallowed with no reply and no protocol-error counter - an unrecognized notification, not an unknown method - while an id-bearing method on the same prefix keeps the counted `-32601` reply (a notification never carries an id, so one that does is a spec violation worth counting). Since kubestellar-mcp#1643 the `tools/call` body is shared too: `rpcloop.ToolsCall` owns the params-decode failure reply, the `InstrumentToolCall` wrap, the single `-32602` unknown-tool reply code (both binaries; `kubestellar-deploy` previously replied `-32601`), and the deprecated-alias record/log leg, so each server supplies only its decode, registry lookup plus handler invocation, and reply shaping.
 
 ### 3. Tool dispatch
 
