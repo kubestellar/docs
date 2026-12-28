@@ -153,10 +153,10 @@ by WHERE the run dies:
   widened job condition) is that runbook's open spec, not this
   one's.
 
-The outage's measured shape at the **2026-12-27 writing**: every
+The outage's measured shape at the **2026-12-28 writing**: every
 nightly run since the Dec 18 green run
 ([50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395))
-has failed on this class - nine consecutive nights completed, runs
+has failed on this class - ten consecutive nights completed, runs
 [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
 (Dec 19),
 [50589105223](https://github.com/kubestellar/docs/actions/runs/50589105223)
@@ -172,15 +172,23 @@ has failed on this class - nine consecutive nights completed, runs
 [51736555240](https://github.com/kubestellar/docs/actions/runs/51736555240)
 (Dec 25),
 [51906702485](https://github.com/kubestellar/docs/actions/runs/51906702485)
-(Dec 26) and
+(Dec 26),
 [52066421467](https://github.com/kubestellar/docs/actions/runs/52066421467)
-(Dec 27), each verified from its own run log, not from any tracker's
+(Dec 27) and
+[52236642282](https://github.com/kubestellar/docs/actions/runs/52236642282)
+(Dec 28), each verified from its own run log, not from any tracker's
 prose. Night 9 was also the #7738 edit 1's first firing on this
 workflow: its conclusion job filed the gh-aw failure issue
 ([#8253](https://github.com/kubestellar/docs/issues/8253), the
 168-hour `gh-aw-expires` stamp included), so this engine class now
 alerts instead of dying as a silent red X - the nights before the
-flag landed (Dec 19 through Dec 26, 20:21Z) filed nothing. The same class took down the Dec 21 maintainer-metrics batch
+flag landed (Dec 19 through Dec 26, 20:21Z) filed nothing. Night 10
+(Dec 28) was the flag's first recurrence on this workflow, and it
+commented on the same issue rather than opening a new one: the
+conclusion job found #8253 still open and appended a recurrence
+comment (`Occurrences: 2`, the `gh-aw-failure-recurrence` marker)
+with the `gh-aw-expires` stamp sliding forward, so the standing
+outage holds one issue for this class, not one per night. The same class took down the Dec 21 maintainer-metrics batch
 (tracked in
 [#8121](https://github.com/kubestellar/docs/issues/8121)), so the
 outage is engine-wide, not typo-checker-specific. Nothing in this

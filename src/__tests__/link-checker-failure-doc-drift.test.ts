@@ -270,9 +270,9 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // the stale-coverage count), and the one-night shape must not
     // come back as the section's last word.
     expect(runbook).toContain("#8227");
-    expect(runbook).toContain("**2026-12-27 writing**");
-    expect(runbook).toContain("nine consecutive nights completed");
-    expect(runbook).toContain("18 of");
+    expect(runbook).toContain("**2026-12-28 writing**");
+    expect(runbook).toContain("ten consecutive nights completed");
+    expect(runbook).toContain("20 of");
     // Every night's Link Checker run id stays named (the per-run
     // evidence the table cites).
     expect(runbook).toContain("50452808923");
@@ -284,20 +284,28 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     expect(runbook).toContain("51737646042");
     expect(runbook).toContain("51907467098");
     expect(runbook).toContain("52067219562");
+    expect(runbook).toContain("52238217259");
     // The typo sibling's boundary runs stay named on both ends.
     expect(runbook).toContain("50452217715");
     expect(runbook).toContain("51736555240");
     expect(runbook).toContain("51906702485");
     expect(runbook).toContain("52066421467");
+    expect(runbook).toContain("52236642282");
     // The last-green pair and the stale-coverage measurement.
     expect(runbook).toContain("50238081377");
     expect(runbook).toContain("50237014395");
-    expect(runbook).toContain("93 PRs had merged");
-    expect(runbook).toContain("58 of them touching markdown");
+    expect(runbook).toContain("96 PRs had merged");
+    expect(runbook).toContain("61 of them touching markdown");
     // Night 9 was the flag's first firing: the record names both
     // issues the night-9 pair filed (the prediction is now a record).
     expect(runbook).toContain("#8254");
     expect(runbook).toContain("#8253");
+    // Night 10 was the flag's first recurrence: the record states the
+    // observed recurrence behavior (comment on the standing issue,
+    // not a new issue), the fact that falsified the per-run noise
+    // prediction the closing section carried.
+    expect(runbook).toContain("Occurrences: 2");
+    expect(unwrapped(runbook)).toContain("appended a recurrence comment");
     // The pre-landing "no issue is filed" prediction must not come
     // back as the record's statement of the signal state.
     expect(unwrapped(runbook)).not.toContain(
@@ -305,7 +313,7 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     );
     // The stale-coverage paragraph's writing statement stays tied to
     // the record's dated writing, not stranded at an older one.
-    expect(runbook).toContain("the same 2026-12-27 writing");
+    expect(runbook).toContain("the same 2026-12-28 writing");
     // The November precedent comparison and the quota-month
     // correction: the outage falsified "top of a new quota month" as
     // a calendar event.
@@ -326,24 +334,39 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // phrasing is the stale shape this arm refuses.
     expect(runbook).not.toMatch(/eight consecutive nights completed/);
     expect(runbook).not.toContain("16 of 16");
+    // Nor the night-9 shape: nine nights and 18 of 18 were the
+    // Dec-27 writing's count, superseded by the Dec-28 movement.
+    expect(runbook).not.toMatch(/nine consecutive nights completed/);
+    expect(runbook).not.toContain("18 of 18");
   });
 
   it("runbook's spec does not claim gh-aw dedupes failure issues (the July record proves it does not)", () => {
     // Claim 2b: the closing-the-gap spec must stay honest about what
-    // enabling report-failure-as-issue would do. Before PR #6430
+    // enabling report-failure-as-issue does. Before PR #6430
     // suppressed it, every failing nightly run opened its own issue
     // (one per night: #6374 through #6429), and #6435 was created
     // while byte-identical #6433 was still open - so the failure-issue
-    // path is per-run, not deduped. A spec that promises "comments on
-    // one issue" from that flag alone would reintroduce exactly the
-    // noise #6430 stopped; the dedupe belongs to the label-scoped
-    // search in the self-alert step, which is why the runbook must say
-    // so. This assertion pins the corrected framing: the runbook names
-    // the per-run evidence and attributes the dedupe to the step, and
-    // it no longer contains the disproven claim.
+    // path WAS per-run, not deduped. The flag's first recurrence
+    // (night 10, Dec 28) added the other half a reader needs: under
+    // the current handler a same-class recurrence comments on the
+    // standing issue (`Occurrences: 2`) instead of stacking a new one,
+    // so the bounded cost is one standing issue per failing class -
+    // the July per-run record and the Dec-28 recurrence are both
+    // stated, neither alone. The label-scoped dedupe still belongs to
+    // the self-alert step (it covers the activation class the
+    // recurrence behavior cannot reach), which is why the runbook must
+    // say so. This assertion pins the corrected framing: the runbook
+    // names the per-run evidence, the recurrence correction, and
+    // attributes the activation-class dedupe to the step.
     expect(runbook).toContain("#6430");
     expect(runbook).toContain("**not deduped**");
     expect(runbook).toContain("one issue per failing nightly run");
+    // The night-10 recurrence correction is pinned on both legs: the
+    // observed comment-on-the-same-issue behavior, and the correction
+    // of the noise prediction it falsified.
+    expect(runbook).toContain("Occurrences: 2");
+    expect(runbook).toContain("52238217259");
+    expect(unwrapped(runbook)).toContain("no new issue");
     // The dedupe is attributed to the self-alert step's search, not to
     // gh-aw's failure-issue path.
     expect(runbook).toContain("this step, not");
@@ -353,6 +376,11 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     expect(runbook).not.toMatch(
       /failure issue is deduped by\s+gh-aw|comments on one issue rather than opening/
     );
+    // The stale prediction shape must not come back either: the
+    // "~29 issues with ~4 overlapping" extrapolation was written from
+    // the July per-run shape and is superseded by the Dec-28
+    // recurrence observation.
+    expect(runbook).not.toContain("~29 issues");
   });
 
   it("runbook's spec does not claim a conclusion-job step covers activation failures (the conclusion job is skipped there)", () => {

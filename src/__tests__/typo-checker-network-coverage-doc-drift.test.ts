@@ -187,8 +187,8 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("exit code");
     // The outage record's dated writing matches the link-checker
     // sibling's (the shared-boundary rule the pointer below states).
-    expect(runbook).toContain("**2026-12-27 writing**");
-    expect(runbook).toContain("nine consecutive nights completed");
+    expect(runbook).toContain("**2026-12-28 writing**");
+    expect(runbook).toContain("ten consecutive nights completed");
     expect(unwrapped(runbook)).toContain(
       "Model routing failed (provider_unavailable)"
     );
@@ -207,9 +207,13 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("51736555240");
     expect(runbook).toContain("51906702485");
     expect(runbook).toContain("52066421467");
+    expect(runbook).toContain("52236642282");
     // Night 9 was the #7738 edit 1's first firing on this workflow:
     // the issue it filed is named (the prediction is now a record).
     expect(runbook).toContain("#8253");
+    // Night 10 was the flag's first recurrence here: the record states
+    // the observed comment-on-the-same-issue behavior.
+    expect(runbook).toContain("Occurrences: 2");
     // The last-green boundary and the engine-wide sibling evidence.
     expect(runbook).toContain("50237014395");
     expect(runbook).toContain("#8121");
@@ -226,6 +230,9 @@ describe("typo-checker-network-coverage runbook drift", () => {
     // The eight-nights shape must not come back: the record moves
     // with the sibling's shared night count.
     expect(runbook).not.toContain("eight consecutive nights completed");
+    // Nor the night-9 shape: nine nights was the Dec-27 writing's
+    // count, superseded by the Dec-28 movement.
+    expect(runbook).not.toContain("nine consecutive nights completed");
   });
 
   it("runbook records the by-hand backstop and the dispatch caveat", () => {
