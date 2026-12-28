@@ -190,10 +190,15 @@ no-record framing in the same change.
    section (`HOMEBREW_LINK_REWRITES`), the code-span wrap around
    `tool-schemas.md`'s `repo_url` example row
    (`TOOL_SCHEMA_SPAN_REWRITES`, the #7763 MDX class PR #8085 fixed),
-   and the link rewrite in `architecture/testing.md`'s
+   the link rewrite in `architecture/testing.md`'s
    build-test.yml paragraph, where the site repoints upstream's
    repo-relative `CONTRIBUTING.md` link at the absolute upstream URL
-   (`ARCHITECTURE_LINK_REWRITES`).
+   (`ARCHITECTURE_LINK_REWRITES`), and the link rewrite in
+   `commands/k8s-ownership.md`'s tool-list closing paragraph, where
+   the site repoints upstream's repo-relative `README.md` RBAC link
+   at the absolute upstream URL (`K8S_OWNERSHIP_LINK_REWRITES`) -
+   the mirror section carries no README.md of its own, so the raw
+   relative path would break the internal link checker.
    An upstream form that MDX cannot compile (a bare `<placeholder>`
    in prose is an unclosed JSX tag) takes the code-span treatment;
    that is the PR #8085 precedent.

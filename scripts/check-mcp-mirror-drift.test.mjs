@@ -15,6 +15,7 @@ import {
   HOMEBREW_LINK_REWRITES,
   TOOL_SCHEMA_SPAN_REWRITES,
   ARCHITECTURE_LINK_REWRITES,
+  K8S_OWNERSHIP_LINK_REWRITES,
   normalizeMarkdown,
   splitSections,
   compareMirror,
@@ -255,6 +256,36 @@ describe("compareMirror", () => {
         page: "architecture/testing.md",
         upstreamPath: "docs/ARCHITECTURE.md",
         sections: ["Testing approach"],
+      })
+    ).toThrow(/no longer matches the site text/);
+  });
+
+  it("commands/k8s-ownership.md's documented link rewrite normalizes to the same text", () => {
+    // The site repoints upstream's repo-relative README.md RBAC link
+    // at the absolute upstream URL (the HOMEBREW_LINK_REWRITES README
+    // and ARCHITECTURE_LINK_REWRITES CONTRIBUTING.md precedent) because
+    // the mirror section carries no README.md of its own.
+    const upstream = `# K8s Ownership\n\n## MCP Tools Used\n\n- \`install_ownership_policy\`\n\n${K8S_OWNERSHIP_LINK_REWRITES.map(([, up]) => up).join("\n")}\n`;
+    const site = `---\ntitle: "T"\n---\n\n> Source: x\n\n# K8s Ownership\n\n## MCP Tools Used\n\n- \`install_ownership_policy\`\n\n${K8S_OWNERSHIP_LINK_REWRITES.map(([sf]) => sf).join("\n")}\n`;
+    expect(
+      compareMirror(site, upstream, {
+        page: "commands/k8s-ownership.md",
+        upstreamPath: "commands/k8s-ownership.md",
+        sections: null,
+      })
+    ).toBeNull();
+  });
+
+  it("a commands/k8s-ownership.md rewrite that no longer matches the site fails loudly", () => {
+    const upstream = `# K8s Ownership\n\n${K8S_OWNERSHIP_LINK_REWRITES.map(([, up]) => up).join("\n")}\n`;
+    // site lost the repointed link (the failure shape: the raw
+    // repo-relative ../README.md path breaks the link checker)
+    const site = `---\ntitle: "T"\n---\n\n> Source: x\n\n# K8s Ownership\n\nplain text\n`;
+    expect(() =>
+      compareMirror(site, upstream, {
+        page: "commands/k8s-ownership.md",
+        upstreamPath: "commands/k8s-ownership.md",
+        sections: null,
       })
     ).toThrow(/no longer matches the site text/);
   });

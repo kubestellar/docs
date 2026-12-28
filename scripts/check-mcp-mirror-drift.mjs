@@ -209,11 +209,30 @@ export const ARCHITECTURE_LINK_REWRITES = [
   ],
 ];
 
+/**
+ * The documented link rewrite in commands/k8s-ownership.md's tool list
+ * closing paragraph: upstream's prose points the reader at its own
+ * repo-relative `[Kubernetes RBAC](../README.md#kubernetes-rbac)`, which
+ * on the site side is repointed at the absolute upstream URL (the same
+ * HOMEBREW_LINK_REWRITES README and ARCHITECTURE_LINK_REWRITES
+ * CONTRIBUTING.md precedent) because the mirror section carries no
+ * README.md of its own, so the repo-relative path would break the
+ * internal link checker. A rewrite that drifts on either side fails
+ * the gate rather than being silently normalized away.
+ */
+export const K8S_OWNERSHIP_LINK_REWRITES = [
+  [
+    "These tools need RBAC on the `templates.gatekeeper.sh` and `constraints.gatekeeper.sh` API groups; see [Kubernetes RBAC](https://github.com/kubestellar/kubestellar-mcp/blob/main/README.md#kubernetes-rbac).",
+    "These tools need RBAC on the `templates.gatekeeper.sh` and `constraints.gatekeeper.sh` API groups; see [Kubernetes RBAC](../README.md#kubernetes-rbac).",
+  ],
+];
+
 /** All documented per-page site-side rewrites, by page. */
 const PAGE_REWRITES = {
   "setup/homebrew.md": HOMEBREW_LINK_REWRITES,
   "tool-schemas.md": TOOL_SCHEMA_SPAN_REWRITES,
   "architecture/testing.md": ARCHITECTURE_LINK_REWRITES,
+  "commands/k8s-ownership.md": K8S_OWNERSHIP_LINK_REWRITES,
 };
 
 /** The rewrite pairs for a page (empty list when none are documented). */
