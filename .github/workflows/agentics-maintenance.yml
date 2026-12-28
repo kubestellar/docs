@@ -199,7 +199,7 @@ jobs:
             await main();
 
       - name: Install gh-aw
-        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
+        uses: github/gh-aw-actions/setup-cli@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         with:
           version: v1.0.1
 
@@ -359,7 +359,7 @@ jobs:
             await main();
 
       - name: Install gh-aw
-        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
+        uses: github/gh-aw-actions/setup-cli@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         with:
           version: v1.0.1
 
@@ -411,7 +411,7 @@ jobs:
             await main();
 
       - name: Install gh-aw
-        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
+        uses: github/gh-aw-actions/setup-cli@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         with:
           version: v1.0.1
 
@@ -520,7 +520,7 @@ jobs:
             await main();
 
       - name: Install gh-aw
-        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
+        uses: github/gh-aw-actions/setup-cli@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         with:
           version: v1.0.1
 
@@ -660,7 +660,7 @@ jobs:
             await main();
 
       - name: Install gh-aw
-        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
+        uses: github/gh-aw-actions/setup-cli@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         with:
           version: v1.0.1
 
