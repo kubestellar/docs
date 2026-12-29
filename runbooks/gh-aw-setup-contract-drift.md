@@ -357,12 +357,30 @@ the registered v1.5.6 SHA alongside the earlier ones (still
 both-direction: a future bump onto an unregistered SHA reddens again),
 and updates this runbook's pin records in the same change - the #8176
 shape, applied before merge instead of after. The locks still record
-`"compiler_version":"v1.4.8"` while pinning the v1.5.6 action, and no
-scheduled run of any bumped workflow has executed under the v1.5.6 pin
-yet, so the pairing rule above is live again: this bump has no
-live-run proof behind it, exactly as the v1.5.0 wave did not until run
-[51262108103](https://github.com/kubestellar/docs/actions/runs/51262108103)
-answered it green.
+`"compiler_version":"v1.4.8"` while pinning the v1.5.6 action. The
+first scheduled runs under the v1.5.6 pin have now answered: the Dec-29
+nightly pair (Typo Checker run
+[52461364273](https://github.com/kubestellar/docs/actions/runs/52461364273),
+Link Checker run
+[52462490437](https://github.com/kubestellar/docs/actions/runs/52462490437))
+executed under the v1.5.6 SHA, so the pin is live-run-proven to bring
+the workflows up - but both runs were red on the standing engine-side
+outage, so they are proof of execution, not of a green scan. Night 11
+also carried the first observed behavior change from the bump: the
+v1.5.6 collector classifies the Typo Checker's exit-78
+`provider_unavailable` failure as `agent_startup_failure` (with a
+`modelRoutingFailureCode` field) where the v1.5.0 pin classified the
+identical failure `driver_crash`, and because the failure-issue dedupe
+keys on the classification the title carries, the rename split the
+typo checker's standing outage issue in two (#8253 + #8279, recorded
+in
+[`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)'s
+measured-record section and
+[`typo-checker-network-coverage.md`](typo-checker-network-coverage.md)'s
+outage section). The lesson for the next wave: a setup-action bump can
+change collector behavior the drift suites cannot see, so the first
+scheduled run after a bump is the observation point for the failure
+metadata too, not only for the green/red answer.
 
 **The setup-cli twin of the same wave landed un-registered, and the
 registry arm now covers it (docs#8276).** Sibling dependabot PR
