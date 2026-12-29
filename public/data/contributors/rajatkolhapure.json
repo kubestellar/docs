@@ -1,13 +1,13 @@
 {
   "login": "rajatkolhapure",
-  "generated_at": "2026-12-29T14:15:32.358Z",
+  "generated_at": "2026-12-29T18:16:56.679Z",
   "total_issues_opened": 0,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/97215372?v=4",
-  "total_points": 5100,
+  "total_points": 5600,
   "level": "Pilot",
   "level_rank": 4,
-  "rank": 43,
+  "rank": 41,
   "cadence": {
     "avg_per_week": 0.7,
     "avg_per_day": 7.3,
@@ -94,8 +94,8 @@
       "repos": [
         "console-marketplace"
       ],
-      "open_count": 1,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 8
     },
     {
@@ -244,7 +244,7 @@
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 1,
-      "prs_merged": 0
+      "prs_merged": 1
     },
     {
       "repo": "console-kb",
