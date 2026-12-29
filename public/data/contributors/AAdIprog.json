@@ -1,6 +1,6 @@
 {
   "login": "AAdIprog",
-  "generated_at": "2026-12-29T10:15:05.206Z",
+  "generated_at": "2026-12-29T14:15:31.727Z",
   "total_issues_opened": 58,
   "total_prs_opened": 9,
   "avatar_url": "https://avatars.githubusercontent.com/u/213815089?v=4",
@@ -358,14 +358,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "[Auto-QA] i18n Key Coverage: 0 error(s), 3 warning(s)",
-        "url": "https://github.com/kubestellar/console-marketplace/issues/1557",
-        "repo": "console-marketplace",
-        "topic_match": "translation, externalize, italian"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",

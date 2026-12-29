@@ -1,6 +1,6 @@
 {
   "login": "AdeshDeshmukh",
-  "generated_at": "2026-12-29T10:15:05.629Z",
+  "generated_at": "2026-12-29T14:15:32.143Z",
   "total_issues_opened": 3,
   "total_prs_opened": 31,
   "avatar_url": "https://avatars.githubusercontent.com/u/233792877?v=4",
@@ -205,14 +205,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "[Auto-QA] i18n Key Coverage: 0 error(s), 3 warning(s)",
-        "url": "https://github.com/kubestellar/console-marketplace/issues/1557",
-        "repo": "console-marketplace",
-        "topic_match": "toast, i18n, defaultvalue"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Networking & Services",

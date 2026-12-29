@@ -1,6 +1,6 @@
 {
   "login": "oksaumya",
-  "generated_at": "2026-12-29T10:15:05.617Z",
+  "generated_at": "2026-12-29T14:15:32.131Z",
   "total_issues_opened": 94,
   "total_prs_opened": 28,
   "avatar_url": "https://avatars.githubusercontent.com/u/173081204?v=4",
@@ -432,12 +432,6 @@
   ],
   "suggestions": {
     "deepen": [
-      {
-        "title": "[Auto-QA] i18n Key Coverage: 0 error(s), 3 warning(s)",
-        "url": "https://github.com/kubestellar/console-marketplace/issues/1557",
-        "repo": "console-marketplace",
-        "topic_match": "translation, audit, tasks"
-      },
       {
         "title": "fix: server-render marketplace registry",
         "url": "https://github.com/kubestellar/docs/pull/8241",
