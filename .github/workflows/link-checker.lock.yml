@@ -1299,7 +1299,7 @@ jobs:
       - agent
       - safe_outputs
     if: >
-      always() && (needs.agent.result != 'skipped' || needs.activation.outputs.lockdown_check_failed == 'true' ||
+      always() && (needs.agent.result != 'skipped' || needs.activation.result == 'failure' || needs.activation.outputs.lockdown_check_failed == 'true' ||
       needs.activation.outputs.oauth_token_check_failed == 'true' || needs.activation.outputs.stale_lock_file_failed == 'true' ||
       needs.activation.outputs.secret_verification_result == 'failed' || needs.activation.outputs.daily_ai_credits_exceeded == 'true' ||
       needs.activation.outputs.daily_ai_credits_guardrail_status == 'structural_error' || needs.activation.outputs.daily_ai_credits_guardrail_status == 'transient_error')
@@ -1605,7 +1605,53 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
           retention-days: ${{ vars.GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS || '0' }}
+      - name: Create issue on link-checker failure
+        # #7738 edit 2: the activation-failure class no safe-output can
+        # reach. On runs where the activation job failed on ordinary
+        # steps (no flag tripped), the agent never started, the gh-aw
+        # failure issue cannot fire, and before this step the run was a
+        # red X nobody was notified about. The conclusion job's own `if`
+        # was widened above with needs.activation.result == 'failure' so
+        # this step can run on that class at all (the compiled shape the
+        # typo-checker lock already carries). Dedup is by the dedicated
+        # label search (never `in:title`), the netlify-error-reporter
+        # pattern, so it cannot match unrelated [operations] trackers.
+        if: failure() || needs.activation.result == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="[link-checker-failure]"
 
+          EXISTING=$(gh api -X GET search/issues \
+            -f q="repo:${{ github.repository }} is:issue is:open label:link-checker-failure" \
+            --jq '.items[0].number' 2>/dev/null || true)
+
+          BODY="The nightly Link Checker run [${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) failed at $(date -u +%Y-%m-%dT%H:%M:%SZ).
+
+          Activation job result: \`${{ needs.activation.result }}\`; agent job result: \`${{ needs.agent.result }}\`.
+
+          This step is the label-scoped self-alert for the activation-failure class (#7738 edit 2): when the activation job fails on ordinary steps, no activation-failure flag trips, the agent never starts, and the gh-aw failure issue (report-failure-as-issue) cannot fire either. Before this step, that class produced a red X in the Actions tab and nothing else.
+
+          See \`runbooks/link-checker-failure-monitoring.md\` for per-class diagnosis and recovery steps."
+
+          if [ -n "$EXISTING" ] && [ "$EXISTING" != "null" ]; then
+            gh api "repos/${{ github.repository }}/issues/${EXISTING}/comments" -f body="$BODY"
+            echo "Commented on existing issue #${EXISTING}"
+            exit 0
+          fi
+
+          gh label create "ci-failure" --color "b60205" --description "CI/CD pipeline failure" \
+            --repo "${{ github.repository }}" 2>/dev/null || true
+
+          gh label create "link-checker-failure" --color "b60205" \
+            --description "Automated: nightly Link Checker failed without an agent-run failure issue (link-checker.lock.yml)" \
+            --repo "${{ github.repository }}" 2>/dev/null || true
+
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "${TAG} Nightly Link Checker failed" \
+            --label "ci-failure,kind/bug,link-checker-failure" \
+            --body "$BODY"
   safe_outputs:
     name: safe_outputs
     needs:
