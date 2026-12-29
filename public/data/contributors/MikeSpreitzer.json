@@ -1,6 +1,6 @@
 {
   "login": "MikeSpreitzer",
-  "generated_at": "2026-12-28T22:15:12.426Z",
+  "generated_at": "2026-12-29T02:24:42.994Z",
   "total_issues_opened": 115,
   "total_prs_opened": 4,
   "avatar_url": "https://avatars.githubusercontent.com/u/14296719?v=4",
@@ -385,7 +385,7 @@
       "pool_size": 119
     },
     {
-      "name": "gh, aw, @mymac",
+      "name": "gh, @mymac, aw",
       "issue_count": 1,
       "recent_issue": {
         "title": "🌱 gh aw compile scan-merged-prs",

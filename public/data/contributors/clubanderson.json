@@ -1,18 +1,18 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-28T22:14:23.657Z",
+  "generated_at": "2026-12-29T02:23:45.165Z",
   "total_issues_opened": 4599,
-  "total_prs_opened": 9086,
+  "total_prs_opened": 9087,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6414100,
+  "total_points": 6414800,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 33.7,
-    "avg_per_day": 27.34,
+    "avg_per_week": 33.8,
+    "avg_per_day": 27.3,
     "by_day_of_week": [
-      1448,
+      1449,
       1976,
       2583,
       2609,
@@ -43,19 +43,19 @@
       982,
       801,
       442,
-      415,
+      416,
       365
     ],
     "current_streak_weeks": 52,
     "longest_streak_weeks": 52,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-28T06:24:15.000Z"
+    "last_issue_at": "2026-12-28T22:20:49.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 179,
+      "issue_count": 178,
       "recent_issue": {
         "title": "[Auto-QA] Registry Staleness: 0 error(s), 1 warning(s)",
         "url": "https://github.com/kubestellar/console-marketplace/issues/1546",
@@ -66,7 +66,7 @@
         "console"
       ],
       "open_count": 0,
-      "closed_count": 179,
+      "closed_count": 178,
       "pool_size": 300
     },
     {
@@ -86,18 +86,17 @@
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 31,
+      "issue_count": 27,
       "recent_issue": {
         "title": "📖 Update kubestellar-mcp docs to v0.9.29",
         "url": "https://github.com/kubestellar/docs/pull/8252",
         "created_at": "2026-12-27T05:13:43Z"
       },
       "repos": [
-        "docs",
-        "console"
+        "docs"
       ],
       "open_count": 0,
-      "closed_count": 31,
+      "closed_count": 27,
       "pool_size": 300
     },
     {
@@ -128,6 +127,21 @@
       ],
       "open_count": 0,
       "closed_count": 5,
+      "pool_size": 300
+    },
+    {
+      "name": "v1, runbook, lock",
+      "issue_count": 4,
+      "recent_issue": {
+        "title": "🌱 chore(deps): bump github/gh-aw-actions/setup from 1.5.0 to 1.5.6 (lock + runbook)",
+        "url": "https://github.com/kubestellar/docs/pull/8275",
+        "created_at": "2026-12-28T22:20:49Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 4,
       "pool_size": 300
     },
     {
@@ -208,6 +222,21 @@
       "pool_size": 300
     },
     {
+      "name": "nodes, reference, component",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "📖 docs: add Cluster Upgrade Status component reference (Nodes suite)",
+        "url": "https://github.com/kubestellar/console/pull/26036",
+        "created_at": "2026-12-17T18:01:30Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2,
+      "pool_size": 300
+    },
+    {
       "name": "chart, trivy, helm",
       "issue_count": 2,
       "recent_issue": {
@@ -237,21 +266,6 @@
       ],
       "open_count": 0,
       "closed_count": 2,
-      "pool_size": 300
-    },
-    {
-      "name": "reference, nodes, page",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "📖 Add TopPods component reference page (Nodes suite)",
-        "url": "https://github.com/kubestellar/console/pull/25975",
-        "created_at": "2026-12-16T15:08:37Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -575,7 +589,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 146
+      "issue_count": 147
     }
   ],
   "repo_breakdown": [
@@ -600,8 +614,8 @@
       "bug_issues": 133,
       "feature_issues": 0,
       "other_issues": 193,
-      "prs_opened": 659,
-      "prs_merged": 610
+      "prs_opened": 660,
+      "prs_merged": 611
     },
     {
       "repo": "console-marketplace",
