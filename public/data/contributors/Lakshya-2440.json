@@ -1,19 +1,19 @@
 {
   "login": "Lakshya-2440",
-  "generated_at": "2026-12-29T06:20:33.749Z",
+  "generated_at": "2026-12-29T10:15:06.032Z",
   "total_issues_opened": 2,
-  "total_prs_opened": 4,
+  "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/98229279?v=4",
-  "total_points": 1900,
-  "level": "Explorer",
-  "level_rank": 2,
-  "rank": 73,
+  "total_points": 2300,
+  "level": "Navigator",
+  "level_rank": 3,
+  "rank": 64,
   "cadence": {
-    "avg_per_week": 0.3,
+    "avg_per_week": 0.4,
     "avg_per_day": 0.03,
     "by_day_of_week": [
       1,
-      0,
+      2,
       1,
       0,
       4,
@@ -30,7 +30,7 @@
       0,
       0,
       1,
-      0,
+      2,
       2,
       0,
       0,
@@ -46,27 +46,27 @@
       0,
       0
     ],
-    "current_streak_weeks": 0,
+    "current_streak_weeks": 1,
     "longest_streak_weeks": 2,
-    "trend": "slowing_down",
+    "trend": "steady",
     "first_issue_at": "2026-05-08T19:55:54.000Z",
-    "last_issue_at": "2026-11-13T10:52:33.000Z"
+    "last_issue_at": "2026-12-29T09:52:14.000Z"
   },
   "topics": [
     {
-      "name": "button, pass, defer",
-      "issue_count": 2,
+      "name": "log, button, control",
+      "issue_count": 3,
       "recent_issue": {
-        "title": "refactor(argo): migrate resource buttons to shared UI Button component",
-        "url": "https://github.com/kubestellar/console/pull/24998",
-        "created_at": "2026-11-13T10:52:33Z"
+        "title": "accessibility(logs): enhance keyboard navigation and aria labels in log drilldown",
+        "url": "https://github.com/kubestellar/console/pull/26655",
+        "created_at": "2026-12-29T09:50:46Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 2,
-      "pool_size": 6
+      "pool_size": 8
     },
     {
       "name": "usemulticlusterinsights, refresh, state",
@@ -81,7 +81,22 @@
       ],
       "open_count": 0,
       "closed_count": 2,
-      "pool_size": 6
+      "pool_size": 8
+    },
+    {
+      "name": "limit, setting, constraint",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(settings): sanitize token limit input and enforce non-negative constraints",
+        "url": "https://github.com/kubestellar/console/pull/26656",
+        "created_at": "2026-12-29T09:52:14Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 0,
+      "pool_size": 8
     },
     {
       "name": "confirmation, native, theme",
@@ -96,7 +111,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 6
+      "pool_size": 8
     },
     {
       "name": "card, development, guide",
@@ -111,7 +126,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 6
+      "pool_size": 8
     }
   ],
   "suggestions": {
@@ -124,16 +139,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
       },
       {
-        "name": "Onboarding & Rewards",
-        "path": "web/src/components/onboarding/, web/src/components/rewards/",
-        "description": "New user onboarding, gamification, contributor rewards system",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
-      },
-      {
         "name": "GPU & AI/ML",
         "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
         "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
       },
       {
         "name": "Backend API & Handlers",
@@ -196,7 +211,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 0
+      "issue_count": 2
     }
   ],
   "repo_breakdown": [
@@ -205,7 +220,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 2,
-      "prs_opened": 4,
+      "prs_opened": 6,
       "prs_merged": 4
     }
   ]
