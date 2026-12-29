@@ -45,28 +45,36 @@ bound is keyed on the collector's classification string, not the
 underlying cause, so a setup-action bump that renames a
 classification splits one standing outage into two open issues -
 #8253 and #8279 both track the same exit-78 engine class today),
-and the deduped self-alert step
-(edit 2, still open) is the arm that
-covers the activation class no safe-output can reach. Every scheduled
-workflow in this
+and the deduped
+self-alert step (edit 2) landed 2026-12-29 in the compiled
+`link-checker.lock.yml` as the conclusion job's `Create issue on
+link-checker failure` step, with the conclusion job's own `if`
+widened by `needs.activation.result == 'failure'` (the compiled shape
+the typo-checker lock already carried) so the step can run on the
+activation class at all; the step searches by the dedicated
+`label:link-checker-failure` (never `in:title`), comments on the
+existing open labeled issue instead of opening a new one, and points
+at this runbook. With both edits landed, every failure class of this
+workflow - agent-ran (the gh-aw failure issue) and activation (the
+label-scoped self-alert) - files or comments on an issue. Every
+scheduled workflow in this
 repository that can fail had a `if: failure()` step that opens or
 comments on a `ci-failure`-labeled issue when this was written - compare `stale.yml`
 (`runbooks/stale-workflow-monitoring.md`),
 `generate-leaderboard.yml`, `generate-acmm-history.yml`,
 `healthz-monitor.yml`, `netlify-error-reporter.yml`,
 `run-all-maintainer-audits.yml`, `scorecard.yml`, and `fuzz-mdx.yml`.
-The link checker has no such step, so its failure surface is a red X in
-the Actions tab that nobody is notified about. (`actionlint.yml`'s weekly
-leg, added 2026-12-04 by #7612, is the second workflow with no such step;
+(`actionlint.yml`'s weekly
+leg, added 2026-12-04 by #7612, is the remaining workflow with no such step;
 see
 [`actionlint-failure-monitoring.md`](actionlint-failure-monitoring.md).
-The weekly MCP Mirror Drift Check, landed 2026-12-18 by #8072, is the
-third member of the class, but it left the class when its own
+The weekly MCP Mirror Drift Check, landed 2026-12-18 by #8072,
+left the class when its own
 `alert-on-failure` job landed with the runbook
 ([`mcp-mirror-drift-gate.md`](mcp-mirror-drift-gate.md), tracked in
 [#8087](https://github.com/kubestellar/docs/issues/8087)): scheduled
-failures there file a `[mcp-mirror-drift-failure]` issue, unlike the
-link checker and the actionlint catch-all.)
+failures there file a `[mcp-mirror-drift-failure]` issue, as the link
+checker now also does.)
 
 The gap is not theoretical. Measured 2026-12-05 over the run history
 (236 scheduled runs since 2026-03-10, 86 failures):
@@ -302,12 +310,12 @@ class: on
 runs where the `activation` job failed without tripping one of the
 eight activation-failure flags, the agent never started, no
 safe-output of any kind can fire, and the compiled `conclusion` job is
-itself skipped - covering that class needs the widening edit 2 below
-(a `if: failure()` step plus a widened job condition), which is still
-open and lives under `.github/workflows/**` (the same constraint
-recorded in
-[`gh-aw-stop-time-monitoring.md`](gh-aw-stop-time-monitoring.md) and
-every other runbook in this directory that proposes a workflow edit).
+itself skipped - covering that class needed the widening edit 2
+(a `if: failure()` step plus a widened job condition), which landed
+2026-12-29 in the compiled `link-checker.lock.yml` (the conclusion
+job's `if` gained `needs.activation.result == 'failure'` and the
+`Create issue on link-checker failure` step carries the label-scoped
+self-alert; see the "Known gap" section above for the landed shape).
 
 Two wrinkles worth knowing before proposing any edit, both measured on
 the run history rather than assumed:
@@ -453,7 +461,7 @@ second should make unnecessary:
    computes it (the env lines are lock body, so the expires flip
    itself needs no hash change). The `gh-aw frontmatter hash matches
    lock file` CI check is the verifier.
-2. Add a label-scoped self-alert step, following the exact shape of
+2. **LANDED 2026-12-29 (the #7738 edit 2).** A label-scoped self-alert step, following the exact shape of
    `netlify-error-reporter.yml`'s `Create issue on freshness-check
    failure` step: dedicated `label:link-checker-failure` search (never
    `in:title`), `gh label create` for the new label, run link in the
@@ -478,15 +486,23 @@ second should make unnecessary:
      widened instead: either extend the conclusion job's `if` with
      `needs.activation.result == 'failure'`, or add a separate
      `if: always() && (needs.activation.result == 'failure' ||
-     needs.conclusion.result == 'failure')` job. Without one of those
-     two edits, the activation-failure class (the October
+     needs.conclusion.result == 'failure')` job. **This is the edit
+     that landed**: the conclusion job's `if` in the compiled
+     `link-checker.lock.yml` now carries
+     `needs.activation.result == 'failure'` (matching the shape the
+     typo-checker lock already had), and the step's own condition is
+     `if: failure() || needs.activation.result == 'failure'` so it
+     fires both when an earlier step in the conclusion job failed and
+     when only the activation job failed. Without that widening, the
+     activation-failure class (the October
      `Check workflow lock file` nights, runs 39103610781, 40642837393,
-     41175606562, and the November instances above) remains invisible
-     to both edits.
+     41175606562, and the November instances above) would remain
+     invisible to both edits.
 
-With edit 1 landed, the gh-aw failure issue covers every agent-ran
-failure class; until edit 2 lands, the activation class and the
-label-scoped deduped tracker remain open (tracked in
+With both edits landed, the gh-aw failure issue covers every agent-ran
+failure class and the label-scoped self-alert step covers the
+activation class; the detection gap this runbook was filed on is
+closed (tracked in
 [#7738](https://github.com/kubestellar/docs/issues/7738)). A regression test
 (`src/__tests__/link-checker-failure-doc-drift.test.ts`) pins the facts
 this file asserts, so the runbook and the workflow cannot drift

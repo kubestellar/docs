@@ -169,9 +169,31 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // if: failure() step) is what the closing section still records.
     expect(linkMd).toContain("report-failure-as-issue: true");
     expect(typoMd).toContain("report-failure-as-issue: true");
-    // The self-alert step has not landed: the compiled lock still has
-    // no if: failure() step (edit 2 of the spec stays open).
-    expect(lock).not.toMatch(/if:\s*failure\(\)/);
+    // Claim 1c, post-landing direction for edit 2: the self-alert step
+    // landed 2026-12-29 in the compiled lock as the conclusion job's
+    // `Create issue on link-checker failure` step. A removal of that
+    // step (or of the job-condition widening that lets it fire on the
+    // activation class) fails here and the runbook's "Known gap"
+    // section must not regain the pre-landing "still open" framing.
+    expect(lock).toMatch(/name: Create issue on link-checker failure/);
+    expect(lock).toMatch(
+      /if: failure\(\) \|\| needs\.activation\.result == 'failure'/
+    );
+    expect(lock).toMatch(
+      /needs\.activation\.result == 'failure' \|\| needs\.activation\.outputs\.lockdown_check_failed/
+    );
+    expect(lock).toContain("label:link-checker-failure");
+    // The step must live in the conclusion job, not a job whose own
+    // condition excludes activation failures (the safe_outputs job's
+    // `if: ... needs.agent.result != 'skipped'` would skip exactly the
+    // class this step exists to catch).
+    const conclusionStart = lock.indexOf("  conclusion:");
+    const safeOutputsStart = lock.indexOf("  safe_outputs:");
+    const stepIdx = lock.indexOf("name: Create issue on link-checker failure");
+    expect(conclusionStart).toBeGreaterThan(-1);
+    expect(safeOutputsStart).toBeGreaterThan(conclusionStart);
+    expect(stepIdx).toBeGreaterThan(conclusionStart);
+    expect(stepIdx).toBeLessThan(safeOutputsStart);
     // And the runbook must be the one saying so.
     expect(runbook).toContain("report-failure-as-issue: true");
     // Wrapping-insensitive: the guard once passed vacuously because the
