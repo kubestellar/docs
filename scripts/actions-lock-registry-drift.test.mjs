@@ -56,8 +56,9 @@ const REGISTRY_PATH = join(REPO_ROOT, ".github", "aw", "actions-lock.json");
  * pin-without-registry-entry drift invisible (docs#8276).
  */
 const GH_AW_ACTIONS = [
-  "github/gh-aw-actions/setup",
-  "github/gh-aw-actions/setup-cli",
+  // Slashes pre-escaped for the RegExp construction below.
+  "github\\/gh-aw-actions\\/setup",
+  "github\\/gh-aw-actions\\/setup-cli",
 ];
 
 function readRegistry() {
@@ -72,10 +73,12 @@ function readRegistry() {
  */
 function collectActionPins(action) {
   const pins = new Map();
-  const pattern = new RegExp(
-    `uses:\\s*${action.replace(/\//g, "\\/")}@([^\\s#]+)`,
-    "g"
-  );
+  // The action's slashes are pre-escaped in the GH_AW_ACTIONS list
+  // (static literals), so no runtime string-to-regex escaping runs
+  // here: CodeQL flags dynamic escape construction
+  // (js/incomplete-string-escaping), and a fixed escaped literal is
+  // both simpler and exactly as correct for these two actions.
+  const pattern = new RegExp(`uses:\\s*${action}@([^\\s#]+)`, "g");
   for (const file of readdirSync(WORKFLOWS_DIR).sort()) {
     if (!file.endsWith(".yml") && !file.endsWith(".yaml")) continue;
     const content = readFileSync(join(WORKFLOWS_DIR, file), "utf8");
@@ -100,11 +103,12 @@ describe("actions-lock.json registry drift (docs#8148)", () => {
     // version, so the SHA is the only join available).
     const problems = [];
     for (const action of GH_AW_ACTIONS) {
+      const repo = action.replaceAll("\\/", "/");
       const pins = collectActionPins(action);
 
       expect(
         pins.size,
-        `the workflows must reference the ${action} action somewhere`
+        `the workflows must reference the ${repo} action somewhere`
       ).toBeGreaterThan(0);
 
       for (const [ref, files] of pins) {
@@ -112,15 +116,15 @@ describe("actions-lock.json registry drift (docs#8148)", () => {
         let covered = false;
         if (isSha) {
           covered = Object.values(entries).some(
-            e => e.repo === action && e.sha === ref
+            e => e.repo === repo && e.sha === ref
           );
         } else {
-          const entry = entries[`${action}@${ref}`];
-          covered = entry != null && entry.repo === action;
+          const entry = entries[`${repo}@${ref}`];
+          covered = entry != null && entry.repo === repo;
         }
         if (!covered) {
           problems.push(
-            `${files.join(", ")} pin ${action}@${ref} but .github/aw/actions-lock.json has no entry for it (docs#8148, extended to both gh-aw actions by docs#8276): a bumped pin without a registry entry leaves the registry describing a tree that no longer exists. Add the entry (version + 40-char SHA resolved from the tag) in the same PR as the pin bump, or re-run gh aw update.`
+            `${files.join(", ")} pin ${repo}@${ref} but .github/aw/actions-lock.json has no entry for it (docs#8148, extended to both gh-aw actions by docs#8276): a bumped pin without a registry entry leaves the registry describing a tree that no longer exists. Add the entry (version + 40-char SHA resolved from the tag) in the same PR as the pin bump, or re-run gh aw update.`
           );
         }
       }
