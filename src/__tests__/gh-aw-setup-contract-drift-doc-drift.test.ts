@@ -78,6 +78,13 @@ function read(p: string): string {
   return readFileSync(p, "utf8");
 }
 
+// Wrap-tolerant contain: the runbook is hard-wrapped, so a phrase
+// broken across a line break must still match (the link-checker and
+// typo suites carry the same helper for the same reason).
+function unwrapped(s: string): string {
+  return s.replace(/\s+/g, " ");
+}
+
 describe("gh-aw-setup-contract-drift runbook drift", () => {
   const runbook = read(RUNBOOK);
   const index = read(RUNBOOKS_INDEX);
@@ -307,5 +314,45 @@ describe("gh-aw-setup-contract-drift runbook drift", () => {
     expect(runbook).toContain("VITEST_RUNNER_RE");
     expect(runbook).toContain("KNOWN_VIOLATIONS");
     expect(runbook).toContain("#8186");
+  });
+
+  it("records the answered v1.5.6 live-run question (the Dec-29 first scheduled runs) and the classification change they carried", () => {
+    // Claim 5's v1.5.6 twin: the third-wave section shipped saying
+    // "no scheduled run of any bumped workflow has executed under the
+    // v1.5.6 pin yet", so the pairing rule was live again. The
+    // Dec-29 nightly pair answered it: both runs executed under the
+    // v1.5.6 SHA (proof of execution, not of a green scan - both were
+    // red on the standing engine-side outage). The runbook must not
+    // keep presenting the v1.5.6 pin as unexecuted, and it must
+    // record the first observed behavior change the bump carried:
+    // the collector now classifies the typo checker's exit-78
+    // provider_unavailable failure as `agent_startup_failure` where
+    // v1.5.0 classified it `driver_crash`, which split the standing
+    // outage issue in two (the dedupe keys on the classification).
+    // Without this arm the section can rot back to "no live-run
+    // proof" exactly the way the v1.5.0 section did before its
+    // Dec-23 answer was pinned.
+    expect(runbook).toContain("52461364273");
+    expect(runbook).toContain("52462490437");
+    expect(unwrapped(runbook)).toContain(
+      "The first scheduled runs under the v1.5.6 pin have now answered"
+    );
+    expect(unwrapped(runbook)).toContain(
+      "proof of execution, not of a green scan"
+    );
+    expect(unwrapped(runbook)).toContain("`agent_startup_failure`");
+    expect(unwrapped(runbook)).toContain("`driver_crash`");
+    expect(unwrapped(runbook)).toContain("#8253 + #8279");
+    // The stale no-run-yet phrasing must be gone from the present
+    // tense for the v1.5.6 wave (the v1.5.0 historical parenthetical
+    // keeps its quoted copy, which names v1.5.0, not v1.5.6).
+    expect(runbook).not.toMatch(
+      /no scheduled run of any bumped workflow has executed under the\s+v1\.5\.6 pin yet/
+    );
+    // And the observation-point lesson stays stated, so the next
+    // bump's first run is read for its failure metadata too.
+    expect(unwrapped(runbook)).toContain(
+      "the first scheduled run after a bump is the observation point for the failure metadata too"
+    );
   });
 });

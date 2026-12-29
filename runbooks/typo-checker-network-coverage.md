@@ -153,10 +153,10 @@ by WHERE the run dies:
   widened job condition) is that runbook's open spec, not this
   one's.
 
-The outage's measured shape at the **2026-12-28 writing**: every
+The outage's measured shape at the **2026-12-29 writing**: every
 nightly run since the Dec 18 green run
 ([50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395))
-has failed on this class - ten consecutive nights completed, runs
+has failed on this class - eleven consecutive nights completed, runs
 [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
 (Dec 19),
 [50589105223](https://github.com/kubestellar/docs/actions/runs/50589105223)
@@ -174,9 +174,11 @@ has failed on this class - ten consecutive nights completed, runs
 [51906702485](https://github.com/kubestellar/docs/actions/runs/51906702485)
 (Dec 26),
 [52066421467](https://github.com/kubestellar/docs/actions/runs/52066421467)
-(Dec 27) and
+(Dec 27),
 [52236642282](https://github.com/kubestellar/docs/actions/runs/52236642282)
-(Dec 28), each verified from its own run log, not from any tracker's
+(Dec 28) and
+[52461364273](https://github.com/kubestellar/docs/actions/runs/52461364273)
+(Dec 29), each verified from its own run log, not from any tracker's
 prose. Night 9 was also the #7738 edit 1's first firing on this
 workflow: its conclusion job filed the gh-aw failure issue
 ([#8253](https://github.com/kubestellar/docs/issues/8253), the
@@ -188,7 +190,26 @@ commented on the same issue rather than opening a new one: the
 conclusion job found #8253 still open and appended a recurrence
 comment (`Occurrences: 2`, the `gh-aw-failure-recurrence` marker)
 with the `gh-aw-expires` stamp sliding forward, so the standing
-outage holds one issue for this class, not one per night. The same class took down the Dec 21 maintainer-metrics batch
+outage holds one issue for this classification, not one per night.
+Night 11 (Dec 29, run
+[52461364273](https://github.com/kubestellar/docs/actions/runs/52461364273))
+then split that shape on this workflow, and the split lives in the
+pinned setup action, not in this repository: the run was the first
+scheduled execution under the #8275 setup bump
+(github/gh-aw-actions/setup v1.5.0 -> v1.5.6, merged 2026-12-28
+22:39Z), and the v1.5.6 collector classifies the same exit-78
+`provider_unavailable` failure as `agent_startup_failure` (with a
+`modelRoutingFailureCode` field in agent_output.json) where v1.5.0
+classified it `driver_crash` - same first-error-line in the agent
+job, different failure metadata, so the conclusion job's search for
+"an existing issue with precise failure metadata" found nothing and
+created
+[#8279](https://github.com/kubestellar/docs/issues/8279) ("failed
+before agent execution started") beside the still-open #8253
+("engine driver crashed"). Both issues are correct to keep open (the
+handler recurs on each by its own metadata), but a responder reading
+either one alone under-counts the outage; the sibling runbook's
+measured-record section carries the full split and its bound. The same class took down the Dec 21 maintainer-metrics batch
 (tracked in
 [#8121](https://github.com/kubestellar/docs/issues/8121)), so the
 outage is engine-wide, not typo-checker-specific. Nothing in this

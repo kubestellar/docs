@@ -36,11 +36,16 @@ driver-crash classes of the November 2026 window); the per-run spam
 concern turned out narrower than the July record predicted (the
 flag's first recurrence, night 10, commented on the existing issue
 instead of opening a new one, so the bounded cost is one standing
-issue per failing class, each carrying a `gh-aw-expires` stamp that
-slides forward with each recurrence - the 168-hour
+issue per failing classification, each carrying a `gh-aw-expires`
+stamp that slides forward with each recurrence - the 168-hour
 `GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS` the compiler derives from
 the flag and that this repo's `agentics-maintenance.yml` closes on
-once a class stops recurring), and the deduped self-alert step
+once a classification stops recurring; night 11 then showed the
+bound is keyed on the collector's classification string, not the
+underlying cause, so a setup-action bump that renames a
+classification splits one standing outage into two open issues -
+#8253 and #8279 both track the same exit-78 engine class today),
+and the deduped self-alert step
 (edit 2, still open) is the arm that
 covers the activation class no safe-output can reach. Every scheduled
 workflow in this
@@ -128,9 +133,10 @@ recorded classes:
   `provider_unavailable`, exit 78 before the copilot harness started).
   Both are engine-side: nothing in this repository fixes either. What
   began as one night each became a standing outage: at the
-  **2026-12-28 writing**, every nightly run of both workflows since
-  the Dec 18 green pair has failed, ten consecutive nights completed
-  (20 of 20 runs red through Dec 28) (Link Checker quota class: runs
+  **2026-12-29 writing**, every nightly run of both workflows since
+  the Dec 18 green pair has failed, eleven consecutive nights
+  completed (22 of 22 runs red through Dec 29) (Link Checker quota
+  class: runs
   [50452808923](https://github.com/kubestellar/docs/actions/runs/50452808923)
   Dec 19,
   [50589722738](https://github.com/kubestellar/docs/actions/runs/50589722738)
@@ -148,9 +154,11 @@ recorded classes:
   [51907467098](https://github.com/kubestellar/docs/actions/runs/51907467098)
   Dec 26,
   [52067219562](https://github.com/kubestellar/docs/actions/runs/52067219562)
-  Dec 27 and
+  Dec 27,
   [52238217259](https://github.com/kubestellar/docs/actions/runs/52238217259)
-  Dec 28; Typo Checker routing class: runs
+  Dec 28 and
+  [52462490437](https://github.com/kubestellar/docs/actions/runs/52462490437)
+  Dec 29; Typo Checker routing class: runs
   [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
   (Dec 19) through
   [51736555240](https://github.com/kubestellar/docs/actions/runs/51736555240)
@@ -158,9 +166,11 @@ recorded classes:
   [51906702485](https://github.com/kubestellar/docs/actions/runs/51906702485)
   (Dec 26),
   [52066421467](https://github.com/kubestellar/docs/actions/runs/52066421467)
-  (Dec 27) and
+  (Dec 27),
   [52236642282](https://github.com/kubestellar/docs/actions/runs/52236642282)
-  (Dec 28), same nights) - which passes the November window this runbook was
+  (Dec 28) and
+  [52461364273](https://github.com/kubestellar/docs/actions/runs/52461364273)
+  (Dec 29), same nights) - which passes the November window this runbook was
   written for on outage length. The signal cost split when the #7738
   edit 1 landed (2026-12-26 20:21Z, PR #8239): nights 1 through 8
   filed nothing (the disabled flag swallowed both engine classes the
@@ -180,7 +190,24 @@ recorded classes:
   the `gh-aw-expires` stamps sliding forward to the recurrence time
   (now 2027-01-04) - so every agent-ran night from here on alerts
   instead of dying as a silent red X, and a same-class recurrence
-  comments on the standing issue rather than stacking a new one. The
+  comments on the standing issue rather than stacking a new one.
+  Night 11 (Dec 29) split that shape in half, and the split is
+  version-dependent, not cause-dependent: the Link Checker recurrence
+  worked as night 10 did (`Occurrences: 3` on #8254, stamps slid to
+  2027-01-05), but the Typo Checker's conclusion job created
+  [#8279](https://github.com/kubestellar/docs/issues/8279) ("failed
+  before agent execution started") beside the still-open
+  [#8253](https://github.com/kubestellar/docs/issues/8253) ("engine
+  driver crashed") - two open issues for one engine class. The cause
+  is the #8275 setup bump (github/gh-aw-actions/setup v1.5.0 ->
+  v1.5.6, merged 2026-12-28 22:39Z, between the two nights): the
+  v1.5.6 collector classifies the same exit-78 `provider_unavailable`
+  failure (byte-identical first-error-line in both runs' agent jobs)
+  as `agent_startup_failure` with a `modelRoutingFailureCode` field,
+  where v1.5.0 classified it `driver_crash` with no such field, and
+  the handler's dedupe keys on the failure metadata the title
+  carries - so a classification rename splits one standing outage
+  into two issues. The
   outage itself is unchanged and the
   last green scan for each remains its Dec 18 run (Link Checker
   [50238081377](https://github.com/kubestellar/docs/actions/runs/50238081377),
@@ -188,17 +215,17 @@ recorded classes:
   [50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395)).
   The unverified window that boundary defines is the stale-coverage
   answer this runbook's detection step 6 exists to give: measured at
-  the same 2026-12-28 writing, 96 PRs had merged to main since the
-  Link Checker's last green run, 61 of them touching markdown, 14 of
+  the same 2026-12-29 writing, 109 PRs had merged to main since the
+  Link Checker's last green run, 65 of them touching markdown, 14 of
   those under `docs/content/` (the published site's own pages) - none
   of it scanned. Both boundary counts move on their own while the
-  outage stands open (the prior 2026-12-27 writing, after night 9
-  completed, measured 93/58/13): a
+  outage stands open (the prior 2026-12-28 writing, after night 10
+  completed, measured 96/61/14): a
   PR merged today lands unscanned the moment it merges, with no
   repository event marking it, which is exactly why the
   record-freshness contract below pins the writing date itself. The quota class's "top of a new quota month" framing
   is falsified by the outage itself: the same monthly-quota refusal
-  was still answering on Dec 28, nine nights past the boundary it was
+  was still answering on Dec 29, ten nights past the boundary it was
   named for, so treat the class as "engine-side refusal of unknown
   duration", not as a calendar event. The typo checker's engine class
   has its own record now:
@@ -223,7 +250,8 @@ superseded the same day by the night-8 re-measurement, and the
 night-8 writing itself (88/54, predicting the #7738 flag's first
 firing) was superseded the next morning when night 9 reddened and
 that firing landed (#8253, #8254); the night-9 writing (93/58/13)
-lasted one day the same way. The contract, enforced by
+lasted one day the same way, as did the night-10 writing (96/61/14,
+which also recorded the first recurrence). The contract, enforced by
 the suite's record-freshness arm:
 
 - **While the outage is open, this section's writing date moves with
@@ -262,9 +290,14 @@ their handling at that disabled-reporting line, after `activating
 failure handling`). The flag is now `true`, so every run where the
 agent started and reported failure/incomplete files (or comments on)
 the gh-aw failure issue - verified by its first firing, the night-9
-pair's #8253/#8254 (Dec 27), and by its first recurrence, the
+pair's #8253/#8254 (Dec 27), by its first recurrence, the
 night-10 pair appending `Occurrences: 2` comments to the same two
-issues (Dec 28). What remains unreachable is the activation
+issues (Dec 28), and by the night-11 pair (Dec 29), whose two halves
+exercised both shapes the handler now produces: the link side's
+second recurrence (`Occurrences: 3` on #8254) and the typo side's
+classification-split creation of #8279 (the v1.5.6 collector rename
+recorded in the measured-record section above). What remains
+unreachable is the activation
 class: on
 runs where the `activation` job failed without tripping one of the
 eight activation-failure flags, the agent never started, no
@@ -392,9 +425,15 @@ second should make unnecessary:
    a 30-night outage month accumulating an issue a night, several
    overlapping at any time - is superseded by the Dec-28 observation:
    what is unbounded under the current handler is the
-   issue-per-distinct-class count (each new failure signature opens
-   its own issue), not the issue-per-night
-   count. The compiled lock already carries the handler
+   issue-per-distinct-classification count (each new failure
+   signature opens its own issue), not the issue-per-night
+   count - and the Dec-29 night-11 split sharpened that bound again:
+   the classification string itself is version-dependent (the
+   v1.5.6 setup bump renamed the typo checker's exit-78 class from
+   `driver_crash` to `agent_startup_failure`, splitting #8253 into
+   #8253 + #8279), so the bound a reader should carry is one issue
+   per distinct classification *as the then-pinned collector emits
+   it*, re-counted whenever the setup action moves. The compiled lock already carries the handler
    plumbing (`create_report_incomplete_issue` appears in
    `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG`), and `GH_AW_GROUP_REPORTS` is
    `"false"` in the lock's conclusion env. Mirror the flag into the
