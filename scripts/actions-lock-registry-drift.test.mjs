@@ -47,8 +47,18 @@ const REPO_ROOT = join(__dirname, "..");
 const WORKFLOWS_DIR = join(REPO_ROOT, ".github", "workflows");
 const REGISTRY_PATH = join(REPO_ROOT, ".github", "aw", "actions-lock.json");
 
-/** The action this registry primarily serves: the gh-aw setup runtime. */
-const SETUP_ACTION = "github/gh-aw-actions/setup";
+/**
+ * The gh-aw actions this registry serves: the setup runtime and its
+ * CLI twin. Both live in the github/gh-aw-actions monorepo and are
+ * bumped by sibling dependabot PRs on the same day (the 2026-12-28
+ * wave: setup #8268/#8275 and setup-cli #8266, both to v1.5.6), so a
+ * coverage arm that checks only one of the two leaves the other's
+ * pin-without-registry-entry drift invisible (docs#8276).
+ */
+const GH_AW_ACTIONS = [
+  "github/gh-aw-actions/setup",
+  "github/gh-aw-actions/setup-cli",
+];
 
 function readRegistry() {
   return JSON.parse(readFileSync(REGISTRY_PATH, "utf8"));
@@ -60,14 +70,16 @@ function readRegistry() {
  * the list of files carrying it, so a failing assertion can name the
  * files that drifted.
  */
-function collectSetupPins() {
+function collectActionPins(action) {
   const pins = new Map();
+  const pattern = new RegExp(
+    `uses:\\s*${action.replace(/\//g, "\\/")}@([^\\s#]+)`,
+    "g"
+  );
   for (const file of readdirSync(WORKFLOWS_DIR).sort()) {
     if (!file.endsWith(".yml") && !file.endsWith(".yaml")) continue;
     const content = readFileSync(join(WORKFLOWS_DIR, file), "utf8");
-    for (const m of content.matchAll(
-      /uses:\s*github\/gh-aw-actions\/setup@([^\s#]+)/g
-    )) {
+    for (const m of content.matchAll(pattern)) {
       const ref = m[1];
       if (!pins.has(ref)) pins.set(ref, []);
       pins.get(ref).push(file);
@@ -80,12 +92,6 @@ describe("actions-lock.json registry drift (docs#8148)", () => {
   it("every gh-aw setup pin in the workflows has a matching registry entry", () => {
     const registry = readRegistry();
     const entries = registry.entries ?? {};
-    const pins = collectSetupPins();
-
-    expect(
-      pins.size,
-      "the workflows must reference the gh-aw setup action somewhere"
-    ).toBeGreaterThan(0);
 
     // A live `uses:` pin may be a version tag (v1.4.8) or a bare SHA.
     // For a tag pin, the registry must carry the same repo@version key
@@ -93,21 +99,30 @@ describe("actions-lock.json registry drift (docs#8148)", () => {
     // entry for the repo must carry that SHA (the registry keys by
     // version, so the SHA is the only join available).
     const problems = [];
-    for (const [ref, files] of pins) {
-      const isSha = /^[0-9a-f]{40}$/.test(ref);
-      let covered = false;
-      if (isSha) {
-        covered = Object.values(entries).some(
-          e => e.repo === SETUP_ACTION && e.sha === ref
-        );
-      } else {
-        const entry = entries[`${SETUP_ACTION}@${ref}`];
-        covered = entry != null && entry.repo === SETUP_ACTION;
-      }
-      if (!covered) {
-        problems.push(
-          `${files.join(", ")} pin ${SETUP_ACTION}@${ref} but .github/aw/actions-lock.json has no entry for it (docs#8148): a bumped pin without a registry entry leaves the registry describing a tree that no longer exists. Add the entry (version + 40-char SHA resolved from the tag) in the same PR as the pin bump, or re-run gh aw update.`
-        );
+    for (const action of GH_AW_ACTIONS) {
+      const pins = collectActionPins(action);
+
+      expect(
+        pins.size,
+        `the workflows must reference the ${action} action somewhere`
+      ).toBeGreaterThan(0);
+
+      for (const [ref, files] of pins) {
+        const isSha = /^[0-9a-f]{40}$/.test(ref);
+        let covered = false;
+        if (isSha) {
+          covered = Object.values(entries).some(
+            e => e.repo === action && e.sha === ref
+          );
+        } else {
+          const entry = entries[`${action}@${ref}`];
+          covered = entry != null && entry.repo === action;
+        }
+        if (!covered) {
+          problems.push(
+            `${files.join(", ")} pin ${action}@${ref} but .github/aw/actions-lock.json has no entry for it (docs#8148, extended to both gh-aw actions by docs#8276): a bumped pin without a registry entry leaves the registry describing a tree that no longer exists. Add the entry (version + 40-char SHA resolved from the tag) in the same PR as the pin bump, or re-run gh aw update.`
+          );
+        }
       }
     }
     expect(problems, problems.join("\n")).toEqual([]);

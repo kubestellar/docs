@@ -364,6 +364,29 @@ live-run proof behind it, exactly as the v1.5.0 wave did not until run
 [51262108103](https://github.com/kubestellar/docs/actions/runs/51262108103)
 answered it green.
 
+**The setup-cli twin of the same wave landed un-registered, and the
+registry arm now covers it (docs#8276).** Sibling dependabot PR
+[#8266](https://github.com/kubestellar/docs/pull/8266) ("bump
+github/gh-aw-actions/setup-cli from 1.5.0 to 1.5.6", merged
+2026-12-28T21:30Z, an hour before the #8275 superseding PR) moved the
+five `setup-cli` pins in `agentics-maintenance.yml` to the same
+v1.5.6 SHA `29b01478ccbdb65ea27177feaa565e847ff2c698` (both actions
+build from the github/gh-aw-actions monorepo, so the tag dereferences
+to one commit) without a registry entry - and the registry arm as
+landed checked only the `setup` action, so the class the #8276 review
+finding names (a pin that moves without the lock registry entry) was
+invisible for the twin. The fix extends
+`scripts/actions-lock-registry-drift.test.mjs` to walk both gh-aw
+actions (`setup` and `setup-cli`), adds the missing
+`github/gh-aw-actions/setup-cli@v1.5.6` entry to
+`.github/aw/actions-lock.json` (same SHA, same sorted-key shape gh-aw
+writes), and keeps both directions: a future bump of either action
+onto an unregistered SHA reddens its own PR. The `setup-cli` pins
+were never exposed to the detection-contract break itself (only
+`agentics-maintenance.yml` uses them, a hand-written workflow that
+calls neither detection script), so the entry is registry hygiene,
+not a contract repair.
+
 The reachability gap that let the wave merge un-checked was the other
 open half, and it has **closed**: PR #8158 touched only
 `.github/workflows/**` files, and the Vitest workflow's `paths:`
