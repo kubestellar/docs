@@ -1,13 +1,13 @@
 {
   "login": "Lakshya-2440",
-  "generated_at": "2026-12-29T18:16:56.690Z",
+  "generated_at": "2026-12-29T22:13:52.849Z",
   "total_issues_opened": 2,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/98229279?v=4",
-  "total_points": 3700,
+  "total_points": 4200,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 50,
+  "rank": 47,
   "cadence": {
     "avg_per_week": 0.6,
     "avg_per_day": 0.04,
@@ -94,8 +94,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 10
     },
     {
@@ -236,7 +236,7 @@
       "feature_issues": 0,
       "other_issues": 2,
       "prs_opened": 8,
-      "prs_merged": 6
+      "prs_merged": 7
     }
   ]
 }

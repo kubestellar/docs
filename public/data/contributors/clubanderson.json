@@ -1,19 +1,19 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-29T18:15:58.095Z",
-  "total_issues_opened": 4600,
+  "generated_at": "2026-12-29T22:12:53.974Z",
+  "total_issues_opened": 4601,
   "total_prs_opened": 9088,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6415600,
+  "total_points": 6415700,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 33.9,
-    "avg_per_day": 27.29,
+    "avg_per_week": 34,
+    "avg_per_day": 27.26,
     "by_day_of_week": [
       1449,
-      1978,
+      1979,
       2583,
       2609,
       2254,
@@ -40,7 +40,7 @@
       469,
       533,
       674,
-      982,
+      983,
       801,
       442,
       416,
@@ -50,20 +50,20 @@
     "longest_streak_weeks": 52,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-29T06:24:36.000Z"
+    "last_issue_at": "2026-12-29T19:22:19.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 177,
       "recent_issue": {
-        "title": "[Auto-QA] i18n Key Coverage: 0 error(s), 3 warning(s)",
-        "url": "https://github.com/kubestellar/console-marketplace/issues/1557",
-        "created_at": "2026-12-29T06:17:41Z"
+        "title": "[Auto-QA] Touch targets may be too small for mobile",
+        "url": "https://github.com/kubestellar/console/issues/26678",
+        "created_at": "2026-12-29T19:22:19Z"
       },
       "repos": [
-        "console-marketplace",
-        "console"
+        "console",
+        "console-marketplace"
       ],
       "open_count": 0,
       "closed_count": 177,
@@ -497,6 +497,12 @@
   "suggestions": {
     "deepen": [
       {
+        "title": "📖 docs(components): document the Config Drift Heatmap card",
+        "url": "https://github.com/kubestellar/console/pull/26689",
+        "repo": "console",
+        "topic_match": "nodes, reference, component"
+      },
+      {
         "title": "🐛 Show match expressions of network policies",
         "url": "https://github.com/kubestellar/console/pull/26599",
         "repo": "console",
@@ -589,14 +595,14 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 149
+      "issue_count": 150
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 616,
-      "feature_issues": 1592,
+      "feature_issues": 1593,
       "other_issues": 1733,
       "prs_opened": 6181,
       "prs_merged": 5739

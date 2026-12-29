@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-29T18:16:54.295Z",
+  "generated_at": "2026-12-29T22:13:50.461Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -386,7 +386,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "📖 docs(components): document the Config Drift Heatmap card",
+        "url": "https://github.com/kubestellar/console/pull/26689",
+        "repo": "console",
+        "topic_match": "link, doc, changes"
+      }
+    ],
     "stretch": [
       {
         "name": "Security & RBAC",
