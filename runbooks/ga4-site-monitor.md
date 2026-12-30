@@ -18,13 +18,16 @@ survives — a blocked registry fetch, a rejected form POST, an install
 funnel degrading to its manual arm — lands in GA4 as a bounded outcome
 label and nowhere else.
 
-The monitor watches the three outcome-bearing events:
+The monitor watches the three outcome-bearing events (each split on
+the parameter its emitter writes — `outcome` for the two marketplace
+events, `status` for the contact form; see the custom-dimension
+caveat below):
 
-| Event                       | Failure outcomes   | What a burst means                                                              |
-| --------------------------- | ------------------ | ------------------------------------------------------------------------------- |
-| `marketplace_registry_load` | `error`, `timeout` | the marketplace section failing wholesale for visitors (the #8223 CSP instance) |
-| `marketplace_install`       | `manual_fallback`  | the one-click install degrading to the manual link                              |
-| `contact_form_submit`       | `error`            | contact form submissions failing (Netlify POST rejected)                        |
+| Event                       | Split dimension       | Failure outcomes   | What a burst means                                                              |
+| --------------------------- | --------------------- | ------------------ | ------------------------------------------------------------------------------- |
+| `marketplace_registry_load` | `customEvent:outcome` | `error`, `timeout` | the marketplace section failing wholesale for visitors (the #8223 CSP instance) |
+| `marketplace_install`       | `customEvent:outcome` | `manual_fallback`  | the one-click install degrading to the manual link                              |
+| `contact_form_submit`       | `customEvent:status`  | `error`            | contact form submissions failing (Netlify POST rejected)                        |
 
 The full event set the site emits (22 names, 33 call sites) is wider
 than the watch list; an event joins the watch list when its emitter
@@ -72,10 +75,18 @@ reads as a clean window), 2 = credentials missing.
 
 ## The custom-dimension caveat
 
-The outcome split rides `customEvent:outcome`, which GA4 serves only
-when the property has `outcome` (and `status`, for
-`contact_form_submit`) registered as custom dimensions — a GA4-admin UI
-step under Admin → Custom definitions. Nothing in this repository can
+The outcome split is **per event**: each watched event's split query
+asks for the custom dimension its own emitter writes —
+`customEvent:outcome` for `marketplace_registry_load` and
+`marketplace_install`, `customEvent:status` for `contact_form_submit`
+(whose emitter labels its arms `status`, issue #8286; before that fix
+the query asked every event for `customEvent:outcome` and the contact
+form's split was dead by construction, reading the same placeholder as
+an unregistered dimension no matter what the property held). GA4
+serves each dimension only when the property has it registered as a
+custom dimension — a GA4-admin UI step under Admin → Custom
+definitions, so the owner step registers both `outcome` and `status`.
+Nothing in this repository can
 verify registration status; the console repository hit the same class
 with `http_status` (kubestellar/console#26412). The monitor is designed
 for it: the primary query is `eventName` + `eventCount` (always
