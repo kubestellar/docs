@@ -377,7 +377,12 @@ in
 [`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)'s
 measured-record section and
 [`typo-checker-network-coverage.md`](typo-checker-network-coverage.md)'s
-outage section). The lesson for the next wave: a setup-action bump can
+outage section). The Dec-30 nightly pair (night 12) confirmed the
+rename is stable, not a transition artifact: the Typo Checker's
+conclusion job recurred on the renamed classification's own issue
+(#8279, `Occurrences: 2`), exactly the per-classification recurrence
+shape night 10 observed on the pre-rename one. The lesson for the
+next wave: a setup-action bump can
 change collector behavior the drift suites cannot see, so the first
 scheduled run after a bump is the observation point for the failure
 metadata too, not only for the green/red answer.

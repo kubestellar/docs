@@ -187,8 +187,8 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("exit code");
     // The outage record's dated writing matches the link-checker
     // sibling's (the shared-boundary rule the pointer below states).
-    expect(runbook).toContain("**2026-12-29 writing**");
-    expect(runbook).toContain("eleven consecutive nights");
+    expect(runbook).toContain("**2026-12-30 writing**");
+    expect(runbook).toContain("twelve consecutive nights");
     expect(unwrapped(runbook)).toContain(
       "Model routing failed (provider_unavailable)"
     );
@@ -209,6 +209,7 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("52066421467");
     expect(runbook).toContain("52236642282");
     expect(runbook).toContain("52461364273");
+    expect(runbook).toContain("52691640118");
     // Night 9 was the #7738 edit 1's first firing on this workflow:
     // the issue it filed is named (the prediction is now a record).
     expect(runbook).toContain("#8253");
@@ -224,6 +225,18 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("#8275");
     expect(unwrapped(runbook)).toContain(
       "classifies the same exit-78 `provider_unavailable` failure as `agent_startup_failure`"
+    );
+    // Night 12 (Dec 30) recurred on the renamed classification's own
+    // issue (#8279, Occurrences: 2), confirming the version-split
+    // shape is stable; the sibling nightly's own night-12 tracker
+    // split (the self-alert class) is named as the sibling's, not
+    // this workflow's.
+    expect(runbook).toContain("#8293");
+    expect(unwrapped(runbook)).toContain(
+      "recurred on the renamed classification"
+    );
+    expect(unwrapped(runbook)).toContain(
+      "this workflow's lock carries no self-alert step"
     );
     // The last-green boundary and the engine-wide sibling evidence.
     expect(runbook).toContain("50237014395");
@@ -247,6 +260,9 @@ describe("typo-checker-network-coverage runbook drift", () => {
     // Nor the night-10 shape: ten nights was the Dec-28 writing's
     // count, superseded by the Dec-29 movement.
     expect(runbook).not.toContain("ten consecutive nights completed");
+    // Nor the night-11 shape: eleven nights was the Dec-29 writing's
+    // count, superseded by the Dec-30 movement.
+    expect(runbook).not.toContain("eleven consecutive nights completed");
   });
 
   it("runbook records the by-hand backstop and the dispatch caveat", () => {
