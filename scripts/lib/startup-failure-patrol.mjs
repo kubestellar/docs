@@ -67,8 +67,10 @@ export const PATROL_WORKFLOW_FILE = 'startup-failure-patrol.yml'
 
 /**
  * The workflow file the canary-liveness mode watches: the alert canary
- * itself (issue #8154, the docs instance of the homebrew-tap #1136
- * mirror-observer class). Exported so tests and the runbook's
+ * itself (issue #8300, the docs instance of the homebrew-tap #1136
+ * mirror-observer class; the workflow half's tracker of record,
+ * re-filed after #8154 closed via PR #8155's closing keyword while
+ * the step stayed unlanded). Exported so tests and the runbook's
  * workflow-half spec can pin the one file the canary-liveness query
  * must never silently drift away from: counting any other workflow
  * would report a healthy canary while the canary is dark — the exact
@@ -576,7 +578,7 @@ export function buildPatrolLivenessUrl(repository, sinceIso) {
 /**
  * Builds the Actions API endpoint whose `.total_count` is the alert
  * canary's own in-window run count (the `canary-liveness-count` mode,
- * issue #8154 — the mirror-observer half of the tap #1136 class: the
+ * issue #8300 — the mirror-observer half of the tap #1136 class: the
  * patrol counts the canary's runs the same way the canary's own
  * patrol-liveness step counts the patrol's).
  *
@@ -1457,7 +1459,7 @@ export function renderPatrolLivenessBody({
 /**
  * Renders the canary-liveness alarm body the patrol's mirror-observer
  * step posts when the alert canary has not run in the window (the
- * `canary-liveness-count` mode's companion renderer, issue #8154 —
+ * `canary-liveness-count` mode's companion renderer, issue #8300 —
  * the tap #1136 `canary-liveness-body` shape, Node layout).
  *
  * Same single-paragraph `gh issue create --body-file` shape as
