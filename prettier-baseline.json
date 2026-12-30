@@ -69,7 +69,6 @@
     "runbooks/gh-aw-uncompiled-source-monitoring.md",
     "runbooks/link-checker-failure-monitoring.md",
     "runbooks/maintainer-audit-monitoring.md",
-    "runbooks/netlify-build-failure.md",
     "runbooks/netlify-freshness-check-failure-monitoring.md",
     "runbooks/pr-target-startup-failure.md",
     "runbooks/prow-presubmit-slow-runner-timeouts.md",

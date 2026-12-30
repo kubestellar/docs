@@ -20,27 +20,30 @@ run, see
 - For a failed **production** deploy (Netlify deploy context `production`,
   i.e. a commit on `main`), it instead opens or updates a
   `[netlify-deploy-failure]`-tagged issue
-  (labels `ci-failure,kind/bug`). Failed deploy-preview and branch-deploy
-  builds never touch this issue. Its body currently does **not** link to
-  this runbook or to `runbooks/deploy-rollback.md` — that cross-link needs
-  a maintainer with `workflows` permission to add to the workflow file,
-  since agent tokens cannot write under `.github/workflows/*`. Until then,
-  treat any `[netlify-deploy-failure]` issue as pointing here.
-- **Check for more than one open `[netlify-deploy-failure]` issue before
-  assuming this is a new incident.** The workflow's dedup check only lists
-  the 20 most recently *created* open issues+PRs repo-wide and greps them
-  client-side for the tag — it is not a title search, so an
-  already-tracked `[netlify-deploy-failure]` issue silently drops off that
-  page (and stops receiving "still failing" comments) once ~20 other
-  issues/PRs have been opened after it, which routinely happens within a
-  few days in this repo. A second open issue with this tag usually means
-  the first one's failure was never actually resolved — treat both as one
-  incident, close the older one as a duplicate once triaged, and diagnose
-  using whichever has the most recent deploy ID. Tracked in
-  [#6914](https://github.com/kubestellar/docs/issues/6914) for a
-  maintainer to fix (requires editing the workflow file).
+  (labels `ci-failure,kind/bug,netlify-deploy-failure`). Failed
+  deploy-preview and branch-deploy builds never touch this issue. Its body
+  and its "still failing" comments both link this runbook (the
+  `See runbooks/netlify-build-failure.md ... for diagnosis and recovery
+steps` line the workflow writes on both paths), so a responder landing
+  on the issue reaches the triage steps directly.
+- **More than one open `[netlify-deploy-failure]` issue is no longer the
+  workflow's own failure mode.** The dedup check that
+  [#6914](https://github.com/kubestellar/docs/issues/6914) filed on (the
+  20-most-recently-created page plus a client-side grep, which filed
+  duplicate #6905 beside still-open #6828) is gone: the "Open issue for
+  direct-to-main failures" step now asks the GitHub search API for open
+  issues carrying the dedicated `label:netlify-deploy-failure`
+  (server-side, not page-capped, no `in:title` token match), and comments
+  on the first match instead of creating. A second open issue with the
+  label today means the search itself failed (the step falls back to
+  creating when the query errors), or a human re-opened one beside a newer
+  tracker — treat both as one incident, close the older one as a duplicate
+  once triaged, and diagnose using whichever has the most recent deploy
+  ID. The label-scoped shape and its no-title-search rule are pinned by
+  `src/__tests__/netlify-freshness-doc-drift.test.ts`'s claim-3 arm, so
+  the runbook and the workflow cannot drift silently apart again.
 - **Impact while open:** the live site is serving whatever content was
-  published by the *last successful* deploy — not the latest commit on
+  published by the _last successful_ deploy — not the latest commit on
   `main`. This is a content-staleness risk, not a site-down incident; the
   running production instance's `/api/healthz`/`/api/livez` are unaffected
   because they check the already-deployed content tree, not the failed
