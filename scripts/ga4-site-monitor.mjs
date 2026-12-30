@@ -197,10 +197,16 @@ export async function runCli({
       });
       const perEvent = [];
       for (const spec of WATCHED_EVENTS) {
+        // Per-event split dimension (issue #8286): each watched event
+        // names the parameter its own emitter writes — outcome for the
+        // two marketplace events, status for contact_form_submit.
         const splitRes = await runReport(
           propertyId,
           accessToken,
-          splitReportBody(spec.eventName, { lookbackDays }),
+          splitReportBody(spec.eventName, {
+            lookbackDays,
+            outcomeParam: spec.outcomeParam,
+          }),
           { fetchImpl }
         );
         const totalRes = await runReport(
