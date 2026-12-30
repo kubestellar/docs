@@ -68,6 +68,11 @@ export const WATCHED_EVENTS = [
   {
     eventName: "marketplace_registry_load",
     failureOutcomes: ["error", "timeout"],
+    // The custom event parameter whose values the failureOutcomes set
+    // names — the dimension the split report must ask for. The two
+    // marketplace emitters label their arms `outcome`
+    // (marketplace/page.tsx, InstallModal.tsx).
+    outcomeParam: "outcome",
     // The only measurable trace of the marketplace section failing
     // wholesale for a visitor (no server-side log exists for a static
     // Netlify deploy's client-side fetches).
@@ -76,6 +81,7 @@ export const WATCHED_EVENTS = [
   {
     eventName: "marketplace_install",
     failureOutcomes: ["manual_fallback"],
+    outcomeParam: "outcome",
     // The one-click install degrading to the manual link: not a hard
     // outage (the user still has a path) but the funnel's degraded arm.
     failureKind: "one-click install falling back to the manual link",
@@ -83,6 +89,13 @@ export const WATCHED_EVENTS = [
   {
     eventName: "contact_form_submit",
     failureOutcomes: ["error"],
+    // The contact form's emitter labels its arms `status`
+    // (src/hooks/useContactForm.ts), not `outcome` — before issue
+    // #8286 the split report asked every event for
+    // customEvent:outcome, so this event's split read the nonexistent
+    // parameter and its failure arm could never fire no matter what
+    // the property held.
+    outcomeParam: "status",
     // A failed Netlify form POST: otherwise visible only in the
     // visitor's own browser console.
     failureKind: "contact form submissions failing",
@@ -115,10 +128,17 @@ export function isoDaysAgo(days, now = new Date()) {
  * and this module's aggregation prefers whichever answered:
  *
  *   1. the split report (this body): dimensions eventName +
- *      customEvent:outcome. A registered dimension returns per-outcome
- *      rows; an unregistered one returns rows with an empty/ga:*
- *      placeholder dimension value, which `aggregateOutcomes` treats
- *      as "no split available".
+ *      customEvent:<outcomeParam>. The parameter is per event (issue
+ *      #8286): each WATCHED_EVENTS entry names the parameter its own
+ *      emitter writes (`outcome` for the two marketplace events,
+ *      `status` for contact_form_submit), and the caller passes the
+ *      spec's outcomeParam here — a query naming a parameter the
+ *      emitter never writes reads the same placeholder as an
+ *      unregistered dimension, permanently degrading that event's
+ *      split. A registered dimension returns per-outcome rows; an
+ *      unregistered one returns rows with an empty/ga:* placeholder
+ *      dimension value, which `aggregateOutcomes` treats as "no split
+ *      available".
  *   2. the event report (eventCountBody): eventName only, always
  *      queryable, so the monitor never fails because a dimension was
  *      never registered — it degrades to recording the event-level
@@ -135,13 +155,20 @@ export function isoDaysAgo(days, now = new Date()) {
  */
 export function splitReportBody(
   eventName,
-  { lookbackDays = DEFAULT_LOOKBACK_DAYS, now = new Date() } = {}
+  {
+    lookbackDays = DEFAULT_LOOKBACK_DAYS,
+    now = new Date(),
+    outcomeParam = "outcome",
+  } = {}
 ) {
   return {
     dateRanges: [
       { startDate: isoDaysAgo(lookbackDays, now), endDate: "today" },
     ],
-    dimensions: [{ name: "eventName" }, { name: "customEvent:outcome" }],
+    dimensions: [
+      { name: "eventName" },
+      { name: `customEvent:${outcomeParam}` },
+    ],
     metrics: [{ name: "eventCount" }, { name: "totalUsers" }],
     dimensionFilter: {
       filter: { fieldName: "eventName", stringFilter: { value: eventName } },

@@ -70,6 +70,21 @@ describe("watched-event set", () => {
     ]);
     expect(byName.contact_form_submit.failureOutcomes).toEqual(["error"]);
   });
+
+  // The split query must ask for the dimension each emitter actually
+  // writes. contact_form_submit's emitter labels its arms `status`
+  // (src/hooks/useContactForm.ts), not `outcome` — before issue #8286
+  // the query asked every event for customEvent:outcome, so the third
+  // watched event's split read the nonexistent parameter and its
+  // failure arm could never fire no matter what the property held.
+  it("names each event's split dimension parameter as its emitter writes it", () => {
+    const byName = Object.fromEntries(
+      WATCHED_EVENTS.map(e => [e.eventName, e])
+    );
+    expect(byName.marketplace_registry_load.outcomeParam).toBe("outcome");
+    expect(byName.marketplace_install.outcomeParam).toBe("outcome");
+    expect(byName.contact_form_submit.outcomeParam).toBe("status");
+  });
 });
 
 describe("isoDaysAgo", () => {
@@ -96,6 +111,37 @@ describe("request bodies", () => {
       },
     });
     expect(body.metrics.map(m => m.name)).toEqual(["eventCount", "totalUsers"]);
+  });
+
+  // Issue #8286: the split dimension is per event. contact_form_submit's
+  // emitter writes `status` (src/hooks/useContactForm.ts), so its split
+  // report must ask for customEvent:status — asking for customEvent:outcome
+  // (the pre-fix shape, pinned green by the assertion this replaces) read
+  // the event's nonexistent parameter and permanently degraded the third
+  // watched event's split to `unavailable`.
+  it("the split report asks for the dimension parameter each emitter writes: customEvent:status for contact_form_submit", () => {
+    const body = splitReportBody("contact_form_submit", {
+      lookbackDays: 1,
+      outcomeParam: "status",
+    });
+    expect(body.dimensions.map(d => d.name)).toEqual([
+      "eventName",
+      "customEvent:status",
+    ]);
+    expect(body.dimensionFilter).toEqual({
+      filter: {
+        fieldName: "eventName",
+        stringFilter: { value: "contact_form_submit" },
+      },
+    });
+  });
+
+  it("the split report keeps its default dimension when no parameter is named (the two marketplace events' shape)", () => {
+    const body = splitReportBody("marketplace_install", { lookbackDays: 1 });
+    expect(body.dimensions.map(d => d.name)).toEqual([
+      "eventName",
+      "customEvent:outcome",
+    ]);
   });
 
   it("the event report is always queryable: eventName only, no custom dimension", () => {
@@ -243,6 +289,28 @@ describe("evaluateEvent", () => {
 
   it("uses the default threshold constant", () => {
     expect(DEFAULT_FAILURE_THRESHOLD).toBe(10);
+  });
+
+  // Issue #8286, the end-to-end shape: a contact_form_submit split whose
+  // rows carry the `status` values the emitter writes aggregates into the
+  // error outcome and reaches the threshold on the outcome-split basis.
+  // Before the per-event dimension fix this same window read
+  // split: "unavailable" (the query asked for customEvent:outcome, a
+  // parameter the emitter never writes), the burst degraded to an
+  // unclassified event-level count, and the tracker never fired.
+  it("a status-valued contact_form_submit split detects on the outcome basis (issue #8286)", () => {
+    const spec = WATCHED_EVENTS.find(
+      e => e.eventName === "contact_form_submit"
+    );
+    const split = aggregateOutcomes([
+      row("contact_form_submit", "success", 30, 20),
+      row("contact_form_submit", "error", 12, 5),
+    ]);
+    const verdict = evaluateEvent(spec, { split, eventCount: 42 });
+    expect(verdict.basis).toBe("outcome_split");
+    expect(verdict.split).toBe("available");
+    expect(verdict.failureCount).toBe(12);
+    expect(verdict.thresholdMet).toBe(true);
   });
 });
 
@@ -494,6 +562,35 @@ describe("CLI (runCli seam)", () => {
     return { code, out, err };
   }
 
+  /**
+   * A fetch stub for the query mode's runReport leg: answers the OAuth
+   * token endpoint, then delegates every runReport to `rowsFor`, which
+   * receives the requested event name and split dimension (null for
+   * the event-count report) and returns [eventName, dim, count, users]
+   * tuples rendered into GA4 row shape. The token leg parses the
+   * request origin (never a startsWith on the raw URL — the CodeQL
+   * incomplete-URL-substring-sanitization class the happy-path stub
+   * documents).
+   */
+  function stubbedReportFetch(rowsFor) {
+    return async (url, init) => {
+      if (new URL(String(url)).origin === "https://oauth2.googleapis.com") {
+        return { ok: true, json: async () => ({ access_token: "stub-token" }) };
+      }
+      const body =
+        typeof init?.body === "string" ? JSON.parse(init.body) : null;
+      const rows = rowsFor(
+        body?.dimensionFilter?.filter?.stringFilter?.value,
+        body?.dimensions?.find(d => d.name?.startsWith("customEvent:"))?.name ??
+          null
+      ).map(([eventName, dim, count, users]) => ({
+        dimensionValues: [{ value: eventName }, { value: dim }],
+        metricValues: [{ value: String(count) }, { value: String(users) }],
+      }));
+      return { ok: true, json: async () => ({ rows }) };
+    };
+  }
+
   it("query mode evaluates the window from stubbed runReport responses", async () => {
     // A fetch stub: the OAuth token endpoint answers a token; every
     // runReport answers per the requested event name (the split rows
@@ -594,6 +691,57 @@ describe("CLI (runCli seam)", () => {
     // renderSummaryRecord override, never string-surgery on a clean
     // record — see the lib suite's override case).
     expect(recordStatus(err)).toBe("query_error");
+  });
+
+  // Issue #8286, the wiring-level pin: the CLI's query loop must pass
+  // each watched event's own dimension parameter into the split report,
+  // so the contact_form_submit split asks for customEvent:status (the
+  // parameter its emitter writes) while the two marketplace events keep
+  // customEvent:outcome. Before the fix the CLI asked every event for
+  // customEvent:outcome and the contact form's split was dead by
+  // construction. The stub answers status-valued rows for the
+  // status-dimension split and a real burst for error, so the window
+  // detects on the third watched event — the exact arm that could never
+  // fire before.
+  it("query mode asks each event's own split dimension and detects a contact_form_submit status burst (issue #8286)", async () => {
+    const splitDimensions = [];
+    const fetchImpl = stubbedReportFetch((eventName, splitDim) => {
+      if (splitDim) {
+        splitDimensions.push(`${eventName}:${splitDim}`);
+      }
+      if (
+        eventName === "contact_form_submit" &&
+        splitDim === "customEvent:status"
+      ) {
+        // A real contact-form burst: the `status` values the emitter
+        // writes, with the error arm over the threshold.
+        return [
+          [eventName, "success", 30, 20],
+          [eventName, "error", 14, 6],
+        ];
+      }
+      // The other two watched events (and any event-count report):
+      // quiet.
+      return [];
+    });
+    const { code, out } = await runQuery(fetchImpl);
+    expect(code).toBe(0);
+    expect(splitDimensions).toContain("contact_form_submit:customEvent:status");
+    expect(splitDimensions).toContain(
+      "marketplace_registry_load:customEvent:outcome"
+    );
+    expect(splitDimensions).toContain(
+      "marketplace_install:customEvent:outcome"
+    );
+    const result = JSON.parse(out.toString());
+    expect(result.verdict.detected).toBe(true);
+    expect(result.verdict.detectedEvents).toEqual(["contact_form_submit"]);
+    const contact = result.perEvent.find(
+      e => e.eventName === "contact_form_submit"
+    );
+    expect(contact.basis).toBe("outcome_split");
+    expect(contact.split).toBe("available");
+    expect(contact.failureCount).toBe(14);
   });
 
   it("an unknown mode prints usage and exits 1", async () => {
