@@ -153,10 +153,10 @@ by WHERE the run dies:
   widened job condition) is that runbook's open spec, not this
   one's.
 
-The outage's measured shape at the **2026-12-29 writing**: every
+The outage's measured shape at the **2026-12-30 writing**: every
 nightly run since the Dec 18 green run
 ([50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395))
-has failed on this class - eleven consecutive nights completed, runs
+has failed on this class - twelve consecutive nights completed, runs
 [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
 (Dec 19),
 [50589105223](https://github.com/kubestellar/docs/actions/runs/50589105223)
@@ -176,9 +176,11 @@ has failed on this class - eleven consecutive nights completed, runs
 [52066421467](https://github.com/kubestellar/docs/actions/runs/52066421467)
 (Dec 27),
 [52236642282](https://github.com/kubestellar/docs/actions/runs/52236642282)
-(Dec 28) and
+(Dec 28),
 [52461364273](https://github.com/kubestellar/docs/actions/runs/52461364273)
-(Dec 29), each verified from its own run log, not from any tracker's
+(Dec 29) and
+[52691640118](https://github.com/kubestellar/docs/actions/runs/52691640118)
+(Dec 30), each verified from its own run log, not from any tracker's
 prose. Night 9 was also the #7738 edit 1's first firing on this
 workflow: its conclusion job filed the gh-aw failure issue
 ([#8253](https://github.com/kubestellar/docs/issues/8253), the
@@ -209,7 +211,22 @@ before agent execution started") beside the still-open #8253
 ("engine driver crashed"). Both issues are correct to keep open (the
 handler recurs on each by its own metadata), but a responder reading
 either one alone under-counts the outage; the sibling runbook's
-measured-record section carries the full split and its bound. The same class took down the Dec 21 maintainer-metrics batch
+measured-record section carries the full split and its bound. Night
+12 (Dec 30, run
+[52691640118](https://github.com/kubestellar/docs/actions/runs/52691640118))
+then recurred on the renamed classification exactly as night 11's
+shape predicts: the conclusion job found #8279 and appended its
+first recurrence comment (`Occurrences: 2`, the
+`gh-aw-failure-recurrence` marker, `gh-aw-expires` slid to
+2027-01-06), so the renamed classification now has its own standing
+issue with its own recurrence history beside #8253's - the
+version-split shape is stable, not a one-night artifact. The sibling
+nightly's night 12 produced its own second tracker split (the
+repo-side self-alert class, issue
+[#8293](https://github.com/kubestellar/docs/issues/8293)), which is
+recorded in the sibling runbook's measured-record section because it
+lives in that workflow's lock; this workflow's lock carries no
+self-alert step, so nothing here duplicates it. The same class took down the Dec 21 maintainer-metrics batch
 (tracked in
 [#8121](https://github.com/kubestellar/docs/issues/8121)), so the
 outage is engine-wide, not typo-checker-specific. Nothing in this
