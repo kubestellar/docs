@@ -53,11 +53,11 @@ const MEASURED_SUMMARY = {
   },
 };
 
-/** The floors PR #8210 set (current main). */
+/** The floors PR #8298's re-baseline set (the 2026-12-30 union bump). */
 const CURRENT_FLOORS = {
-  lines: 75,
-  statements: 75,
-  functions: 88,
+  lines: 77,
+  statements: 77,
+  functions: 89,
   branches: 80,
 };
 
@@ -121,9 +121,9 @@ describe("parseGlobalThresholds", () => {
           "    coverage: {",
           "      thresholds: {",
           "        // comment naming lines: 99 must not parse",
-          "        lines: 75,",
-          "        statements: 75,",
-          "        functions: 88,",
+          "        lines: 77,",
+          "        statements: 77,",
+          "        functions: 89,",
           "        branches: 80,",
           "        'src/**': { lines: 96, statements: 95 },",
           "        'scripts/**': { statements: 47, lines: 45 },",
@@ -367,14 +367,29 @@ describe("real tree: the config parse the CI run depends on", () => {
     const created = !existsSync(coverageDir);
     try {
       if (created) mkdirSync(coverageDir, { recursive: true });
-      writeFileSync(realSummary, JSON.stringify(MEASURED_SUMMARY));
+      // The 2026-12-30 measured baseline (run 52741948241, the #8298
+      // re-baseline's numbers): against the re-baselined 77/77/89/80
+      // floors every metric sits inside the 2-point tolerance, so the
+      // default-path invocation reads the ratchet healthy - the exact
+      // confirmation the re-baseline contract asks for.
+      writeFileSync(
+        realSummary,
+        JSON.stringify({
+          total: {
+            lines: { pct: 78.33 },
+            statements: { pct: 78.29 },
+            functions: { pct: 90.39 },
+            branches: { pct: 80.71 },
+          },
+        })
+      );
       const run = spawnSync(process.execPath, [CLI], {
         encoding: "utf8",
         cwd: REPO_ROOT,
       });
       expect(run.status).toBe(0);
       expect(run.stdout).toContain("COVERAGE_RATCHET_CEILING_SUMMARY");
-      expect(run.stdout).toContain('"status":"stale_floors"');
+      expect(run.stdout).toContain('"status":"pass"');
     } finally {
       if (!created) {
         // we overwrote a file that did not exist a moment ago only

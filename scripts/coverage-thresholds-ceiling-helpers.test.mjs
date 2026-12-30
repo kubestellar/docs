@@ -41,18 +41,37 @@ const MEASURED = {
   branches: 80.99,
 };
 
-/** The floors PR #8210 set (current main). */
+/** The floors PR #8298's re-baseline set (the 2026-12-30 union bump). */
 const CURRENT_FLOORS = {
-  lines: 75,
-  statements: 75,
-  functions: 88,
+  lines: 77,
+  statements: 77,
+  functions: 89,
   branches: 80,
+};
+
+/** The 2026-12-30 measured union (run 52741948241, the #8298 evidence):
+ *  every metric sits inside the 2-point tolerance of the re-baselined
+ *  floors, so the pure logic reads it healthy. */
+const MEASURED_2026_12_30 = {
+  lines: 78.33,
+  statements: 78.29,
+  functions: 90.39,
+  branches: 80.71,
 };
 
 /** The floors PR #8210 replaced (the eroded #8209 state). */
 const ERODED_FLOORS = {
   lines: 78,
   statements: 78,
+  functions: 88,
+  branches: 80,
+};
+
+/** The floors PR #8210 set (the 2026-12-24 state the #8212 ceiling fired
+ *  on: three of four metrics past tolerance by 2026-12-30). */
+const FLOORS_8210 = {
+  lines: 75,
+  statements: 75,
   functions: 88,
   branches: 80,
 };
@@ -107,19 +126,28 @@ describe("pickCoverageTotals", () => {
 
 describe("staleFloorMetrics", () => {
   it("names the metrics whose slack exceeds the tolerance", () => {
-    // 78.06 - 75 = 3.06 > 2 (stale); 90.36 - 88 = 2.36 > 2 (stale);
-    // 80.99 - 80 = 0.99 (healthy).
-    expect(staleFloorMetrics(MEASURED, CURRENT_FLOORS)).toEqual([
+    // The #8209 evidence against the floors PR #8210 set (kept as the
+    // historic pair): 78.06 - 75 = 3.06 > 2 (stale); 90.36 - 88 = 2.36
+    // > 2 (stale); 80.99 - 80 = 0.99 (healthy).
+    expect(staleFloorMetrics(MEASURED, FLOORS_8210)).toEqual([
       "lines",
       "statements",
       "functions",
     ]);
   });
 
+  it("reads the 2026-12-30 measured baseline healthy against the re-baselined floors", () => {
+    // The #8298 re-baseline: 78.33 - 77 = 1.33; 78.29 - 77 = 1.29;
+    // 90.39 - 89 = 1.39; 80.71 - 80 = 0.71 - every metric inside the
+    // 2-point tolerance, the state the ceiling check must report as
+    // pass on the next green run (the issue's confirmation step).
+    expect(staleFloorMetrics(MEASURED_2026_12_30, CURRENT_FLOORS)).toEqual([]);
+  });
+
   it("is silent when every metric is within the tolerance band", () => {
     expect(
       staleFloorMetrics(
-        { lines: 76.9, statements: 76.9, functions: 89.9, branches: 81.9 },
+        { lines: 78.9, statements: 78.9, functions: 90.9, branches: 81.9 },
         CURRENT_FLOORS
       )
     ).toEqual([]);
@@ -222,7 +250,7 @@ describe("suggestedBumpLine", () => {
   });
 
   it("the stale notice in evaluateCeiling carries the floor-aware suggestion", () => {
-    const result = evaluateCeiling(MEASURED, CURRENT_FLOORS);
+    const result = evaluateCeiling(MEASURED, FLOORS_8210);
     const linesNotice = result.logLines.find(
       l => l.includes("::notice::") && l.includes("for lines")
     );
@@ -257,7 +285,7 @@ describe("suggestedBumpLine", () => {
 
 describe("evaluateCeiling", () => {
   it("reports stale floors as notices without failing (the ruling's warning-only window)", () => {
-    const result = evaluateCeiling(MEASURED, CURRENT_FLOORS);
+    const result = evaluateCeiling(MEASURED, FLOORS_8210);
     expect(result.ok).toBe(true);
     expect(result.status).toBe("stale_floors");
     expect(result.staleFloors).toEqual(["lines", "statements", "functions"]);
@@ -270,7 +298,7 @@ describe("evaluateCeiling", () => {
         result.logLines.some(
           l =>
             l.includes("::notice::") &&
-            l.includes(`floor ${CURRENT_FLOORS[metric]} for ${metric} is stale`)
+            l.includes(`floor ${FLOORS_8210[metric]} for ${metric} is stale`)
         )
       ).toBe(true);
     }
@@ -296,9 +324,9 @@ describe("evaluateCeiling", () => {
 
   it("passes silently in the healthy band", () => {
     // slack between the at-birth margin (0.5) and the tolerance (2):
-    // lines 76.5-75 = 1.5, functions 89.5-88 = 1.5, branches 81.5-80 = 1.5.
+    // lines 78.5-77 = 1.5, functions 90.5-89 = 1.5, branches 81.5-80 = 1.5.
     const result = evaluateCeiling(
-      { lines: 76.5, statements: 76.5, functions: 89.5, branches: 81.5 },
+      { lines: 78.5, statements: 78.5, functions: 90.5, branches: 81.5 },
       CURRENT_FLOORS
     );
     expect(result.status).toBe("pass");
@@ -311,7 +339,7 @@ describe("evaluateCeiling", () => {
   });
 
   it("exits non-zero on the stale list only when enforcement is on (injectable seam)", () => {
-    const enforced = evaluateCeiling(MEASURED, CURRENT_FLOORS, {
+    const enforced = evaluateCeiling(MEASURED, FLOORS_8210, {
       enforce: true,
     });
     expect(enforced.ok).toBe(false);
@@ -325,7 +353,7 @@ describe("evaluateCeiling", () => {
 
   it("enforcement with no stale floors stays green", () => {
     const result = evaluateCeiling(
-      { lines: 76.5, statements: 76.5, functions: 89.5, branches: 81.5 },
+      { lines: 78.5, statements: 78.5, functions: 90.5, branches: 81.5 },
       CURRENT_FLOORS,
       { enforce: true }
     );
@@ -355,22 +383,22 @@ describe("evaluateCeiling", () => {
 
 describe("buildSummaryRecord", () => {
   it("carries the fixed event name, status, and both metric lists", () => {
-    const result = evaluateCeiling(MEASURED, CURRENT_FLOORS);
-    const record = buildSummaryRecord(MEASURED, CURRENT_FLOORS, result);
+    const result = evaluateCeiling(MEASURED, FLOORS_8210);
+    const record = buildSummaryRecord(MEASURED, FLOORS_8210, result);
     expect(record.event).toBe("coverage_thresholds_ceiling");
     expect(record.success).toBe(true);
     expect(record.status).toBe("stale_floors");
     expect(record.stale_floors).toEqual(["lines", "statements", "functions"]);
     expect(record.at_birth_margins).toEqual([]);
     expect(record.enforced).toBe(false);
-    expect(record.floors).toEqual(CURRENT_FLOORS);
+    expect(record.floors).toEqual(FLOORS_8210);
   });
 
   it("marks an enforced run unsuccessful", () => {
-    const result = evaluateCeiling(MEASURED, CURRENT_FLOORS, {
+    const result = evaluateCeiling(MEASURED, FLOORS_8210, {
       enforce: true,
     });
-    const record = buildSummaryRecord(MEASURED, CURRENT_FLOORS, result);
+    const record = buildSummaryRecord(MEASURED, FLOORS_8210, result);
     expect(record.success).toBe(false);
     expect(record.status).toBe("enforced");
   });
@@ -378,9 +406,9 @@ describe("buildSummaryRecord", () => {
 
 describe("renderSummaryMarkdown", () => {
   it("renders a row per floored metric with the verdict markers", () => {
-    const result = evaluateCeiling(MEASURED, CURRENT_FLOORS);
+    const result = evaluateCeiling(MEASURED, FLOORS_8210);
     const md = renderSummaryMarkdown(
-      buildSummaryRecord(MEASURED, CURRENT_FLOORS, result)
+      buildSummaryRecord(MEASURED, FLOORS_8210, result)
     );
     expect(md).toContain("### Coverage Thresholds Ceiling");
     expect(md).toContain("| lines | 75 | ⚠️ stale floor |");
@@ -397,9 +425,9 @@ describe("renderSummaryMarkdown", () => {
 
   it("renders a clean pass table", () => {
     const totals = {
-      lines: 76.5,
-      statements: 76.5,
-      functions: 89.5,
+      lines: 78.5,
+      statements: 78.5,
+      functions: 90.5,
       branches: 81.5,
     };
     const result = evaluateCeiling(totals, CURRENT_FLOORS);

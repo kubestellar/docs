@@ -115,9 +115,22 @@ export default defineConfig({
         // statements); B/F margins (0.99pp / 2.36pp) are healthy and
         // stay. The per-glob keys below are where regressions are
         // actually caught; the union floor is the backstop only.
-        lines: 75,
-        statements: 75,
-        functions: 88,
+        //
+        // Re-measured 2026-12-30 at main a7f72fb61 (run 52741948241,
+        // coverage-report artifact, the #8297 merge): 78.29 S / 80.71 B
+        // / 90.39 F / 78.33 L. Three of four metrics sat past the 2-point
+        // staleness tolerance (3.29 S / 2.39 F / 3.33 L slack), the first
+        // #8212 ceiling firing since the 2026-12-24 drop: the scripts/**
+        // numerator grew ~20 days of test extraction while the union
+        // floors stayed at the 75/75/88/80 the #8209 erosion set. S/L
+        // floors rise to 77 and F to 89 - ceil(measured - 2), the
+        // smallest integers whose slack is strictly inside the tolerance
+        // (1.29 S / 1.39 F / 1.33 L; floor(measured - 2) at 76/88 would
+        // leave 2.29/2.39/2.33 slack and re-fire on the next green run).
+        // B stays 80 (slack 0.71, healthy). Per-glob keys unchanged.
+        lines: 77,
+        statements: 77,
+        functions: 89,
         branches: 80,
         // src/** floor — the exact former global floors, now scoped to the
         // src tree they were measured against.
