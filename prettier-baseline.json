@@ -43,7 +43,6 @@
     ".github/workflows/typo-checker.lock.yml",
     ".github/workflows/typo-checker.md",
     ".github/workflows/vitest.yml",
-    "CONTRIBUTING.md",
     "ONBOARDING.md",
     "ROADMAP.md",
     "SECURITY.md",

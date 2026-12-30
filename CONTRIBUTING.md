@@ -301,6 +301,7 @@ maintainer asks for a different workflow.
 **All pull requests to the `main` branch require at least one approving review before merge.**
 
 This mandatory review policy ensures:
+
 - Code quality and documentation accuracy
 - Adherence to project standards and conventions
 - Detection of potential issues before they reach production
@@ -318,7 +319,7 @@ When reviewing a PR, pay attention to:
    - Working links and valid examples
 
 2. **Security-Sensitive Changes**
-   
+
    **Extra scrutiny required** for changes to:
    - **Dockerfiles** (`/Dockerfile*`) — verify base images, avoid running as root
    - **Kubernetes manifests** (`/cluster-objects/`) — check RBAC, secrets handling
@@ -351,16 +352,16 @@ When reviewing a PR, pay attention to:
 These are the checks you will actually see on a PR. Some are GitHub Actions
 workflows defined in this repository; others are external Prow jobs.
 
-| Check | What it validates |
-| --- | --- |
-| `Check internal doc links` | Internal links under `docs/content/**` resolve to a real route (Internal Links workflow; path-filtered, so it is skipped when a diff does not touch docs content) |
-| `markdownlint` | Markdown style for `README.md`, `CONTRIBUTING.md`, and `docs/**` (Markdown Lint workflow) |
-| `pull-kubestellar-docs-verify` | Prow presubmit: repository verification |
-| `pull-kubestellar-docs-build` | Prow presubmit: site build |
-| `pull-kubestellar-docs-test` | Prow presubmit: unit tests |
-| `pull-kubestellar-docs-markdown-lint` | Prow presubmit: Markdown lint |
-| `CodeQL`, `Analyze (actions)`, `Analyze (javascript-typescript)`, `Analyze (python)` | Code scanning (GitHub default CodeQL setup) |
-| `dco` | Every commit carries a `Signed-off-by:` trailer (see [Commits](#commits)) |
+| Check                                                                                | What it validates                                                                                                                                                 |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Check internal doc links`                                                           | Internal links under `docs/content/**` resolve to a real route (Internal Links workflow; path-filtered, so it is skipped when a diff does not touch docs content) |
+| `markdownlint`                                                                       | Markdown style for `README.md`, `CONTRIBUTING.md`, and `docs/**` (Markdown Lint workflow)                                                                         |
+| `pull-kubestellar-docs-verify`                                                       | Prow presubmit: repository verification                                                                                                                           |
+| `pull-kubestellar-docs-build`                                                        | Prow presubmit: site build                                                                                                                                        |
+| `pull-kubestellar-docs-test`                                                         | Prow presubmit: unit tests                                                                                                                                        |
+| `pull-kubestellar-docs-markdown-lint`                                                | Prow presubmit: Markdown lint                                                                                                                                     |
+| `CodeQL`, `Analyze (actions)`, `Analyze (javascript-typescript)`, `Analyze (python)` | Code scanning (GitHub default CodeQL setup)                                                                                                                       |
+| `dco`                                                                                | Every commit carries a `Signed-off-by:` trailer (see [Commits](#commits))                                                                                         |
 
 Other workflows (`verify`, `Run unit tests`, `TypeScript & ESLint`, and so on)
 are path-filtered and only appear when a PR touches the files they cover, such
@@ -425,14 +426,17 @@ Before committing:
 - Refactor and adapt it as per the codebase standards.
 
 ---
+
 ## CI Workflow Notes
 
 ### OSSF Scorecard
+
 The OSSF Scorecard workflow requires permissions to be defined at the job level.
 Workflow-level permissions are not supported and may cause CI failures due to
 OSSF Scorecard web application requirements.
 
 ### Image Scanning
+
 The image scanning workflow supports repositories with multiple Dockerfiles
 using a matrix strategy. Dockerfile paths must be correctly configured to
 ensure all container images are scanned successfully.
@@ -446,13 +450,13 @@ This guide helps contributors manage issue assignments and request helpful label
 ### Issue Assignment
 
 - **To assign yourself to an issue**, comment:
-  
+
   ```text
   /assign
   ```
-  
+
 - **To remove yourself from an issue**, comment:
-  
+
   ```text
   /unassign
   ```
@@ -462,13 +466,13 @@ This guide helps contributors manage issue assignments and request helpful label
 You can also request labels to be automatically added to issues using the following commands:
 
 - **To request the `help wanted` label**, comment:
-  
+
   ```text
   /help-wanted
   ```
-  
+
 - **To request the `good first issue` label**, comment:
-  
+
   ```text
   /good-first-issue
   ```
@@ -481,7 +485,7 @@ These commands help maintainers manage community contributions effectively and a
 
 ### Overview
 
-This documentation website is a **separate repository** from the main KubeStellar codebase. All the active documentation is now located _in this repository_. 
+This documentation website is a **separate repository** from the main KubeStellar codebase. All the active documentation is now located _in this repository_.
 For safety reasons, copies of the docs source may remain in a to-be-deleted folder in the component repositories during a transition period
 
 ```text
@@ -500,11 +504,11 @@ For safety reasons, copies of the docs source may remain in a to-be-deleted fold
 │           └── ... (all previous documentation content)      │
 │    └── ...(all the active components of the component repo) |
 └─────────────────────────────────────────────────────────────┘
-                         
+
 ┌────────────────────────────────────────────────────────────────|
 │  Docs Website Repository (THIS REPO)                           │
 │  github.com/kubestellar/docs                                   |
-|                                                                │  
+|                                                                │
 │  🗄️docs/ ← this repository root folder                        │
 |   ├ 📁 docs/ ← raw MD content source moved from repos         |
 |   |   📁content/                                              |
@@ -522,8 +526,8 @@ For safety reasons, copies of the docs source may remain in a to-be-deleted fold
 |   |     📁 ui-docs/                                           |
 |   |   📁images/ ← image folder for some of the MD files       |
 |   |  📁overrides/ ← master mkdocs layouts (legacy ref only)   |
-|   ├📁 messages      ← alternate language files for NEW pages  | 
-|   ├📁 src/  ← Source for NEW pages, site nav and layout       |    
+|   ├📁 messages      ← alternate language files for NEW pages  |
+|   ├📁 src/  ← Source for NEW pages, site nav and layout       |
 |   | ├📁 app/                                                  |
 |   | |  ├📁 docs/  ← layouts to apply to component docs pages  |
 |   | |  ├── 📄page-map.ts     ← Builds sidebar from nav.yaml   │
@@ -606,26 +610,28 @@ This documentation site is built using **Nextra**, a powerful Next.js-based docu
 ## Working Effectively on the KubeStellar Docs
 
 ### How to Modify An Existing Page in the site
+
 #### The Easy Way
 
-For edits to a single page, we have enabled a suggest edits function in the site itself: 
+For edits to a single page, we have enabled a suggest edits function in the site itself:
 
 1. Sign into GitHub in your browser.
-2.  Open a second tab and visit the page in the website you wish to modify. <br />**_(Make sure you have selected the appropriate version of the docs with the dropdown in the masthead)_** The site defaults to showing "latest"; the main branch of kubestellar/docs corresponds to "dev"
+2. Open a second tab and visit the page in the website you wish to modify. <br />**_(Make sure you have selected the appropriate version of the docs with the dropdown in the masthead)_** The site defaults to showing "latest"; the main branch of kubestellar/docs corresponds to "dev"
 3. Find and click on the **Compose a PR** action at the top right of the page
-4. A GitHub editor session will open for you and when you commit your changes, you will be presented with the option to create a corresponding PR. 
+4. A GitHub editor session will open for you and when you commit your changes, you will be presented with the option to create a corresponding PR.
 5. You may have to make some adjustments to the PR title, etc to fulfill some requirements for a PR.
 6. When your PR is created, it will automatically generate a site preview via Netlify to make reviewing the proposed changes easier
 
 #### The Complicated Way
 
 For less simple edits, for edits across multiple files, or for editing the docs site structure/navigation, you will have to go the more traditional GitHub route of:
+
 1. creating a fork of the docs repository
 2. configuring your editing system properly with node.js and Nextra
 3. editing the files
 4. committing changes to the branch
-   _be sure to both sign off (-s option) for DCO    and sign (-S option) your commits_
-5. pushing those changes up to your fork 
+   _be sure to both sign off (-s option) for DCO and sign (-S option) your commits_
+5. pushing those changes up to your fork
 6. and then doing a standard Pull Request. The PR will create a website preview via Netlify for reviewers
 
 Some of the most common tasks are detailed below.
@@ -648,11 +654,11 @@ All documentation content lives in this repository:
 
 The navigation is defined in `nav.yaml` data files that live next to the content they describe:
 
-| File                                                   | Sidebar it defines                                   |
-| ------------------------------------------------------ | ---------------------------------------------------- |
-| `docs/content/nav.yaml`                                | KubeStellar (paths relative to `docs/content/`)      |
-| `docs/content/<project>/nav.yaml`                      | Each other project, e.g. `console`, `kubeflex`       |
-| `docs/content/{contributing,community,news}/nav.yaml`  | Shared sections appended to every project's sidebar  |
+| File                                                  | Sidebar it defines                                  |
+| ----------------------------------------------------- | --------------------------------------------------- |
+| `docs/content/nav.yaml`                               | KubeStellar (paths relative to `docs/content/`)     |
+| `docs/content/<project>/nav.yaml`                     | Each other project, e.g. `console`, `kubeflex`      |
+| `docs/content/{contributing,community,news}/nav.yaml` | Shared sections appended to every project's sidebar |
 
 Each file is a list of sections; each section has a `title` and a list of `items`. An item is either `Page Title: relative/path.md` or `Folder Title:` followed by a nested list. `src/app/docs/page-map.ts` loads these files (via `PROJECTS[project].navPath`, see `src/config/versions/lookup.ts`) and validates them at build time — a missing or malformed `nav.yaml` fails `npm run build` and `npm test` with the file and location of the problem.
 
@@ -670,19 +676,19 @@ To add new documentation pages:
    - Edit the `nav.yaml` for the project (`docs/content/nav.yaml` for KubeStellar, `docs/content/<project>/nav.yaml` otherwise)
    - Find the appropriate section
    - Add an entry for your new file:
-     
+
      ```yaml
      - Page Title: path/to/your-file.md
      ```
-     
+
    - The file path is relative to the directory that holds the `nav.yaml`
 
 3. **Preview Your Changes:**
-   
+
    ```bash
    npm run dev
    ```
-   
+
    Navigate to `http://localhost:3000/docs/your-route` to see your page
 
 #### Example: Adding a New Getting Started Guide
@@ -692,7 +698,7 @@ To add new documentation pages:
 - title: User Guide
   items:
     - Quick Start: kubestellar/get-started.md
-    - Your New Guide: kubestellar/new-guide.md   # Add this line
+    - Your New Guide: kubestellar/new-guide.md # Add this line
     # ... rest of the entries
 ```
 
@@ -708,7 +714,6 @@ For hierarchical navigation:
         - Deep Page: path/to/deep/file.md
 ```
 
-
 #### External Links
 
 You can also add external documentation links:
@@ -719,24 +724,33 @@ You can also add external documentation links:
 
 ### Version Management
 
-The documentation supports multiple versions through the `versions.ts` config:
+The documentation supports multiple versions through the version config in
+`src/config/versions/` (per-project data under `data/`, lookups in
+`lookup.ts`, re-exported from `index.ts`):
 
 - **Default Version**: Set in `getDefaultVersion()`
 - **Branch Mapping**: Map versions to Git branches in `getBranchForVersion()`
-- **Version Switching**: Users can switch versions via query parameter: `?version=0.23.0`
+- **Version Switching**: Users switch versions with the **Version** dropdown
+  in the docs navbar (`src/components/docs/VersionSelector.tsx`). The
+  dropdown navigates by full URL, not by a query parameter: the
+  latest/default version serves from `kubestellar.io`, and every other
+  version serves from its own Netlify branch deploy at
+  `https://<branch-slug>--kubestellar-docs.netlify.app` (for example
+  `https://docs-0-31-0--kubestellar-docs.netlify.app`), where
+  `<branch-slug>` is the version's branch with `/` and `.` replaced by `-`.
 
 The site supports multiple versions of the docs for the assorted components of KubeStellar via branches of the [kubestellar/docs](https://github.com/kubestellar/docs) repository.
 
 The site when first loaded shows the **latest** tagged version of the KubeStellar docs. The _main_ branch of a repository corresponds to the **dev** version on the site. Edits to the _main_ branch referring to a code repository will not show unless the **dev** version is selected.
 
-
 #### Versioning Strategy:
- - Each project has its own version scheme
- - Branch naming convention:
-   - KubeStellar: main (latest), docs/\{version\} (e.g., docs/0.28.0)
-   - a2a: main (latest), docs/a2a/\{version\} (e.g., docs/a2a/0.1.0)
-   - kubeflex: main (latest), docs/kubeflex/\{version\} (e.g., docs/kubeflex/0.8.0)
- - The main branch always displays the version tagged **latest** of the content files for all projects when rendered
+
+- Each project has its own version scheme
+- Branch naming convention:
+  - KubeStellar: main (latest), docs/\{version\} (e.g., docs/0.28.0)
+  - a2a: main (latest), docs/a2a/\{version\} (e.g., docs/a2a/0.1.0)
+  - kubeflex: main (latest), docs/kubeflex/\{version\} (e.g., docs/kubeflex/0.8.0)
+- The main branch always displays the version tagged **latest** of the content files for all projects when rendered
 
 ### Testing Your Changes
 
@@ -889,7 +903,7 @@ The docs site itself and `npm run dev` never call the GitHub API: the page rende
 | `next.config.ts`           | Nextra & Next.js config | Changing Nextra settings, redirects    |
 | `src/app/docs/layout.tsx`  | Docs page layout        | Modifying sidebar, theme, or layout    |
 | `mdx-components.js`        | MDX component mappings  | Adding custom React components to MDX  |
-| `src/config/versions.ts`   | Version management      | Adding new documentation versions      |
+| `src/config/versions/`     | Version management      | Adding new documentation versions      |
 | `src/middleware.ts`        | Route handling          | Changing i18n behavior, route matching |
 | `package.json`             | Dependencies & scripts  | Adding new packages or commands        |
 

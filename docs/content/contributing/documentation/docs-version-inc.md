@@ -1,10 +1,19 @@
 # Version Management in the KubeStellar Documentation Architecture
 
-The documentation supports multiple versions through the `versions.ts` config:
+The documentation supports multiple versions through the version config in
+`src/config/versions/` (per-project data under `data/`, lookups in
+`lookup.ts`, re-exported from `index.ts`):
 
 - **Default Version**: Set in `getDefaultVersion()`
 - **Branch Mapping**: Map versions to Git branches in `getBranchForVersion()`
-- **Version Switching**: Users can switch versions via query parameter: `?version=0.23.0`
+- **Version Switching**: Users switch versions with the **Version** dropdown
+  in the docs navbar (`src/components/docs/VersionSelector.tsx`). The
+  dropdown navigates by full URL, not by a query parameter: the
+  latest/default version serves from `kubestellar.io`, and every other
+  version serves from its own Netlify branch deploy at
+  `https://<branch-slug>--kubestellar-docs.netlify.app` (for example
+  `https://docs-0-31-0--kubestellar-docs.netlify.app`), where
+  `<branch-slug>` is the version's branch with `/` and `.` replaced by `-`.
 
 The site supports multiple versions of the docs for the assorted components of KubeStellar via branches of the [kubestellar/docs](https://github.com/kubestellar/docs) repository.
 
