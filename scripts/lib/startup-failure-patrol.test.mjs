@@ -6121,3 +6121,436 @@ describe("patrol-summary coherence guards in-process seam", () => {
     }
   });
 });
+
+// ── file-alarm (the tap #1084 class, this repository's instance) ──────────
+//
+// The alarm-filing decision pasted inline at nine sites across
+// three alarm workflows (netlify-error-reporter.yml x3,
+// healthz-monitor.yml x1, alert-canary.yml x4, plus the patrol's
+// split label/issue steps): the five drifted inline-copy pairs the
+// check_workflow_inline_drift gate reports warning-only are this
+// surface's live drift, and the gate's own remedy line points at
+// closed #7860 - no open tracker carries the extraction. The mode
+// ports the tap's scripts/notify-modes/file-alarm.sh contract into
+// this repository's CLI: select-tracker dedup (failed query is
+// fatal), then comment-on-tracker or label-ensure-plus-create, with
+// the action line written AHEAD of the gh call it names (the #7932
+// write-ahead rule) so a caller's $GITHUB_OUTPUT write survives a
+// gh failure. These cases pin the contract: the argv of every gh
+// child, the action/issue_number line shape, the write-ahead
+// ordering, the per-branch body overrides, the label-ensure
+// tolerance, the exit polarity (0 after a successful filing either
+// way - the alarm exit belongs to the caller), and the drift pins
+// holding the tree's nine inline sites to their placeholder
+// contract while the workflow rewiring (which this lane's token
+// cannot push) waits.
+describe("CLI file-alarm", () => {
+  /**
+   * A fake gh that answers the file-alarm mode's three child shapes:
+   * `issue list` (the select-tracker dedup, answered from
+   * `issueListOutput`), `issue comment`, `label create` and
+   * `issue create` (each recorded to <dir>/gh.calls, one line per
+   * invocation, in call order). The recorded argv is what the
+   * write-ahead assertions key on: the mode must print its action
+   * line BEFORE the gh write it describes.
+   */
+  function makeFakeFileAlarmGh(dir, issueListOutput, failAt = null) {
+    const gh = join(dir, "gh");
+    const quoted = JSON.stringify(issueListOutput).replaceAll("'", "'\\''");
+    writeFileSync(
+      gh,
+      [
+        "#!/bin/bash",
+        // one recorded line per invocation: the dedup query's --jq
+        // argument spans lines, so record %q-escaped (a multiline
+        // record would break the call-order assertions)
+        'printf \'%q\\n\' "$*" >> "' + join(dir, "gh.calls") + '"',
+        'printf \'%s\\n\' "$TITLE" >> "' + join(dir, "gh.env") + '"',
+        'if [ "$1" = "issue" ] && [ "$2" = "list" ]; then',
+        "  printf '%s' " + quoted,
+        "  exit 0",
+        "fi",
+        `if [ -n "${failAt}" ] && grep -q "^${failAt}" <(printf '%s\\n' "$*"); then`,
+        '  echo "gh: simulated failure: $*" >&2',
+        "  exit 1",
+        "fi",
+        'if [ "$1" = "issue" ] && [ "$2" = "comment" ]; then exit 0; fi',
+        'if [ "$1" = "label" ] && [ "$2" = "create" ]; then exit 0; fi',
+        'if [ "$1" = "issue" ] && [ "$2" = "create" ]; then exit 0; fi',
+        'echo "unexpected gh invocation: $*" >&2',
+        "exit 99",
+        "",
+      ].join("\n")
+    );
+    chmodSync(gh, 0o755);
+    return gh;
+  }
+
+  function callsOf(dir) {
+    const p = join(dir, "gh.calls");
+    if (!existsSync(p)) return [];
+    // %q-escaped on the bash side (backslash-escaping spaces so a
+    // multiline --jq argument stays one record): unescape for the
+    // assertions, which key on plain argv words
+    return readFileSync(p, "utf8")
+      .split("\n")
+      .filter((l) => l !== "")
+      .map((l) => l.replaceAll("\\ ", " ").replaceAll("\\,", ","));
+  }
+
+  function runFileAlarmCli(gh, env) {
+    return spawnSync("node", [CLI, "file-alarm"], {
+      encoding: "utf8",
+      env: { ...process.env, GH: gh, ...env },
+    });
+  }
+
+  const FA_ENV = {
+    REPOSITORY: "kubestellar/docs",
+    TITLE: "Workflow failure: pull_request_target startup_failure burst",
+    BODY: "the alarm body",
+  };
+
+  it("an open tracker comments: action and issue_number written ahead of the gh write", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-comment-"));
+    try {
+      const gh = makeFakeFileAlarmGh(dir, "[41]");
+      const res = runFileAlarmCli(gh, FA_ENV);
+      expect(res.status).toBe(0);
+      const lines = (res.stdout || "").split("\n").filter((l) => l !== "");
+      // write-ahead (#7932): the action line precedes the gh call it
+      // describes, so a caller writing $GITHUB_OUTPUT from stdout
+      // records the attempt even when the gh write fails
+      expect(lines).toEqual(["action=comment", "issue_number=41"]);
+      const calls = callsOf(dir);
+      expect(calls[0]).toContain("issue list");
+      expect(calls[1]).toContain("issue comment 41");
+      expect(calls[1]).toContain("--repo kubestellar/docs");
+      expect(calls[1]).toContain("--body the alarm body");
+      // the create branch never ran
+      expect(calls.join("\n")).not.toContain("issue create");
+      expect(calls.join("\n")).not.toContain("label create");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("no open tracker files: label-ensure then issue create, action=issue ahead of both", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-create-"));
+    try {
+      const gh = makeFakeFileAlarmGh(dir, "[]");
+      const res = runFileAlarmCli(gh, FA_ENV);
+      expect(res.status).toBe(0);
+      const lines = (res.stdout || "").split("\n").filter((l) => l !== "");
+      expect(lines).toEqual(["action=issue"]);
+      const calls = callsOf(dir);
+      expect(calls[1]).toContain("label create workflow-failure");
+      expect(calls[1]).toContain("--repo kubestellar/docs");
+      expect(calls[1]).toContain(
+        "--description Automated: a workflow-failure class the alert gates cannot see"
+      );
+      expect(calls[1]).toContain("--color d93f0b");
+      expect(calls[2]).toContain("issue create");
+      expect(calls[2]).toContain(
+        "--title Workflow failure: pull_request_target startup_failure burst"
+      );
+      expect(calls[2]).toContain(
+        "--label workflow-failure,kind/bug,lifecycle/frozen"
+      );
+      expect(calls[2]).toContain("--body the alarm body");
+      // ordering: the label exists before the issue cites it
+      expect(calls.indexOf(calls.find((c) => c.includes("label create")))).toBeLessThan(
+        calls.indexOf(calls.find((c) => c.includes("issue create")))
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("LABEL_* overrides carry a site's own vocabulary; no default leaks", () => {
+    // The sites whose inline copies differ (the netlify arms'
+    // per-class labels, the healthz outage pair) re-point through
+    // env, not a vocabulary change in the mode
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-labels-"));
+    try {
+      const gh = makeFakeFileAlarmGh(dir, "[]");
+      const res = runFileAlarmCli(gh, {
+        ...FA_ENV,
+        LABEL_NAME: "netlify-deploy-failure",
+        LABEL_COLOR: "b60205",
+        LABEL_DESCRIPTION: "Automated: Netlify production deploy failing",
+        LABELS: "ci-failure,kind/bug,netlify-deploy-failure",
+      });
+      expect(res.status).toBe(0);
+      const calls = callsOf(dir);
+      expect(calls[1]).toContain("label create netlify-deploy-failure");
+      expect(calls[1]).toContain("--color b60205");
+      expect(calls[1]).toContain(
+        "--description Automated: Netlify production deploy failing"
+      );
+      expect(calls[1]).not.toContain("workflow-failure");
+      expect(calls[2]).toContain(
+        "--label ci-failure,kind/bug,netlify-deploy-failure"
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("per-branch body overrides: the comment arm and the create arm can carry different bodies", () => {
+    // The tap #1092 slice-C shape: a caller whose two branches
+    // render different bodies (netlify's stale arm comments "still
+    // stale" but files "appears stale") delegates the branch choice
+    // instead of pre-branching the alarm call
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-branches-"));
+    try {
+      const gh = makeFakeFileAlarmGh(dir, "[]");
+      const res = runFileAlarmCli(gh, {
+        ...FA_ENV,
+        COMMENT_BODY: "still failing as of now",
+        ISSUE_BODY: "the incident body",
+      });
+      expect(res.status).toBe(0);
+      const calls = callsOf(dir);
+      expect(calls[2]).toContain("--body the incident body");
+      // and the comment override lands on the comment arm (a fresh
+      // dir per arm: the calls file is append-mode, so the two arms
+      // keep separate records)
+      const dir2 = mkdtempSync(join(tmpdir(), "patrol-filealarm-branches2-"));
+      try {
+        const gh2 = makeFakeFileAlarmGh(dir2, "[41]");
+        const res2 = runFileAlarmCli(gh2, {
+          ...FA_ENV,
+          COMMENT_BODY: "still failing as of now",
+          ISSUE_BODY: "the incident body",
+        });
+        expect(res2.status).toBe(0);
+        const calls2 = callsOf(dir2);
+        expect(calls2[1]).toContain("issue comment 41");
+        expect(calls2[1]).toContain("--body still failing as of now");
+        // the create-arm override does not leak into the comment arm
+        expect(calls2[1]).not.toContain("the incident body");
+      } finally {
+        rmSync(dir2, { recursive: true, force: true });
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a dead dedup query exits 1 with no action line (never falls into the create branch)", () => {
+    // The founding defect of the inline shape: a plain
+    // capture-then-test block reads a dead query as no-open-issue
+    // and files a duplicate tracker during the outage window where
+    // the alarm matters most
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-dead-"));
+    try {
+      const gh = makeFakeFileAlarmGh(dir, "gh: HTTP 403");
+      // the dedup child fails: makeFakeFileAlarmGh's issue-list arm
+      // succeeds by construction, so drive the failure through a gh
+      // that fails EVERYTHING to prove the mode never reaches a
+      // create branch on a dead query
+      const failing = join(dir, "gh-fail");
+      writeFileSync(
+        failing,
+        ['#!/bin/bash', 'echo "gh: HTTP 403" >&2', "exit 1", ""].join("\n")
+      );
+      chmodSync(failing, 0o755);
+      const res = runFileAlarmCli(failing, FA_ENV);
+      expect(res.status).toBe(1);
+      // the shared select-tracker query helper names its calling mode
+      expect(res.stderr || "").toMatch(/file-alarm: gh issue list failed/);
+      expect(res.stdout || "").not.toMatch(/action=/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an unparseable dedup result exits 1 (a corrupt dedup never reads as no-open-issue)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-corrupt-"));
+    try {
+      const gh = makeFakeFileAlarmGh(dir, "total nonsense");
+      const res = runFileAlarmCli(gh, FA_ENV);
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(
+        /file-alarm: unparseable gh issue list result/
+      );
+      expect(res.stdout || "").not.toMatch(/action=/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed comment write exits 1 with the action line already on stdout", () => {
+    // Write-ahead's payoff (#7932): the record still names what was
+    // attempted even when the gh write fails underneath it
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-writefail-"));
+    try {
+      const gh = makeFakeFileAlarmGh(dir, "[41]", "issue comment");
+      const res = runFileAlarmCli(gh, FA_ENV);
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(/gh issue comment failed for #41/);
+      expect(res.stdout || "").toMatch(/action=comment/);
+      expect(res.stdout || "").toMatch(/issue_number=41/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed issue-create write exits 1 with action=issue already on stdout", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-createfail-"));
+    try {
+      const gh = makeFakeFileAlarmGh(dir, "[]", "issue create");
+      const res = runFileAlarmCli(gh, FA_ENV);
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(/gh issue create failed/);
+      expect(res.stdout || "").toMatch(/action=issue/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failed label-ensure is tolerated (the label may already exist)", () => {
+    // The || true tolerance every inline copy carries: gh label
+    // create fails with 422 when the label exists, and that is not
+    // an alarm failure - the issue create proceeds
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-labelfail-"));
+    try {
+      const gh = makeFakeFileAlarmGh(dir, "[]", "label create");
+      const res = runFileAlarmCli(gh, FA_ENV);
+      expect(res.status).toBe(0);
+      expect(res.stdout || "").toMatch(/action=issue/);
+      expect(callsOf(dir).some(c => c.includes("issue create"))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("missing BODY exits 1 before any gh call", () => {
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-noenv-"));
+    try {
+      const gh = makeFakeFileAlarmGh(dir, "[1]");
+      const res = spawnSync("node", [CLI, "file-alarm"], {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          REPOSITORY: "kubestellar/docs",
+          TITLE: "T",
+          // BODY deliberately absent
+          GH: gh,
+        },
+      });
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(/missing required env var BODY/);
+      expect(existsSync(join(dir, "gh.calls"))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the multi-match warning rides stderr, never the action lines' stdout", () => {
+    // The dedup's own warning (a same-titled pair resolved to the
+    // oldest) must not pollute the stdout a caller parses for
+    // action=/issue_number=
+    const dir = mkdtempSync(join(tmpdir(), "patrol-filealarm-multiwarn-"));
+    try {
+      const gh = makeFakeFileAlarmGh(
+        dir,
+        '[1192,"::warning::title dedup matched 2 open issues (1192, 1238); acting on the oldest only"]'
+      );
+      const res = runFileAlarmCli(gh, FA_ENV);
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").split("\n").filter((l) => l !== "")).toEqual([
+        "action=comment",
+        "issue_number=1192",
+      ]);
+      expect(res.stderr || "").toMatch(
+        /title dedup matched 2 open issues \(1192, 1238\)/
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("file-alarm extraction drift pins", () => {
+  // Both-directions pin (the repo's workflow-half convention, the
+  // select-tracker pins' shape): while the alarm workflows still
+  // paste the decision inline (nine sites across three workflows
+  // plus the patrol's split steps - this lane's token cannot push
+  // workflow files, so the rewiring waits on a workflows-capable
+  // lane), the runbook must keep naming the unlanded state and carry
+  // the replacement shape; the moment a site is rewired to
+  // file-alarm, the inline paste cannot come back at that site.
+  const wfDir = join(REPO_ROOT, ".github", "workflows");
+  const runbookText = readFileSync(RUNBOOK, "utf8");
+  const ALARM_WORKFLOWS = [
+    "alert-canary.yml",
+    "healthz-monitor.yml",
+    "netlify-error-reporter.yml",
+    "startup-failure-patrol.yml",
+  ];
+
+  function workflowText(name) {
+    const p = join(wfDir, name);
+    return existsSync(p) ? readFileSync(p, "utf8") : "";
+  }
+
+  function fileAlarmInvokees() {
+    // every hand-authored workflow that invokes the mode (lock
+    // files excluded: compiled artifacts)
+    return readdirSync(wfDir)
+      .filter((f) => f.endsWith(".yml") || f.endsWith(".yaml"))
+      .filter((f) => !f.endsWith(".lock.yml"))
+      .filter((f) =>
+        /startup-failure-patrol\.mjs file-alarm/.test(
+          readFileSync(join(wfDir, f), "utf8")
+        )
+      );
+  }
+
+  it("while unwired, the tree's inline filing sites stay counted and the runbook names the unlanded state", () => {
+    const invokees = fileAlarmInvokees();
+    if (invokees.length > 0) return; // flips as the rewiring lands
+    // the nine inline sites exist today (the census the finding
+    // filed): 4 in alert-canary, 1 in healthz, 3 in netlify, plus
+    // the patrol's split label/issue steps
+    for (const wf of ALARM_WORKFLOWS) {
+      const text = workflowText(wf);
+      if (wf === "startup-failure-patrol.yml") {
+        expect(text).toMatch(/gh label create/);
+        expect(text).toMatch(/gh issue create/);
+      } else {
+        expect(
+          text,
+          `${wf} keeps its inline filing block until the rewiring lands`
+        ).toMatch(/gh label create/);
+        expect(text).toMatch(/gh issue create/);
+      }
+    }
+    // and the runbook must keep the unlanded caveat: the mode exists
+    // but no workflow invokes it yet
+    expect(runbookText).toMatch(/file-alarm/);
+    expect(runbookText).toMatch(/carried\s+here for a workflows-capable lane to apply/);
+  });
+
+  it("a rewired site cannot regress to the inline paste", () => {
+    const invokees = fileAlarmInvokees();
+    if (invokees.length === 0) return; // pins only once rewiring lands
+    for (const wf of invokees) {
+      const text = readFileSync(join(wfDir, wf), "utf8");
+      expect(text, `${wf} invokes the mode`).toMatch(
+        /startup-failure-patrol\.mjs file-alarm/
+      );
+    }
+    // the mode must stay defined in the script the runbook cites
+    const cli = readFileSync(CLI, "utf8");
+    expect(cli).toMatch(/case 'file-alarm'/);
+  });
+
+  it("the mode stays defined in the CLI and named in the unknown-mode registry", () => {
+    const cli = readFileSync(CLI, "utf8");
+    expect(cli).toMatch(/case 'file-alarm':/);
+    expect(cli).toMatch(/file-alarm\)/);
+  });
+});

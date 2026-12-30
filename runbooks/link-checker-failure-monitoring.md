@@ -56,7 +56,18 @@ activation class at all; the step searches by the dedicated
 existing open labeled issue instead of opening a new one, and points
 at this runbook. With both edits landed, every failure class of this
 workflow - agent-ran (the gh-aw failure issue) and activation (the
-label-scoped self-alert) - files or comments on an issue. Every
+label-scoped self-alert) - files or comments on an issue. The
+step's first firing (night 12, Dec 30) then measured the overlap
+the two edits produce: its `if: failure()` disjunct matches any
+failed conclusion-job run, including the agent-ran nights edit 1
+already alerts on, and its label search cannot see edit 1's gh-aw
+failure issues (they carry the gh-aw labels, not
+`link-checker-failure`), so night 12 carries two open trackers for
+one failing nightly - #8254 (the gh-aw failure issue,
+`Occurrences: 4`) and #8292 (the self-alert's issue) - the
+double-tracker class, recorded with its discriminator in the
+measured-record section below and tracked in issue
+[#8293](https://github.com/kubestellar/docs/issues/8293). Every
 scheduled workflow in this
 repository that can fail had a `if: failure()` step that opens or
 comments on a `ci-failure`-labeled issue when this was written - compare `stale.yml`
@@ -141,9 +152,9 @@ recorded classes:
   `provider_unavailable`, exit 78 before the copilot harness started).
   Both are engine-side: nothing in this repository fixes either. What
   began as one night each became a standing outage: at the
-  **2026-12-29 writing**, every nightly run of both workflows since
-  the Dec 18 green pair has failed, eleven consecutive nights
-  completed (22 of 22 runs red through Dec 29) (Link Checker quota
+  **2026-12-30 writing**, every nightly run of both workflows since
+  the Dec 18 green pair has failed, twelve consecutive nights
+  completed (24 of 24 runs red through Dec 30) (Link Checker quota
   class: runs
   [50452808923](https://github.com/kubestellar/docs/actions/runs/50452808923)
   Dec 19,
@@ -166,7 +177,9 @@ recorded classes:
   [52238217259](https://github.com/kubestellar/docs/actions/runs/52238217259)
   Dec 28 and
   [52462490437](https://github.com/kubestellar/docs/actions/runs/52462490437)
-  Dec 29; Typo Checker routing class: runs
+  Dec 29 and
+  [52692735569](https://github.com/kubestellar/docs/actions/runs/52692735569)
+  Dec 30; Typo Checker routing class: runs
   [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
   (Dec 19) through
   [51736555240](https://github.com/kubestellar/docs/actions/runs/51736555240)
@@ -176,9 +189,11 @@ recorded classes:
   [52066421467](https://github.com/kubestellar/docs/actions/runs/52066421467)
   (Dec 27),
   [52236642282](https://github.com/kubestellar/docs/actions/runs/52236642282)
-  (Dec 28) and
+  (Dec 28),
   [52461364273](https://github.com/kubestellar/docs/actions/runs/52461364273)
-  (Dec 29), same nights) - which passes the November window this runbook was
+  (Dec 29) and
+  [52691640118](https://github.com/kubestellar/docs/actions/runs/52691640118)
+  (Dec 30), same nights) - which passes the November window this runbook was
   written for on outage length. The signal cost split when the #7738
   edit 1 landed (2026-12-26 20:21Z, PR #8239): nights 1 through 8
   filed nothing (the disabled flag swallowed both engine classes the
@@ -202,7 +217,8 @@ recorded classes:
   Night 11 (Dec 29) split that shape in half, and the split is
   version-dependent, not cause-dependent: the Link Checker recurrence
   worked as night 10 did (`Occurrences: 3` on #8254, stamps slid to
-  2027-01-05), but the Typo Checker's conclusion job created
+  2027-01-05; night 12 then recurred again, `Occurrences: 4`, stamps
+  slid to 2027-01-06), but the Typo Checker's conclusion job created
   [#8279](https://github.com/kubestellar/docs/issues/8279) ("failed
   before agent execution started") beside the still-open
   [#8253](https://github.com/kubestellar/docs/issues/8253) ("engine
@@ -215,7 +231,33 @@ recorded classes:
   where v1.5.0 classified it `driver_crash` with no such field, and
   the handler's dedupe keys on the failure metadata the title
   carries - so a classification rename splits one standing outage
-  into two issues. The
+  into two issues. Night 12 (Dec 30, run
+  [52692735569](https://github.com/kubestellar/docs/actions/runs/52692735569))
+  added a second split, and this one is repo-side, not
+  version-dependent: the #7738 edit 2 self-alert (`Create issue on
+  link-checker failure`, landed 2026-12-29) fired for the first time
+  - on an agent-ran night, the class edit 1 already covers. The step
+  was scoped for the activation class, but its
+  `if: failure() || needs.activation.result == 'failure'` matches
+  any failed conclusion-job run, and night 12's conclusion job
+  failed on `Handle agent failure` (the quota class), so both
+  alerting paths fired on the same run: edit 1's recurrence
+  (`Occurrences: 4` on #8254, 06:14:56Z) and, two minutes later,
+  the self-alert's label search finding no open issue labeled
+  `link-checker-failure` (edit 1's issues carry the gh-aw labels,
+  not that one) and creating
+  [#8292](https://github.com/kubestellar/docs/issues/8292)
+  (06:15:03Z) beside it - two open trackers for one failing nightly,
+  the double-tracker class (issue
+  [#8293](https://github.com/kubestellar/docs/issues/8293)). The
+  Typo Checker is unaffected by this split: its lock has no
+  self-alert step (PR #8282 landed the step only in
+  `link-checker.lock.yml`), and its night-12 conclusion recursed on
+  #8279 (`Occurrences: 2`, stamps slid to 2027-01-06) as designed.
+  A responder reading either link-checker tracker alone now
+  under-counts the same way the #8253/#8279 reader does: read #8254
+  for the class and the recurrence history, #8292 for the
+  self-alert's record. The
   outage itself is unchanged and the
   last green scan for each remains its Dec 18 run (Link Checker
   [50238081377](https://github.com/kubestellar/docs/actions/runs/50238081377),
@@ -223,18 +265,18 @@ recorded classes:
   [50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395)).
   The unverified window that boundary defines is the stale-coverage
   answer this runbook's detection step 6 exists to give: measured at
-  the same 2026-12-29 writing, 109 PRs had merged to main since the
-  Link Checker's last green run, 65 of them touching markdown, 14 of
+  the same 2026-12-30 writing, 113 PRs had merged to main since the
+  Link Checker's last green run, 69 of them touching markdown, 14 of
   those under `docs/content/` (the published site's own pages) - none
   of it scanned. Both boundary counts move on their own while the
-  outage stands open (the prior 2026-12-28 writing, after night 10
-  completed, measured 96/61/14): a
+  outage stands open (the prior 2026-12-29 writing, after night 11
+  completed, measured 109/65/14): a
   PR merged today lands unscanned the moment it merges, with no
   repository event marking it, which is exactly why the
   record-freshness contract below pins the writing date itself. The quota class's "top of a new quota month" framing
   is falsified by the outage itself: the same monthly-quota refusal
-  was still answering on Dec 29, ten nights past the boundary it was
-  named for, so treat the class as "engine-side refusal of unknown
+  was still answering on Dec 30, eleven nights past the boundary it
+  was named for, so treat the class as "engine-side refusal of unknown
   duration", not as a calendar event. The typo checker's engine class
   has its own record now:
   [`typo-checker-network-coverage.md`](typo-checker-network-coverage.md)
@@ -259,7 +301,9 @@ night-8 writing itself (88/54, predicting the #7738 flag's first
 firing) was superseded the next morning when night 9 reddened and
 that firing landed (#8253, #8254); the night-9 writing (93/58/13)
 lasted one day the same way, as did the night-10 writing (96/61/14,
-which also recorded the first recurrence). The contract, enforced by
+which also recorded the first recurrence), and the night-11 writing
+(109/65/14, which also recorded the classification split). The
+contract, enforced by
 the suite's record-freshness arm:
 
 - **While the outage is open, this section's writing date moves with
@@ -316,6 +360,12 @@ itself skipped - covering that class needed the widening edit 2
 job's `if` gained `needs.activation.result == 'failure'` and the
 `Create issue on link-checker failure` step carries the label-scoped
 self-alert; see the "Known gap" section above for the landed shape).
+The edit 2 step's own first firing (night 12, Dec 30) is also
+verified: it ran on the agent-ran quota night, found no open
+`link-checker-failure`-labeled issue, and created #8292 - which is
+the overlap observation the measured-record section carries (both
+alerting paths fired on the same run), not a defect in either
+half's own class.
 
 Two wrinkles worth knowing before proposing any edit, both measured on
 the run history rather than assumed:

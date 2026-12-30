@@ -595,3 +595,94 @@ describe("pr-target-startup-failure runbook drift", () => {
     expect(runbook).toMatch(/that third item is empty by measurement/);
   });
 });
+
+// ── The alarm-filing decision section (the tap #1084 class, this
+// repository's instance: nine inline filing sites across three alarm
+// workflows plus the patrol's split steps, five drifted inline-copy
+// pairs reported warning-only by check_workflow_inline_drift.py) ──
+//
+// The runbook's "The alarm-filing decision" section carries the
+// file-alarm mode's contract and its workflow-half state. Both
+// directions are pinned: while no workflow invokes the mode, the
+// section must keep the unlanded caveat (the nine inline sites stay
+// the live filing path); the moment a site is rewired, the caveat
+// must flip in the same PR. The mode must also stay defined in the
+// CLI the section cites - a deleted case arm would leave the
+// runbook teaching a mode that no longer exists.
+describe("pr-target-startup-failure runbook drift (file-alarm)", () => {
+  const runbook = read(RUNBOOK);
+  const CLI = join(REPO_ROOT, "scripts", "startup-failure-patrol.mjs");
+
+  function fileAlarmInvokees(): string[] {
+    return readdirSync(WORKFLOWS_DIR)
+      .filter(f => f.endsWith(".yml") || f.endsWith(".yaml"))
+      .filter(f => !f.endsWith(".lock.yml"))
+      .filter(f =>
+        /startup-failure-patrol\.mjs file-alarm/.test(
+          read(join(WORKFLOWS_DIR, f))
+        )
+      );
+  }
+
+  it("the section names the class, the mode, the nine-site census and the drifted pairs", () => {
+    expect(runbook).toMatch(
+      /The alarm-filing decision \(the nine inline copies\)/
+    );
+    expect(runbook).toMatch(/file-alarm/);
+    // the census: the four workflows whose filing sites the section counts
+    for (const wf of [
+      "netlify-error-reporter.yml",
+      "healthz-monitor.yml",
+      "alert-canary.yml",
+      "startup-failure-patrol.yml",
+    ]) {
+      expect(runbook).toContain(wf);
+    }
+    // the drifted pairs the inline-drift gate reports are this
+    // surface's live drift, and the closed tracker the gate's own
+    // remedy line points at
+    expect(runbook).toMatch(/five\s+drifted inline-copy pairs/);
+    expect(runbook).toMatch(/#7860/);
+    // the tap ruling this port applies
+    expect(runbook).toMatch(/kubestellar\/homebrew-tap\/issues\/1084/);
+    // the write-ahead rule and the per-branch override shape
+    expect(runbook).toMatch(/action=comment/);
+    expect(runbook).toMatch(/action=issue/);
+    expect(runbook).toMatch(/COMMENT_BODY/);
+    expect(runbook).toMatch(/ISSUE_BODY/);
+  });
+
+  it("the mode stays defined in the CLI the section cites", () => {
+    expect(existsSync(CLI)).toBe(true);
+    const cli = read(CLI);
+    expect(cli).toMatch(/case 'file-alarm':/);
+    // and the unknown-mode registry names it
+    expect(cli).toMatch(/\|file-alarm\)/);
+  });
+
+  it("file-alarm workflow-half state pin: the caveat and the workflows agree", () => {
+    // The both-direction pin every wiring half in this runbook
+    // carries: while no workflow invokes the mode, the section must
+    // keep its unlanded caveat naming the workflows-capable lane;
+    // the moment a site is rewired, the caveat must flip in the
+    // same PR.
+    const invokees = fileAlarmInvokees();
+    if (invokees.length === 0) {
+      expect(runbook).toMatch(
+        /carried\s+here for a workflows-capable lane to apply/
+      );
+      // and the nine-site census stays present so a reader can see
+      // what is still inline
+      expect(runbook).toMatch(/nine sites/);
+    } else {
+      expect(runbook).not.toMatch(
+        /carried\s+here for a workflows-capable lane to apply/
+      );
+      for (const wf of invokees) {
+        expect(read(join(WORKFLOWS_DIR, wf))).toMatch(
+          /startup-failure-patrol\.mjs file-alarm/
+        );
+      }
+    }
+  });
+});
