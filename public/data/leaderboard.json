@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-29T22:06:12.548Z",
-  "git_hash": "ea5e5d3",
+  "generated_at": "2026-12-30T02:10:01.990Z",
+  "git_hash": "00da9b4",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-10-12",
@@ -41,11 +41,11 @@
         44,
         36,
         62,
-        65,
-        32,
+        67,
+        33,
         5
       ],
-      "recent_activity_score": 257.27,
+      "recent_activity_score": 259.32,
       "rank": 1
     },
     {
@@ -373,10 +373,10 @@
         0,
         34,
         43,
-        34,
+        37,
         0
       ],
-      "recent_activity_score": 71.07,
+      "recent_activity_score": 73.46,
       "rank": 12
     },
     {
@@ -2503,10 +2503,10 @@
         0,
         0,
         0,
-        5,
+        7,
         0
       ],
-      "recent_activity_score": 3.97,
+      "recent_activity_score": 5.56,
       "rank": 83
     },
     {
@@ -3220,13 +3220,13 @@
         0,
         0,
         0,
-        20,
+        21,
         0,
         0,
         0,
         0
       ],
-      "recent_activity_score": 7.94,
+      "recent_activity_score": 8.33,
       "rank": 107
     },
     {

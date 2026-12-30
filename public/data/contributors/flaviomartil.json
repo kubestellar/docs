@@ -1,6 +1,6 @@
 {
   "login": "flaviomartil",
-  "generated_at": "2026-12-29T22:13:52.832Z",
+  "generated_at": "2026-12-30T02:18:05.153Z",
   "total_issues_opened": 4,
   "total_prs_opened": 9,
   "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
@@ -65,8 +65,8 @@
         "console-marketplace",
         "docs"
       ],
-      "open_count": 1,
-      "closed_count": 4,
+      "open_count": 0,
+      "closed_count": 5,
       "pool_size": 13
     },
     {
