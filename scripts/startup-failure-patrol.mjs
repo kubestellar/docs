@@ -247,6 +247,30 @@
  *     plus the `EVENT_CALLER_*` legs in the `patrol-summary` record,
  *     issue #8067) is landed in `.github/workflows/alert-canary.yml`;
  *     the runbook's section is its spec home.
+ *   node scripts/startup-failure-patrol.mjs file-alarm
+ *     The alarm-filing leg (the tap #1084 class, this repository's
+ *     instance): the `if [ -n "$EXISTING" ]; then gh issue comment
+ *     ... else gh label create ... gh issue create ... fi` decision
+ *     pasted inline at nine sites across three alarm workflows
+ *     (netlify-error-reporter.yml x3, healthz-monitor.yml x1,
+ *     alert-canary.yml x4, plus startup-failure-patrol.yml's split
+ *     label/issue steps - the five drifted inline-copy pairs the
+ *     check_workflow_inline_drift gate reports warning-only), where
+ *     every OTHER half of the same detector contract (dedup
+ *     selection, body render, outcome record) is already a tested
+ *     mode of this script. This mode is the tap's
+ *     scripts/notify-modes/file-alarm.sh contract ported into this
+ *     repository's CLI: runs the select-tracker dedup (failed query
+ *     is fatal - a dead dedup must never read as no-open-issue),
+ *     then either comments on the selected tracker or ensures the
+ *     alarm label exists and files a new issue. Prints
+ *     `action=comment` or `action=issue` on stdout AHEAD of the gh
+ *     call it names (the #7932 write-ahead rule, so a caller's
+ *     $GITHUB_OUTPUT write survives the gh failure), plus
+ *     `issue_number=<N>` on the comment branch. Exits 0 after a
+ *     successful filing either way - the alarm polarity (exit 1
+ *     after filing) belongs to the calling step, exactly as it does
+ *     for the inline blocks it replaces.
  *
  * Required env vars (mirroring the alert workflow's context):
  *   REPOSITORY      - e.g. "kubestellar/docs"
@@ -371,6 +395,41 @@
  *                     jq --arg flag, which gh's --jq does not accept;
  *                     the same injection hardening console's landed
  *                     #25601 uses for this query)
+ *   BODY            - file-alarm only (required): the alarm body to
+ *                     comment or file. Rendered by the caller's own
+ *                     body mode or inline heredoc; file-alarm does
+ *                     not render bodies (the same split the tap's
+ *                     notify-modes/file-alarm.sh carries)
+ *   LABELS          - file-alarm only (optional): the comma-separated
+ *                     label list for the created issue (default
+ *                     "workflow-failure,kind/bug,lifecycle/frozen",
+ *                     the patrol family's frozen-tracker set the
+ *                     canary's inline copies carry)
+ *   LABEL_COLOR     - file-alarm only (optional): the alarm label's
+ *                     color (default "d93f0b", the workflow-failure
+ *                     orange the canary's inline copies carry)
+ *   LABEL_DESCRIPTION - file-alarm only (optional): the alarm label's
+ *                     description (default "Automated: a
+ *                     workflow-failure class the alert gates cannot
+ *                     see", the canary's inline copy). The sites
+ *                     whose inline copies differ (netlify's
+ *                     per-class labels, healthz's two-label outage
+ *                     pair) pass their own values; the mode adds no
+ *                     vocabulary of its own
+ *   LABEL_NAME       - file-alarm only (optional): the alarm label's
+ *                     name (default "workflow-failure", the patrol
+ *                     family's shared label; the sites whose inline
+ *                     copies create a class-specific label - the
+ *                     netlify and healthz arms - pass their own)
+ *   COMMENT_BODY    - file-alarm only (optional): per-branch body
+ *                     override for the comment arm (the tap #1092
+ *                     slice-C shape: a caller whose two branches
+ *                     render DIFFERENT bodies passes BODY as the
+ *                     shared default plus these overrides instead of
+ *                     pre-branching the call itself)
+ *   ISSUE_BODY      - file-alarm only (optional): per-branch body
+ *                     override for the create arm (same shape as
+ *                     COMMENT_BODY)
  *   LIVENESS_WINDOW_HOURS - patrol-liveness-count/patrol-liveness-body/
  *                     canary-liveness-count/canary-liveness-body: the
  *                     liveness window (default 24); a malformed value
@@ -477,7 +536,14 @@
  * alarm branch is the caller's) and 1 on a failed or unparsable
  * query, a page-cap-exhausted walk, or a malformed
  * EVENT_CALLER_WINDOW_HOURS, so a dead or truncated query can never
- * read as a clean window.
+ * read as a clean window;
+ * file-alarm 0 after a successful filing (comment or issue either
+ * way - the alarm exit belongs to the calling step, exactly as it
+ * does for the inline blocks it replaces) and 1 on a failed dedup
+ * query, an unparsable dedup result, or a failed gh write, with the
+ * action line already on stdout so a caller's record still names
+ * what was attempted (the #7932 write-ahead rule); a dead dedup
+ * must never read as no-open-issue.
  *
  * Stdout-only structured output: no exporter, metrics backend, or
  * off-box data flow is added. The query uses `gh api` with the
@@ -552,6 +618,73 @@ function requireEnv(name, env) {
     process.exit(1)
   }
   return value
+}
+
+/**
+ * The select-tracker query behind both dedup consumers
+ * (select-tracker itself and file-alarm): runs the gh issue list
+ * query with the reduce-to-one jq and returns the parsed
+ * {number, warning} pair. Extracted once so the two modes cannot
+ * drift apart in their query mechanics - the jscpd ratchet counts a
+ * restated copy as a new clone (the same discipline queryRunCount
+ * established for the count queries).
+ *
+ * The caller's mode name rides `modeLabel` so each failure
+ * diagnostic names its own mode. A dead query and an unparseable
+ * result both exit 1 here - a dead dedup must never read as
+ * no-open-issue (the founding contract of the #7860 extraction the
+ * file-alarm mode re-uses).
+ *
+ * @param {object} args
+ * @param {string} args.ghBin - the gh binary (env.GH override or 'gh')
+ * @param {string} args.repository - the repo to query
+ * @param {string} args.title - the exact tracker title
+ * @param {object} args.env - the mode's environment (TITLE rides a
+ *   copy of it into the gh child, never process.env mutation)
+ * @param {string} args.modeLabel - the calling mode's name, for the
+ *   diagnostics
+ * @returns {{number: string, warning: string|null}} the selected
+ *   issue number (empty string when no open tracker carries the
+ *   title) and the multi-match warning when one fired
+ */
+function runSelectTrackerQuery({ ghBin, repository, title, env, modeLabel }) {
+  const argv = buildSelectArgv(repository, title)
+  // SELECT_JQ binds the title through env.TITLE (gh's embedded jq
+  // rejects the external jq's --arg flag), so the title must ride
+  // the gh child's environment - the shape console's landed #25601
+  // proved live. A copy of env, not process.env mutation: the mode
+  // may run under a test's env override.
+  const envWithTitle = { ...env, TITLE: title }
+  let result
+  try {
+    result = execFileSync(ghBin, argv, {
+      encoding: 'utf8',
+      maxBuffer: MAX_BUFFER_BYTES,
+      stdio: ['ignore', 'pipe', 'ignore'],
+      env: envWithTitle,
+    })
+  } catch (err) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: ${modeLabel}: gh issue list failed for repo=${repository} title="${title}": ${err.message}\n`,
+    )
+    process.exit(1)
+  }
+  const { number, warning } = parseSelectResult(result)
+  if (number === null) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: ${modeLabel}: unparseable gh issue list result for repo=${repository} title="${title}": ${JSON.stringify(result)}\n`,
+    )
+    process.exit(1)
+  }
+  if (warning !== null) {
+    // The ::warning:: prefix is stripped before the stderr write,
+    // the deliberate landed shape console's #25601 chose (the
+    // message renders as plain step-log text rather than a
+    // workflow annotation); keep the sibling form byte-for-byte
+    // so the two ports cannot drift.
+    process.stderr.write(`${warning.replace(/^::warning::/, '')}\n`)
+  }
+  return { number, warning }
 }
 
 /**
@@ -1804,42 +1937,13 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       const repository = requireEnv('REPOSITORY', env)
       const title = requireEnv('TITLE', env)
       const ghBin = env.GH || 'gh'
-      const argv = buildSelectArgv(repository, title)
-      // SELECT_JQ binds the title through env.TITLE (gh's embedded jq
-      // rejects the external jq's --arg flag), so the title must ride
-      // the gh child's environment - the shape console's landed #25601
-      // proved live. A copy of env, not process.env mutation: the mode
-      // may run under a test's env override.
-      const envWithTitle = { ...env, TITLE: title }
-      let result
-      try {
-        result = execFileSync(ghBin, argv, {
-          encoding: 'utf8',
-          maxBuffer: MAX_BUFFER_BYTES,
-          stdio: ['ignore', 'pipe', 'ignore'],
-          env: envWithTitle,
-        })
-      } catch (err) {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: select-tracker: gh issue list failed for repo=${repository} title="${title}": ${err.message}\n`,
-        )
-        process.exit(1)
-      }
-      const { number, warning } = parseSelectResult(result)
-      if (number === null) {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: select-tracker: unparseable gh issue list result for repo=${repository} title="${title}": ${JSON.stringify(result)}\n`,
-        )
-        process.exit(1)
-      }
-      if (warning !== null) {
-        // The ::warning:: prefix is stripped before the stderr write,
-        // the deliberate landed shape console's #25601 chose (the
-        // message renders as plain step-log text rather than a
-        // workflow annotation); keep the sibling form byte-for-byte
-        // so the two ports cannot drift.
-        process.stderr.write(`${warning.replace(/^::warning::/, '')}\n`)
-      }
+      const { number } = runSelectTrackerQuery({
+        ghBin,
+        repository,
+        title,
+        env,
+        modeLabel: 'select-tracker',
+      })
       if (number !== '') {
         stdout.write(`${number}\n`)
       }
@@ -2360,9 +2464,134 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       )
       return 0
     }
+    case 'file-alarm': {
+      // The alarm-filing leg (the tap #1084 class, this repository's
+      // instance): nine inline `if [ -n "$EXISTING" ]; then gh issue
+      // comment ... else gh label create ... gh issue create ... fi`
+      // sites across three alarm workflows plus the patrol's split
+      // steps, while every other half of the same detector contract
+      // (dedup, body render, outcome record) is a tested mode of
+      // this script. The five drifted pairs the inline-drift gate
+      // reports warning-only are this surface's live drift. The
+      // write-ahead discipline the inline blocks hand-copy (the
+      // action line must precede the gh call it describes, the #7932
+      // rule) is exactly where the drift already fired; this mode
+      // puts the shared decision in one place a suite can pin - the
+      // tap's scripts/notify-modes/file-alarm.sh contract ported
+      // into this repository's CLI shape.
+      const repository = requireEnv('REPOSITORY', env)
+      const title = requireEnv('TITLE', env)
+      const body = requireEnv('BODY', env)
+      const ghBin = env.GH || 'gh'
+      const labels = env.LABELS || 'workflow-failure,kind/bug,lifecycle/frozen'
+      const labelColor = env.LABEL_COLOR || 'd93f0b'
+      const labelDescription =
+        env.LABEL_DESCRIPTION ||
+        'Automated: a workflow-failure class the alert gates cannot see'
+      // Per-branch body overrides (the tap #1092 slice-C shape): the
+      // plain defaults keep BODY the required shared default - a
+      // caller that sets neither override keeps the single-body
+      // behaviour - while a caller whose branches render different
+      // bodies delegates the branch choice instead of pre-branching
+      // the alarm call.
+      const commentBody = env.COMMENT_BODY || body
+      const issueBody = env.ISSUE_BODY || body
+      // The dedup half is this script's own select-tracker query: one
+      // query block, one multi-match warning, one
+      // failed-query-is-fatal policy. A dead dedup query exits 1
+      // with no action line - never falls into the create branch the
+      // way an inline capture-then-test shape allows.
+      const { number } = runSelectTrackerQuery({
+        ghBin,
+        repository,
+        title,
+        env,
+        modeLabel: 'file-alarm',
+      })
+      if (number !== '') {
+        // Write-ahead (#7932): the action line names what this
+        // branch is about to do, and the issue number rides with it
+        // so a caller's record can cite the tracker it appended to.
+        stdout.write(`action=comment\n`)
+        stdout.write(`issue_number=${number}\n`)
+        try {
+          execFileSync(
+            ghBin,
+            [
+              'issue',
+              'comment',
+              number,
+              '--repo',
+              repository,
+              '--body',
+              commentBody,
+            ],
+            { encoding: 'utf8', maxBuffer: MAX_BUFFER_BYTES, stdio: 'ignore', env },
+          )
+        } catch (err) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: file-alarm: gh issue comment failed for #${number} in ${repository}: ${err.message}\n`,
+          )
+          process.exit(1)
+        }
+        return 0
+      }
+      stdout.write(`action=issue\n`)
+      // The label-ensure half: idempotent (2>/dev/null || true), the
+      // same tolerance every inline copy carries for a label that
+      // already exists. The LABEL_* overrides exist so the sites
+      // whose inline copies differ (netlify's per-class labels,
+      // healthz's two-label outage pair) re-point without a
+      // vocabulary change here.
+      try {
+        execFileSync(
+          ghBin,
+          [
+            'label',
+            'create',
+            env.LABEL_NAME || 'workflow-failure',
+            '--repo',
+            repository,
+            '--description',
+            labelDescription,
+            '--color',
+            labelColor,
+          ],
+          { encoding: 'utf8', maxBuffer: MAX_BUFFER_BYTES, stdio: 'ignore', env },
+        )
+      } catch (err) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: file-alarm: gh label create failed (tolerated if the label exists): ${err.message}\n`,
+        )
+      }
+      try {
+        execFileSync(
+          ghBin,
+          [
+            'issue',
+            'create',
+            '--repo',
+            repository,
+            '--title',
+            title,
+            '--label',
+            labels,
+            '--body',
+            issueBody,
+          ],
+          { encoding: 'utf8', maxBuffer: MAX_BUFFER_BYTES, stdio: 'ignore', env },
+        )
+      } catch (err) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: file-alarm: gh issue create failed for repo=${repository} title="${title}": ${err.message}\n`,
+        )
+        process.exit(1)
+      }
+      return 0
+    }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|canary-liveness-count|canary-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|canary-liveness-count|canary-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count|file-alarm)\n`,
       )
       process.exit(1)
   }

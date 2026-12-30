@@ -1351,6 +1351,71 @@ keep the alarm branch (a detected count reds the canary job, not
 just logs), and the unwired caveat cannot come back unless the
 invocation goes away.
 
+### The alarm-filing decision (the nine inline copies)
+
+Every alarm arm above ends in the same filing decision — `if [ -n
+"$EXISTING" ]; then gh issue comment ... else gh label create ...
+gh issue create ... fi` — pasted inline at **nine sites across
+three alarm workflows plus the patrol's split steps**:
+`netlify-error-reporter.yml` (the deploy-failure, deploy-stale and
+freshness-check-failure arms, three sites),
+`healthz-monitor.yml` (the outage arm, one site),
+`alert-canary.yml` (the patrol-liveness, stuck-queued,
+merged-without-validation and event-caller arms, four sites), and
+`startup-failure-patrol.yml` (the burst issue's label-ensure and
+issue-create steps, split across two steps). While every OTHER
+half of the same detector contract — the dedup selection, the body
+render, the outcome record — is a tested mode of the patrol
+script, the filing decision is hand-copied shell that no gate
+holds together: `check_workflow_inline_drift.py` reports **five
+drifted inline-copy pairs among exactly these sites** on today's
+tree, warning-only, with a remedy line pointing at closed
+[#7860](https://github.com/kubestellar/docs/issues/7860) — the
+patrol-dedup extraction — whose filing-block half this section now
+carries. The class is the one homebrew-tap lived as
+[#1084](https://github.com/kubestellar/homebrew-tap/issues/1084)
+(seven near-identical blocks across three detector workflows,
+extracted into its `scripts/notify-modes/file-alarm.sh` with a
+25-assertion red-first suite).
+
+The tested script half is landed: the `file-alarm` mode of
+`scripts/startup-failure-patrol.mjs` (the tap's file-alarm.sh
+contract ported into this repository's CLI) runs the
+`select-tracker` dedup (failed query is fatal — a dead dedup must
+never read as no-open-issue, which is the exact failure mode the
+inline capture-then-test shape carries), then either comments on
+the selected tracker or ensures the alarm label exists and files a
+new issue. It prints `action=comment` or `action=issue` on stdout
+AHEAD of the gh call it names (the #7932 write-ahead rule), plus
+`issue_number=<N>` on the comment branch, and exits 0 after a
+successful filing either way — the alarm polarity (exit 1 after
+filing) belongs to the calling step, exactly as it does for the
+inline blocks it replaces. Per-site vocabulary rides env, not the
+mode: `LABEL_NAME`/`LABEL_COLOR`/`LABEL_DESCRIPTION` (the netlify
+arms' per-class labels and the healthz outage pair pass their
+own), `LABELS` (the created issue's label set), and the
+`COMMENT_BODY`/`ISSUE_BODY` per-branch overrides (the tap #1092
+slice-C shape, for a caller whose comment and issue bodies
+differ). The eleven-case suite in
+`scripts/lib/startup-failure-patrol.test.mjs` (`CLI file-alarm`)
+pins the argv of every gh child, the write-ahead ordering, the
+overrides, the label-ensure tolerance, and the exit polarity,
+red-first verified.
+
+The workflow half — re-pointing the nine inline sites to
+`node scripts/startup-failure-patrol.mjs file-alarm` — is carried
+here for a workflows-capable lane to apply (this repository's agent
+tokens cannot push `.github/workflows/`). The replacement is mechanical per site:
+export `TITLE` (the site's stable tracker title) and set `BODY`
+(the site's already-rendered alarm body), invoke the mode, and
+keep the site's own `exit 1` alarm polarity after it. The
+`file-alarm extraction drift pins` suite in
+`scripts/lib/startup-failure-patrol.test.mjs` holds this section
+to the wiring state in both directions: while no workflow invokes
+the mode this section must keep the unlanded caveat, and the
+moment a site is rewired the inline paste cannot come back at that
+site.
+
 ## Triage
 
 1. **Do not edit any workflow file in response to the burst.** The affected
