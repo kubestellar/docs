@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T18:08:29.211Z",
-  "git_hash": "ae52c33",
+  "generated_at": "2026-12-31T22:06:38.589Z",
+  "git_hash": "6c44f31",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-10-12",
@@ -20,7 +20,7 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 6423350,
+      "total_points": 6423850,
       "level": "Legend",
       "level_rank": 8,
       "breakdown": {
@@ -28,7 +28,7 @@
         "feature_issues": 1620,
         "other_issues": 2212,
         "prs_opened": 9064,
-        "prs_merged": 8218
+        "prs_merged": 8219
       },
       "bonus_points": 50,
       "weekly_activity": [
@@ -320,6 +320,36 @@
       "rank": 10
     },
     {
+      "login": "Chaithanya123123",
+      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
+      "total_points": 52000,
+      "level": "Captain",
+      "level_rank": 6,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 75,
+        "prs_merged": 74
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        34,
+        43,
+        38,
+        2
+      ],
+      "recent_activity_score": 76.25,
+      "rank": 11
+    },
+    {
       "login": "khushiiagrawal",
       "avatar_url": "https://avatars.githubusercontent.com/u/149886195?v=4",
       "total_points": 51000,
@@ -347,36 +377,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 11
-    },
-    {
-      "login": "Chaithanya123123",
-      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-      "total_points": 50600,
-      "level": "Captain",
-      "level_rank": 6,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 73,
-        "prs_merged": 72
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        34,
-        43,
-        38,
-        0
-      ],
-      "recent_activity_score": 74.25,
       "rank": 12
     },
     {
