@@ -15,6 +15,16 @@ on:
         type: boolean
         default: false
 
+concurrency:
+  # One leaderboard generation in flight at a time: the job advances a
+  # committed day-snapshot and pushes to main directly (#7685's rebase
+  # loop handles other actors, not a sibling run of this workflow).
+  # schedule + workflow_dispatch share this group, so a manual dispatch
+  # while a cron run is mid-walk cancels the cron run rather than
+  # racing it; a cancelled run re-advances on the next 4-hour slot.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions: {} # deny all at top level
 
 jobs:
