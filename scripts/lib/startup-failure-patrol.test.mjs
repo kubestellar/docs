@@ -2280,15 +2280,18 @@ describe("select-tracker extraction drift pins", () => {
   });
 
   it("both workflow sites invoke select-tracker; no inline dedup paste survives", () => {
-    // The workflow-file half of #7891, once landed: both sites call
-    // the tested mode. The pin fails if an inline `gh issue list ...
-    // jq` dedup paste comes back or if a site stops invoking the mode
-    // and silently regresses to a private copy.
+    // The workflow-file half of #7891, once landed: every dedup site
+    // calls the tested mode (three since the #8300 canary-liveness
+    // mirror-observer step landed: the burst check, the clean-window
+    // all-clear, and the canary alarm). The pin fails if an inline
+    // `gh issue list ... jq` dedup paste comes back or if a site
+    // stops invoking the mode and silently regresses to a private
+    // copy.
     if (!rewired) return; // pins only once the rewiring lands
     const invocations = wf.match(
       /startup-failure-patrol\.mjs select-tracker/g,
     ) || [];
-    expect(invocations.length, "both sites must invoke the mode").toBe(2);
+    expect(invocations.length, "every dedup site must invoke the mode").toBe(3);
     expect(
       wf,
       "the pre-extraction inline dedup query must not come back",
@@ -2300,8 +2303,8 @@ describe("select-tracker extraction drift pins", () => {
     // gh child's env.TITLE; an unexported shell assignment never
     // reaches the node child (the review-fixed #7886 spec lesson):
     // under set -euo pipefail the step would abort with "missing
-    // required env var TITLE" exactly when it needs to run. Both
-    // dedup sites must carry the export (the Open-new-burst-issue
+    // required env var TITLE" exactly when it needs to run. Every
+    // dedup site must carry the export (the Open-new-burst-issue
     // step's plain TITLE= is the gh issue create title argument, not
     // the mode's binding, and is not counted).
     if (!rewired) return; // pins only once the rewiring lands
@@ -2309,7 +2312,7 @@ describe("select-tracker extraction drift pins", () => {
     expect(
       exported.length,
       "each select-tracker site exports its TITLE",
-    ).toBe(2);
+    ).toBe(3);
   });
 });
 

@@ -564,17 +564,19 @@ REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs canary-liven
 The `canary-liveness-body` mode renders the alarm text for that state
 (the four-windows-dark statement, the failure modes a
 schedule-triggered workflow dies of, and this runbook's link). The
-workflow half is the mirror observer in the patrol — the one workflow
+workflow half is wired: the mirror observer is the patrol itself
+(`.github/workflows/startup-failure-patrol.yml`), the one workflow
 that already runs daily (08:13 UTC, ahead of the canary's 09:05 slot,
 so the patrol observes a full canary slot), holds `actions: read` +
 `issues: write`, and is itself watched by the canary, making the
 mutual-watch pair loop-free by construction (each observes the other's
-runs, never its output). Right now no workflow invokes the
-canary-liveness mode: the exact step spec is carried on
-[#8300](https://github.com/kubestellar/docs/issues/8300) for a
-workflows-capable lane to apply (this repository's
-`operations`-lane token cannot push `.github/workflows/` files), and
-its shape mirrors the liveness step above:
+runs, never its output). Its `Check alert canary ran in last 24h`
+step calls `canary-liveness-count` on every run, so a canary that
+never runs now files an alarm instead of re-opening the four-window
+blindness silently (the step landed from the spec carried on
+[#8300](https://github.com/kubestellar/docs/issues/8300), the
+re-filed tracker of record), and its shape mirrors the liveness step
+above:
 
 ```yaml
 - name: Check alert canary ran in last 24h
@@ -605,11 +607,12 @@ its shape mirrors the liveness step above:
     exit 1
 ```
 
-The block above is the step's contract for the applying lane (with an
-`if: always() && steps.list.outcome == 'success'` guard in the patrol,
-mirroring the audit step's: the liveness question stands on a clean
-window too, and a dead patrol query must not kill it), kept here as
-the reference shape for the by-hand form. The same two traps the
+The block above is the landed step's contract (`.github/workflows/
+startup-failure-patrol.yml` applies it verbatim, with the `if: always()
+&& steps.list.outcome == 'success'` guard, mirroring the audit step's:
+the liveness question stands on a clean window too, and a dead patrol
+query must not kill it), kept here as the reference shape for the
+by-hand form and for any future patrol leg. The same two traps the
 patrol-liveness step documents apply verbatim: the
 `sed -n 's/^run_count=//p'` pipe reads the count line only (the mode
 also prints a `status=` line), and the `export` on the TITLE line is
@@ -624,8 +627,7 @@ pins in `scripts/lib/startup-failure-patrol.test.mjs`
 (`canary-liveness wiring drift pins`) hold this section to the wiring
 state in both directions: the workflow that invokes the mode must keep
 the alarm branch (a zero count reds the patrol job, not just logs),
-and the not-yet-wired caveat cannot come back unless the invocation
-goes away.
+and the caveat cannot come back unless the invocation goes away.
 
 ### The canary's own outcome record
 
