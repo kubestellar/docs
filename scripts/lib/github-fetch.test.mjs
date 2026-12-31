@@ -339,6 +339,48 @@ describe("fetchLinkedPages", () => {
     expect(fetch).toHaveBeenCalledTimes(REST_PAGE_MAX_ATTEMPTS);
   });
 
+  it("retries a network-level fetch failure mid-walk and completes the fetch (#8304)", async () => {
+    // The live failure class: the contributor-profile step died on a
+    // single socket close mid-walk (run 52884082727, "Failed to fetch
+    // kubestellar/console" / UND_ERR_SOCKET "other side closed" after
+    // 164s of paginated fetching). The request never produced a
+    // response, so no HTTP status exists to retry on: the retry loop
+    // must catch the thrown TypeError and ride the same backoff
+    // instead of letting it kill the walk. The mock reuses
+    // mockFetchLinkedPages's two-page shape with a throwing first
+    // second-page call wrapped around it (the shape below is the
+    // factory's, not the #7755 test's inline copy, so the jscpd
+    // ratchet stays at its baseline).
+    const pages = mockFetchLinkedPages([
+      { body: [{ id: 1 }], next: '<https://api.github.com/second>; rel="next"' },
+      { body: [{ id: 2 }], next: null },
+    ]);
+    let thrown = false;
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      if (url.endsWith("second") && !thrown) {
+        thrown = true;
+        throw new TypeError("fetch failed");
+      }
+      return pages(url);
+    }));
+
+    await expect(
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 0 })
+    ).resolves.toEqual([{ id: 1 }, { id: 2 }]);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it("gives up after maxAttempts consecutive network failures and names the class (#8304)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    }));
+
+    await expect(
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 0 })
+    ).rejects.toThrow(/GitHub API network failure after 3 attempts/);
+    expect(fetch).toHaveBeenCalledTimes(REST_PAGE_MAX_ATTEMPTS);
+  });
+
   it("does not retry non-retryable statuses like 404", async () => {
     vi.stubGlobal(
       "fetch",
