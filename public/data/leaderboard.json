@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T02:10:19.596Z",
-  "git_hash": "e72d2e8",
+  "generated_at": "2026-12-31T06:12:26.241Z",
+  "git_hash": "2d64dee",
   "year_start": "2026-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-10-12",
@@ -1220,6 +1220,36 @@
       "rank": 40
     },
     {
+      "login": "Lakshya-2440",
+      "avatar_url": "https://avatars.githubusercontent.com/u/98229279?v=4",
+      "total_points": 5700,
+      "level": "Pilot",
+      "level_rank": 4,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 2,
+        "prs_opened": 13,
+        "prs_merged": 6
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        22,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9
+      ],
+      "recent_activity_score": 13.37,
+      "rank": 41
+    },
+    {
       "login": "rajatkolhapure",
       "avatar_url": "https://avatars.githubusercontent.com/u/97215372?v=4",
       "total_points": 5600,
@@ -1247,7 +1277,7 @@
         0
       ],
       "recent_activity_score": 6.35,
-      "rank": 41
+      "rank": 42
     },
     {
       "login": "lightyagami2109",
@@ -1277,7 +1307,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 42
+      "rank": 43
     },
     {
       "login": "Shruti2110-coder",
@@ -1307,36 +1337,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 43
-    },
-    {
-      "login": "Lakshya-2440",
-      "avatar_url": "https://avatars.githubusercontent.com/u/98229279?v=4",
-      "total_points": 5100,
-      "level": "Pilot",
-      "level_rank": 4,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 2,
-        "prs_opened": 10,
-        "prs_merged": 6
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        22,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        6
-      ],
-      "recent_activity_score": 10.37,
       "rank": 44
     },
     {
@@ -1430,6 +1430,36 @@
       "rank": 47
     },
     {
+      "login": "jay23606",
+      "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
+      "total_points": 3900,
+      "level": "Navigator",
+      "level_rank": 3,
+      "breakdown": {
+        "bug_issues": 0,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 7,
+        "prs_merged": 5
+      },
+      "weekly_activity": [
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        6,
+        0,
+        2
+      ],
+      "recent_activity_score": 10.72,
+      "rank": 48
+    },
+    {
       "login": "rudy128",
       "avatar_url": "https://avatars.githubusercontent.com/u/77375030?v=4",
       "total_points": 3900,
@@ -1457,7 +1487,7 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 48
+      "rank": 49
     },
     {
       "login": "sshekhar563",
@@ -1487,36 +1517,6 @@
         0
       ],
       "recent_activity_score": 0,
-      "rank": 49
-    },
-    {
-      "login": "jay23606",
-      "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
-      "total_points": 3700,
-      "level": "Navigator",
-      "level_rank": 3,
-      "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 6,
-        "prs_merged": 5
-      },
-      "weekly_activity": [
-        12,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        8,
-        6,
-        0,
-        1
-      ],
-      "recent_activity_score": 9.72,
       "rank": 50
     },
     {

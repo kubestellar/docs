@@ -1,6 +1,6 @@
 {
   "login": "Anvesha-Khandelwal",
-  "generated_at": "2026-12-30T22:13:43.096Z",
+  "generated_at": "2026-12-31T06:20:04.214Z",
   "total_issues_opened": 16,
   "total_prs_opened": 0,
   "avatar_url": "https://avatars.githubusercontent.com/u/189449740?v=4",
@@ -145,7 +145,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "accessibility(sidebar): add aria-current and collapsed state icon labels",
+        "url": "https://github.com/kubestellar/console/pull/26761",
+        "repo": "console",
+        "topic_match": "item, icon, nav"
+      },
+      {
+        "title": "accessibility(replicaset): enable keyboard interaction for replica drilldown items",
+        "url": "https://github.com/kubestellar/console/pull/26760",
+        "repo": "console",
+        "topic_match": "item, icon, nav"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",

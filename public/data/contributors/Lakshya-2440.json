@@ -1,21 +1,21 @@
 {
   "login": "Lakshya-2440",
-  "generated_at": "2026-12-30T22:13:43.092Z",
+  "generated_at": "2026-12-31T06:20:04.205Z",
   "total_issues_opened": 2,
-  "total_prs_opened": 10,
+  "total_prs_opened": 13,
   "avatar_url": "https://avatars.githubusercontent.com/u/98229279?v=4",
-  "total_points": 5100,
+  "total_points": 5700,
   "level": "Pilot",
   "level_rank": 4,
-  "rank": 44,
+  "rank": 41,
   "cadence": {
-    "avg_per_week": 0.8,
-    "avg_per_day": 0.05,
+    "avg_per_week": 1,
+    "avg_per_day": 0.06,
     "by_day_of_week": [
       1,
       4,
       3,
-      0,
+      3,
       4,
       0,
       0
@@ -26,7 +26,7 @@
       0,
       0,
       0,
-      0,
+      3,
       0,
       0,
       1,
@@ -46,27 +46,27 @@
       0,
       0
     ],
-    "current_streak_weeks": 1,
+    "current_streak_weeks": 2,
     "longest_streak_weeks": 2,
     "trend": "ramping_up",
     "first_issue_at": "2026-05-08T19:55:54.000Z",
-    "last_issue_at": "2026-12-30T10:12:54.000Z"
+    "last_issue_at": "2026-12-31T05:44:48.000Z"
   },
   "topics": [
     {
-      "name": "button, log, argo",
-      "issue_count": 4,
+      "name": "button, keyboard, explicit",
+      "issue_count": 6,
       "recent_issue": {
-        "title": "refactor(argo): use design system Button in GitOps and Diff tabs",
-        "url": "https://github.com/kubestellar/console/pull/26674",
-        "created_at": "2026-12-29T17:20:15Z"
+        "title": "accessibility(sidebar): add aria-current and collapsed state icon labels",
+        "url": "https://github.com/kubestellar/console/pull/26761",
+        "created_at": "2026-12-31T05:44:48Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
+      "open_count": 2,
       "closed_count": 4,
-      "pool_size": 12
+      "pool_size": 15
     },
     {
       "name": "usemulticlusterinsights, refresh, state",
@@ -81,7 +81,22 @@
       ],
       "open_count": 0,
       "closed_count": 2,
-      "pool_size": 12
+      "pool_size": 15
+    },
+    {
+      "name": "lru, quota, exceed",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(cache): implement LRU eviction fallback on localStorage quota exceeded",
+        "url": "https://github.com/kubestellar/console/pull/26759",
+        "created_at": "2026-12-31T05:44:18Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 0,
+      "pool_size": 15
     },
     {
       "name": "retryable, fetch, access",
@@ -96,7 +111,7 @@
       ],
       "open_count": 1,
       "closed_count": 0,
-      "pool_size": 12
+      "pool_size": 15
     },
     {
       "name": "insight, getters, handle",
@@ -111,7 +126,7 @@
       ],
       "open_count": 1,
       "closed_count": 0,
-      "pool_size": 12
+      "pool_size": 15
     },
     {
       "name": "non, toast, resolution",
@@ -126,7 +141,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 12
+      "pool_size": 15
     },
     {
       "name": "limit, setting, constraint",
@@ -141,7 +156,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 12
+      "pool_size": 15
     },
     {
       "name": "confirmation, native, theme",
@@ -156,7 +171,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 12
+      "pool_size": 15
     },
     {
       "name": "card, development, guide",
@@ -171,7 +186,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 12
+      "pool_size": 15
     }
   ],
   "suggestions": {
@@ -190,6 +205,12 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
       },
       {
+        "name": "Cost Management",
+        "path": "web/src/components/cost/",
+        "description": "Cloud cost analysis, resource cost allocation, budgeting",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
+      },
+      {
         "name": "GPU & AI/ML",
         "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
         "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
@@ -200,12 +221,6 @@
         "path": "pkg/api/, pkg/models/, pkg/store/",
         "description": "Go backend REST API, request handlers, data models, persistence layer",
         "url": "https://github.com/kubestellar/console/tree/main/pkg/api"
-      },
-      {
-        "name": "Cost Management",
-        "path": "web/src/components/cost/",
-        "description": "Cloud cost analysis, resource cost allocation, budgeting",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       }
     ]
   },
@@ -256,7 +271,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 6
+      "issue_count": 9
     }
   ],
   "repo_breakdown": [
@@ -265,7 +280,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 2,
-      "prs_opened": 10,
+      "prs_opened": 13,
       "prs_merged": 8
     }
   ]
