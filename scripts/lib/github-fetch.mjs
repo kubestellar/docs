@@ -135,8 +135,25 @@ export async function fetchLinkedPages(
   const allItems = [];
   while (url) {
     let res;
+    let networkError = null;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      res = await fetch(url, { headers });
+      networkError = null;
+      try {
+        res = await fetch(url, { headers });
+      } catch (err) {
+        // Network-level failure: the request never produced a response
+        // (UND_ERR_SOCKET "other side closed", ECONNRESET, EAI_AGAIN,
+        // TLS renegotiation drops). Same transient class as a 5xx, so
+        // it rides the same attempt budget and backoff instead of
+        // killing the whole walk: the contributor-profile step died
+        // mid-walk on a single socket close (run 52884082727, issue
+        // #8304: "Fatal error: Error: Failed to fetch kubestellar/
+        // console: fetch failed" / UND_ERR_SOCKET after 164s of pages).
+        networkError = err;
+        if (attempt === maxAttempts) break;
+        await delay(retryBaseDelayMs * 2 ** (attempt - 1));
+        continue;
+      }
       if (res.ok || !RETRYABLE_STATUS.has(res.status)) break;
       if (attempt === maxAttempts) break;
       // Honor the server's own Retry-After when present (seconds), else
@@ -147,6 +164,12 @@ export async function fetchLinkedPages(
           ? retryAfter * 1000
           : retryBaseDelayMs * 2 ** (attempt - 1);
       await delay(waitMs);
+    }
+    if (networkError !== null) {
+      throw new Error(
+        `GitHub API network failure after ${maxAttempts} attempts: ${url}\n` +
+          `${networkError.message ?? networkError}`
+      );
     }
     if (!res.ok) {
       const body = await res.text().catch(() => "");

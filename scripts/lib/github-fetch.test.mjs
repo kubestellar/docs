@@ -322,6 +322,57 @@ describe("fetchLinkedPages", () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
+  it("retries a network-level fetch failure mid-walk and completes the fetch (#8304)", async () => {
+    // The live failure class: the contributor-profile step died on a
+    // single socket close mid-walk (run 52884082727: "Failed to fetch
+    // kubestellar/console: fetch failed" / UND_ERR_SOCKET "other side
+    // closed"). The request never produced a response, so no HTTP
+    // status exists to retry on: the retry loop must catch the thrown
+    // TypeError and ride the same backoff instead of letting it kill
+    // the walk.
+    let secondCalls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url) => {
+        if (url.endsWith("second")) {
+          secondCalls += 1;
+          if (secondCalls === 1) {
+            throw new TypeError("fetch failed");
+          }
+        }
+        return {
+          ok: true,
+          json: async () => (url.endsWith("first") ? [{ id: 1 }] : [{ id: 2 }]),
+          headers: {
+            get: (name) =>
+              name === "link" && url.endsWith("first")
+                ? '<https://api.github.com/second>; rel="next"'
+                : null,
+          },
+        };
+      })
+    );
+
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 0 });
+
+    expect(items).toEqual([{ id: 1 }, { id: 2 }]);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it("gives up after maxAttempts consecutive network failures and reports the failure class (#8304)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("fetch failed");
+      })
+    );
+
+    await expect(
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 0 })
+    ).rejects.toThrow(/GitHub API network failure after 3 attempts/);
+    expect(fetch).toHaveBeenCalledTimes(REST_PAGE_MAX_ATTEMPTS);
+  });
+
   it("gives up after maxAttempts consecutive failures and reports the status", async () => {
     vi.stubGlobal(
       "fetch",
