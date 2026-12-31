@@ -20,3 +20,11 @@ export interface RegistryData {
 }
 
 export type ConsoleStatus = "unknown" | "detecting" | "running" | "not-running";
+
+export type RegistryLoadOutcome = "success" | "error" | "timeout";
+
+export interface RegistryLoadResult {
+  data: RegistryData | null;
+  error: string | null;
+  outcome: RegistryLoadOutcome;
+}
