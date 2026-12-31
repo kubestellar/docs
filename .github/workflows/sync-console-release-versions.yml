@@ -89,7 +89,20 @@ jobs:
       - name: Ensure console version branches exist
         run: |
           git fetch origin
+          # Versions pruned from the picker (docs#8314): their diverged
+          # docs/console/* branches already exist (they pre-date the prune
+          # and are left as-is by the diverged-branch arm below), so this
+          # list only matters as "do not CREATE a branch for a pruned
+          # version" — a deleted pruned branch must not be resurrected by
+          # this loop. The picker-side refusal lives in
+          # scripts/update-version.js (PRUNED_DIVERGED_CONSOLE_VERSIONS);
+          # both lists are pinned against each other by
+          # src/__tests__/version-picker-diverged-branch-drift.test.ts.
+          PRUNED_DIVERGED="0.1.0 0.3.6 0.3.19 0.3.20 0.3.23 0.3.24 0.3.25"
           for version in ${{ steps.releases.outputs.all }}; do
+            case " $PRUNED_DIVERGED " in
+              *" $version "*) echo "Skipping $version: pruned from the picker (docs#8314)"; continue;;
+            esac
             branch="docs/console/${version}"
             if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
               echo "Branch $branch exists - fast-forwarding to main if possible"

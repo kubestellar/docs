@@ -28,6 +28,25 @@
  * verified) - the decision the runbook's "Repairing a frozen
  * version branch" section routes to a maintainer.
  *
+ * The blocklist alone only catches the re-add AFTER it lands; the
+ * review on the prune PR (#8315) required the automation itself to
+ * stop undoing the prune, so the two surfaces that re-add entries
+ * carry their own refusal, pinned here (the pattern
+ * version-branch-freeze-doc-drift.test.ts uses for the workflow it
+ * documents):
+ *
+ *   1. `scripts/update-version.js` holds the same seven in
+ *      `PRUNED_DIVERGED_CONSOLE_VERSIONS` and both of its
+ *      entry-addition arms (the TS table and the shared.json write)
+ *      route pruned versions to a warn-and-continue no-op instead of
+ *      adding the entry. Without this, the first daily sync after the
+ *      prune re-adds all seven and this suite goes red on the
+ *      automation's own PR.
+ *   2. The workflow's `Ensure console version branches exist` step
+ *      skips the seven in its branch-creation loop (a deleted pruned
+ *      branch must not be resurrected), while its diverged-branch arm
+ *      keeps leaving the existing seven branches untouched.
+ *
  * All claims are about files on disk; pure filesystem reads, no
  * network and no GitHub API calls. Mirrors the doc-drift pattern of
  * src/__tests__/version-branch-freeze-doc-drift.test.ts.
@@ -49,6 +68,13 @@ const CONSOLE_VERSIONS = join(
 );
 const SHARED_JSON = join(REPO_ROOT, "public", "config", "shared.json");
 const RUNBOOK = join(REPO_ROOT, "runbooks", "version-branch-rollback.md");
+const SYNC_WORKFLOW = join(
+  REPO_ROOT,
+  ".github",
+  "workflows",
+  "sync-console-release-versions.yml"
+);
+const UPDATE_VERSION = join(REPO_ROOT, "scripts", "update-version.js");
 
 /**
  * The pruned set (docs#8314): the seven docs/console/* branches that
@@ -75,6 +101,8 @@ describe("version picker diverged-branch prune (docs#8314)", () => {
   const consoleVersions = read(CONSOLE_VERSIONS);
   const sharedJson = JSON.parse(read(SHARED_JSON));
   const runbook = read(RUNBOOK);
+  const syncWorkflow = read(SYNC_WORKFLOW);
+  const updateVersion = read(UPDATE_VERSION);
 
   it("no pruned diverged version re-enters the picker config", () => {
     const offenders = PRUNED_DIVERGED_VERSIONS.filter(v =>
@@ -131,5 +159,75 @@ describe("version picker diverged-branch prune (docs#8314)", () => {
     expect(runbook).toContain("non-latest");
     expect(runbook).toContain("docs/console/0.1.0");
     expect(runbook).toContain("#8314");
+  });
+
+  it("the sync runner refuses to re-add a pruned entry (both write surfaces)", () => {
+    // The review finding on the prune PR (#8315): the blocklist above
+    // only fires AFTER a re-add lands, and the daily sync re-adds on
+    // its very next run because the seven remain released. The runner
+    // must therefore carry its own copy of the list and route pruned
+    // versions to a warn-and-continue no-op at BOTH entry-addition
+    // arms - the TS table write and the shared.json write. The list
+    // and both guards move together with the picker-side list above.
+    expect(
+      updateVersion,
+      "scripts/update-version.js must hold PRUNED_DIVERGED_CONSOLE_VERSIONS - the daily sync's historical loop calls this script for every still-released console version, so without the in-script refusal the first run after the prune (docs#8314) re-adds all seven entries and this suite goes red on the automation's own PR"
+    ).toContain("PRUNED_DIVERGED_CONSOLE_VERSIONS");
+    for (const v of PRUNED_DIVERGED_VERSIONS) {
+      expect(
+        updateVersion,
+        `scripts/update-version.js's PRUNED_DIVERGED_CONSOLE_VERSIONS is missing "${v}" - the script-side list must match the picker-side list exactly (a mismatch means one surface re-adds what the other prunes)`
+      ).toContain(`'${v}'`);
+    }
+    // The refusal helper exists and both write arms consult it.
+    expect(updateVersion).toContain(
+      "function isPrunedDivergedConsoleEntry(project, version)"
+    );
+    const guardUses = updateVersion.match(
+      /isPrunedDivergedConsoleEntry\(project,\s*(?:version|previousLatestVersion|sharedPrevVersion)\)/g
+    );
+    expect(
+      guardUses?.length ?? 0,
+      `scripts/update-version.js must consult isPrunedDivergedConsoleEntry at every entry-addition arm (found ${guardUses?.length ?? 0} of 4: the --set-latest version, the previous-latest preservation, and the same pair on the shared.json write). Dropping one arm re-adds the entry on that surface alone`
+    ).toBeGreaterThanOrEqual(4);
+    // Refusal is warn-and-continue, not a failed sync: the run must
+    // keep updating every other version in the same run.
+    expect(updateVersion).toMatch(
+      /is one of the pruned diverged console branches \(docs#8314\)/
+    );
+  });
+
+  it("the sync workflow does not create or resurrect a pruned version's branch", () => {
+    // The workflow's branch-creation loop iterates console RELEASES
+    // (which still list the seven), so without the skip a deleted
+    // pruned branch is resurrected on the next daily run. The skip
+    // list must match the picker-side list exactly; the diverged-
+    // branch arm must keep leaving the existing seven as-is.
+    const stepStart = syncWorkflow.indexOf(
+      "Ensure console version branches exist"
+    );
+    expect(stepStart).toBeGreaterThan(-1);
+    const step = syncWorkflow.slice(stepStart);
+    const stepBody = step.slice(
+      0,
+      step.indexOf("\n      - name:") === -1
+        ? undefined
+        : step.indexOf("\n      - name:")
+    );
+    expect(
+      stepBody,
+      "the 'Ensure console version branches exist' step must hold PRUNED_DIVERGED so its branch-creation loop skips the seven pruned versions (docs#8314) - otherwise a deleted pruned branch is resurrected by the next daily run"
+    ).toContain("PRUNED_DIVERGED=");
+    for (const v of PRUNED_DIVERGED_VERSIONS) {
+      expect(
+        stepBody,
+        `the workflow's PRUNED_DIVERGED list is missing "${v}" - it must match the picker-side list exactly`
+      ).toMatch(new RegExp(`PRUNED_DIVERGED="[^"]*\\b${v}\\b`));
+    }
+    expect(stepBody).toContain("Skipping $version: pruned from the picker");
+    // The never-rewrite arm stays: existing diverged branches are left
+    // untouched with a warning, not force-updated.
+    expect(stepBody).toContain("merge-base --is-ancestor");
+    expect(stepBody).toContain("::warning::");
   });
 });

@@ -127,6 +127,36 @@ config change - reversible by design. The blocklist guard
 CI if any of the seven re-enters the picker without a change that
 also states why the branch is now safe to serve.
 
+**The sync no longer undoes the prune.** The seven versions remain
+stable console releases, so the daily sync's `historical` enumeration
+still lists every one of them, and its per-version call to
+`scripts/update-version.js` is the one surface that re-adds a picker
+entry automatically. Left alone, the first daily run after the prune
+would have opened the sync PR with all seven entries re-added. The
+refusal now lives in the automation itself, at three points, each
+warn-and-continue so a run keeps updating every other version:
+
+- `scripts/update-version.js` holds the same seven in
+  `PRUNED_DIVERGED_CONSOLE_VERSIONS` and refuses to add any of them
+  at both write surfaces (the TS table and the `shared.json` write),
+  including the `--set-latest` arm that preserves an outgoing latest
+  as a historical entry. The refusal shows up as the record's
+  `warnings` leg with `status: partial` - seven warnings per daily
+  run, one per pruned version, is the expected healthy shape.
+- The workflow's `Ensure console version branches exist` step skips
+  the seven in its branch-creation loop, so a deleted pruned branch
+  is not resurrected. The existing diverged branches stay as-is (the
+  never-rewrite arm); the skip only guards creation.
+- `src/__tests__/version-picker-diverged-branch-drift.test.ts` pins
+  all three lists against each other, so the picker config, the
+  script, and the workflow cannot drift apart member by member;
+  `scripts/update-version.test.ts` pins the runner's behavior
+  (refused on both surfaces, exit 0, console-and-version scoped).
+
+Removing a version from any of the three lists is the same decision
+as re-adding it to the picker: make it in a change that also states
+why the branch is now safe to serve.
+
 ## Why this needs its own runbook
 
 `create-version-branch.yml` writes a new git ref directly (no PR, no
