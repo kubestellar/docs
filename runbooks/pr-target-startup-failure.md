@@ -1198,7 +1198,21 @@ The tested script half is landed: the `merged-fork-unvalidated-count`
 mode of `scripts/startup-failure-patrol.mjs` counts the window's
 `pull_request` runs concluded `failure` whose jobs endpoint reports
 zero jobs at the PR's final head — a three-stage query (the candidates
-page `status=failure&event=pull_request&created=<since>..*`, then one
+page `status=failure&event=pull_request&created=<fetch-since>..*`
+whose fetch bound is the real `UNVALIDATED_WINDOW_HOURS` window
+(default 26h) pushed back 96h
+(`DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS`, issue #8306, the
+console-kb [#4536](https://github.com/kubestellar/console-kb/issues/4536)
+fix shape: the class's `failure` conclusion only arrives at MERGE time
+while `created=` keys on push time and the endpoint ignores a
+server-side `updated=` filter — verified live in the kb investigation,
+so a run pushed outside the window whose flip sits inside it would
+otherwise scroll out of every canary's fetch before its conclusion
+exists to filter on; the real window is then restored client-side on
+each row's `updated_at`, the flip instant, so the mode's semantics
+stay "merged within the window"; a row whose `updated_at` is missing
+or unparsable is kept — an unknown never excludes, a dropped row
+would read as a clean window), then one
 `repos/<repo>/actions/runs/<id>/jobs` total_count per candidate, then
 one `repos/<repo>/commits/<head_sha>/pulls` per zero-job candidate,
 issue #7953) — prints `run_count=<N>` plus the status vocabulary line

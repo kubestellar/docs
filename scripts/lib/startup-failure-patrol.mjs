@@ -154,6 +154,94 @@ export const DEFAULT_STUCK_THRESHOLD_HOURS = 6
 export const DEFAULT_UNVALIDATED_WINDOW_HOURS = 26
 
 /**
+ * The candidates-page fetch bound for `merged-fork-unvalidated-count`,
+ * in hours: how far BACK of the mode's real window the server-side
+ * `created=` lower bound sits. The real window ("merged within the
+ * window") keys on the run's FLIP time (`updated_at`, the instant the
+ * zero-job run concludes `failure` at merge), but GitHub's runs
+ * endpoint provides no server-side `updated=` filter (verified live
+ * in the console-kb #4536 investigation: adding `updated=<range>` to
+ * the query is ignored - the endpoint returned all 639 matching runs
+ * for a 2-hour range), so the fetch must widen to cover a run CREATED
+ * (pushed) earlier that flips inside the window. 96h sits above the
+ * longest observed push-to-merge gap on a never-approved fork PR
+ * (71.1h, console-marketplace PR #1527; console-kb measured 51.5h on
+ * PR #4479) plus slack; the client-side `updated_at` filter
+ * (filterUnvalidatedCandidatesToWindow) then restores the real 26h
+ * semantics, so a candidate pushed before the fetch bound but
+ * flipping inside the window still counts and one flipping outside it
+ * never does. Deliberately independent of
+ * DEFAULT_UNVALIDATED_WINDOW_HOURS: the fetch bound widens with
+ * observed merge latency while the window itself stays the canary
+ * cadence (issue #8306, the console-kb #4536 / #4537 fix shape).
+ */
+export const DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS = 96
+
+/**
+ * The candidates page's fetch bound: the real window's lower bound
+ * pushed back by DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS, floored at
+ * the window itself (a window-hours override larger than the fetch
+ * slack needs no push-back at all, so the fetch never sits inside
+ * the real window). This is the value the server-side `created=`
+ * filter reads; the real window is restored client-side on each
+ * row's `updated_at` by filterUnvalidatedCandidatesToWindow.
+ *
+ * Issue #8306 (the console-kb #4536 fix shape): the class's runs
+ * conclude `failure` at MERGE time while `created=` keys on PUSH
+ * time, and GitHub's runs endpoint ignores a server-side `updated=`
+ * filter (verified live), so a fork PR waiting more than the window
+ * between push and merge is invisible to every canary without the
+ * wider fetch: the canaries that covered its creation ran before the
+ * flip (the runs were not yet `failure`), and the canaries after the
+ * flip have already scrolled its creation out of the fetch bound.
+ *
+ * @param {number} windowHours - the mode's real window
+ *        (unvalidatedWindowHours's output)
+ * @param {Date} now - the mode's clock (envNow's output)
+ * @param {number} [fetchWindowHours] - the fetch slack, overridable
+ *        for tests; defaults to DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS
+ * @returns {string} an ISO-8601 UTC instant at second precision
+ */
+export function unvalidatedFetchCutoff(windowHours, now, fetchWindowHours = DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS) {
+  const fetchHours = Math.max(windowHours, fetchWindowHours)
+  return lookbackCutoff(fetchHours, now)
+}
+
+/**
+ * Filters parsed unvalidated-candidate rows to the mode's REAL window
+ * on the row's `updated_at` (the flip-to-`failure` instant, which for
+ * the zero-job class is the merge time to the second).
+ *
+ * Window re-key in one place: the server-side `created=` bound (the
+ * #8306 wider fetch) exists only because the endpoint has no
+ * `updated=` filter, so this client-side filter is what restores the
+ * mode's own semantics - "merged within the window", not "pushed
+ * within the window". A row whose `updated_at` is missing or
+ * unparsable is KEPT, not dropped: a row the wider fetch surfaced
+ * with no parseable flip time cannot be shown to be in or out of the
+ * window, and a dropped row would read as a clean window (the same
+ * polarity the class's unresolved-PR-resolution path carries: an
+ * unknown never excludes).
+ *
+ * @param {Array<{id: string, head_sha: string, head_branch: string, head_repository: string, html_url: string, updated_at: string}>} rows
+ *        the parsed candidates rows
+ * @param {number} windowHours - the mode's real window
+ * @param {Date} now - the mode's clock
+ * @returns {Array<typeof rows[number]>} the rows whose flip time
+ *   falls inside the window (or cannot be shown to fall outside it)
+ */
+export function filterUnvalidatedCandidatesToWindow(rows, windowHours, now) {
+  if (!Array.isArray(rows)) return []
+  const cutoffMs = now.getTime() - windowHours * 3600 * 1000
+  return rows.filter((row) => {
+    if (typeof row?.updated_at !== 'string' || row.updated_at === '') return true
+    const updatedMs = Date.parse(row.updated_at)
+    if (Number.isNaN(updatedMs)) return true
+    return updatedMs >= cutoffMs && updatedMs <= now.getTime()
+  })
+}
+
+/**
  * The default page-walk bound for the `stuck-queued-cancel` sweep
  * (the self-heal half of the run-that-never-starts class, issue
  * #7925, the owner-approved direction): how many pages of stuck run
@@ -824,10 +912,10 @@ export function eventCallerStatus(runCount) {
 }
 
 /**
- * Builds the Actions API endpoint whose page holds the window's
- * `pull_request` runs concluded `failure` (the
- * `merged-fork-unvalidated-count` mode's first-stage query, issue
- * #7929, the merged-without-validation class).
+ * Builds the Actions API endpoint whose page holds the
+ * `pull_request` runs concluded `failure` the
+ * `merged-fork-unvalidated-count` mode's first-stage query fetches
+ * (issue #7929, the merged-without-validation class).
  *
  * Why `status=failure` with an `event=pull_request` filter and a
  * server-side `created=` window, at the API's page size rather than
@@ -840,8 +928,8 @@ export function eventCallerStatus(runCount) {
  * failing PR produces runs WITH jobs, which the classifier discards;
  * the zero-job shape this mode hunts only appears at a fork merge).
  * The pagination cap MAX_PAGES and the projection that extracts only
- * `id,head_sha,head_branch,head_repository,html_url` keep the fetch
- * bounded the same way list-runs bounds its walk.
+ * `id,head_sha,head_branch,head_repository,html_url,updated_at` keep
+ * the fetch bounded the same way list-runs bounds its walk.
  *
  * No `head_repo` filter exists server-side (the runs endpoint does
  * not expose one): the fork restriction is applied by the mode's
@@ -849,38 +937,59 @@ export function eventCallerStatus(runCount) {
  * by this URL — the same split the burst window's event filter once
  * had before RUNS_JQ moved it into the projection.
  *
+ * The fetch bound is WIDER than the mode's real window (issue #8306,
+ * the console-kb #4536 fix shape): the class's `failure` conclusion
+ * only arrives at merge time, while `created=` keys on push time, and
+ * the endpoint has no server-side `updated=` filter - so a run pushed
+ * outside the window that flips (merges) inside it would otherwise
+ * scroll out of every canary's fetch before its conclusion exists to
+ * filter on. The caller passes `fetchSinceIso` (now minus
+ * DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS, or the window itself under
+ * an `UNVALIDATED_WINDOW_HOURS` override larger than the fetch slack
+ * - whichever is later) and restores the real window client-side on
+ * the row's `updated_at` (filterUnvalidatedCandidatesToWindow).
+ *
  * @param {string} repository - e.g. "kubestellar/docs"
- * @param {string} sinceIso - the window's lower bound (now minus the
- *   window hours), an ISO-8601 UTC instant at second precision
- *   (lookbackCutoff's output)
+ * @param {string} fetchSinceIso - the FETCH window's lower bound (the
+ *   real window's bound pushed back by
+ *   DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS), an ISO-8601 UTC instant
+ *   at second precision (lookbackCutoff's output)
  * @param {number} [page] - 1-based page number
  * @returns {string} the `gh api` path+query
  */
-export function buildUnvalidatedCandidatesUrl(repository, sinceIso, page = 1) {
+export function buildUnvalidatedCandidatesUrl(repository, fetchSinceIso, page = 1) {
   const pagePart = page > 1 ? `&page=${page}` : ''
-  return `repos/${repository}/actions/runs?status=failure&event=pull_request&created=${sinceIso}..*&per_page=${PER_PAGE}${pagePart}`
+  return `repos/${repository}/actions/runs?status=failure&event=pull_request&created=${fetchSinceIso}..*&per_page=${PER_PAGE}${pagePart}`
 }
 
 /**
  * The `--jq` projection for the unvalidated-candidates page: one TSV
  * line per candidate run —
- * `id\thead_sha\thead_branch\thead_repository\thtml_url` — plus
- * the page's raw run count and the server-computed window total, the same
- * marker convention RUNS_JQ carries. `head_sha` rides the projection
- * (issue #7953) so the caller can run the third stage - the
- * `commits/<head_sha>/pulls` final-head comparison - without a second
- * runs query; `head_repository` (`<owner>/<repo>` of the run's head,
- * empty when the API reports none) rides it for the fork fallback:
- * `commits/<sha>/pulls` returns `[]` for fork-PR head commits, so an
- * empty answer falls back to `pulls?head=<owner>:<branch>` (see
- * buildPullsByHeadUrl). The jobs classification is a separate per-run
- * query (see buildRunJobsCountUrl), so this projection stays small and
+ * `id\thead_sha\thead_branch\thead_repository\thtml_url\tupdated_at`
+ * — plus the page's raw run count and the server-computed window
+ * total, the same marker convention RUNS_JQ carries. `head_sha` rides
+ * the projection (issue #7953) so the caller can run the third stage
+ * - the `commits/<head_sha>/pulls` final-head comparison - without a
+ * second runs query; `head_repository` (`<owner>/<repo>` of the run's
+ * head, empty when the API reports none) rides it for the fork
+ * fallback: `commits/<sha>/pulls` returns `[]` for fork-PR head
+ * commits, so an empty answer falls back to
+ * `pulls?head=<owner>:<branch>` (see buildPullsByHeadUrl). The jobs
+ * classification is a separate per-run query (see
+ * buildRunJobsCountUrl), so this projection stays small and
  * shape-stable.
+ *
+ * `updated_at` is load-bearing for the window re-key (issue #8306):
+ * the fetch widens `created=` back past the real window because the
+ * class's `failure` conclusion only arrives at merge time, so the
+ * caller restores the real window client-side on this column (see
+ * filterUnvalidatedCandidatesToWindow). The column rides the same TSV
+ * row the mode already parses.
  */
 export const UNVALIDATED_CANDIDATES_JQ = `(if .total_count then "# window_total " + (.total_count | tostring) else empty end),
   (.workflow_runs
   | (. | length | "# page_runs " + tostring),
-    (map([(.id | tostring), .head_sha // "", .head_branch // "", .head_repository.full_name // "", .html_url // ""] | @tsv)
+    (map([(.id | tostring), .head_sha // "", .head_branch // "", .head_repository.full_name // "", .html_url // "", .updated_at // ""] | @tsv)
     | .[]))`
 
 /**
