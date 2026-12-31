@@ -233,13 +233,15 @@ The freeze produces no failed run and no issue (every daily sync ends
    that is failing or disabled).
 1a. **Check every project's picker-routed entries, not only console's
    `latest`.** The widened loop fast-forwards every branch named in
-   `src/config/versions/data/*.ts`, so a frozen branch of ANY project is
-   either diverged (the loop's `::warning::` names it in every daily run)
-   or missing from the remote entirely (the loop's picker-routed-missing
-   warning names it). Compare each entry's branch tip against `main` the
-   same way (`git rev-list --count origin/<branch>..origin/main`), or
-   read the daily run's warnings, which enumerate every diverged or
-   missing picker-routed branch it left untouched.
+   `src/config/versions/data/*.ts` (excluding the dev `main` entry and
+   `externalUrl` entries, which route off-repo rather than to a git ref),
+   so a frozen branch of ANY project is either diverged (the loop's
+   `::warning::` names it in every daily run) or missing from the remote
+   entirely (the loop's picker-routed-missing warning names it). Compare
+   each entry's branch tip against `main` the same way (`git rev-list
+   --count origin/<branch>..origin/main`), or read the daily run's
+   warnings, which enumerate every diverged or missing picker-routed
+   branch it left untouched.
 2. Confirm the symptom on the branch's Netlify deploy
    (`https://docs-console-<version-dashed>--kubestellar-docs.netlify.app`,
    served by the generic `[context.branch-deploy]` in `netlify.toml`; most

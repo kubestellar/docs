@@ -108,7 +108,10 @@ jobs:
           # Enumerate every picker-routed branch from the version config:
           # the branch: values in src/config/versions/data/*.ts, minus
           # "main" (the dev entry tracks main by definition) and any
-          # externalUrl entries (they point off-repo).
+          # externalUrl entries (they point off-repo - e.g. kubestellar's
+          # legacy "Older Versions" entry, which lookup.ts resolves to
+          # its externalUrl without ever routing readers to a git ref,
+          # and whose branch value names no ref on this remote).
           BRANCHES=$(node -e '
             const fs = require("fs");
             const path = require("path");
@@ -116,8 +119,25 @@ jobs:
             const branches = [];
             for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".ts"))) {
               const text = fs.readFileSync(path.join(dir, f), "utf8");
-              for (const m of text.matchAll(/branch:\s*"([^"]+)"/g)) {
-                branches.push(m[1]);
+              // Split the text into entry blocks at each top-level
+              // "key": { line (two-space indent inside the exported
+              // Record), so externalUrl is tested against the SAME
+              // entry as the branch: value, not the whole file. Parts[0]
+              // is the import/declaration preamble and carries no
+              // entry, so it is skipped by starting at i = 1. The
+              // separator consumes the newline after the brace rather
+              // than anchoring at end-of-line, and the comment avoids
+              // backtick-brace pairs so shellcheck does not mistake
+              // them for an expansion start inside the single quotes.
+              const entries = text.split(/^  (?:"[^"]+"|[A-Za-z][\w.-]*): \{\r?\n/m);
+              for (let i = 1; i < entries.length; i++) {
+                if (entries[i].includes("externalUrl")) {
+                  continue;
+                }
+                const m = entries[i].match(/branch:\s*"([^"]+)"/);
+                if (m) {
+                  branches.push(m[1]);
+                }
               }
             }
             console.log([...new Set(branches)].filter((b) => b !== "main").join("\n"));
