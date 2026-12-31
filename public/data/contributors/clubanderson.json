@@ -1,21 +1,21 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-31T14:14:09.018Z",
-  "total_issues_opened": 4606,
-  "total_prs_opened": 9098,
+  "generated_at": "2026-12-31T18:15:23.176Z",
+  "total_issues_opened": 4607,
+  "total_prs_opened": 9099,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6422100,
+  "total_points": 6423350,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 32.9,
+    "avg_per_week": 33.1,
     "avg_per_day": 27.19,
     "by_day_of_week": [
       1449,
       1979,
       2583,
-      2624,
+      2626,
       2254,
       1576,
       1239
@@ -35,8 +35,8 @@
       294,
       308,
       674,
-      701,
-      667,
+      702,
+      668,
       469,
       533,
       674,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 53,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-31T13:52:03.000Z"
+    "last_issue_at": "2026-12-31T15:15:21.000Z"
   },
   "topics": [
     {
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 4,
-      "closed_count": 167,
+      "open_count": 3,
+      "closed_count": 168,
       "pool_size": 300
     },
     {
@@ -115,6 +115,23 @@
       "pool_size": 300
     },
     {
+      "name": "job, metrics, maintainer",
+      "issue_count": 7,
+      "recent_issue": {
+        "title": "fix(e2e): skip ai-ml-dashboard backend checks when no Go backend is running (PR-gate path)",
+        "url": "https://github.com/kubestellar/console/pull/26822",
+        "created_at": "2026-12-31T15:15:21Z"
+      },
+      "repos": [
+        "console",
+        "console-marketplace",
+        "docs"
+      ],
+      "open_count": 1,
+      "closed_count": 6,
+      "pool_size": 300
+    },
+    {
       "name": "patrol, script, mode",
       "issue_count": 5,
       "recent_issue": {
@@ -147,21 +164,6 @@
       "pool_size": 300
     },
     {
-      "name": "v1, runbook, lock",
-      "issue_count": 4,
-      "recent_issue": {
-        "title": "🌱 chore(deps): bump github/gh-aw-actions/setup from 1.5.0 to 1.5.6 (lock + runbook)",
-        "url": "https://github.com/kubestellar/docs/pull/8275",
-        "created_at": "2026-12-28T22:20:49Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 4,
-      "pool_size": 300
-    },
-    {
       "name": "strict, dec, rebased",
       "issue_count": 3,
       "recent_issue": {
@@ -171,6 +173,21 @@
       },
       "repos": [
         "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3,
+      "pool_size": 300
+    },
+    {
+      "name": "v1, runbook, pin",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "🌱 chore(deps): bump github/gh-aw-actions/setup from 1.5.0 to 1.5.6 (lock + runbook)",
+        "url": "https://github.com/kubestellar/docs/pull/8275",
+        "created_at": "2026-12-28T22:20:49Z"
+      },
+      "repos": [
+        "docs"
       ],
       "open_count": 0,
       "closed_count": 3,
@@ -189,22 +206,6 @@
       ],
       "open_count": 0,
       "closed_count": 3,
-      "pool_size": 300
-    },
-    {
-      "name": "metrics, maintainer, tracker",
-      "issue_count": 3,
-      "recent_issue": {
-        "title": "[ci] Adoption Metrics GA4 Refresh can collect but cannot push: main requires build-gate on direct push",
-        "url": "https://github.com/kubestellar/console/issues/25879",
-        "created_at": "2026-12-15T04:46:02Z"
-      },
-      "repos": [
-        "console",
-        "docs"
-      ],
-      "open_count": 1,
-      "closed_count": 2,
       "pool_size": 300
     },
     {
@@ -279,8 +280,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -398,21 +399,6 @@
       },
       "repos": [
         "console-marketplace"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 300
-    },
-    {
-      "name": "playwright, runner, large",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "ci(playwright): run E2E on larger hosted runner (console-playwright-large)",
-        "url": "https://github.com/kubestellar/console/pull/25866",
-        "created_at": "2026-12-14T17:13:19Z"
-      },
-      "repos": [
-        "console"
       ],
       "open_count": 0,
       "closed_count": 1,
@@ -537,36 +523,6 @@
       "open_count": 0,
       "closed_count": 1,
       "pool_size": 300
-    },
-    {
-      "name": "job, noemit, symlinked",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "✨ ci: add tsc --noEmit type-check job; render Skeleton/ClusterBadge props",
-        "url": "https://github.com/kubestellar/console-marketplace/pull/1022",
-        "created_at": "2026-10-26T00:25:37Z"
-      },
-      "repos": [
-        "console-marketplace"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 300
-    },
-    {
-      "name": "jscpd, baseline, ratchet",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "✨ ci: add jscpd duplication ratchet gate",
-        "url": "https://github.com/kubestellar/docs/pull/7501",
-        "created_at": "2026-10-26T00:17:32Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 300
     }
   ],
   "suggestions": {
@@ -592,12 +548,6 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
-        "name": "GPU & AI/ML",
-        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
-        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
-      },
-      {
         "name": "Storage & Compute",
         "path": "web/src/components/storage/, web/src/components/compute/",
         "description": "Persistent volumes, storage classes, compute resource management",
@@ -614,6 +564,12 @@
         "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
         "description": "Log streaming, event timeline, alerting, notifications",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
+      },
+      {
+        "name": "GPU & AI/ML",
+        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
+        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       }
     ]
   },
@@ -664,7 +620,7 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 165
+      "issue_count": 167
     }
   ],
   "repo_breakdown": [
@@ -672,9 +628,9 @@
       "repo": "console",
       "bug_issues": 618,
       "feature_issues": 1596,
-      "other_issues": 1733,
-      "prs_opened": 6191,
-      "prs_merged": 5744
+      "other_issues": 1734,
+      "prs_opened": 6192,
+      "prs_merged": 5746
     },
     {
       "repo": "console-kb",
