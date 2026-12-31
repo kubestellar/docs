@@ -133,7 +133,7 @@ describe("fetchAllPages", () => {
     );
 
     const items = await fetchAllPages(
-      page => `${API_BASE}/repos/o/r/issues?page=${page}`,
+      (page) => `${API_BASE}/repos/o/r/issues?page=${page}`,
       {},
       { delayMs: 0 }
     );
@@ -147,7 +147,7 @@ describe("fetchAllPages", () => {
     vi.stubGlobal("fetch", mockFetchJson([[]]));
 
     const items = await fetchAllPages(
-      page => `${API_BASE}/repos/o/r/issues?page=${page}`,
+      (page) => `${API_BASE}/repos/o/r/issues?page=${page}`,
       {},
       { delayMs: 0 }
     );
@@ -163,7 +163,7 @@ describe("fetchAllPages", () => {
     vi.stubGlobal("fetch", mockFetchJson(fullPages));
 
     const items = await fetchAllPages(
-      page => `${API_BASE}/repos/o/r/issues?page=${page}`,
+      (page) => `${API_BASE}/repos/o/r/issues?page=${page}`,
       {},
       { maxPages: 3, delayMs: 0 }
     );
@@ -175,11 +175,7 @@ describe("fetchAllPages", () => {
   it("passes the per-page URL built by buildUrl", async () => {
     vi.stubGlobal("fetch", mockFetchJson([[]]));
 
-    await fetchAllPages(
-      page => `${API_BASE}/x?page=${page}`,
-      {},
-      { delayMs: 0 }
-    );
+    await fetchAllPages((page) => `${API_BASE}/x?page=${page}`, {}, { delayMs: 0 });
 
     expect(fetch).toHaveBeenCalledWith(`${API_BASE}/x?page=1`, { headers: {} });
   });
@@ -197,7 +193,7 @@ describe("fetchLinkedPages", () => {
       return {
         ok: true,
         json: async () => body,
-        headers: { get: name => (name === "link" && next ? next : null) },
+        headers: { get: (name) => (name === "link" && next ? next : null) },
       };
     });
   }
@@ -213,29 +209,16 @@ describe("fetchLinkedPages", () => {
     vi.stubGlobal(
       "fetch",
       mockFetchLinkedPages([
-        {
-          body: [{ id: 1 }],
-          next: '<https://api.github.com/next?after=abc&page=2>; rel="next"',
-        },
+        { body: [{ id: 1 }], next: '<https://api.github.com/next?after=abc&page=2>; rel="next"' },
         { body: [{ id: 2 }], next: null },
       ])
     );
 
-    const items = await fetchLinkedPages(
-      `${API_BASE}/first`,
-      {},
-      { delayMs: 0 }
-    );
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 });
 
     expect(items).toEqual([{ id: 1 }, { id: 2 }]);
-    expect(fetch).toHaveBeenNthCalledWith(1, `${API_BASE}/first`, {
-      headers: {},
-    });
-    expect(fetch).toHaveBeenNthCalledWith(
-      2,
-      "https://api.github.com/next?after=abc&page=2",
-      { headers: {} }
-    );
+    expect(fetch).toHaveBeenNthCalledWith(1, `${API_BASE}/first`, { headers: {} });
+    expect(fetch).toHaveBeenNthCalledWith(2, "https://api.github.com/next?after=abc&page=2", { headers: {} });
   });
 
   it("stops after the page with no link header", async () => {
@@ -244,18 +227,14 @@ describe("fetchLinkedPages", () => {
       mockFetchLinkedPages([{ body: [{ id: 1 }], next: null }])
     );
 
-    const items = await fetchLinkedPages(
-      `${API_BASE}/only`,
-      {},
-      { delayMs: 0 }
-    );
+    const items = await fetchLinkedPages(`${API_BASE}/only`, {}, { delayMs: 0 });
 
     expect(items).toEqual([{ id: 1 }]);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("rejects with GitHub API <status> when a later page fails, returning no partial data", async () => {
-    const failing = vi.fn(async url =>
+    const failing = vi.fn(async (url) =>
       url.endsWith("first")
         ? {
             ok: true,
@@ -274,28 +253,17 @@ describe("fetchLinkedPages", () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  // The live failure class behind #8304: the contributor-profile step
-  // died on a single socket close mid-walk (run 52884082727: "Failed
-  // to fetch kubestellar/console: fetch failed" / UND_ERR_SOCKET
-  // "other side closed"). The request never produced a response, so no
-  // HTTP status exists to retry on: the retry loop must catch the
-  // thrown TypeError and ride the same backoff instead of letting it
-  // kill the walk. Shared mock shape for both arms below (the jscpd
-  // ratchet holds the suite to no duplicated blocks): a two-page walk
-  // whose second page fails on its first call, parameterized by
-  // failure mode - "network" throws (no response exists), "502"
-  // returns the transient server error, falsy never fails. The #7755
-  // 502-recovery test rides the same factory.
-  function mockFailingSecondPage(failure) {
+  it("retries a transient 502 mid-walk and completes the fetch (#7755)", async () => {
+    // The live failure class: kubestellar/console's issue walk died at
+    // page 101 on GitHub API 502 {"message":"Server Error"} (run
+    // 47596871367). One transient 5xx must not kill a 100-page walk.
     let secondCalls = 0;
-    return vi.fn(async url => {
-      if (url.endsWith("second")) {
-        secondCalls += 1;
-        if (secondCalls === 1) {
-          if (failure === "network") {
-            throw new TypeError("fetch failed");
-          }
-          if (failure === "502") {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url) => {
+        if (url.endsWith("second")) {
+          secondCalls += 1;
+          if (secondCalls === 1) {
             return {
               ok: false,
               status: 502,
@@ -304,31 +272,20 @@ describe("fetchLinkedPages", () => {
             };
           }
         }
-      }
-      return {
-        ok: true,
-        json: async () => (url.endsWith("first") ? [{ id: 1 }] : [{ id: 2 }]),
-        headers: {
-          get: name =>
-            name === "link" && url.endsWith("first")
-              ? '<https://api.github.com/second>; rel="next"'
-              : null,
-        },
-      };
-    });
-  }
-
-  it("retries a transient 502 mid-walk and completes the fetch (#7755)", async () => {
-    // The live failure class: kubestellar/console's issue walk died at
-    // page 101 on GitHub API 502 {"message":"Server Error"} (run
-    // 47596871367). One transient 5xx must not kill a 100-page walk.
-    vi.stubGlobal("fetch", mockFailingSecondPage("502"));
-
-    const items = await fetchLinkedPages(
-      `${API_BASE}/first`,
-      {},
-      { delayMs: 0, retryBaseDelayMs: 0 }
+        return {
+          ok: true,
+          json: async () => (url.endsWith("first") ? [{ id: 1 }] : [{ id: 2 }]),
+          headers: {
+            get: (name) =>
+              name === "link" && url.endsWith("first")
+                ? '<https://api.github.com/second>; rel="next"'
+                : null,
+          },
+        };
+      })
     );
+
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 0 });
 
     expect(items).toEqual([{ id: 1 }, { id: 2 }]);
     expect(fetch).toHaveBeenCalledTimes(3);
@@ -348,7 +305,7 @@ describe("fetchLinkedPages", () => {
             ok: false,
             status: 429,
             text: async () => "rate limit",
-            headers: { get: name => (name === "retry-after" ? "1" : null) },
+            headers: { get: (name) => (name === "retry-after" ? "1" : null) },
           };
         }
         return {
@@ -359,45 +316,10 @@ describe("fetchLinkedPages", () => {
       })
     );
 
-    const items = await fetchLinkedPages(
-      `${API_BASE}/first`,
-      {},
-      { delayMs: 0, retryBaseDelayMs: 60000 }
-    );
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 60000 });
 
     expect(items).toEqual([{ id: 1 }]);
     expect(fetch).toHaveBeenCalledTimes(2);
-  });
-
-  it("retries a network-level fetch failure mid-walk and completes the fetch (#8304)", async () => {
-    vi.stubGlobal("fetch", mockFailingSecondPage("network"));
-
-    const items = await fetchLinkedPages(
-      `${API_BASE}/first`,
-      {},
-      { delayMs: 0, retryBaseDelayMs: 0 }
-    );
-
-    expect(items).toEqual([{ id: 1 }, { id: 2 }]);
-    expect(fetch).toHaveBeenCalledTimes(3);
-  });
-
-  it("gives up after maxAttempts consecutive network failures and reports the failure class (#8304)", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        throw new TypeError("fetch failed");
-      })
-    );
-
-    await expect(
-      fetchLinkedPages(
-        `${API_BASE}/first`,
-        {},
-        { delayMs: 0, retryBaseDelayMs: 0 }
-      )
-    ).rejects.toThrow(/GitHub API network failure after 3 attempts/);
-    expect(fetch).toHaveBeenCalledTimes(REST_PAGE_MAX_ATTEMPTS);
   });
 
   it("gives up after maxAttempts consecutive failures and reports the status", async () => {
@@ -412,12 +334,50 @@ describe("fetchLinkedPages", () => {
     );
 
     await expect(
-      fetchLinkedPages(
-        `${API_BASE}/first`,
-        {},
-        { delayMs: 0, retryBaseDelayMs: 0 }
-      )
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 0 })
     ).rejects.toThrow(/GitHub API 503/);
+    expect(fetch).toHaveBeenCalledTimes(REST_PAGE_MAX_ATTEMPTS);
+  });
+
+  it("retries a network-level fetch failure mid-walk and completes the fetch (#8304)", async () => {
+    // The live failure class: the contributor-profile step died on a
+    // single socket close mid-walk (run 52884082727, "Failed to fetch
+    // kubestellar/console" / UND_ERR_SOCKET "other side closed" after
+    // 164s of paginated fetching). The request never produced a
+    // response, so no HTTP status exists to retry on: the retry loop
+    // must catch the thrown TypeError and ride the same backoff
+    // instead of letting it kill the walk. The mock reuses
+    // mockFetchLinkedPages's two-page shape with a throwing first
+    // second-page call wrapped around it (the shape below is the
+    // factory's, not the #7755 test's inline copy, so the jscpd
+    // ratchet stays at its baseline).
+    const pages = mockFetchLinkedPages([
+      { body: [{ id: 1 }], next: '<https://api.github.com/second>; rel="next"' },
+      { body: [{ id: 2 }], next: null },
+    ]);
+    let thrown = false;
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      if (url.endsWith("second") && !thrown) {
+        thrown = true;
+        throw new TypeError("fetch failed");
+      }
+      return pages(url);
+    }));
+
+    await expect(
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 0 })
+    ).resolves.toEqual([{ id: 1 }, { id: 2 }]);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it("gives up after maxAttempts consecutive network failures and names the class (#8304)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    }));
+
+    await expect(
+      fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0, retryBaseDelayMs: 0 })
+    ).rejects.toThrow(/GitHub API network failure after 3 attempts/);
     expect(fetch).toHaveBeenCalledTimes(REST_PAGE_MAX_ATTEMPTS);
   });
 
@@ -441,11 +401,11 @@ describe("fetchLinkedPages", () => {
   // A two-page walk whose first page carries a next link; `remainingByPage`
   // maps each URL to the x-ratelimit-remaining value its response reports.
   function mockQuotaAwareWalk(remainingByPage) {
-    return vi.fn(async url => ({
+    return vi.fn(async (url) => ({
       ok: true,
       json: async () => [{ id: url.endsWith("first") ? 1 : 2 }],
       headers: {
-        get: name => {
+        get: (name) => {
           if (name === "link") {
             return url.endsWith("first")
               ? '<https://api.github.com/second>; rel="next"'
@@ -467,7 +427,10 @@ describe("fetchLinkedPages", () => {
     // for the next page (or retrying it) cannot succeed until the window
     // resets. The walk must stop here with a classable error, not burn
     // maxAttempts retries per remaining page.
-    vi.stubGlobal("fetch", mockQuotaAwareWalk({ [`${API_BASE}/first`]: "1" }));
+    vi.stubGlobal(
+      "fetch",
+      mockQuotaAwareWalk({ [`${API_BASE}/first`]: "1" })
+    );
 
     await expect(
       fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 })
@@ -479,17 +442,10 @@ describe("fetchLinkedPages", () => {
   it("keeps walking while the quota stays above the floor", async () => {
     vi.stubGlobal(
       "fetch",
-      mockQuotaAwareWalk({
-        [`${API_BASE}/first`]: "4999",
-        "https://api.github.com/second": "4998",
-      })
+      mockQuotaAwareWalk({ [`${API_BASE}/first`]: "4999", "https://api.github.com/second": "4998" })
     );
 
-    const items = await fetchLinkedPages(
-      `${API_BASE}/first`,
-      {},
-      { delayMs: 0 }
-    );
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 });
 
     expect(items).toEqual([{ id: 1 }, { id: 2 }]);
     expect(fetch).toHaveBeenCalledTimes(2);
@@ -504,16 +460,13 @@ describe("fetchLinkedPages", () => {
         ok: true,
         json: async () => [{ id: 1 }],
         headers: {
-          get: name => (name === "x-ratelimit-remaining" ? "0" : null),
+          get: (name) =>
+            name === "x-ratelimit-remaining" ? "0" : null,
         },
       }))
     );
 
-    const items = await fetchLinkedPages(
-      `${API_BASE}/only`,
-      {},
-      { delayMs: 0 }
-    );
+    const items = await fetchLinkedPages(`${API_BASE}/only`, {}, { delayMs: 0 });
 
     expect(items).toEqual([{ id: 1 }]);
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -529,19 +482,12 @@ describe("fetchLinkedPages", () => {
     vi.stubGlobal(
       "fetch",
       mockFetchLinkedPages([
-        {
-          body: [{ id: 1 }],
-          next: '<https://api.github.com/second>; rel="next"',
-        },
+        { body: [{ id: 1 }], next: '<https://api.github.com/second>; rel="next"' },
         { body: [{ id: 2 }], next: null },
       ])
     );
 
-    const items = await fetchLinkedPages(
-      `${API_BASE}/first`,
-      {},
-      { delayMs: 0 }
-    );
+    const items = await fetchLinkedPages(`${API_BASE}/first`, {}, { delayMs: 0 });
 
     expect(items).toEqual([{ id: 1 }, { id: 2 }]);
     expect(fetch).toHaveBeenCalledTimes(2);
