@@ -4828,10 +4828,16 @@ describe("merged-fork-unvalidated query shape", () => {
     expect(unvalidatedFetchCutoff(200, new Date("2026-12-08T12:00:00Z"))).toBe(
       "2026-11-30T04:00:00Z",
     );
-    // An explicit fetch slack override is honored (the test seam).
+    // An explicit fetch slack override is honored (the test seam):
+    // a slack WIDER than the window pushes the fetch bound back by
+    // the slack; one narrower than the window is clamped to the
+    // window (the fetch never sits inside the real window).
+    expect(
+      unvalidatedFetchCutoff(26, new Date("2026-12-08T12:00:00Z"), 48),
+    ).toBe("2026-12-06T12:00:00Z");
     expect(
       unvalidatedFetchCutoff(26, new Date("2026-12-08T12:00:00Z"), 10),
-    ).toBe("2026-12-07T02:00:00Z");
+    ).toBe("2026-12-07T10:00:00Z");
     // The default fetch slack is 96h, independent of the real window.
     expect(DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS).toBe(96);
   });
