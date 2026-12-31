@@ -2707,8 +2707,9 @@ describe("patrol-liveness wiring drift pins", () => {
   });
 });
 
-// ── canary-liveness-count / canary-liveness-body (issue #8154, the
-// tap #1136 mirror-observer class: nothing watches the alert canary
+// ── canary-liveness-count / canary-liveness-body (issue #8300, the
+// re-filed tracker of record for the workflow half, the tap #1136
+// mirror-observer class: nothing watches the alert canary
 // itself) ────────────────────────────────────────────────────────────────
 //
 // The canary is the sole detector for the patrol-liveness,
@@ -2999,14 +3000,34 @@ describe("canary-liveness wiring drift pins", () => {
 
   it("the runbook carries the canary-liveness section naming the mode and its issue", () => {
     expect(runbookText).toMatch(/canary-liveness-count/);
-    expect(runbookText).toMatch(/#8154/);
+    expect(runbookText).toMatch(/#8300/);
     // The section's spec-home citation must name a LIVE tracker: the
     // founding folded finding lived on dedupe advisory #8106, which
     // closed 2026-12-21 with the workflow half still unlanded (issue
     // #8154's founding gap - every surface pointed an applying lane at
     // a closed issue). A citation of #8106 here is that gap back: the
     // advisory is closed, so a lane following it finds no open work.
-    expect(runbookText).not.toMatch(/#8106/);
+    // The founding citation may name #8106 ONLY as the closed link in
+    // the re-file's chain (the stranding-class parenthetical), never
+    // as the section's founding issue: the runbook's founding
+    // citation names the live tracker, with the closed links behind
+    // it in a "re-filed after" clause.
+    expect(runbookText).not.toMatch(
+      /\(issue\s+\[#8106\]/,
+    );
+    // The same stranding recurs one link down the chain: #8154, the
+    // tracker PR #8155 repointed every surface at, itself closed
+    // 2026-12-22 via that PR's closing keyword while its own body
+    // said "the workflow half stays on the issue for a
+    // workflows-capable lane" - the recorded remainder the keyword
+    // overrode (the #8226/#8258 false-close shape). #8300 is the
+    // re-filed tracker of record; a spec-home citation of the closed
+    // #8154 is the founding gap back, so the runbook may name #8154
+    // only as the closed link in the chain (the parenthetical that
+    // records the re-file), never as where the step spec lives.
+    expect(runbookText).not.toMatch(
+      /spec is carried on\s+\[#8154\]/,
+    );
   });
 
   it("while the patrol step is unlanded, the runbook carries the not-yet-wired caveat", () => {
