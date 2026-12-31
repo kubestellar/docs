@@ -1,6 +1,6 @@
 {
   "login": "lb1192176991-lab",
-  "generated_at": "2026-12-31T06:20:04.411Z",
+  "generated_at": "2026-12-31T10:15:36.564Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/244153020?v=4",
@@ -116,7 +116,20 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "📖 docs(components): add ProviderHealth reference page",
+        "url": "https://github.com/kubestellar/console/pull/26803",
+        "repo": "console",
+        "topic_match": "fragment, changelog, contributor"
+      },
+      {
+        "title": "📖 docs(components): add ClusterGroups reference page",
+        "url": "https://github.com/kubestellar/console/pull/26801",
+        "repo": "console",
+        "topic_match": "fragment, changelog, contributor"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

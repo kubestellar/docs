@@ -1,6 +1,6 @@
 {
   "login": "jay23606",
-  "generated_at": "2026-12-31T06:20:04.215Z",
+  "generated_at": "2026-12-31T10:15:36.341Z",
   "total_issues_opened": 0,
   "total_prs_opened": 7,
   "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
@@ -94,8 +94,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 7
     },
     {

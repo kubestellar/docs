@@ -1,6 +1,6 @@
 {
   "login": "Ram04102007",
-  "generated_at": "2026-12-31T06:20:04.175Z",
+  "generated_at": "2026-12-31T10:15:36.295Z",
   "total_issues_opened": 14,
   "total_prs_opened": 12,
   "avatar_url": "https://avatars.githubusercontent.com/u/229876746?v=4",
@@ -147,10 +147,10 @@
   "suggestions": {
     "deepen": [
       {
-        "title": "📖 Document the llm-d Prefill/Decode Disaggregation card",
-        "url": "https://github.com/kubestellar/console/pull/26677",
+        "title": "feat: add demo data support to card components",
+        "url": "https://github.com/kubestellar/console/pull/26786",
         "repo": "console",
-        "topic_match": "prefill, buildcomponentsfromdeployments, deployment"
+        "topic_match": "banner, dismissal, e2e"
       }
     ],
     "stretch": [

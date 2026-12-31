@@ -1,6 +1,6 @@
 {
   "login": "Saifjafri212213",
-  "generated_at": "2026-12-31T06:20:04.391Z",
+  "generated_at": "2026-12-31T10:15:36.544Z",
   "total_issues_opened": 0,
   "total_prs_opened": 3,
   "avatar_url": "https://avatars.githubusercontent.com/u/131288625?v=4",
@@ -100,7 +100,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "📖 docs(components): add ClusterGroups reference page",
+        "url": "https://github.com/kubestellar/console/pull/26801",
+        "repo": "console",
+        "topic_match": "usage, resource, document"
+      }
+    ],
     "stretch": [
       {
         "name": "Security & RBAC",

@@ -1,6 +1,6 @@
 {
   "login": "rajatkolhapure",
-  "generated_at": "2026-12-31T06:20:04.206Z",
+  "generated_at": "2026-12-31T10:15:36.331Z",
   "total_issues_opened": 0,
   "total_prs_opened": 8,
   "avatar_url": "https://avatars.githubusercontent.com/u/97215372?v=4",
@@ -145,7 +145,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "docs: add the DrasiPipelines component reference page",
+        "url": "https://github.com/kubestellar/console/pull/26790",
+        "repo": "console",
+        "topic_match": "kagenti, props, sources"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",

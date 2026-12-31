@@ -1,13 +1,13 @@
 {
   "login": "ayushHardeniya",
-  "generated_at": "2026-12-31T06:20:04.400Z",
+  "generated_at": "2026-12-31T10:15:36.546Z",
   "total_issues_opened": 3,
   "total_prs_opened": 2,
   "avatar_url": "https://avatars.githubusercontent.com/u/195630088?v=4",
-  "total_points": 1550,
-  "level": "Explorer",
-  "level_rank": 2,
-  "rank": 83,
+  "total_points": 2050,
+  "level": "Navigator",
+  "level_rank": 3,
+  "rank": 73,
   "cadence": {
     "avg_per_week": 0.4,
     "avg_per_day": 1.35,
@@ -64,8 +64,8 @@
       "repos": [
         "docs"
       ],
-      "open_count": 2,
-      "closed_count": 1,
+      "open_count": 0,
+      "closed_count": 3,
       "pool_size": 5
     },
     {
@@ -176,7 +176,7 @@
       "feature_issues": 0,
       "other_issues": 1,
       "prs_opened": 2,
-      "prs_merged": 1
+      "prs_merged": 2
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "login": "Jayant-kernel",
-  "generated_at": "2026-12-31T06:20:04.195Z",
+  "generated_at": "2026-12-31T10:15:36.320Z",
   "total_issues_opened": 0,
   "total_prs_opened": 11,
   "avatar_url": "https://avatars.githubusercontent.com/u/212013719?v=4",
@@ -175,26 +175,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "fix: server-render marketplace registry",
-        "url": "https://github.com/kubestellar/docs/pull/8241",
-        "repo": "docs",
-        "topic_match": "marketplace, readme, doc"
-      },
-      {
-        "title": "📖 Document the llm-d Prefill/Decode Disaggregation card",
-        "url": "https://github.com/kubestellar/console/pull/26677",
-        "repo": "console",
-        "topic_match": "epp, llm, health"
-      },
-      {
-        "title": "bug: marketplace catalog missing from initial server-rendered HTML",
-        "url": "https://github.com/kubestellar/docs/issues/8224",
-        "repo": "docs",
-        "topic_match": "marketplace, readme, doc"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Security & RBAC",

@@ -1,21 +1,21 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-31T06:19:04.997Z",
-  "total_issues_opened": 4601,
-  "total_prs_opened": 9088,
+  "generated_at": "2026-12-31T10:14:27.195Z",
+  "total_issues_opened": 4605,
+  "total_prs_opened": 9096,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6415700,
+  "total_points": 6421400,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 32.2,
-    "avg_per_day": 27.26,
+    "avg_per_week": 32.8,
+    "avg_per_day": 27.2,
     "by_day_of_week": [
       1449,
       1979,
       2583,
-      2609,
+      2621,
       2254,
       1576,
       1239
@@ -28,9 +28,9 @@
       354,
       373,
       1809,
-      615,
-      409,
-      262,
+      624,
+      411,
+      263,
       234,
       294,
       308,
@@ -46,27 +46,27 @@
       416,
       365
     ],
-    "current_streak_weeks": 52,
-    "longest_streak_weeks": 52,
+    "current_streak_weeks": 53,
+    "longest_streak_weeks": 53,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-29T19:22:19.000Z"
+    "last_issue_at": "2026-12-31T09:09:49.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 177,
+      "issue_count": 171,
       "recent_issue": {
-        "title": "[Auto-QA] Touch targets may be too small for mobile",
-        "url": "https://github.com/kubestellar/console/issues/26678",
-        "created_at": "2026-12-29T19:22:19Z"
+        "title": "feat: add demo data support to card components",
+        "url": "https://github.com/kubestellar/console/pull/26786",
+        "created_at": "2026-12-31T07:42:39Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 0,
-      "closed_count": 177,
+      "open_count": 3,
+      "closed_count": 168,
       "pool_size": 300
     },
     {
@@ -80,13 +80,13 @@
       "repos": [
         "console-kb"
       ],
-      "open_count": 3,
-      "closed_count": 37,
+      "open_count": 1,
+      "closed_count": 39,
       "pool_size": 300
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 27,
+      "issue_count": 26,
       "recent_issue": {
         "title": "📖 Update kubestellar-mcp docs to v0.9.29",
         "url": "https://github.com/kubestellar/docs/pull/8252",
@@ -96,7 +96,7 @@
         "docs"
       ],
       "open_count": 0,
-      "closed_count": 27,
+      "closed_count": 26,
       "pool_size": 300
     },
     {
@@ -142,6 +142,21 @@
       ],
       "open_count": 0,
       "closed_count": 4,
+      "pool_size": 300
+    },
+    {
+      "name": "strict, dec, rebased",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "Join INVENTORY rows to docs pages by Pascal type id in strict arm (rebase of #26777)",
+        "url": "https://github.com/kubestellar/console/pull/26791",
+        "created_at": "2026-12-31T09:09:49Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 3,
       "pool_size": 300
     },
     {
@@ -266,6 +281,66 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "executeaction, 82.0, scheduler",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "test: add coverage for scheduler executeAction success and LLM enrichment paths",
+        "url": "https://github.com/kubestellar/console/pull/26789",
+        "created_at": "2026-12-31T08:28:06Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 300
+    },
+    {
+      "name": "healthy, status, skeleton",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "test(cards): cover the five largest untested card components",
+        "url": "https://github.com/kubestellar/console/pull/26788",
+        "created_at": "2026-12-31T08:11:09Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 0,
+      "pool_size": 300
+    },
+    {
+      "name": "warn, consult, missioncache",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(missions): surface missionCache persistence failures and guard all storage writes",
+        "url": "https://github.com/kubestellar/console/pull/26784",
+        "created_at": "2026-12-31T07:38:00Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 300
+    },
+    {
+      "name": "nucleus, dast, scan",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(ci): pin nuclei version in nightly DAST scan (-json flag removed upstream)",
+        "url": "https://github.com/kubestellar/console/pull/26783",
+        "created_at": "2026-12-31T07:32:52Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -497,16 +572,16 @@
   "suggestions": {
     "deepen": [
       {
-        "title": "🐛 Show match expressions of network policies",
-        "url": "https://github.com/kubestellar/console/pull/26599",
+        "title": "📖 docs(components): add ProviderHealth reference page",
+        "url": "https://github.com/kubestellar/console/pull/26803",
         "repo": "console",
-        "topic_match": "patrol, burst, policy"
+        "topic_match": "fragment, changelog, weekly"
       },
       {
-        "title": "🐛 Take the job status from its conditions",
-        "url": "https://github.com/kubestellar/console/pull/26597",
+        "title": "📖 docs(components): add ClusterGroups reference page",
+        "url": "https://github.com/kubestellar/console/pull/26801",
         "repo": "console",
-        "topic_match": "job, noemit, symlinked"
+        "topic_match": "fragment, changelog, weekly"
       }
     ],
     "stretch": [
@@ -517,16 +592,16 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
-      },
-      {
         "name": "GPU & AI/ML",
         "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
         "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+      },
+      {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       },
       {
         "name": "Authentication & Settings",
@@ -589,17 +664,17 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 150
+      "issue_count": 162
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
-      "bug_issues": 616,
-      "feature_issues": 1593,
+      "bug_issues": 617,
+      "feature_issues": 1596,
       "other_issues": 1733,
-      "prs_opened": 6181,
-      "prs_merged": 5739
+      "prs_opened": 6189,
+      "prs_merged": 5744
     },
     {
       "repo": "console-kb",
@@ -607,7 +682,7 @@
       "feature_issues": 1,
       "other_issues": 149,
       "prs_opened": 2149,
-      "prs_merged": 1799
+      "prs_merged": 1801
     },
     {
       "repo": "docs",
