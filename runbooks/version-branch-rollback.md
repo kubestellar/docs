@@ -92,6 +92,41 @@ gets pushed up to `main`'s tip, and a branch that has **diverged** from
 (`src/__tests__/version-branch-freeze-doc-drift.test.ts`) pins the state
 that landed, so the workflow and this section cannot drift silently.
 
+## Pruned from the picker: the seven permanently-diverged branches (#8314)
+
+The fast-forward loop above heals only branches whose tip is an
+ancestor of `main`. Seven `docs/console/*` branches can never heal:
+their tips carry branch-local commits (the May 7 config-sync pushes,
+`0.3.19`'s rebuild trigger, `0.1.0`'s rebrand commit), so
+`git merge-base --is-ancestor` correctly reports them as diverged and
+the daily sync leaves them untouched with a `::warning::` - the same
+seven warnings in every run since the fast-forward landed (#7866),
+never shrinking, because the never-rewrite decision in #7730 means a
+diverged branch can never fast-forward.
+
+Measured 2026-12-31 (issue
+[#8314](https://github.com/kubestellar/docs/issues/8314)): the seven
+branches stand 12,853-13,710 commits behind `main`, and the picker
+was still routing readers to them. The served content was wrong in
+the ways that matter for a version picker: `0.3.19` and `0.3.20`
+served a `Current Console Release: v0.3.17` banner (two patch
+versions older than the page the reader chose), `0.3.23`/`0.3.24`/
+`0.3.25` served `v0.3.18`, `0.3.6` predates the banner entirely, and
+`0.1.0`'s deploy served a 404 on `/docs/console/console-overview`
+plus pre-rebrand pages elsewhere (`docs/console/0.1.0` is the worst
+served entry the picker offered).
+
+The seven diverged branches, pruned from the picker (option A of
+#8314): their entries are removed from
+`src/config/versions/data/console.ts` (and the regenerated
+`public/config/shared.json`), so the picker stops offering them. The
+branches and their Netlify deploys stay for anyone with a direct
+URL; no git history is touched, and re-adding an entry is a one-line
+config change - reversible by design. The blocklist guard
+(`src/__tests__/version-picker-diverged-branch-drift.test.ts`) fails
+CI if any of the seven re-enters the picker without a change that
+also states why the branch is now safe to serve.
+
 ## Why this needs its own runbook
 
 `create-version-branch.yml` writes a new git ref directly (no PR, no
@@ -224,6 +259,16 @@ The freeze produces no failed run and no issue (every daily sync ends
    means the fast-forward has not reached that branch yet (check the run
    logs for the `::warning::` that marks a diverged branch, or for a sync
    that is failing or disabled).
+1a. **Check the non-latest picker entries too, not only `latest`.** The
+   #8314 finding: all seven permanently-diverged branches were non-latest
+   entries while the detection step above read only the `latest` one, so
+   the check read clean while seven served entries were a year stale.
+   Every entry in the project's version table is picker-routed: compare
+   each entry's branch tip against `main` the same way
+   (`git rev-list --count origin/docs/console/<v>..origin/main` per
+   entry, or the daily sync's own `::warning::` lines, which name every
+   diverged branch it leaves untouched). A diverged non-latest entry is
+   the prune case above, not a repair case: it can never fast-forward.
 2. Confirm the symptom on the branch's Netlify deploy
    (`https://docs-console-<version-dashed>--kubestellar-docs.netlify.app`,
    served by the generic `[context.branch-deploy]` in `netlify.toml`; most
