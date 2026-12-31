@@ -118,7 +118,6 @@
     "scripts/lib/contributor-metrics.mjs",
     "scripts/lib/contributor-metrics.test.mjs",
     "scripts/lib/github-fetch.mjs",
-    "scripts/lib/github-fetch.test.mjs",
     "scripts/lib/leaderboard-fetch.mjs",
     "scripts/lib/leaderboard-fetch.test.mjs",
     "scripts/lib/leaderboard-merge.mjs",
