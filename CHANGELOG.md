@@ -262,6 +262,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Moved the gh-aw nightly outage record to night 12 (twelve consecutive nights, 24 of 24 runs red through Dec 30, 113/69/14 stale-coverage boundary counts) and recorded the night-12 double-tracker class: the link-checker self-alert step's first firing landed beside the gh-aw failure issue it was not scoped to replace, so one failing nightly now carries two open trackers (#8254, #8292) with the discriminator written into the runbook.
 - fixed(runbooks): runbooks/netlify-build-failure.md's "How this alert reaches you" section no longer describes two superseded workflow states as current: the production-deploy issue body and comments have linked this runbook since the November label-scoped rewrite (PR #7718 and its #6996 predecessor, tracked by #6914), and the dedup check that filed duplicate #6905 beside open #6828 was replaced by a server-side `label:netlify-deploy-failure` search that is not page-capped and does no client-side grep. The section now states the landed shape, names what a second open issue means under it (a failed search or a human re-open, not the page-cutoff recurrence), and points at the drift suite that pins the label-scoped shape. prettier-baseline.json regenerated in the same change (the edit formats a baseline file, ratchet 386 -> 385).
 - The leaderboard generator's GitHub API pagination helper now retries network-level fetch failures (socket resets, TLS drops, DNS hiccups - failures that never produce an HTTP status) with the same backoff budget it already applies to transient 5xx responses, instead of letting one dropped connection kill the whole walk. The contributor-profile generation step of the nightly Generate Leaderboard Data workflow died this way on 2026-12-31 (run 52884082727: `Failed to fetch kubestellar/console: fetch failed`, `UND_ERR_SOCKET: other side closed` after 164s of paginated fetching), leaving `public/data/contributors/*.json` unrefreshed until the next run.
+- Added the missing `concurrency` group to `generate-leaderboard.yml` (group
+  `${{ github.workflow }}-${{ github.ref }}`, `cancel-in-progress: true`), so
+  the 6x-daily snapshot-advancing workflow can no longer overlap itself: a
+  delayed cron start or a manual `workflow_dispatch` racing a scheduled run
+  cancels the older run instead of double-advancing or dropping the
+  leaderboard snapshot day (#8309).
 
 ### Security
 
