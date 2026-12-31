@@ -8,11 +8,12 @@ Applies to the automated version-branch pipeline in this repo:
   `workflow_dispatch` or a `repository_dispatch` (`create-version-branch`)
   event from a source project's release workflow. It pushes a new
   `docs/<project>/<version>` branch directly from `main`, then opens a PR
-  updating `src/config/versions.ts` and `public/config/shared.json` and
+  updating the per-project config under `src/config/versions/`
+  (`data/<project>.ts`, `lookup.ts`) and `public/config/shared.json` and
   immediately comments `/lgtm` and `/approve` on that PR so it auto-merges
   via Prow.
 - `.github/workflows/sync-console-release-versions.yml` — a related,
-  lower-risk nightly job that performs the same `versions.ts`/`shared.json`
+  lower-risk nightly job that performs the same `src/config/versions/`/`shared.json`
   update for console releases, but opens a plain PR for human review and
   does **not** self-approve. A failed run now files/comments on a
   `[sync-console-versions-failure]`-tagged `ci-failure` issue (added in
@@ -21,7 +22,7 @@ Applies to the automated version-branch pipeline in this repo:
   "Detecting a failed sync" below.
 
 This runbook is specific to the version-routing config
-(`src/config/versions.ts` / `public/config/shared.json`), which controls
+(`src/config/versions/` / `public/config/shared.json`), which controls
 the version picker, each project's `basePath`, and which branch is served
 as "latest"/`currentVersion`, and to the `docs/console/*` version branches
 that config points at. It is distinct from
@@ -125,18 +126,18 @@ issue:
 - A version's docs unexpectedly point at the wrong branch (e.g. selecting
   version X renders content that doesn't match that version's release).
 - `currentVersion` for a project changed without a corresponding real
-  release (check `src/config/versions.ts` history on `main` — look for a
+  release (check `src/config/versions/` history on `main` — look for a
   commit whose diff was authored by `github-actions[bot]` around the
   suspected time, on a PR that has **no independent human reviewer** other
   than the `/lgtm`/`/approve` comment posted by the same workflow run).
 - A `docs/<project>/<version>` branch exists that doesn't correspond to any
   real tagged release in the source project's repo.
 
-## Rollback: bad `versions.ts` / `shared.json` change
+## Rollback: bad version-config / `shared.json` change
 
 1. Find the offending commit on `main` (the PR title is
    `📖 Update <project> docs to v<version>`; check
-   `git log --oneline -- src/config/versions.ts public/config/shared.json`).
+   `git log --oneline -- src/config/versions/ public/config/shared.json`).
 2. Revert it: `git revert <sha>` and push directly, or open a revert PR if
    time allows a normal review — either restores the previous, correct
    version-routing config immediately.
@@ -163,7 +164,7 @@ the primary signal is an open `ci-failure`-labeled issue titled
    `[sync-console-versions-failure]` issue manually once resolved.
 
 If no alert issue is open but the version picker still looks stale (e.g. a
-console release is newer than the entry in `src/config/versions.ts` on
+console release is newer than the entry in `src/config/versions/` on
 `main` and it's been more than ~24h since that release published), that
 means the workflow ran and reported success but produced no PR — expected
 when there is no new stable console release to sync, not a bug.

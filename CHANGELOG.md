@@ -268,6 +268,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   delayed cron start or a manual `workflow_dispatch` racing a scheduled run
   cancels the older run instead of double-advancing or dropping the
   leaderboard snapshot day (#8309).
+- fixed(runbooks): repoint `runbooks/version-branch-rollback.md`'s five stale `src/config/versions.ts` citations at the live `src/config/versions/` config surface PR #6986 split it into (issue #8317) — the detection section's instruction to "check the config history on `main`" ran a `git log` whose results stopped at the 2026-09-17 refactor while the real config carried 20+ sync commits since, silently reading as "no recent config changes" during exactly the unauthorized version-routing change the runbook exists to triage; new `src/__tests__/version-branch-rollback-path-citations.test.ts` (3 checks, red-first verified: 2 fail on the pre-fix runbook) extends the doc-drift family with the path-citation class, asserting every backticked repo path the runbook cites resolves to a real file or directory (placeholders and globs skipped by shape) and that the config surface's cite tracks its live shape both directions.
 
 ### Security
 
