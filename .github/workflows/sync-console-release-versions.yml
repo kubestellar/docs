@@ -86,6 +86,66 @@ jobs:
           console.log(`all=${releases.join(' ')}`)
           NODE
 
+      - name: Fast-forward every picker-routed version branch (all projects)
+        # The non-console half of the freeze fix (the folded finding on
+        # #8313; console's half landed as #7866). The console loop below
+        # iterates console RELEASES; every other project's picker-routed
+        # branches (src/config/versions/data/*.ts - kubestellar,
+        # kubeflex, kubestellar-mcp, multi-plugin, a2a) were created once
+        # by create-version-branch.yml and never touched again, so the
+        # fast-forwardable ones (mcp 0.9.26-0.9.29 stood 482 commits
+        # behind while picker-routed) froze silently and the diverged
+        # ones emitted no signal at all. This step enumerates EVERY
+        # picker-routed branch from the version config on main - the
+        # single source of truth for what the picker serves - and applies
+        # the same fast-forward-only contract the console loop applies:
+        # an ancestor branch is pushed up to main's tip, a diverged
+        # branch is left untouched with a ::warning:: (never rewritten,
+        # the #7730 decision), and main/dev entries are skipped (they
+        # track main by definition).
+        run: |
+          git fetch origin
+          # Enumerate every picker-routed branch from the version config:
+          # the branch: values in src/config/versions/data/*.ts, minus
+          # "main" (the dev entry tracks main by definition) and any
+          # externalUrl entries (they point off-repo).
+          BRANCHES=$(node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = "src/config/versions/data";
+            const branches = [];
+            for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".ts"))) {
+              const text = fs.readFileSync(path.join(dir, f), "utf8");
+              for (const m of text.matchAll(/branch:\s*"([^"]+)"/g)) {
+                branches.push(m[1]);
+              }
+            }
+            console.log([...new Set(branches)].filter((b) => b !== "main").join("\n"));
+          ')
+          while IFS= read -r branch; do
+            [ -z "$branch" ] && continue
+            if ! git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+              # Not rowed for creation here: the console loop below
+              # creates console branches; other projects' branches are
+              # created by create-version-branch.yml on release dispatch.
+              # A picker-routed branch that does not exist is its own
+              # defect (the picker routes readers to a dead ref); warn so
+              # it is visible instead of silent.
+              echo "::warning::Picker-routed branch $branch does not exist on the remote; the version picker routes readers to it"
+              continue
+            fi
+            if ! git merge-base --is-ancestor "origin/$branch" origin/main; then
+              echo "::warning::$branch has diverged from main and cannot be fast-forwarded; leaving it as-is"
+              continue
+            fi
+            if [ "$(git rev-parse "origin/$branch")" = "$(git rev-parse origin/main)" ]; then
+              continue
+            fi
+            git branch -f "$branch" origin/main
+            git push origin "$branch"
+            echo "✅ Fast-forwarded $branch to main"
+          done <<< "$BRANCHES"
+
       - name: Ensure console version branches exist
         run: |
           git fetch origin

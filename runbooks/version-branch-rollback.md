@@ -14,7 +14,14 @@ Applies to the automated version-branch pipeline in this repo:
 - `.github/workflows/sync-console-release-versions.yml` — a related,
   lower-risk nightly job that performs the same `versions.ts`/`shared.json`
   update for console releases, but opens a plain PR for human review and
-  does **not** self-approve. A failed run now files/comments on a
+  does **not** self-approve. Its `Fast-forward every picker-routed version
+  branch` step (the non-console half of the freeze fix, landed with the
+  #8313 folded finding) applies the same fast-forward-only contract to
+  EVERY project's picker-routed branches enumerated from
+  `src/config/versions/data/*.ts` — not just console releases — so the
+  other five projects' branches (kubestellar, kubeflex,
+  kubestellar-mcp, multi-plugin, a2a) no longer freeze silently after
+  `create-version-branch.yml` cuts them. A failed run now files/comments on a
   `[sync-console-versions-failure]`-tagged `ci-failure` issue (added in
   [#6916](https://github.com/kubestellar/docs/pull/6916); confirmed firing
   in [#6989](https://github.com/kubestellar/docs/issues/6989)) — see
@@ -224,6 +231,15 @@ The freeze produces no failed run and no issue (every daily sync ends
    means the fast-forward has not reached that branch yet (check the run
    logs for the `::warning::` that marks a diverged branch, or for a sync
    that is failing or disabled).
+1a. **Check every project's picker-routed entries, not only console's
+   `latest`.** The widened loop fast-forwards every branch named in
+   `src/config/versions/data/*.ts`, so a frozen branch of ANY project is
+   either diverged (the loop's `::warning::` names it in every daily run)
+   or missing from the remote entirely (the loop's picker-routed-missing
+   warning names it). Compare each entry's branch tip against `main` the
+   same way (`git rev-list --count origin/<branch>..origin/main`), or
+   read the daily run's warnings, which enumerate every diverged or
+   missing picker-routed branch it left untouched.
 2. Confirm the symptom on the branch's Netlify deploy
    (`https://docs-console-<version-dashed>--kubestellar-docs.netlify.app`,
    served by the generic `[context.branch-deploy]` in `netlify.toml`; most

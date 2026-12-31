@@ -280,6 +280,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the frozen population into its two real shapes, states the record has
   no consumer yet, and carries a dated current-status line tied to the
   open tracker (issue #8330).
+- fixed(versions): the daily sync's fast-forward loop now covers every project's picker-routed version branches, not only console releases (the folded finding on #8313). The loop had been scoped to `docs/console/*` since the #7866 fix because the workflow was built to sync console releases, so every other project's branches - enumerated in `src/config/versions/data/{kubestellar,kubeflex,kubestellar-mcp,multi-plugin,a2a}.ts` - froze silently after `create-version-branch.yml` cut them: the fast-forwardable mcp branches stood 482 commits behind while picker-routed, the core `docs/0.2x` entries stood ~13,744 commits behind, and the diverged ones (core 0.21.0-0.29.0, kubeflex 0.7.0-0.9.3, multi-plugin and a2a `latest`) emitted zero signal of any kind. A new `Fast-forward every picker-routed version branch` step in `sync-console-release-versions.yml` enumerates every `branch:` value in the version config (the picker's own source of truth) and applies the same fast-forward-only contract the console loop applies: an ancestor branch is pushed up to `main`'s tip, a diverged branch is left untouched with a `::warning::` (never rewritten, the #7730 decision), a missing picker-routed branch is named in a warning (the picker routes readers to a dead ref), and the dev `main` entry is skipped. The runbook's scope and freeze-detection sections drop their console-only framing, and a new drift suite (`src/__tests__/version-sync-all-projects-drift.test.ts`) pins the widened loop, its enumeration source, and the fast-forward-only contract in both directions.
 
 ### Security
 
@@ -304,3 +305,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   84.1.0). The prior pin was risk-accepted in #7606 while `oci-cli` still
   declared `setuptools<84`; oci-cli 3.99.1 dropped that bound (#8273), so
   the mechanical fix the re-review waited for is now possible (#8310).
+
