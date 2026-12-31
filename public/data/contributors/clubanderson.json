@@ -1,21 +1,21 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-31T10:14:27.195Z",
-  "total_issues_opened": 4605,
-  "total_prs_opened": 9096,
+  "generated_at": "2026-12-31T14:14:09.018Z",
+  "total_issues_opened": 4606,
+  "total_prs_opened": 9098,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6421400,
+  "total_points": 6422100,
   "level": "Legend",
   "level_rank": 8,
   "rank": 1,
   "cadence": {
-    "avg_per_week": 32.8,
-    "avg_per_day": 27.2,
+    "avg_per_week": 32.9,
+    "avg_per_day": 27.19,
     "by_day_of_week": [
       1449,
       1979,
       2583,
-      2621,
+      2624,
       2254,
       1576,
       1239
@@ -34,7 +34,7 @@
       234,
       294,
       308,
-      671,
+      674,
       701,
       667,
       469,
@@ -50,28 +50,28 @@
     "longest_streak_weeks": 53,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-31T09:09:49.000Z"
+    "last_issue_at": "2026-12-31T13:52:03.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
       "issue_count": 171,
       "recent_issue": {
-        "title": "feat: add demo data support to card components",
-        "url": "https://github.com/kubestellar/console/pull/26786",
-        "created_at": "2026-12-31T07:42:39Z"
+        "title": "[Auto-QA] Potential memory leaks in component cleanup",
+        "url": "https://github.com/kubestellar/console/issues/26815",
+        "created_at": "2026-12-31T13:23:27Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 3,
-      "closed_count": 168,
+      "open_count": 4,
+      "closed_count": 167,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 40,
+      "issue_count": 39,
       "recent_issue": {
         "title": "🌱 langflow: How can set subpath on my langflow ?",
         "url": "https://github.com/kubestellar/console-kb/pull/4519",
@@ -81,7 +81,7 @@
         "console-kb"
       ],
       "open_count": 1,
-      "closed_count": 39,
+      "closed_count": 38,
       "pool_size": 300
     },
     {
@@ -112,6 +112,23 @@
       ],
       "open_count": 0,
       "closed_count": 12,
+      "pool_size": 300
+    },
+    {
+      "name": "patrol, script, mode",
+      "issue_count": 5,
+      "recent_issue": {
+        "title": "fix(ci): check out the startup-failure-patrol closure in main-broken incident workflow",
+        "url": "https://github.com/kubestellar/console/pull/26812",
+        "created_at": "2026-12-31T13:02:31Z"
+      },
+      "repos": [
+        "console",
+        "console-marketplace",
+        "console-kb"
+      ],
+      "open_count": 0,
+      "closed_count": 5,
       "pool_size": 300
     },
     {
@@ -169,22 +186,6 @@
       },
       "repos": [
         "console"
-      ],
-      "open_count": 0,
-      "closed_count": 3,
-      "pool_size": 300
-    },
-    {
-      "name": "direction, ruling, patrol",
-      "issue_count": 3,
-      "recent_issue": {
-        "title": "feat(scripts): gate scripts/ import direction and invert the reverse imports (issue #4248)",
-        "url": "https://github.com/kubestellar/console-kb/pull/4253",
-        "created_at": "2026-12-15T15:03:34Z"
-      },
-      "repos": [
-        "console-kb",
-        "console-marketplace"
       ],
       "open_count": 0,
       "closed_count": 3,
@@ -268,19 +269,18 @@
       "pool_size": 300
     },
     {
-      "name": "jscpd, baseline, ratchet",
-      "issue_count": 2,
+      "name": "replicasetdrilldown, keyboard, accessibility",
+      "issue_count": 1,
       "recent_issue": {
-        "title": "✨ ci: add jscpd duplication ratchet gate",
-        "url": "https://github.com/kubestellar/docs/pull/7501",
-        "created_at": "2026-10-26T00:17:32Z"
+        "title": "accessibility(replicaset): enable keyboard interaction for replicaset drilldown (supersedes #26760)",
+        "url": "https://github.com/kubestellar/console/pull/26818",
+        "created_at": "2026-12-31T13:52:03Z"
       },
       "repos": [
-        "docs",
-        "console-kb"
+        "console"
       ],
-      "open_count": 0,
-      "closed_count": 2,
+      "open_count": 1,
+      "closed_count": 0,
       "pool_size": 300
     },
     {
@@ -410,21 +410,6 @@
         "title": "ci(playwright): run E2E on larger hosted runner (console-playwright-large)",
         "url": "https://github.com/kubestellar/console/pull/25866",
         "created_at": "2026-12-14T17:13:19Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 300
-    },
-    {
-      "name": "patrol, burst, policy",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "fix(patrol): cutoff startup_failure bursts at the policy activation instant",
-        "url": "https://github.com/kubestellar/console/pull/25668",
-        "created_at": "2026-12-10T14:42:38Z"
       },
       "repos": [
         "console"
@@ -567,6 +552,21 @@
       "open_count": 0,
       "closed_count": 1,
       "pool_size": 300
+    },
+    {
+      "name": "jscpd, baseline, ratchet",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "✨ ci: add jscpd duplication ratchet gate",
+        "url": "https://github.com/kubestellar/docs/pull/7501",
+        "created_at": "2026-10-26T00:17:32Z"
+      },
+      "repos": [
+        "docs"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
+      "pool_size": 300
     }
   ],
   "suggestions": {
@@ -664,16 +664,16 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 162
+      "issue_count": 165
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
-      "bug_issues": 617,
+      "bug_issues": 618,
       "feature_issues": 1596,
       "other_issues": 1733,
-      "prs_opened": 6189,
+      "prs_opened": 6191,
       "prs_merged": 5744
     },
     {

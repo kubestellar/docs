@@ -1,6 +1,6 @@
 {
   "login": "KPRoche",
-  "generated_at": "2026-12-31T10:15:33.714Z",
+  "generated_at": "2026-12-31T14:14:49.791Z",
   "total_issues_opened": 45,
   "total_prs_opened": 86,
   "avatar_url": "https://avatars.githubusercontent.com/u/25445603?v=4",
@@ -386,14 +386,7 @@
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "docs: add the DrasiPipelines component reference page",
-        "url": "https://github.com/kubestellar/console/pull/26790",
-        "repo": "console",
-        "topic_match": "link, doc, changes"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Security & RBAC",

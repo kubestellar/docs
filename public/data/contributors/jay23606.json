@@ -1,6 +1,6 @@
 {
   "login": "jay23606",
-  "generated_at": "2026-12-31T10:15:36.341Z",
+  "generated_at": "2026-12-31T14:14:51.471Z",
   "total_issues_opened": 0,
   "total_prs_opened": 7,
   "avatar_url": "https://avatars.githubusercontent.com/u/4602056?v=4",
@@ -54,7 +54,7 @@
   },
   "topics": [
     {
-      "name": "cancel, patrol, run",
+      "name": "cancel, run, stuck",
       "issue_count": 2,
       "recent_issue": {
         "title": "fix(ci): filter stuck-detection runs query by status=in_progress",

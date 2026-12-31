@@ -1,6 +1,6 @@
 {
   "login": "kr-subh",
-  "generated_at": "2026-12-31T10:15:36.347Z",
+  "generated_at": "2026-12-31T14:14:51.475Z",
   "total_issues_opened": 0,
   "total_prs_opened": 5,
   "avatar_url": "https://avatars.githubusercontent.com/u/230871912?v=4",
@@ -85,7 +85,7 @@
       "pool_size": 5
     },
     {
-      "name": "pin, patrol, cutoff",
+      "name": "pin, cutoff, patrol",
       "issue_count": 1,
       "recent_issue": {
         "title": "ci(workflows): pin POLICY_CUTOFF in startup-failure-patrol.yml",

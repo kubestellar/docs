@@ -1,6 +1,6 @@
 {
   "login": "Lakshya-2440",
-  "generated_at": "2026-12-31T10:15:36.322Z",
+  "generated_at": "2026-12-31T14:14:51.458Z",
   "total_issues_opened": 2,
   "total_prs_opened": 13,
   "avatar_url": "https://avatars.githubusercontent.com/u/98229279?v=4",
@@ -64,8 +64,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 5,
+      "open_count": 0,
+      "closed_count": 6,
       "pool_size": 15
     },
     {
@@ -190,7 +190,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "accessibility(replicaset): enable keyboard interaction for replicaset drilldown (supersedes #26760)",
+        "url": "https://github.com/kubestellar/console/pull/26818",
+        "repo": "console",
+        "topic_match": "button, keyboard, explicit"
+      }
+    ],
     "stretch": [
       {
         "name": "Networking & Services",
