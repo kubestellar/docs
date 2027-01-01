@@ -5819,6 +5819,108 @@ describe("event-caller status vocabulary", () => {
   });
 });
 
+/**
+ * The query-shape assertions every page-walking count mode's detected
+ * window shares (the event-caller and push-dispatch walks are the same
+ * repository-wide runs query with a different --jq projection): the
+ * endpoint, the startup_failure status, BOTH window bounds server-side,
+ * the page size, the raw-count pagination marker, and page 1 carrying no
+ * page parameter. The projection itself is mode-specific and stays in
+ * each test - this helper pins only what the two modes genuinely share,
+ * so the jscpd ratchet does not count the mirror as a new clone.
+ */
+/**
+ * A fake gh serving TWO fixture pages for the page-walking count
+ * modes (the event-caller and push-dispatch pagination tests): page 1
+ * is a full mixed page (the incident shape - the raw count is the
+ * pagination key), page 2 a partial one, the argv recorded to
+ * <dir>/gh.calls so the page parameter is assertable. The two modes'
+ * tests share this stub because their walks are the same repository-
+ * wide query with a different --jq projection - the jscpd ratchet
+ * counts a restated copy as a new clone.
+ */
+function makeTwoPageWalkGh(dir, page1Ids, page2Ids) {
+  const gh = join(dir, "gh");
+  writeFileSync(join(dir, "page1"), ["# page_runs 100", ...page1Ids.map(String), ""].join("\n"));
+  writeFileSync(join(dir, "page2"), ["# page_runs 3", ...page2Ids.map(String), ""].join("\n"));
+  writeFileSync(
+    gh,
+    [
+      "#!/bin/bash",
+      'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.calls") + '"',
+      'if [ "$1" != "api" ]; then exit 99; fi',
+      'if printf \'%s\' "$*" | grep -q "page=2"; then',
+      '  cat "' + join(dir, "page2") + '"',
+      "else",
+      '  cat "' + join(dir, "page1") + '"',
+      "fi",
+      "exit 0",
+      "",
+    ].join("\n")
+  );
+  chmodSync(gh, 0o755);
+  return gh;
+}
+
+/**
+ * The detected-window preamble every page-walking count mode shares:
+ * exit 0 with the two-line run_count/status=detected output, then the
+ * shared query-shape contract on the recorded argv. Returns the argv
+ * string so each mode's test can pin its own --jq projection on it.
+ */
+function expectDetectedPageWalk(res, dir) {
+  expect(res.status).toBe(0);
+  expect((res.stdout || "").trim().split("\n")).toEqual([
+    "run_count=2",
+    "status=detected",
+  ]);
+  const argv = readFileSync(join(dir, "gh.calls"), "utf8");
+  expectPageWalkQueryShape(argv);
+  return argv;
+}
+
+/**
+ * The malformed-window-guard contract every page-walking count mode
+ * shares: exit 1 with the env-var-naming message, no gh call made
+ * (the guard fires before the query).
+ */
+function expectDeadWindowGuard(res, dir, envName) {
+  expect(res.status).toBe(1);
+  expect(res.stderr || "").toMatch(
+    new RegExp(`invalid ${envName} 'banana' \\(expected a positive number\\)`),
+  );
+  expect(existsSync(join(dir, "gh.calls"))).toBe(false);
+}
+
+/**
+ * The pagination contract every page-walking count mode shares: the
+ * count spans both pages and exactly one page=2 marker appears in the
+ * argv log (the argv carries the multi-line --jq program, so page
+ * markers, not lines, are what count).
+ */
+function expectTwoPagePagination(res, dir, expectedCount) {
+  expect(res.status).toBe(0);
+  expect((res.stdout || "").trim().split("\n")).toEqual([
+    `run_count=${expectedCount}`,
+    "status=detected",
+  ]);
+  const calls = readFileSync(join(dir, "gh.calls"), "utf8");
+  expect((calls.match(/[?&]page=\d+/g) || []).length).toBe(1);
+  expect(calls).toMatch(/[?&]page=2/);
+}
+
+function expectPageWalkQueryShape(argv) {
+  expect(argv).toContain("api");
+  expect(argv).toContain("repos/kubestellar/docs/actions/runs");
+  expect(argv).toMatch(/status=startup_failure/);
+  expect(argv).toMatch(/created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
+  expect(argv).toContain("per_page=100");
+  expect(argv).toContain('"# page_runs "');
+  // page 1 carries no page parameter (the URL query, not the jq
+  // program's text, is where the page marker would appear)
+  expect(argv.split(" --jq ")[0]).not.toMatch(/[?&]page=\d+/);
+}
+
 describe("CLI event-caller-failure-count", () => {
   it("a detected window prints run_count, status, and exits 0 (the alarm branch is the caller's)", () => {
     const dir = mkdtempSync(join(tmpdir(), "event-caller-detected-"));
@@ -5831,29 +5933,11 @@ describe("CLI event-caller-failure-count", () => {
       // real-jq arm above)
       const gh = makeFakeEventCallerGh(dir, [16786, 16784]);
       const res = runEventCallerCli(gh, { REPOSITORY: "kubestellar/docs" });
-      expect(res.status).toBe(0);
-      expect((res.stdout || "").trim().split("\n")).toEqual([
-        "run_count=2",
-        "status=detected",
-      ]);
-      // the query shape: repository-wide runs endpoint,
-      // status=startup_failure, BOTH window bounds server-side, the
-      // page size, and the name filter riding the --jq projection
-      const argv = readFileSync(join(dir, "gh.calls"), "utf8");
-      expect(argv).toContain("api");
-      expect(argv).toContain("repos/kubestellar/docs/actions/runs");
-      expect(argv).toMatch(/status=startup_failure/);
-      expect(argv).toMatch(/created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
-      expect(argv).toContain("per_page=100");
+      const argv = expectDetectedPageWalk(res, dir);
       // the watch-table name filter rides the --jq projection (the
-      // membership select), and the raw-count marker is the
-      // pagination key
-      expect(argv).toContain('"# page_runs "');
+      // membership select)
       expect(argv).toMatch(/map\(select\(\.name == "Add Help Wanted Label" or/);
       expect(argv).toContain('.name == "Label Helper"');
-      // page 1 carries no page parameter (the URL query, not the jq
-      // program's text, is where the page marker would appear)
-      expect(argv.split(" --jq ")[0]).not.toMatch(/[?&]page=\d+/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -5888,36 +5972,10 @@ describe("CLI event-caller-failure-count", () => {
     try {
       const page1Ids = Array.from({ length: 28 }, (_, i) => 16700 + i);
       const page2Ids = [16800, 16801, 16802];
-      const gh = join(dir, "gh");
-      writeFileSync(join(dir, "page1"), ["# page_runs 100", ...page1Ids.map(String), ""].join("\n"));
-      writeFileSync(join(dir, "page2"), ["# page_runs 3", ...page2Ids.map(String), ""].join("\n"));
-      writeFileSync(
-        gh,
-        [
-          "#!/bin/bash",
-          'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.calls") + '"',
-          'if [ "$1" != "api" ]; then exit 99; fi',
-          'if printf \'%s\' "$*" | grep -q "page=2"; then',
-          '  cat "' + join(dir, "page2") + '"',
-          "else",
-          '  cat "' + join(dir, "page1") + '"',
-          "fi",
-          "exit 0",
-          "",
-        ].join("\n")
-      );
-      chmodSync(gh, 0o755);
+      const gh = makeTwoPageWalkGh(dir, page1Ids, page2Ids);
       const res = runEventCallerCli(gh, { REPOSITORY: "kubestellar/docs" });
-      expect(res.status).toBe(0);
-      expect((res.stdout || "").trim().split("\n")).toEqual([
-        "run_count=31", // 28 watched on page 1 + 3 on page 2
-        "status=detected",
-      ]);
-      const calls = readFileSync(join(dir, "gh.calls"), "utf8");
-      // the argv log carries the multi-line --jq program (4 lines per
-      // call), so count page markers instead of lines
-      expect((calls.match(/[?&]page=\d+/g) || []).length).toBe(1);
-      expect(calls).toMatch(/[?&]page=2/);
+      // 28 watched on page 1 + 3 on page 2
+      expectTwoPagePagination(res, dir, 31);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -5959,12 +6017,11 @@ describe("CLI event-caller-failure-count", () => {
         REPOSITORY: "kubestellar/docs",
         EVENT_CALLER_WINDOW_HOURS: "banana",
       });
-      expect(res.status).toBe(1);
-      expect(res.stderr || "").toMatch(
-        /invalid EVENT_CALLER_WINDOW_HOURS 'banana' \(expected a positive number\)/,
+      // the shared dead-guard contract: exit 1 naming the env var
+      // and its bad value, before any gh call is made
+      expectDeadWindowGuard(
+        res, dir, "EVENT_CALLER_WINDOW_HOURS",
       );
-      // and no gh call was made: the guard fires before the query
-      expect(existsSync(join(dir, "gh.calls"))).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -6300,33 +6357,14 @@ describe("push-dispatch status vocabulary", () => {
 });
 
 describe("CLI push-dispatch-failure-count", () => {
-  /**
-   * A fake gh for the push-dispatch walk: the event-caller fixture's
-   * shape (the stub hands the mode what the server-side --jq
-   * projection WOULD have produced - the marker line plus the
-   * projected id lines - with the argv recorded for query-shape
-   * assertions).
-   */
-  function makeFakePushDispatchGh(dir, page, exitCode = 0) {
-    const gh = join(dir, "gh");
-    const body = Array.isArray(page)
-      ? ["# page_runs " + String(page.length), ...page.map(String), ""].join("\n")
-      : String(page);
-    writeFileSync(join(dir, "page"), body);
-    writeFileSync(
-      gh,
-      [
-        "#!/bin/bash",
-        'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.calls") + '"',
-        'if [ "$1" != "api" ]; then exit 99; fi',
-        'cat "' + join(dir, "page") + '"',
-        "exit " + exitCode,
-        "",
-      ].join("\n")
-    );
-    chmodSync(gh, 0o755);
-    return gh;
-  }
+  // A fake gh for the push-dispatch walk: the event-caller fixture's
+  // exact shape (the stub hands the mode what the server-side --jq
+  // projection WOULD have produced - the marker line plus the
+  // projected id lines - with the argv recorded for query-shape
+  // assertions), so this delegates rather than restating it - the
+  // jscpd ratchet counts a restated copy as a new clone (the
+  // makeFakeStuckGh = makeFakeLivenessGh precedent).
+  const makeFakePushDispatchGh = makeFakeEventCallerGh;
 
   function runPushDispatchCli(gh, env) {
     return runLivenessCliWithMode("push-dispatch-failure-count", gh, env);
@@ -6339,27 +6377,11 @@ describe("CLI push-dispatch-failure-count", () => {
       // (the stub serves what the projection would yield)
       const gh = makeFakePushDispatchGh(dir, [28124137838, 28303706682]);
       const res = runPushDispatchCli(gh, { REPOSITORY: "kubestellar/docs" });
-      expect(res.status).toBe(0);
-      expect((res.stdout || "").trim().split("\n")).toEqual([
-        "run_count=2",
-        "status=detected",
-      ]);
-      // the query shape: repository-wide runs endpoint,
-      // status=startup_failure, BOTH window bounds server-side, the
-      // page size, and the event filter riding the --jq projection
-      const argv = readFileSync(join(dir, "gh.calls"), "utf8");
-      expect(argv).toContain("api");
-      expect(argv).toContain("repos/kubestellar/docs/actions/runs");
-      expect(argv).toMatch(/status=startup_failure/);
-      expect(argv).toMatch(/created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
-      expect(argv).toContain("per_page=100");
+      const argv = expectDetectedPageWalk(res, dir);
       // the event filter rides the --jq projection, and the burst
       // event is not a member (the partition)
-      expect(argv).toContain('"# page_runs "');
       expect(argv).toMatch(/map\(select\(\.event == "push" or \.event == "workflow_dispatch"\)\)/);
       expect(argv).not.toContain("pull_request_target");
-      // page 1 carries no page parameter
-      expect(argv.split(" --jq ")[0]).not.toMatch(/[?&]page=\d+/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -6382,34 +6404,10 @@ describe("CLI push-dispatch-failure-count", () => {
     try {
       const page1Ids = Array.from({ length: 37 }, (_, i) => 28124000000 + i);
       const page2Ids = [28303706680, 28303706681, 28303706682];
-      const gh = join(dir, "gh");
-      writeFileSync(join(dir, "page1"), ["# page_runs 100", ...page1Ids.map(String), ""].join("\n"));
-      writeFileSync(join(dir, "page2"), ["# page_runs 3", ...page2Ids.map(String), ""].join("\n"));
-      writeFileSync(
-        gh,
-        [
-          "#!/bin/bash",
-          'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.calls") + '"',
-          'if [ "$1" != "api" ]; then exit 99; fi',
-          'if printf \'%s\' "$*" | grep -q "page=2"; then',
-          '  cat "' + join(dir, "page2") + '"',
-          "else",
-          '  cat "' + join(dir, "page1") + '"',
-          "fi",
-          "exit 0",
-          "",
-        ].join("\n")
-      );
-      chmodSync(gh, 0o755);
+      const gh = makeTwoPageWalkGh(dir, page1Ids, page2Ids);
       const res = runPushDispatchCli(gh, { REPOSITORY: "kubestellar/docs" });
-      expect(res.status).toBe(0);
-      expect((res.stdout || "").trim().split("\n")).toEqual([
-        "run_count=40", // 37 on page 1 + 3 on page 2
-        "status=detected",
-      ]);
-      const calls = readFileSync(join(dir, "gh.calls"), "utf8");
-      expect((calls.match(/[?&]page=\d+/g) || []).length).toBe(1);
-      expect(calls).toMatch(/[?&]page=2/);
+      // 37 on page 1 + 3 on page 2
+      expectTwoPagePagination(res, dir, 40);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -6451,12 +6449,11 @@ describe("CLI push-dispatch-failure-count", () => {
         REPOSITORY: "kubestellar/docs",
         PUSH_DISPATCH_WINDOW_HOURS: "banana",
       });
-      expect(res.status).toBe(1);
-      expect(res.stderr || "").toMatch(
-        /invalid PUSH_DISPATCH_WINDOW_HOURS 'banana' \(expected a positive number\)/,
+      // the shared dead-guard contract: exit 1 naming the env var
+      // and its bad value, before any gh call is made
+      expectDeadWindowGuard(
+        res, dir, "PUSH_DISPATCH_WINDOW_HOURS",
       );
-      // and no gh call was made: the guard fires before the query
-      expect(existsSync(join(dir, "gh.calls"))).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

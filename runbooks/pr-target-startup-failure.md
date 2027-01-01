@@ -881,7 +881,7 @@ leg has. The summary step binds the run-wide leg beside the other
 action bindings:
 
 ```yaml
-    PATROL_ACTION: ${{ steps.patrol-liveness.outputs.patrol_action || 'unknown' }}
+PATROL_ACTION: ${{ steps.patrol-liveness.outputs.patrol_action || 'unknown' }}
 ```
 
 Every pair the wiring can produce is coherent with the #7973 guard:
@@ -960,7 +960,7 @@ placeholder caveat must not come back unless the invocation does.
 ### A run that never starts (stuck `queued`)
 
 Every detector above reads a signal a run that enters `queued` and
-never starts cannot produce: the patrol reads runs that *concluded*
+never starts cannot produce: the patrol reads runs that _concluded_
 `startup_failure`, the liveness modes count the patrol's own runs, and
 every alert-style notify fires on a failure conclusion — a run with no
 conclusion, no jobs and no events matches none of them. This happened
@@ -1103,7 +1103,7 @@ The canary's stuck step re-measures with `stuck-queued-residue-count`
 the same PR as the script half): the re-measure invocation is
 
 ```yaml
-          STUCK_AFTER="$(node scripts/startup-failure-patrol.mjs stuck-queued-residue-count)"
+STUCK_AFTER="$(node scripts/startup-failure-patrol.mjs stuck-queued-residue-count)"
 ```
 
 with the capture line below it unchanged (`COUNT_AFTER` still reads
@@ -1302,7 +1302,7 @@ with zero jobs — and **no detector in this repository can see it**:
 - the canary's liveness window counts the patrol workflow's own
   runs — an event-triggered workflow has no cadence to be late
   against;
-- the stuck-queued window holds runs that never *concluded* — a
+- the stuck-queued window holds runs that never _concluded_ — a
   `startup_failure` run has concluded, so it is not in that window;
 - the merged-fork-unvalidated window reads `pull_request` runs
   concluded plain `failure` — these conclude `startup_failure`;
@@ -1365,7 +1365,7 @@ workflows' runs that concluded `startup_failure` in a 26-hour window
 repository-wide runs endpoint with the status and **both window
 bounds stated server-side** (`created=<since>..<until>`, the upper
 bound the walk's own clock — an open-ended page would serve the
-repository's *newest* matching runs, not the window's, so a
+repository's _newest_ matching runs, not the window's, so a
 historical by-hand query would page through every newer run first
 and count zero watched names; measured live on the June window
 before the bound was chosen) and the watch-table name filter riding
@@ -1576,8 +1576,10 @@ output, count and status written to `$GITHUB_OUTPUT` before any
 alarm branch, dedup against the stable title `Workflow failure:
 push/dispatch event startup_failure` through the tested
 `select-tracker` mode, filing or commenting on a detected window,
-exit 1 so the canary run reds) — waits on a workflows-capable lane
-(this repository's agent tokens cannot push `.github/workflows/`).
+exit 1 so the canary run reds) — landed with this section's change
+(a workflows-capable lane pushed the step alongside the runbook
+flip the drift pins require; the earlier caveat that no lane could
+push `.github/workflows/` is retired with it).
 The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
 (`push-dispatch wiring drift pins`) hold this section to the wiring
 state in both directions: the workflow that invokes the mode must

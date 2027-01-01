@@ -377,9 +377,7 @@ export function buildPushDispatchJq(events) {
  * @returns {string} the `gh api` path+query
  */
 export function buildPushDispatchFailureUrl(repository, sinceIso, page = 1, untilIso = null) {
-  const pagePart = page > 1 ? `&page=${page}` : ''
-  const createdRange = untilIso === null ? `${sinceIso}..*` : `${sinceIso}..${untilIso}`
-  return `repos/${repository}/actions/runs?status=startup_failure&created=${createdRange}&per_page=${PER_PAGE}${pagePart}`
+  return buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso)
 }
 
 /**
@@ -644,6 +642,24 @@ export function lookbackCutoff(lookbackHours, now = new Date()) {
 }
 
 /**
+ * The upper bound of a page-walking window, from the walk's own clock
+ * floored to the second: an open-ended `..*` page serves the
+ * repository's NEWEST matching runs, so with 2500+ startup_failure
+ * runs on record a historical by-hand run (NOW set to a past instant)
+ * would page through every newer run first and never reach its own
+ * window (measured live: the open-ended June-window query served
+ * December runs on page 1). Both page-walking count modes (the
+ * event-caller and push-dispatch walks) share this bound.
+ * @param {Date} now - the walk's own clock
+ * @returns {string} ISO-8601 instant with a trailing Z
+ */
+export function windowUntilIso(now) {
+  return new Date(Math.floor(now.getTime() / 1000) * 1000)
+    .toISOString()
+    .replace(/\.\d{3}Z$/, 'Z')
+}
+
+/**
  * Builds the Actions API endpoint whose `.total_count` is the patrol's
  * own in-window run count (the `patrol-liveness-count` mode, issue
  * #7883).
@@ -798,10 +814,21 @@ export function buildStuckQueuedUrl(repository, beforeIso) {
  *        the lower bound alone)
  * @returns {string} the `gh api` path+query
  */
-export function buildEventCallerFailureUrl(repository, sinceIso, page = 1, untilIso = null) {
+/**
+ * The shared repository-wide startup_failure runs page URL both
+ * page-walking count modes (event-caller and push-dispatch) query:
+ * the status, the BOTH-bounds-server-side `created=` range (an
+ * absent upper bound is the open-ended `*`, which only a caller
+ * with no clock may use), and the page size.
+ */
+function buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso) {
   const pagePart = page > 1 ? `&page=${page}` : ''
   const createdRange = untilIso === null ? `${sinceIso}..*` : `${sinceIso}..${untilIso}`
   return `repos/${repository}/actions/runs?status=startup_failure&created=${createdRange}&per_page=${PER_PAGE}${pagePart}`
+}
+
+export function buildEventCallerFailureUrl(repository, sinceIso, page = 1, untilIso = null) {
+  return buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso)
 }
 
 /**
@@ -1708,6 +1735,22 @@ export function hasMorePages(pageRawCount) {
  * @returns {number} 0 when no marker line is present (a malformed page
  *   reads as partial, so pagination stops rather than loops)
  */
+/**
+ * Parses and validates one projected page's id lines for the
+ * page-walking count modes (event-caller and push-dispatch): the ids
+ * are every non-marker, non-empty line of the projected page, and an
+ * id that is not a number is an unparsable page (stub drift or a
+ * corrupt response), never a silent undercount - the caller fails
+ * loudly with the mode, repo and page named.
+ * @param {string} pageOutput - the projected page (markers + id lines)
+ * @returns {string[]} the page's id lines
+ */
+export function parseProjectedIdLines(pageOutput) {
+  return pageOutput
+    .split('\n')
+    .filter((line) => line !== '' && !line.startsWith('#'))
+}
+
 export function pageRunCount(pageTsv) {
   if (typeof pageTsv !== 'string') return 0
   for (const line of pageTsv.split('\n')) {

@@ -312,9 +312,9 @@
  *     malformed PUSH_DISPATCH_WINDOW_HOURS exits 1 with no count
  *     line, so a dead query can never read as a clean window. The
  *     workflow half (the canary's "Check for push/dispatch startup
- *     failures" step) is specced in the runbook's push/dispatch
- *     section; the canary wiring waits on a workflows-capable
- *     change.
+ *     failures" step) is landed in `.github/workflows/alert-canary.yml`
+ *     beside the event-caller step; the runbook's section is its
+ *     spec home.
  *   node scripts/startup-failure-patrol.mjs file-alarm
  *     The alarm-filing leg (the tap #1084 class, this repository's
  *     instance): the `if [ -n "$EXISTING" ]; then gh issue comment
@@ -633,6 +633,7 @@ import { appendFileSync, readFileSync } from 'node:fs'
 import {
   buildRunsUrl,
   lookbackCutoff,
+  windowUntilIso,
   filterRunsToWindow,
   filterRunsAfterCutoff,
   stripPageMarkers,
@@ -642,6 +643,7 @@ import {
   patrolStatus,
   hasMorePages,
   pageRunCount,
+  parseProjectedIdLines,
   pageWindowTotal,
   renderRunTsv,
   parseRunTsv,
@@ -693,6 +695,23 @@ import {
   PER_PAGE,
   PATROL_SUMMARY_ROWS,
 } from './lib/startup-failure-patrol.mjs'
+
+/**
+ * Validates a projected page's id lines for the page-walking count
+ * modes: an id that is not a number is an unparsable page (stub drift
+ * or a corrupt response), never a silent undercount - fail loudly
+ * with the mode, repo and page named (the tap #905 contract).
+ */
+function validateProjectedIds(ids, modeName, repository, page) {
+  for (const id of ids) {
+    if (!/^\d+$/.test(id)) {
+      process.stderr.write(
+        `startup-failure-patrol.mjs: ${modeName}: unparsable run id '${id}' for repo=${repository} page=${page}\n`,
+      )
+      process.exit(1)
+    }
+  }
+}
 
 function requireEnv(name, env) {
   const value = env[name]
@@ -2187,15 +2206,10 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       const now = envNow(env)
       const sinceIso = lookbackCutoff(windowHours, now)
       // The upper bound is the walk's own clock, floored to the
-      // second: an open-ended `..*` page serves the repository's
-      // NEWEST matching runs, so with 2500+ startup_failure runs on
-      // record a historical by-hand run (NOW set to a past instant)
-      // would page through every newer run first and never reach its
-      // own window (measured live: the open-ended June-window query
-      // served December runs on page 1).
-      const untilIso = new Date(Math.floor(now.getTime() / 1000) * 1000)
-        .toISOString()
-        .replace(/\.\d{3}Z$/, 'Z')
+      // second (windowUntilIso's contract: an open-ended `..*` page
+      // serves the repository's NEWEST matching runs, so a historical
+      // by-hand run would page through every newer run first).
+      const untilIso = windowUntilIso(now)
       let runCount = 0
       for (let page = 1; page <= EVENT_CALLER_MAX_PAGES; page++) {
         let pageOutput
@@ -2221,20 +2235,12 @@ export function main(mode, env = process.env, stdout = process.stdout) {
           process.exit(1)
         }
         // The id lines are every non-marker, non-empty line of the
-        // projected page. An id that is not a number is an
-        // unparsable page (stub drift or a corrupt response), never
-        // a silent undercount: fail loudly with the page named.
-        const ids = pageOutput
-          .split('\n')
-          .filter((line) => line !== '' && !line.startsWith('#'))
-        for (const id of ids) {
-          if (!/^\d+$/.test(id)) {
-            process.stderr.write(
-              `startup-failure-patrol.mjs: event-caller-failure-count: unparsable run id '${id}' for repo=${repository} page=${page}\n`,
-            )
-            process.exit(1)
-          }
-        }
+        // projected page (parseProjectedIdLines); an id that is not
+        // a number is an unparsable page (stub drift or a corrupt
+        // response), never a silent undercount: fail loudly with the
+        // page named.
+        const ids = parseProjectedIdLines(pageOutput)
+        validateProjectedIds(ids, 'event-caller-failure-count', repository, page)
         runCount += ids.length
         // Pagination keys on the page's RAW count (before the name
         // filter): a full mixed page is the incident shape - the
@@ -2298,13 +2304,9 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       const now = envNow(env)
       const sinceIso = lookbackCutoff(windowHours, now)
       // Both bounds server-side, the walk's own clock floored to the
-      // second (the event-caller walk's reasoning verbatim: an
-      // open-ended `..*` page serves the repository's NEWEST
-      // matching runs, so a historical by-hand run would page
-      // through every newer run first).
-      const untilIso = new Date(Math.floor(now.getTime() / 1000) * 1000)
-        .toISOString()
-        .replace(/\.\d{3}Z$/, 'Z')
+      // second (windowUntilIso's contract, the event-caller walk's
+      // reasoning verbatim).
+      const untilIso = windowUntilIso(now)
       let runCount = 0
       for (let page = 1; page <= PUSH_DISPATCH_MAX_PAGES; page++) {
         let pageOutput
@@ -2330,19 +2332,11 @@ export function main(mode, env = process.env, stdout = process.stdout) {
           process.exit(1)
         }
         // The id lines are every non-marker, non-empty line of the
-        // projected page; an id that is not a number is an
-        // unparsable page, never a silent undercount.
-        const ids = pageOutput
-          .split('\n')
-          .filter((line) => line !== '' && !line.startsWith('#'))
-        for (const id of ids) {
-          if (!/^\d+$/.test(id)) {
-            process.stderr.write(
-              `startup-failure-patrol.mjs: push-dispatch-failure-count: unparsable run id '${id}' for repo=${repository} page=${page}\n`,
-            )
-            process.exit(1)
-          }
-        }
+        // projected page (parseProjectedIdLines); an id that is not
+        // a number is an unparsable page, never a silent
+        // undercount.
+        const ids = parseProjectedIdLines(pageOutput)
+        validateProjectedIds(ids, 'push-dispatch-failure-count', repository, page)
         runCount += ids.length
         // Pagination keys on the page's RAW count (before the event
         // filter), the event-caller walk's reasoning: a full mixed
