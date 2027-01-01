@@ -60,11 +60,24 @@ stop-time check.
 3. To audit every scheduled `gh-aw` workflow in one pass:
 
    ```bash
-   for f in .github/workflows/*.lock.yml .github/workflows/healthz-monitor.yml; do
+   for f in .github/workflows/*.lock.yml .github/workflows/healthz-monitor.yml .github/workflows/agentics-maintenance.yml; do
      name=$(basename "$f")
      gh api "repos/kubestellar/docs/actions/workflows/$name" --jq "{file: \"$name\", state}"
    done
    ```
+
+   `agentics-maintenance.yml` is gh-aw-generated but does not match the
+   `*.lock.yml` pattern (issue
+   [#8318](https://github.com/kubestellar/docs/issues/8318)); it is
+   named beside `healthz-monitor.yml` for the same reason — a
+   scheduled workflow whose Actions-level disable would otherwise sit
+   outside this audit loop. It is the only expiry mechanism for the
+   standing gh-aw failure trackers, so a `disabled_manually` or
+   `disabled_inactivity` state there is a live outage of the tracker
+   expiry, not a quiet deliverable going stale; see the
+   [maintenance-liveness section](pr-target-startup-failure.md#the-agentic-maintenance-workflows-own-liveness)
+   of the startup-failure runbook for the run-history half of that
+   watch.
 
 ## Recovery
 

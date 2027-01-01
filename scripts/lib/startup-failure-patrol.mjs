@@ -89,6 +89,34 @@ export const PATROL_WORKFLOW_FILE = 'startup-failure-patrol.yml'
 export const ALERT_CANARY_WORKFLOW_FILE = 'alert-canary.yml'
 
 /**
+ * The workflow file the maintenance-liveness mode watches: the gh-aw
+ * generated agentic maintenance workflow (issue #8318, the docs
+ * operations finding - the one scheduled workflow in the repository
+ * whose own failure or silence produces no signal anywhere: it is the
+ * ONLY expiry mechanism for the standing gh-aw failure trackers, it
+ * carries no `if: failure()` step, it is not a `*.lock.yml` so every
+ * gh-aw monitoring runbook's audit loop skips it, and no liveness leg
+ * watches it - a dead run leaves expired trackers accumulating with
+ * nothing red anywhere a responder looks). Exported so tests and the
+ * runbook's workflow-half spec can pin the one file the
+ * maintenance-liveness query must never silently drift away from:
+ * counting any other workflow would report a healthy maintenance
+ * workflow while the expiry mechanism is dead - the exact false
+ * negative the mode exists to prevent. A renamed maintenance file
+ * makes the pinned URL 404, which the mode reads as a failed query
+ * (exit 1), never as a clean window.
+ *
+ * The observer runs in the patrol (`Check agentic maintenance ran in
+ * last 24h`), not in the maintenance workflow itself: the maintenance
+ * workflow is the watched party, and a maintenance workflow that
+ * never runs executes no step of its own. Unlike the canary leg this
+ * is a one-way watch, not a mutual pair: the maintenance workflow is
+ * gh-aw-generated ("DO NOT EDIT") and cannot be given a mirror step
+ * back, so the patrol is the single observer.
+ */
+export const AGENTICS_MAINTENANCE_WORKFLOW_FILE = 'agentics-maintenance.yml'
+
+/**
  * Default liveness window in hours for the patrol-liveness mode. Any
  * run of the patrol in the window counts, whatever its conclusion:
  * the patrol runs on a daily cron (08:13 UTC), so 24h is one full
@@ -598,6 +626,30 @@ export function buildPatrolLivenessUrl(repository, sinceIso) {
  */
 export function buildCanaryLivenessUrl(repository, sinceIso) {
   return `repos/${repository}/actions/workflows/${ALERT_CANARY_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`
+}
+
+/**
+ * Builds the Actions API endpoint whose `.total_count` is the agentic
+ * maintenance workflow's own in-window run count (the
+ * `maintenance-liveness-count` mode, issue #8318).
+ *
+ * Same mechanism as buildPatrolLivenessUrl and
+ * buildCanaryLivenessUrl (the API's server-computed `total_count`,
+ * the window stated once server-side in the `created=<since>..*`
+ * parameter, one run body on the wire), with the watched workflow
+ * pinned to the lib constant AGENTICS_MAINTENANCE_WORKFLOW_FILE for
+ * the same reason: the liveness question is always about this one
+ * file, and a caller-configured path is exactly how a liveness check
+ * comes to count some other workflow's runs and report a healthy
+ * maintenance workflow while the expiry mechanism is dead.
+ *
+ * @param {string} repository - e.g. "kubestellar/docs"
+ * @param {string} sinceIso - the window's lower bound, an ISO-8601
+ *   UTC instant at second precision (lookbackCutoff's output)
+ * @returns {string} the `gh api` path+query
+ */
+export function buildMaintenanceLivenessUrl(repository, sinceIso) {
+  return `repos/${repository}/actions/workflows/${AGENTICS_MAINTENANCE_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`
 }
 
 /**
@@ -1489,6 +1541,46 @@ export function renderCanaryLivenessBody({
 } = {}) {
   const lines = [
     `No run of \`${canaryWorkflowFile}\` in the last ${windowHours}h, so every window the alert canary is the sole detector for is unwatched: the startup-failure patrol's own liveness, runs stuck \`queued\` that never start, fork PRs merged without validation, and event-triggered reusable-caller startup failures — four windows that go dark together because a canary that stops triggering completes nothing (no \`workflow_run\` event, no red X, no issue; the last run's green record sits in the Actions log forever). It may be disabled (GitHub's 60-day scheduled-workflow inactivity auto-disable, or manually in the Actions UI), have a dropped or renamed \`schedule:\` trigger, or the file itself may have been renamed so the pinned workflow path no longer resolves. A canary run that merely fails reds its own job; a canary that never runs produces zero signal, which is exactly what this patrol leg exists to catch (the mirror observer — the canary cannot watch itself, a dead canary runs no step). Check https://github.com/${repository}/actions/workflows/${canaryWorkflowFile} and see \`runbooks/pr-target-startup-failure.md\` (the canary's own liveness section).`,
+  ]
+  if (observerRunUrl) {
+    lines.push('', `Patrol run: ${observerRunUrl}`)
+  }
+  return `${lines.join('\n')}\n`
+}
+
+/**
+ * Renders the maintenance-liveness alarm body the patrol's observer
+ * step posts when the agentic maintenance workflow has not run in the
+ * window (the `maintenance-liveness-count` mode's companion renderer,
+ * issue #8318).
+ *
+ * Same single-paragraph `gh issue create --body-file` shape as the
+ * patrol- and canary-liveness renderers, naming what goes dark with
+ * the maintenance workflow: it is the ONLY expiry mechanism for the
+ * standing gh-aw failure trackers, so a dead run leaves expired
+ * trackers accumulating with nothing red anywhere. The dedup title
+ * the patrol step files under is the maintenance workflow's own
+ * tracker title, but that dedup is the step's, not this renderer's;
+ * this renders text only.
+ *
+ * @param {object} options
+ * @param {string} options.repository - e.g. "kubestellar/docs"
+ * @param {number} [options.windowHours] - rendered into the body
+ * @param {string} [options.observerRunUrl] - link to the patrol run
+ *   that detected the dark maintenance workflow, appended when set
+ * @param {string} [options.maintenanceWorkflowFile] - defaults to
+ *        AGENTICS_MAINTENANCE_WORKFLOW_FILE (the test seam for the
+ *        pin that the default never silently changes)
+ * @returns {string} the paragraph body, newline-terminated
+ */
+export function renderMaintenanceLivenessBody({
+  repository,
+  windowHours = DEFAULT_LIVENESS_WINDOW_HOURS,
+  observerRunUrl = '',
+  maintenanceWorkflowFile = AGENTICS_MAINTENANCE_WORKFLOW_FILE,
+} = {}) {
+  const lines = [
+    `No run of \`${maintenanceWorkflowFile}\` in the last ${windowHours}h, so the standing gh-aw failure trackers have lost their only expiry mechanism: this workflow closes expired safe-output trackers on schedule, and while it is dark every tracker whose \`gh-aw-expires\` stamp has passed stays open forever, with each new gh-aw classification adding another - nothing turns red anywhere a responder looks (the workflow carries no \`if: failure()\` step, it is not a \`*.lock.yml\` so the gh-aw monitoring runbooks' audit loops skip it, and no other liveness leg watches it). It may be disabled (GitHub's 60-day scheduled-workflow inactivity auto-disable, or manually in the Actions UI), have a dropped or renamed \`schedule:\` trigger in a regeneration, or the file itself may have been renamed so the pinned workflow path no longer resolves. A maintenance run that merely fails reds its own job; a maintenance workflow that never runs produces zero signal, which is exactly what this patrol leg exists to catch. Check https://github.com/${repository}/actions/workflows/${maintenanceWorkflowFile} and see \`runbooks/pr-target-startup-failure.md\` (the maintenance workflow's own liveness section).`,
   ]
   if (observerRunUrl) {
     lines.push('', `Patrol run: ${observerRunUrl}`)

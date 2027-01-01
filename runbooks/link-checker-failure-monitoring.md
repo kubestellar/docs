@@ -76,8 +76,12 @@ comments on a `ci-failure`-labeled issue when this was written - compare `stale.
 `healthz-monitor.yml`, `netlify-error-reporter.yml`,
 `run-all-maintainer-audits.yml`, `scorecard.yml`, and `fuzz-mdx.yml`.
 (`actionlint.yml`'s weekly
-leg, added 2026-12-04 by #7612, is the remaining workflow with no such step;
-see
+leg, added 2026-12-04 by #7612, and `agentics-maintenance.yml`, the
+gh-aw-generated tracker-expiry workflow (issue
+[#8318](https://github.com/kubestellar/docs/issues/8318) - it has
+never carried such a step, its generated form has none, and its
+liveness is watched instead by the patrol's maintenance-liveness leg),
+are the two workflows with no such step; the first is tracked in
 [`actionlint-failure-monitoring.md`](actionlint-failure-monitoring.md).
 The weekly MCP Mirror Drift Check, landed 2026-12-18 by #8072,
 left the class when its own

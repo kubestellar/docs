@@ -629,6 +629,111 @@ state in both directions: the workflow that invokes the mode must keep
 the alarm branch (a zero count reds the patrol job, not just logs),
 and the caveat cannot come back unless the invocation goes away.
 
+### The agentic maintenance workflow's own liveness
+
+The two legs above close two levels of the watch-the-watcher problem
+and leave a third: the gh-aw generated agentic maintenance workflow
+(`.github/workflows/agentics-maintenance.yml`, daily cron `37 0 * * *`)
+is the **only expiry mechanism for the repository's standing gh-aw
+failure trackers** — its close jobs are what retire a tracker once its
+`gh-aw-expires` stamp passes without a recurrence — and it is the one
+scheduled workflow in the repository whose own failure or silence
+produces no signal anywhere. It carries no `if: failure()` step and no
+alert job of any kind; it is not a `*.lock.yml`, so it sits outside
+the scope of all three gh-aw monitoring runbooks
+([`gh-aw-workflow-disabled-monitoring.md`](gh-aw-workflow-disabled-monitoring.md)
+now audits it beside `healthz-monitor.yml`, and the other two watch
+locks only); no liveness leg watched it (the mutual-watch pair covers
+only itself, and the event-caller watch table enumerates
+event-triggered infra callers, which a `schedule:`-triggered workflow
+never is); and
+[`link-checker-failure-monitoring.md`](link-checker-failure-monitoring.md)
+now names it as the tenth carve-out in its scheduled-workflow
+enumeration (issue
+[#8318](https://github.com/kubestellar/docs/issues/8318)). A
+maintenance workflow that stops running entirely (GitHub's 60-day
+scheduled-workflow inactivity auto-disable, a dropped `schedule:`
+block in a regeneration, a manual disable in the Actions UI, a renamed
+file leaving the pinned path dead) completes nothing: no tracker
+closes, every new gh-aw classification adds another, and nothing turns
+red anywhere a responder looks while the last run's green record sits
+in the Actions log forever.
+
+The tested script half is landed: the `maintenance-liveness-count`
+mode of `scripts/startup-failure-patrol.mjs` counts the maintenance
+workflow's OWN runs over a server-side 24h window
+(`created=<since>..*&per_page=1` on the workflow's pinned runs
+endpoint, the API's server-computed `total_count`), with the watched
+file pinned to the lib constant `AGENTICS_MAINTENANCE_WORKFLOW_FILE`
+so a renamed maintenance file 404s the pinned URL — a failed query,
+exit 1 — rather than silently counting some other workflow's runs:
+
+```bash
+REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs maintenance-liveness-count
+```
+
+The `maintenance-liveness-body` mode renders the alarm text for that
+state (the trackers-never-expire statement and the failure modes a
+schedule-triggered workflow dies of). Unlike the canary leg this is a
+**one-way watch, not a mutual pair**: the maintenance workflow is
+gh-aw-generated ("DO NOT EDIT", header line 1) and cannot be given a
+mirror step back, so the patrol is the single observer. The
+maintenance workflow cannot observe the patrol's absence either —
+that remains the canary's leg above — the three watches together form
+a chain, not a loop.
+
+**The workflow half (one step in
+`.github/workflows/startup-failure-patrol.yml`) is not yet landed** —
+the `maintenance-liveness-count` mode is not yet invoked by any
+workflow — because
+the change lives in a `.github/workflows/**` file, which only a
+workflows-capable change can touch (see issue
+[#8318](https://github.com/kubestellar/docs/issues/8318)). The step
+spec, runnable
+verbatim (the `sed` pipe reads the count line only — the mode also
+prints a `status=` line — and the `export` on the TITLE line is
+load-bearing: `select-tracker` reads TITLE via `requireEnv` from its
+own environment):
+
+```bash
+    COUNT=$(node scripts/startup-failure-patrol.mjs maintenance-liveness-count | sed -n 's/^run_count=//p')
+    echo "Agentic maintenance runs in the last 24h: $COUNT"
+    if [ "$COUNT" -gt 0 ]; then
+      exit 0
+    fi
+    export TITLE="Workflow failure: Agentic Maintenance never runs"
+    EXISTING=$(node scripts/startup-failure-patrol.mjs select-tracker)
+    BODY_FILE="$(mktemp)"
+    node scripts/startup-failure-patrol.mjs maintenance-liveness-body > "$BODY_FILE"
+    if [ -n "$EXISTING" ]; then
+      gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE"
+    else
+      gh label create "workflow-failure" --repo "$REPOSITORY" \
+        --description "Automated: a workflow-failure class the alert gates cannot see" \
+        --color "d93f0b" 2>/dev/null || true
+      gh issue create --repo "$REPOSITORY" --title "$TITLE" \
+        --label "workflow-failure,kind/bug,lifecycle/frozen" --body-file "$BODY_FILE"
+    fi
+    rm -f "$BODY_FILE"
+    exit 1
+```
+
+The alarm dedups onto its own stable title (`Workflow failure:
+Agentic Maintenance never runs`), distinct from the burst-tracker,
+patrol-liveness and canary-liveness titles, because a dead expiry
+mechanism and a detected burst are different incidents. Close
+condition: one run of `agentics-maintenance.yml` completing in the
+window; the step re-measures on every patrol run, so the tracker
+closes itself only through the close job it watches.
+
+The drift
+pins in `scripts/lib/startup-failure-patrol.test.mjs`
+(`maintenance-liveness wiring drift pins`) hold this section to the
+wiring state in both directions: the workflow that invokes the mode
+must keep the alarm branch (a zero count reds the patrol job, not just
+logs), and the caveat cannot come back unless the invocation goes
+away.
+
 ### The canary's own outcome record
 
 One canary run measures four detector windows in sequence — the patrol's

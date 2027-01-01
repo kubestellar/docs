@@ -16,6 +16,11 @@
  *
  * Force a full rebuild: LEADERBOARD_FULL=1
  *
+ * Optional:
+ *   NOW             - override the clock every boundary is derived from
+ *                     (YEAR_START, the live window, generated_at). A test
+ *                     override only; the workflow never sets it.
+ *
  * Output:
  *   public/data/leaderboard.json           — the rendered leaderboard
  *   public/data/leaderboard-snapshot.json   — incremental snapshot (committed)
@@ -55,7 +60,37 @@ const DATA_DIR = join(__dirname, "..", "public", "data");
 const REPOS = TRACKED_REPOS;
 
 // ── GitHub API constants ──────────────────────────────────────────────
-const YEAR_START = `${new Date().getFullYear()}-01-01T00:00:00Z`;
+
+/**
+ * The clock every wall-clock boundary is derived from: YEAR_START, the
+ * live window, generated_at, and (through fetchItemsSince) the freeze
+ * walk's chunk grid. NOW is a test override only (the workflow never
+ * sets it); absent it, the real clock. Reading it here — once, before
+ * YEAR_START — keeps every boundary on one clock and stops the
+ * spawning suite's fixtures aging out of the year they were written
+ * for: with the real clock, the 2026 fixture dates red on every Jan 1
+ * rollover (YEAR_START becomes the next year, scoreItemsIntoMap's
+ * `created_at < sinceDate` guard drops every item, and the freeze walk
+ * starts at a YEAR_START the fixtures never saw) — exactly the
+ * aging-out class the patrol's own NOW override documents
+ * (scripts/startup-failure-patrol.mjs). Same contract as the patrol's
+ * envNow: a malformed override fails loudly rather than silently
+ * falling back to the real clock (which would move every boundary
+ * unnoticed).
+ */
+function envNow() {
+  const raw = process.env.NOW;
+  if (raw === undefined || raw === "") return new Date();
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) {
+    console.error(`generate-leaderboard.mjs: invalid NOW '${raw}' (expected an ISO-8601 instant)`);
+    process.exit(1);
+  }
+  return parsed;
+}
+
+const NOW = envNow();
+const YEAR_START = `${NOW.getFullYear()}-01-01T00:00:00Z`;
 
 // ── Snapshot constants ────────────────────────────────────────────────
 /** Live window: last 7 days are always re-fetched fresh from the API.
@@ -78,7 +113,7 @@ const defaultHeaders = buildDefaultHeaders(TOKEN);
 async function main() {
   const snapshot = loadSnapshot(SNAPSHOT_PATH, YEAR_START, FORCE_FULL);
 
-  const now = new Date();
+  const now = NOW;
   const todayStart = startOfDayUTC(now);
   const liveWindowStart = addDays(todayStart, -LIVE_WINDOW_DAYS);
   const liveWindowISO = liveWindowStart.toISOString();
@@ -111,7 +146,7 @@ async function main() {
       let advanceItems = [];
       for (const repo of REPOS) {
         try {
-          const items = await fetchItemsSince(repo, advanceFrom, defaultHeaders);
+          const items = await fetchItemsSince(repo, advanceFrom, defaultHeaders, NOW);
           // Only keep items created before the live window
           const frozen = filterFrozenItems(items, YEAR_START, advanceTo);
           advanceItems.push(...frozen);
@@ -134,7 +169,7 @@ async function main() {
     let allItems = [];
     for (const repo of REPOS) {
       try {
-        const items = await fetchItemsSince(repo, YEAR_START, defaultHeaders);
+        const items = await fetchItemsSince(repo, YEAR_START, defaultHeaders, NOW);
         allItems.push(...items);
         const issueCount = items.filter((i) => !i.pull_request).length;
         const prCount = items.filter((i) => i.pull_request).length;
@@ -181,7 +216,7 @@ async function main() {
   let liveItems = [];
   for (const repo of REPOS) {
     try {
-      const items = await fetchItemsSince(repo, liveWindowISO, defaultHeaders);
+      const items = await fetchItemsSince(repo, liveWindowISO, defaultHeaders, NOW);
       liveItems.push(...items);
       const issueCount = items.filter((i) => !i.pull_request).length;
       const prCount = items.filter((i) => i.pull_request).length;
@@ -231,7 +266,7 @@ async function main() {
 
   // ── Weekly activity sparkline ───────────────────────────────────
   console.log("Computing weekly activity trends...");
-  const recentWeeks = getRecentWeekKeys(ACTIVITY_WEEKS);
+  const recentWeeks = getRecentWeekKeys(ACTIVITY_WEEKS, NOW);
   console.log(`  Tracking ${recentWeeks.length} weeks: ${recentWeeks[0]} → ${recentWeeks[recentWeeks.length - 1]}\n`);
 
   // ── Build sorted entries ────────────────────────────────────────
@@ -253,7 +288,7 @@ async function main() {
   }
 
   const output = {
-    generated_at: new Date().toISOString(),
+    generated_at: NOW.toISOString(),
     git_hash: gitHash,
     year_start: YEAR_START,
     activity_weeks: recentWeeks,

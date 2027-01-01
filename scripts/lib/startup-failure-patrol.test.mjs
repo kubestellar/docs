@@ -2383,6 +2383,70 @@ function runLivenessCliWithMode(mode, gh, env) {
   });
 }
 
+/**
+ * Builds the table-driven `runCase` fixture runner the liveness-count
+ * twins (canary, maintenance) share: each case is one row of the same
+ * fixture matrix (a stubbed total, a stubbed exit code, an env patch)
+ * run against a stub gh, with the per-mode CLI runner as the one
+ * varying part. The factory exists so each twin's describe block gets
+ * its own runCase without restating the arrange/act block (the jscpd
+ * ratchet counts a restated copy as a new clone).
+ */
+function makeLivenessRunCase(runCli) {
+  return function runCase({ dirTag, total, exitCode = 0, env = {} }) {
+    const dir = mkdtempSync(join(tmpdir(), dirTag));
+    let res, argv = "";
+    try {
+      const gh = makeFakeLivenessGh(dir, total, exitCode);
+      res = runCli(gh, { REPOSITORY: "kubestellar/docs", ...env });
+      try {
+        argv = readFileSync(join(dir, "gh.argv"), "utf8");
+      } catch {
+        argv = "";
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    return { res, argv };
+  };
+}
+
+/**
+ * The liveness-count twins' shared assertion slices, extracted so the
+ * canary and maintenance blocks assert through the same helpers
+ * instead of restating the assertion bodies (the jscpd ratchet counts
+ * a restated copy as a new clone). Each helper asserts one row of the
+ * twin's fixture matrix; the per-mode slice (the watched workflow's
+ * runs path, the mode name in the stderr prefix) is a parameter.
+ */
+function expectLivenessCountRow(res, { count, status }) {
+  expect(res.status).toBe(0);
+  expect((res.stdout || "").trim().split("\n")).toEqual([
+    `run_count=${count}`,
+    `status=${status}`,
+  ]);
+}
+
+function expectLivenessDeadQuery(res, mode) {
+  expect(res.status).toBe(1);
+  expect(res.stdout || "").not.toMatch(/run_count=/);
+  expect(res.stderr || "").toMatch(new RegExp(`${mode}: gh api failed`));
+}
+
+function expectLivenessBadTotal(res) {
+  expect(res.status).toBe(1);
+  expect(res.stdout || "").not.toMatch(/run_count=/);
+  expect(res.stderr || "").toMatch(/gh api failed/);
+}
+
+function expectLivenessQueryShape(argv, runsPath) {
+  expect(argv).toContain("api");
+  expect(argv).toContain(runsPath);
+  expect(argv).toMatch(/created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\*&/);
+  expect(argv).toContain("per_page=1");
+  expect(argv).toContain("--jq .total_count");
+}
+
 function runLivenessCli(gh, env) {
   return runLivenessCliWithMode("patrol-liveness-count", gh, env);
 }
@@ -2637,6 +2701,22 @@ describe("patrol-liveness wiring drift pins", () => {
   const wfDir = join(REPO_ROOT, ".github", "workflows");
   const runbookText = readFileSync(RUNBOOK, "utf8");
 
+  /**
+   * The patrol-liveness section of the runbook (the "### The patrol's
+   * own liveness" heading through the next same-level heading). The
+   * caveat flip-check reads the section, not the whole runbook: the
+   * runbook carries a not-yet-wired caveat per liveness leg (the
+   * canary-liveness and maintenance-liveness sections each keep their
+   * own while their steps are unlanded), so a whole-runbook match
+   * would read another leg's caveat as this leg's regression.
+   */
+  const sectionText = (() => {
+    const start = runbookText.indexOf("### The patrol's own liveness");
+    if (start < 0) return runbookText;
+    const next = runbookText.indexOf("\n### ", start + 1);
+    return next < 0 ? runbookText.slice(start) : runbookText.slice(start, next);
+  })();
+
   /** Every workflow that invokes the liveness mode (normally zero). */
   function listLivenessInvokees() {
     if (!existsSync(wfDir)) return [];
@@ -2657,7 +2737,7 @@ describe("patrol-liveness wiring drift pins", () => {
   it("while the canary step is unlanded, the runbook carries the not-yet-wired caveat", () => {
     const invokees = listLivenessInvokees();
     if (invokees.length > 0) return; // flips when the step lands
-    expect(runbookText).toMatch(/not\s+yet\s+invoked\s+by\s+any\s+workflow/i);
+    expect(sectionText).toMatch(/not\s+yet\s+invoked\s+by\s+any\s+workflow/i);
   });
 
   it("when a canary step lands, it invokes the tested mode with the alarm branch", () => {
@@ -2684,7 +2764,7 @@ describe("patrol-liveness wiring drift pins", () => {
       );
       // and the runbook's caveat must be gone in the same PR that
       // lands the step
-      expect(runbookText).not.toMatch(
+      expect(sectionText).not.toMatch(
         /not\s+yet\s+invoked\s+by\s+any\s+workflow/i
       );
     }
@@ -2779,56 +2859,22 @@ describe("CLI canary-liveness-count", () => {
   // the twin stays a single block instead of a restated copy of the
   // longhand patrol-liveness bodies (the jscpd ratchet counts a
   // restated copy as a new clone).
-  /**
-   * Runs canary-liveness-count against a stub gh and returns the
-   * spawn result plus the recorded argv, so each row below asserts
-   * its own slice (exit, stdout lines, stderr, query shape) without
-   * restating the arrange/act block.
-   */
-  function runCase({ dirTag, total, exitCode = 0, env = {} }) {
-    const dir = mkdtempSync(join(tmpdir(), dirTag));
-    let res, argv = "";
-    try {
-      const gh = makeFakeLivenessGh(dir, total, exitCode);
-      res = runCanaryLivenessCli(gh, { REPOSITORY: "kubestellar/docs", ...env });
-      try {
-        argv = readFileSync(join(dir, "gh.argv"), "utf8");
-      } catch {
-        argv = "";
-      }
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-    return { res, argv };
-  }
+  const runCase = makeLivenessRunCase(runCanaryLivenessCli);
 
   it("a healthy window prints run_count, status, and exits 0", () => {
     const { res, argv } = runCase({ dirTag: "canary-liveness-ok-", total: 1 });
-    expect(res.status).toBe(0);
-    expect((res.stdout || "").trim().split("\n")).toEqual([
-      "run_count=1",
-      "status=pass",
-    ]);
+    expectLivenessCountRow(res, { count: 1, status: "pass" });
     // the query shape: the canary's OWN runs endpoint, the
     // server-side window, per_page=1, and the total_count projection
-    expect(argv).toContain("api");
-    expect(argv).toContain(
+    expectLivenessQueryShape(
+      argv,
       "repos/kubestellar/docs/actions/workflows/alert-canary.yml/runs"
     );
-    expect(argv).toMatch(
-      /created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\*&/
-    );
-    expect(argv).toContain("per_page=1");
-    expect(argv).toContain("--jq .total_count");
   });
 
   it("a zero window (the detected state) still exits 0: the alarm branch is the patrol caller's", () => {
     const { res } = runCase({ dirTag: "canary-liveness-zero-", total: 0 });
-    expect(res.status).toBe(0);
-    expect((res.stdout || "").trim().split("\n")).toEqual([
-      "run_count=0",
-      "status=stale",
-    ]);
+    expectLivenessCountRow(res, { count: 0, status: "stale" });
   });
 
   it("a failed query exits 1 with NO count line on stdout", () => {
@@ -2839,9 +2885,7 @@ describe("CLI canary-liveness-count", () => {
       total: "",
       exitCode: 1,
     });
-    expect(res.status).toBe(1);
-    expect(res.stdout || "").not.toMatch(/run_count=/);
-    expect(res.stderr || "").toMatch(/canary-liveness-count: gh api failed/);
+    expectLivenessDeadQuery(res, "canary-liveness-count");
   });
 
   it("an unparsable response exits 1 rather than printing as a count", () => {
@@ -2854,9 +2898,7 @@ describe("CLI canary-liveness-count", () => {
       dirTag: "canary-liveness-bad-",
       total: "not-a-number",
     });
-    expect(res.status).toBe(1);
-    expect(res.stdout || "").not.toMatch(/run_count=/);
-    expect(res.stderr || "").toMatch(/gh api failed/);
+    expectLivenessBadTotal(res);
   });
 
   it("a missing gh binary exits 1 (the dead-query path a missing binary takes)", () => {
@@ -3088,6 +3130,360 @@ describe("canary-liveness wiring drift pins", () => {
     // and no unexported sibling line survives anywhere in the runbook
     expect(runbookText).not.toMatch(
       /^    TITLE="Workflow failure: Alert Workflow Canary never runs"/m
+    );
+  });
+});
+
+// ── maintenance-liveness-count / maintenance-liveness-body (issue
+// #8318, the operations finding: the gh-aw generated agentic
+// maintenance workflow is the only expiry mechanism for the standing
+// gh-aw failure trackers and has no failure signal of its own) ─────
+//
+// The agentic maintenance workflow (agentics-maintenance.yml, daily
+// cron 37 0 * * *) closes expired safe-output trackers on schedule,
+// and nothing observes its own ABSENCE: it carries no `if:
+// failure()` step, it is not a `*.lock.yml` so every gh-aw monitoring
+// runbook's audit loop skips it, and no liveness leg watches it. A
+// maintenance workflow that stops running entirely (GitHub's 60-day
+// scheduled-workflow inactivity auto-disable, a dropped `schedule:`
+// block in a regeneration, a manual disable, a renamed file leaving
+// the pinned workflow path dead) completes nothing, so expired
+// trackers accumulate forever while the last run's green record sits
+// in the Actions log. The maintenance workflow cannot watch itself
+// (a dead one runs no step); the patrol is the observer — a ONE-WAY
+// watch, unlike the canary's mutual pair, because the maintenance
+// workflow is gh-aw-generated ("DO NOT EDIT") and cannot be given a
+// mirror step back. These cases pin the mode's contract: the query
+// shape (the maintenance workflow's OWN runs endpoint, server-side
+// window, total_count as the count), the exit polarity (a
+// well-formed zero exits 0 — the alarm branch is the patrol
+// caller's; a failed or unparsable query exits 1 with no count line,
+// so a dead query can never read as a clean or a stale window), the
+// window guard (malformed LIVENESS_WINDOW_HOURS fails loudly), and
+// the alarm body's shape (the trackers-never-expire statement, and
+// the failure modes a schedule-triggered workflow dies of).
+import {
+  buildMaintenanceLivenessUrl,
+  renderMaintenanceLivenessBody,
+  AGENTICS_MAINTENANCE_WORKFLOW_FILE,
+} from "./startup-failure-patrol.mjs";
+
+// The maintenance-liveness twin of runLivenessCli: the same spawn
+// shape (GH override, stdout/stderr split under assertion) with the
+// mode as the one varying part, delegated so the spawn block exists
+// once.
+function runMaintenanceLivenessCli(gh, env) {
+  return runLivenessCliWithMode("maintenance-liveness-count", gh, env);
+}
+
+describe("maintenance-liveness query shape", () => {
+  it("buildMaintenanceLivenessUrl targets the maintenance workflow's own runs, server-side window, per_page=1", () => {
+    expect(
+      buildMaintenanceLivenessUrl("kubestellar/docs", "2026-12-09T12:00:00Z")
+    ).toBe(
+      "repos/kubestellar/docs/actions/workflows/agentics-maintenance.yml/runs?created=2026-12-09T12:00:00Z..*&per_page=1"
+    );
+  });
+
+  it("the watched file is pinned to the agentic maintenance workflow, not a parameter", () => {
+    // Counting any other workflow would report a healthy maintenance
+    // workflow while the expiry mechanism is dead — the exact false
+    // negative the mode exists to prevent (every standing gh-aw
+    // failure tracker's expiry rides on this one workflow running).
+    // The pin is a lib constant so a renamed maintenance file 404s
+    // the pinned URL (a failed query, exit 1) rather than silently
+    // counting some other workflow's runs.
+    expect(AGENTICS_MAINTENANCE_WORKFLOW_FILE).toBe("agentics-maintenance.yml");
+    expect(AGENTICS_MAINTENANCE_WORKFLOW_FILE).not.toBe(PATROL_WORKFLOW_FILE);
+    expect(AGENTICS_MAINTENANCE_WORKFLOW_FILE).not.toBe(
+      ALERT_CANARY_WORKFLOW_FILE
+    );
+    expect(
+      buildMaintenanceLivenessUrl("kubestellar/docs", "2026-12-09T12:00:00Z")
+    ).toContain(
+      "/actions/workflows/" + AGENTICS_MAINTENANCE_WORKFLOW_FILE + "/runs"
+    );
+  });
+});
+
+describe("CLI maintenance-liveness-count", () => {
+  // The canary-liveness twin's contract, table-driven: every case is
+  // one row of the same fixture matrix (a stubbed total, a stubbed
+  // exit code, an env patch), asserted through one shared runner so
+  // the twin stays a single block instead of a restated copy of the
+  // longhand patrol-liveness bodies (the jscpd ratchet counts a
+  // restated copy as a new clone).
+  const runCase = makeLivenessRunCase(runMaintenanceLivenessCli);
+
+  it("a healthy window prints run_count, status, and exits 0", () => {
+    const { res, argv } = runCase({
+      dirTag: "maintenance-liveness-ok-",
+      total: 1,
+    });
+    expectLivenessCountRow(res, { count: 1, status: "pass" });
+    // the query shape: the maintenance workflow's OWN runs endpoint,
+    // the server-side window, per_page=1, and the total_count
+    // projection
+    expectLivenessQueryShape(
+      argv,
+      "repos/kubestellar/docs/actions/workflows/agentics-maintenance.yml/runs"
+    );
+  });
+
+  it("a zero window (the detected state) still exits 0: the alarm branch is the patrol caller's", () => {
+    const { res } = runCase({
+      dirTag: "maintenance-liveness-zero-",
+      total: 0,
+    });
+    expectLivenessCountRow(res, { count: 0, status: "stale" });
+  });
+
+  it("a failed query exits 1 with NO count line on stdout", () => {
+    // no count line: a caller parsing run_count must break on a dead
+    // query, never read a partial or stale value as a window
+    const { res } = runCase({
+      dirTag: "maintenance-liveness-dead-",
+      total: "",
+      exitCode: 1,
+    });
+    expectLivenessDeadQuery(res, "maintenance-liveness-count");
+  });
+
+  it("an unparsable response exits 1 rather than printing as a count", () => {
+    // total_count is a JSON number; anything non-numeric is a corrupt
+    // or stub-drifted response and fails loudly rather than reading
+    // as a clean window (a NaN or negative count would break the
+    // caller's -gt 0 guard in the worst direction: a false alarm on
+    // a healthy maintenance workflow)
+    const { res } = runCase({
+      dirTag: "maintenance-liveness-bad-",
+      total: "not-a-number",
+    });
+    expectLivenessBadTotal(res);
+  });
+
+  it("a missing gh binary exits 1 (the dead-query path a missing binary takes)", () => {
+    const res = runMaintenanceLivenessCli("/nonexistent/gh", {
+      REPOSITORY: "kubestellar/docs",
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/gh api failed/);
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const res = runMaintenanceLivenessCli("gh", {});
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/missing required env var REPOSITORY/);
+  });
+
+  it("invalid LIVENESS_WINDOW_HOURS exits 1 rather than widening or narrowing the window", () => {
+    const res = runMaintenanceLivenessCli("gh", {
+      REPOSITORY: "kubestellar/docs",
+      LIVENESS_WINDOW_HOURS: "NaN",
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/invalid LIVENESS_WINDOW_HOURS 'NaN'/);
+  });
+
+  it("NOW overrides the window clock so the server-side cutoff is testable", () => {
+    // 24h before the pinned clock: the same env clock the
+    // patrol-liveness and canary-liveness modes read, so the twin
+    // cannot drift onto a different clock shape
+    const { res, argv } = runCase({
+      dirTag: "maintenance-liveness-now-",
+      total: 1,
+      env: { NOW: NOW.toISOString() },
+    });
+    expect(res.status).toBe(0);
+    expect(argv).toContain("created=2026-12-07T12:00:00Z..*");
+  });
+});
+
+describe("CLI maintenance-liveness-body", () => {
+  it("renders the trackers-never-expire alarm naming the schedule-trigger failure modes", () => {
+    const res = spawnSync("node", [CLI, "maintenance-liveness-body"], {
+      encoding: "utf8",
+      env: { ...process.env, REPOSITORY: "kubestellar/docs" },
+    });
+    expect(res.status).toBe(0);
+    const body = res.stdout || "";
+    expect(body).toMatch(
+      /No run of `agentics-maintenance\.yml` in the last 24h/
+    );
+    // the expiry mechanism going dark: naming it is the whole point
+    // of watching this workflow
+    expect(body).toMatch(/only expiry mechanism/);
+    expect(body).toMatch(/gh-aw-expires/);
+    // the failure modes a SCHEDULE-triggered workflow dies of:
+    // telling an operator to check a workflow_run watch list the
+    // maintenance workflow does not have would send them hunting for
+    // a trigger that cannot be the cause
+    expect(body).toMatch(/60-day scheduled-workflow inactivity auto-disable/);
+    expect(body).toMatch(/renamed `schedule:` trigger/);
+    expect(body).toMatch(/runbooks\/pr-target-startup-failure\.md/);
+    expect(body).toContain(
+      "https://github.com/kubestellar/docs/actions/workflows/agentics-maintenance.yml"
+    );
+    // the observer statement: a dead maintenance workflow runs no
+    // step, so the patrol is the observer
+    expect(body).toMatch(/what this patrol leg exists to catch/);
+    // no patrol-run link when the env var is unset
+    expect(body).not.toMatch(/Patrol run:/);
+  });
+
+  it("appends the patrol run link when OBSERVER_RUN_URL is set", () => {
+    const res = spawnSync("node", [CLI, "maintenance-liveness-body"], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        REPOSITORY: "kubestellar/docs",
+        OBSERVER_RUN_URL:
+          "https://github.com/kubestellar/docs/actions/runs/434343",
+      },
+    });
+    expect(res.status).toBe(0);
+    expect(res.stdout || "").toMatch(
+      /Patrol run: https:\/\/github\.com\/kubestellar\/docs\/actions\/runs\/434343/
+    );
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const res = spawnSync("node", [CLI, "maintenance-liveness-body"], {
+      encoding: "utf8",
+      env: { ...process.env },
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr || "").toMatch(/missing required env var REPOSITORY/);
+  });
+});
+
+describe("maintenance-liveness rendering (pure)", () => {
+  it("renderMaintenanceLivenessBody: the window and the pinned file are rendered, not caller-configured", () => {
+    const body = renderMaintenanceLivenessBody({
+      repository: "kubestellar/docs",
+    });
+    expect(body).toMatch(/last 24h/);
+    expect(body).toMatch(/`agentics-maintenance\.yml`/);
+    // the maintenanceWorkflowFile default is the lib pin, and the
+    // test seam (an explicit override) renders through — the default
+    // never silently changes
+    const pinned = renderMaintenanceLivenessBody({
+      repository: "kubestellar/docs",
+      maintenanceWorkflowFile: "some-other-file.yml",
+    });
+    expect(pinned).toMatch(/`some-other-file\.yml`/);
+  });
+
+  it("renderMaintenanceLivenessBody: a custom window renders, an observer URL appends", () => {
+    const body = renderMaintenanceLivenessBody({
+      repository: "kubestellar/docs",
+      windowHours: 48,
+      observerRunUrl: "https://example.invalid/runs/1",
+    });
+    expect(body).toMatch(/last 48h/);
+    expect(body).toMatch(/Patrol run: https:\/\/example\.invalid\/runs\/1/);
+  });
+});
+
+describe("maintenance-liveness wiring drift pins", () => {
+  // While no workflow invokes the maintenance-liveness mode, the
+  // runbook must keep saying so (the not-yet-wired caveat, the same
+  // both-direction pin the canary-liveness wiring pins use); the
+  // moment a patrol step lands, the runbook's caveat must flip in the
+  // same PR. This pin holds the runbook's maintenance-liveness
+  // section to the wiring state.
+  const wfDir = join(REPO_ROOT, ".github", "workflows");
+  const runbookText = readFileSync(RUNBOOK, "utf8");
+
+  /**
+   * The maintenance-liveness section of the runbook (the "### The
+   * agentic maintenance workflow's own liveness" heading through the
+   * next same-level heading). The caveat flip-check reads the
+   * section, not the whole runbook, for the same reason the
+   * patrol-liveness pin scopes to its own section: each liveness leg
+   * keeps its own caveat while its step is unlanded, so a
+   * whole-runbook match would read another leg's caveat as this
+   * leg's regression.
+   */
+  const sectionText = (() => {
+    const start = runbookText.indexOf(
+      "### The agentic maintenance workflow's own liveness"
+    );
+    if (start < 0) return runbookText;
+    const next = runbookText.indexOf("\n### ", start + 1);
+    return next < 0 ? runbookText.slice(start) : runbookText.slice(start, next);
+  })();
+
+  /** Every workflow that invokes the maintenance-liveness mode. */
+  function listMaintenanceLivenessInvokees() {
+    if (!existsSync(wfDir)) return [];
+    return readdirSync(wfDir)
+      .filter(f => f.endsWith(".yml") || f.endsWith(".yaml"))
+      .filter(f => {
+        const text = readFileSync(join(wfDir, f), "utf8");
+        return /maintenance-liveness-count/.test(text);
+      })
+      .sort();
+  }
+
+  it("the runbook carries the maintenance-liveness section naming the mode and its issue", () => {
+    expect(runbookText).toMatch(/maintenance-liveness-count/);
+    expect(runbookText).toMatch(/#8318/);
+  });
+
+  it("while the patrol step is unlanded, the runbook carries the not-yet-wired caveat", () => {
+    const invokees = listMaintenanceLivenessInvokees();
+    if (invokees.length > 0) return; // flips when the step lands
+    expect(sectionText).toMatch(/not\s+yet\s+invoked\s+by\s+any\s+workflow/i);
+  });
+
+  it("when a patrol step lands, it invokes the tested mode with the alarm branch", () => {
+    const invokees = listMaintenanceLivenessInvokees();
+    if (invokees.length === 0) return; // pins only once the step exists
+    for (const wf of invokees) {
+      const text = readFileSync(join(wfDir, wf), "utf8");
+      expect(text, `${wf} invokes the maintenance-liveness mode`).toMatch(
+        /maintenance-liveness-count/
+      );
+      // the alarm branch: a zero count must red the patrol job, not
+      // just log (the same exit-1-on-detected contract the canary
+      // mirror-observer step carries)
+      expect(text).toMatch(/exit 1/);
+      // the dedup leg must deliver TITLE to the select-tracker child's
+      // environment: the mode reads it via requireEnv('TITLE') from
+      // process.env, so a plain (unexported) shell assignment before the
+      // select-tracker invocation exits 1 with "missing required env var
+      // TITLE" under set -euo pipefail - before any issue is filed or
+      // commented, re-blinding the maintenance-liveness alarm this step
+      // exists to fire. export (or the step's env: mapping) is
+      // load-bearing.
+      expect(text).toMatch(
+        /export TITLE="Workflow failure: Agentic Maintenance never runs"/
+      );
+      // and the runbook's caveat must be gone in the same PR that
+      // lands the step
+      expect(sectionText).not.toMatch(
+        /not\s+yet\s+invoked\s+by\s+any\s+workflow/i
+      );
+    }
+  });
+
+  it("the runbook's step spec exports TITLE for the select-tracker child", () => {
+    // The spec block is the deliverable this PR hands the workflows
+    // lane; it must be runnable verbatim. select-tracker reads TITLE
+    // from its own environment (requireEnv, the same env.TITLE binding
+    // the gh child's embedded jq filter needs), and an unexported
+    // shell assignment never crosses the node child's boundary: the
+    // mode exits 1 before the alarm fires. This pin holds the export
+    // on the spec's TITLE line while it lives only in the runbook
+    // (it overlaps the landed-workflow pin above once a workflow
+    // carries the step).
+    expect(runbookText).toMatch(
+      /export TITLE="Workflow failure: Agentic Maintenance never runs"/
+    );
+    // and no unexported sibling line survives anywhere in the runbook
+    expect(runbookText).not.toMatch(
+      /^    TITLE="Workflow failure: Agentic Maintenance never runs"/m
     );
   });
 });

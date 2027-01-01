@@ -172,6 +172,7 @@ function runRunner(dir, env = {}) {
       encoding: "utf8",
       env: {
         ...process.env,
+        NOW: NOW_ISO,
         ...env,
         NODE_OPTIONS: `--require ${join(dir, "fixture-preload.cjs")}`,
       },
@@ -181,12 +182,31 @@ function runRunner(dir, env = {}) {
 }
 
 /**
- * The live-window boundary the runner computes from the wall clock
+ * The frozen wall clock every fixture date and every runner boundary is
+ * derived from. The runner reads NOW (a test override the workflow never
+ * sets; see scripts/generate-leaderboard.mjs's envNow) so YEAR_START,
+ * the live window, the freeze walk's chunk grid and generated_at all sit
+ * on one clock. Without it the suite reds on every Jan 1 UTC rollover:
+ * the fixtures below pin 2026 created_at dates, so once the real clock
+ * passes into the next year, YEAR_START becomes 2027-01-01, the scoring
+ * guards (`created_at < sinceDate`) drop every item, and the freeze walk
+ * starts at a YEAR_START the fixtures never saw — exactly the
+ * aging-out class the patrol's own NOW override documents
+ * (scripts/startup-failure-patrol.mjs). The instant is mid-June 2026:
+ * after the chunk grid's last 2026 boundary (Dec 27) and inside no
+ * live window the fixtures care about.
+ */
+const NOW = new Date("2026-06-15T12:00:00.000Z");
+const NOW_ISO = NOW.toISOString();
+const YEAR_START = `${NOW.getFullYear()}-01-01T00:00:00Z`;
+
+/**
+ * The live-window boundary the runner computes from the fixture clock
  * (startOfDayUTC(now) minus LIVE_WINDOW_DAYS=7, serialized by
  * toISOString as ...T00:00:00.000Z).
  */
 function liveWindowStartISO() {
-  const d = new Date();
+  const d = new Date(NOW);
   d.setUTCHours(0, 0, 0, 0);
   d.setUTCDate(d.getUTCDate() - 7);
   return d.toISOString();
@@ -263,7 +283,7 @@ function writeExistingSnapshot(dir, { snapshotDate, contributors, itemIds }) {
     join(dir, "public", "data", "leaderboard-snapshot.json"),
     JSON.stringify({
       snapshot_date: snapshotDate,
-      year_start: `${new Date().getFullYear()}-01-01T00:00:00Z`,
+      year_start: YEAR_START,
       contributors,
       item_ids: itemIds,
       weekly_activity: {},
@@ -327,7 +347,7 @@ describe("generate-leaderboard.mjs main() — the full build", () => {
             item({
               id: 2,
               login: "alice",
-              createdAt: new Date().toISOString(),
+              createdAt: NOW_ISO,
               isPr: true,
               merged: true,
             }),
@@ -365,7 +385,7 @@ describe("generate-leaderboard.mjs main() — the full build", () => {
     const out = JSON.parse(
       readFileSync(join(dir, "public", "data", "leaderboard.json"), "utf8")
     );
-    expect(out.year_start).toBe(`${new Date().getFullYear()}-01-01T00:00:00Z`);
+    expect(out.year_start).toBe(YEAR_START);
     expect(out.entries).toHaveLength(2);
     const [first, second] = out.entries;
     expect(first.login).toBe("alice");
@@ -420,7 +440,7 @@ describe("generate-leaderboard.mjs main() — the full build", () => {
     // the live boundary are both present with the walk's exact shapes.
     const sinces = new Set(walkCalls.map(c => c.since));
     expect(
-      sinces.has(`${new Date().getFullYear()}-01-01T00:00:00.000Z`),
+      sinces.has(`${NOW.getFullYear()}-01-01T00:00:00.000Z`),
       `the freeze walk must start at YEAR_START; saw ${[...sinces].sort().join(", ")}`
     ).toBe(true);
     expect(sinces.has(liveSince)).toBe(true);
