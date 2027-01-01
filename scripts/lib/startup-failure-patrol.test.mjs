@@ -5254,72 +5254,67 @@ describe("CLI merged-fork-unvalidated-count", () => {
   // inside the window COUNTS (the exact console-marketplace PR #1527
   // blind spot - invisible before the fix), and one whose flip sits
   // outside the window does not (the wider fetch must not widen the
-  // count).
-  it("a run pushed outside the 26h window but flipped inside it COUNTS (issue #8306: the 71.1h push-to-merge blind spot)", () => {
-    const dir = mkdtempSync(join(tmpdir(), "unvalidated-flip-inside-"));
-    try {
-      const gh = makeFakeUnvalidatedGh(
-        dir,
-        [
-          // The PR #1527 shape (console-marketplace): created at push
-          // 71.1h before the clock, flipped to failure (merged) 12h
-          // before it - outside every 26h created-keyed window, inside
-          // every 26h flip-keyed one.
-          {
-            id: "51977725720",
-            head_sha: "64b0dafe00000000000000000000000000000000",
-            head_branch: "fix/summary-drift",
-            head_repository: "rajatkolhapure/console-marketplace",
-            html_url: "https://example/run1527",
-            updated_at: "2026-12-08T00:19:43Z",
-          },
-        ],
-        { "51977725720": 0 },
-      );
-      const res = runUnvalidatedCli(gh, {
-        REPOSITORY: "kubestellar/docs",
-        NOW: NOW.toISOString(),
-      });
-      expect(res.status).toBe(0);
-      expect((res.stdout || "").trim()).toBe("run_count=1\nstatus=detected");
-      // and the fetch bound the query actually used is the 96h one
-      const argv = readFileSync(join(dir, "gh.candidates-argv"), "utf8");
-      expect(argv).toContain("created=2026-12-04T12:00:00Z..*");
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  it("a run whose flip time sits OUTSIDE the window does not count (the wider fetch must not widen the count)", () => {
-    const dir = mkdtempSync(join(tmpdir(), "unvalidated-flip-outside-"));
-    try {
-      const gh = makeFakeUnvalidatedGh(
-        dir,
-        [
-          // Same pushed-outside shape, but the flip (merge) is 4 days
-          // before the clock: the wider 96h fetch surfaces the row,
-          // and the client-side filter must drop it from the count.
-          {
-            id: "51977725720",
-            head_sha: "64b0dafe00000000000000000000000000000000",
-            head_branch: "fix/summary-drift",
-            head_repository: "rajatkolhapure/console-marketplace",
-            html_url: "https://example/run1527",
-            updated_at: "2026-12-04T14:00:00Z",
-          },
-        ],
-        { "51977725720": 0 },
-      );
-      const res = runUnvalidatedCli(gh, {
-        REPOSITORY: "kubestellar/docs",
-        NOW: NOW.toISOString(),
-      });
-      expect(res.status).toBe(0);
-      expect((res.stdout || "").trim()).toBe("run_count=0\nstatus=clean");
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  // count). One loop rather than two near-identical its keeps the
+  // jscpd ratchet at its baseline (a restated copy counts as a new
+  // clone) - the same convention as the clean-window pair below.
+  for (const [dirTag, flipNote, updatedAt, expectedCount, expectFetchBound] of [
+    // The PR #1527 shape (console-marketplace): created at push
+    // 71.1h before the clock, flipped to failure (merged) 12h before
+    // it - outside every 26h created-keyed window, inside every 26h
+    // flip-keyed one.
+    [
+      "unvalidated-flip-inside-",
+      "flipped inside it COUNTS (issue #8306: the 71.1h push-to-merge blind spot)",
+      "2026-12-08T00:19:43Z",
+      "1",
+      true,
+    ],
+    // Same pushed-outside shape, but the flip (merge) is 4 days
+    // before the clock: the wider 96h fetch surfaces the row, and
+    // the client-side filter must drop it from the count.
+    [
+      "unvalidated-flip-outside-",
+      "flip time sits OUTSIDE the window does not count (the wider fetch must not widen the count)",
+      "2026-12-04T14:00:00Z",
+      "0",
+      false,
+    ],
+  ]) {
+    it(`a run pushed outside the 26h window but ${flipNote}`, () => {
+      const dir = mkdtempSync(join(tmpdir(), dirTag));
+      try {
+        const gh = makeFakeUnvalidatedGh(
+          dir,
+          [
+            {
+              id: "51977725720",
+              head_sha: "64b0dafe00000000000000000000000000000000",
+              head_branch: "fix/summary-drift",
+              head_repository: "rajatkolhapure/console-marketplace",
+              html_url: "https://example/run1527",
+              updated_at: updatedAt,
+            },
+          ],
+          { "51977725720": 0 },
+        );
+        const res = runUnvalidatedCli(gh, {
+          REPOSITORY: "kubestellar/docs",
+          NOW: NOW.toISOString(),
+        });
+        expect(res.status).toBe(0);
+        expect((res.stdout || "").trim()).toBe(
+          `run_count=${expectedCount}\nstatus=${expectedCount === "0" ? "clean" : "detected"}`,
+        );
+        if (expectFetchBound) {
+          // and the fetch bound the query actually used is the 96h one
+          const argv = readFileSync(join(dir, "gh.candidates-argv"), "utf8");
+          expect(argv).toContain("created=2026-12-04T12:00:00Z..*");
+        }
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  }
 
   it("a run whose updated_at is missing or unparsable still counts (an unknown never excludes)", () => {
     // The polarity contract of the client-side filter: a row the
