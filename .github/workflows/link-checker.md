@@ -60,8 +60,11 @@ safe-outputs:
   create-issue:
     labels: [broken-links]
   close-issue:
+    target: "*"
     required-labels: [broken-links]
   add-comment:
+    target: "*"
+    required-labels: [broken-links]
   add-labels:
     allowed: [broken-links]
 

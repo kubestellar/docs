@@ -620,4 +620,41 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // And the runbook itself must still present the same headline.
     expect(runbook).toContain("only automated external-link quality signal");
   });
+
+  it("scheduled-run tracker close/comment targets are widened (#8321)", () => {
+    // Claim 4b: the #7943/#7944 class, close side. A scheduled run has
+    // no issue context, so gh-aw's default target "triggering" refuses
+    // every close_issue/add_comment the agent emits on a schedule
+    // (run 53099097334 died on `Skipping close_issue: Target is
+    // "triggering" but not running in issue context` while the scan
+    // itself was clean). Both sources' close-issue, and the Link
+    // Checker's add-comment, must carry target "*" narrowed by their
+    // required-labels; the compiled locks must mirror the same keys
+    // (check-aw-lock-drift verifies hashes only, so a lock edited
+    // without the keys but with recomputed hashes would pass every
+    // other gate while the runtime config stays broken - this arm is
+    // the only guard on the lock-side mirror of the keys themselves).
+    expect(linkMd).toMatch(/close-issue:\s*\n\s*target: "\*"/);
+    expect(linkMd).toMatch(/add-comment:\s*\n\s*target: "\*"\s*\n\s*required-labels: \[broken-links\]/);
+    expect(typoMd).toMatch(/close-issue:\s*\n\s*target: "\*"/);
+    const lockMirror = (lockText: string) =>
+      lockText.includes(
+        '\\"close_issue\\":{\\"max\\":1,\\"required_labels\\":[\\"broken-links\\"],\\"target\\":\\"*\\"}'
+      );
+    const typoLockMirror = (lockText: string) =>
+      lockText.includes(
+        '\\"close_issue\\":{\\"max\\":1,\\"required_labels\\":[\\"typos\\"],\\"target\\":\\"*\\"}'
+      );
+    // Both GH_AW_SAFE_OUTPUTS_CONFIG and GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG
+    // lines must carry the widened keys.
+    expect(lockMirror(lock)).toBe(true);
+    expect(lock.includes('\\"add_comment\\":{\\"max\\":1,\\"required_labels\\":[\\"broken-links\\"],\\"target\\":\\"*\\"}')).toBe(true);
+    const typoLockText = read(TYPO_LOCK);
+    expect(typoLockMirror(typoLockText)).toBe(true);
+    // The runbook's detection section must name the class and its
+    // signature so the next transport failure is diagnosable.
+    expect(runbook).toContain(
+      'Skipping close_issue: Target is "triggering" but not'
+    );
+  });
 });

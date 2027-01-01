@@ -472,7 +472,20 @@ the run history rather than assumed:
    Read the `report_incomplete` reason in the conclusion job log - the
    Dec 5 instance was a sandbox-allowlist denial (#7728), not a link
    problem.
-6. Confirm how stale the last real scan is: the single open
+6. If the `safe_outputs` job failed with the agent green: the scan
+   completed and the transport that writes its result died. The
+   signature is `Skipping close_issue: Target is "triggering" but not
+   running in issue context` (run 53099097334, 2027-01-01, #8321): a
+   scheduled run has no issue context for gh-aw's default
+   `target: "triggering"` to resolve to, so the agent's `close_issue`
+   call on an all-clear scan is refused before the GitHub API is
+   reached. **Fixed in #8321's PR**: both sources' `close-issue:`
+   (and this workflow's `add-comment:`) now carry `target: "*"`
+   narrowed by `required-labels`, the same treatment `add-comment`
+   got in #7944. A future red night with this signature means the
+   target keys regressed out of the `.md` source - re-add them and
+   recompile (see Recovery 3).
+7. Confirm how stale the last real scan is: the single open
    `broken-links` tracker (`🔗 Broken Links Detected`, found by its
    `<!-- hive:broken-links-tracker -->` marker) carries the run in its
    body and comments (`## Link Check Results — <run_id>`), and its
@@ -495,7 +508,9 @@ the run history rather than assumed:
    `node scripts/check-aw-lock-drift.mjs` locally; if it reports drift,
    the lock needs recompiling from the `.md` source (`gh aw compile`),
    which requires `.github/workflows/` write access an agent token
-   does not have.
+   does not have. A safe-outputs `target:` regression (Detection step
+   6) is this class: the `.md` source lost the `target: "*"` keys, or
+   the lock's `GH_AW_SAFE_OUTPUTS_CONFIG` line no longer mirrors them.
 4. **No rollback exists.** The link checker writes issues only; it
    never touches the production site. The cost of a failed run is
    purely the missed signal, and the remedy for a long gap is a fresh

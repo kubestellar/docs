@@ -40,6 +40,7 @@ safe-outputs:
   create-issue:
     labels: [typos]
   close-issue:
+    target: "*"
     required-labels: [typos]
   add-comment:
     target: "*"
