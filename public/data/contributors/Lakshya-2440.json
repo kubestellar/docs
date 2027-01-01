@@ -1,22 +1,22 @@
 {
   "login": "Lakshya-2440",
-  "generated_at": "2026-12-31T22:14:29.585Z",
+  "generated_at": "2027-01-01T14:14:29.865Z",
   "total_issues_opened": 2,
-  "total_prs_opened": 13,
+  "total_prs_opened": 15,
   "avatar_url": "https://avatars.githubusercontent.com/u/98229279?v=4",
-  "total_points": 7700,
-  "level": "Pilot",
-  "level_rank": 4,
-  "rank": 36,
+  "total_points": 400,
+  "level": "Observer",
+  "level_rank": 1,
+  "rank": 6,
   "cadence": {
-    "avg_per_week": 1,
-    "avg_per_day": 0.06,
+    "avg_per_week": 1.2,
+    "avg_per_day": 0.07,
     "by_day_of_week": [
       1,
       4,
       3,
       3,
-      4,
+      6,
       0,
       0
     ],
@@ -32,7 +32,7 @@
       1,
       2,
       4,
-      0,
+      2,
       0,
       0,
       0,
@@ -50,7 +50,7 @@
     "longest_streak_weeks": 2,
     "trend": "ramping_up",
     "first_issue_at": "2026-05-08T19:55:54.000Z",
-    "last_issue_at": "2026-12-31T05:44:48.000Z"
+    "last_issue_at": "2027-01-01T11:35:22.000Z"
   },
   "topics": [
     {
@@ -66,7 +66,7 @@
       ],
       "open_count": 0,
       "closed_count": 6,
-      "pool_size": 15
+      "pool_size": 17
     },
     {
       "name": "usemulticlusterinsights, refresh, state",
@@ -81,7 +81,37 @@
       ],
       "open_count": 0,
       "closed_count": 2,
-      "pool_size": 15
+      "pool_size": 17
+    },
+    {
+      "name": "cancelation, mcp, propagate",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(mcp): propagate request context cancellation and configurable timeout to K8s calls",
+        "url": "https://github.com/kubestellar/console/pull/26859",
+        "created_at": "2027-01-01T11:35:22Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 0,
+      "pool_size": 17
+    },
+    {
+      "name": "dynamic, reset, card",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(cards): isolate dynamic card render errors with component-level boundary",
+        "url": "https://github.com/kubestellar/console/pull/26858",
+        "created_at": "2027-01-01T11:24:13Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 0,
+      "pool_size": 17
     },
     {
       "name": "lru, quota, exceed",
@@ -96,7 +126,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 15
+      "pool_size": 17
     },
     {
       "name": "retryable, fetch, access",
@@ -111,7 +141,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 15
+      "pool_size": 17
     },
     {
       "name": "insight, getters, handle",
@@ -126,7 +156,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 15
+      "pool_size": 17
     },
     {
       "name": "non, toast, resolution",
@@ -141,7 +171,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 15
+      "pool_size": 17
     },
     {
       "name": "limit, setting, constraint",
@@ -156,7 +186,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 15
+      "pool_size": 17
     },
     {
       "name": "confirmation, native, theme",
@@ -171,7 +201,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 15
+      "pool_size": 17
     },
     {
       "name": "card, development, guide",
@@ -186,7 +216,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 15
+      "pool_size": 17
     }
   ],
   "suggestions": {
@@ -217,18 +247,14 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
       },
       {
-        "name": "Backend API & Handlers",
-        "path": "pkg/api/, pkg/models/, pkg/store/",
-        "description": "Go backend REST API, request handlers, data models, persistence layer",
-        "url": "https://github.com/kubestellar/console/tree/main/pkg/api"
+        "name": "Deployments & GitOps",
+        "path": "web/src/components/deploy/, web/src/components/gitops/, web/src/components/cicd/",
+        "description": "Deployment management, GitOps sync, CI/CD pipelines, Helm charts",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/deploy"
       }
     ]
   },
   "activity_timeline": [
-    {
-      "month": "2026-01",
-      "issue_count": 0
-    },
     {
       "month": "2026-02",
       "issue_count": 0
@@ -272,6 +298,10 @@
     {
       "month": "2026-12",
       "issue_count": 9
+    },
+    {
+      "month": "2027-01",
+      "issue_count": 2
     }
   ],
   "repo_breakdown": [
@@ -280,7 +310,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 2,
-      "prs_opened": 13,
+      "prs_opened": 15,
       "prs_merged": 12
     }
   ]
