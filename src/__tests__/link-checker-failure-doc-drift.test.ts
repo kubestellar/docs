@@ -635,7 +635,9 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // other gate while the runtime config stays broken - this arm is
     // the only guard on the lock-side mirror of the keys themselves).
     expect(linkMd).toMatch(/close-issue:\s*\n\s*target: "\*"/);
-    expect(linkMd).toMatch(/add-comment:\s*\n\s*target: "\*"\s*\n\s*required-labels: \[broken-links\]/);
+    expect(linkMd).toMatch(
+      /add-comment:\s*\n\s*target: "\*"\s*\n\s*required-labels: \[broken-links\]/
+    );
     expect(typoMd).toMatch(/close-issue:\s*\n\s*target: "\*"/);
     const lockMirror = (lockText: string) =>
       lockText.includes(
@@ -648,7 +650,11 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // Both GH_AW_SAFE_OUTPUTS_CONFIG and GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG
     // lines must carry the widened keys.
     expect(lockMirror(lock)).toBe(true);
-    expect(lock.includes('\\"add_comment\\":{\\"max\\":1,\\"required_labels\\":[\\"broken-links\\"],\\"target\\":\\"*\\"}')).toBe(true);
+    expect(
+      lock.includes(
+        '\\"add_comment\\":{\\"max\\":1,\\"required_labels\\":[\\"broken-links\\"],\\"target\\":\\"*\\"}'
+      )
+    ).toBe(true);
     const typoLockText = read(TYPO_LOCK);
     expect(typoLockMirror(typoLockText)).toBe(true);
     // The runbook's detection section must name the class and its

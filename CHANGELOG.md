@@ -297,4 +297,3 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   84.1.0). The prior pin was risk-accepted in #7606 while `oci-cli` still
   declared `setuptools<84`; oci-cli 3.99.1 dropped that bound (#8273), so
   the mechanical fix the re-review waited for is now possible (#8310).
-
