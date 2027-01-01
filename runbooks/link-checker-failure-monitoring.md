@@ -306,7 +306,7 @@ recorded classes, the last the 2027-01-01 closing movement):
   (Dec 18) until the #8321 fix lands and a subsequent nightly closes
   green (or a `workflow_dispatch` re-run does). The unverified window
   that boundary defines is the stale-coverage
-  answer this runbook's detection step 6 exists to give: measured at
+  answer this runbook's detection step 7 exists to give: measured at
   the same 2027-01-01 writing, 128 PRs had merged to main since the
   Link Checker's last green run, 81 of them touching markdown, 16 of
   those under `docs/content/` (the published site's own pages) - none
