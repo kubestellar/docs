@@ -122,6 +122,32 @@
  *     failure modes a schedule-triggered workflow dies of, the
  *     canary's Actions URL, and the runbook's canary-liveness
  *     section.
+ *   node scripts/startup-failure-patrol.mjs maintenance-liveness-count
+ *     The liveness observer for the gh-aw generated agentic
+ *     maintenance workflow (issue #8318, the operations finding):
+ *     counts the MAINTENANCE WORKFLOW'S OWN runs over a server-side
+ *     window, the same query patrol-liveness-count applies to the
+ *     patrol but pointed at agentics-maintenance.yml. That workflow
+ *     is the only expiry mechanism for the standing gh-aw failure
+ *     trackers, and it is the one scheduled workflow in the
+ *     repository whose own failure or silence produces no signal
+ *     anywhere (no `if: failure()` step, not a `*.lock.yml` so the
+ *     gh-aw monitoring runbooks' audit loops skip it, no liveness
+ *     leg) - a dead run leaves expired trackers accumulating with
+ *     nothing red anywhere a responder looks. Prints one
+ *     `run_count=<N>` line (the Actions API's server-computed
+ *     total_count, per_page=1). Zero runs is the DETECTED state and
+ *     still exits 0: the alarm branch (filing the liveness issue)
+ *     belongs to the patrol caller, not this mode. A failed or
+ *     unparsable query exits 1 with no count line, so a dead query
+ *     can never read as a clean or a stale window.
+ *   node scripts/startup-failure-patrol.mjs maintenance-liveness-body
+ *     Renders the alarm body the patrol's observer step posts when
+ *     the agentic maintenance workflow has not run in the window
+ *     (issue #8318): the trackers-never-expire statement, the
+ *     failure modes a schedule-triggered workflow dies of, the
+ *     maintenance workflow's Actions URL, and the runbook's
+ *     maintenance-liveness section.
  *   node scripts/startup-failure-patrol.mjs stuck-queued-count
  *     The stuck-run observer (issue #7904, the run-that-never-starts
  *     class, the port of kubestellar-mcp's stuck-queued-count #1552):
@@ -578,6 +604,8 @@ import {
   patrolLivenessStatus,
   buildCanaryLivenessUrl,
   renderCanaryLivenessBody,
+  buildMaintenanceLivenessUrl,
+  renderMaintenanceLivenessBody,
   buildPoliciesUrl,
   buildPolicyUrl,
   parsePolicyList,
@@ -2461,6 +2489,61 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       const repository = requireEnv('REPOSITORY', env)
       stdout.write(
         renderCanaryLivenessBody({
+          repository,
+          windowHours: livenessWindowHours(env),
+          observerRunUrl: env.OBSERVER_RUN_URL || '',
+        }),
+      )
+      return 0
+    }
+    case 'maintenance-liveness-count': {
+      // The liveness observer for the gh-aw generated agentic
+      // maintenance workflow (issue #8318, the operations finding):
+      // counts the MAINTENANCE WORKFLOW'S OWN runs over a
+      // server-side window. That workflow is the only expiry
+      // mechanism for the standing gh-aw failure trackers and the one
+      // scheduled workflow in the repository whose own failure or
+      // silence produces no signal anywhere (no `if: failure()`
+      // step, not a `*.lock.yml` so the gh-aw monitoring runbooks'
+      // audit loops skip it, no liveness leg), so a dead run leaves
+      // expired trackers accumulating with nothing red anywhere a
+      // responder looks. The maintenance workflow cannot watch
+      // itself (a dead one runs no step); this patrol is the
+      // observer, the one workflow that already runs daily with the
+      // right permissions. Unlike the canary leg this is a one-way
+      // watch, not a mutual pair: the maintenance workflow is
+      // gh-aw-generated ("DO NOT EDIT") and cannot be given a mirror
+      // step back.
+      const repository = requireEnv('REPOSITORY', env)
+      const windowHours = livenessWindowHours(env)
+      const now = envNow(env)
+      const sinceIso = lookbackCutoff(windowHours, now)
+      const url = buildMaintenanceLivenessUrl(repository, sinceIso)
+      // A renamed maintenance file fails the query loudly rather
+      // than silently counting some other workflow's runs: the
+      // pinned workflow path 404s, which reads as a failed query
+      // rather than a healthy window.
+      const count = queryRunCount({
+        ghBin: env.GH || 'gh',
+        url,
+        mode: 'maintenance-liveness-count',
+        context: `repo=${repository} workflow=agentics-maintenance.yml window=${sinceIso}..*`,
+      })
+      // Zero runs is the DETECTED state and still exits 0: the alarm
+      // branch (filing the liveness issue, exiting 1 to red the
+      // patrol job) belongs to the patrol caller, not this mode. The
+      // classification is the same vocabulary the patrol-liveness and
+      // canary-liveness modes carry (pass/stale/query_error, re-used
+      // deliberately: the question is identical, only the watched
+      // file differs).
+      stdout.write(`run_count=${count}\n`)
+      stdout.write(`status=${patrolLivenessStatus(count)}\n`)
+      return 0
+    }
+    case 'maintenance-liveness-body': {
+      const repository = requireEnv('REPOSITORY', env)
+      stdout.write(
+        renderMaintenanceLivenessBody({
           repository,
           windowHours: livenessWindowHours(env),
           observerRunUrl: env.OBSERVER_RUN_URL || '',
