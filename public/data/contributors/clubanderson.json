@@ -1,28 +1,28 @@
 {
   "login": "clubanderson",
-  "generated_at": "2026-12-31T22:13:29.301Z",
-  "total_issues_opened": 4607,
-  "total_prs_opened": 9099,
+  "generated_at": "2027-01-01T02:16:59.454Z",
+  "total_issues_opened": 4608,
+  "total_prs_opened": 9101,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 6423850,
-  "level": "Legend",
-  "level_rank": 8,
-  "rank": 1,
+  "total_points": 350,
+  "level": "Observer",
+  "level_rank": 1,
+  "rank": 2,
   "cadence": {
-    "avg_per_week": 32.9,
-    "avg_per_day": 27.19,
+    "avg_per_week": 33.2,
+    "avg_per_day": 27.18,
     "by_day_of_week": [
       1449,
       1979,
       2583,
-      2626,
-      2254,
+      2627,
+      2256,
       1576,
       1239
     ],
     "by_hour_of_day": [
       519,
-      680,
+      682,
       729,
       381,
       354,
@@ -44,34 +44,34 @@
       801,
       442,
       416,
-      365
+      366
     ],
     "current_streak_weeks": 53,
     "longest_streak_weeks": 53,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2026-12-31T15:15:21.000Z"
+    "last_issue_at": "2027-01-01T01:48:22.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 171,
+      "issue_count": 172,
       "recent_issue": {
-        "title": "[Auto-QA] Potential memory leaks in component cleanup",
-        "url": "https://github.com/kubestellar/console/issues/26815",
-        "created_at": "2026-12-31T13:23:27Z"
+        "title": "[Auto-QA] High-complexity components could be split",
+        "url": "https://github.com/kubestellar/console/issues/26831",
+        "created_at": "2027-01-01T01:22:03Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 3,
-      "closed_count": 168,
+      "open_count": 2,
+      "closed_count": 170,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 39,
+      "issue_count": 38,
       "recent_issue": {
         "title": "🌱 langflow: How can set subpath on my langflow ?",
         "url": "https://github.com/kubestellar/console-kb/pull/4519",
@@ -81,22 +81,23 @@
         "console-kb"
       ],
       "open_count": 1,
-      "closed_count": 38,
+      "closed_count": 37,
       "pool_size": 300
     },
     {
       "name": "release, v0, branch",
-      "issue_count": 26,
+      "issue_count": 27,
       "recent_issue": {
         "title": "📖 Update kubestellar-mcp docs to v0.9.29",
         "url": "https://github.com/kubestellar/docs/pull/8252",
         "created_at": "2026-12-27T05:13:43Z"
       },
       "repos": [
-        "docs"
+        "docs",
+        "console"
       ],
       "open_count": 0,
-      "closed_count": 26,
+      "closed_count": 27,
       "pool_size": 300
     },
     {
@@ -115,20 +116,18 @@
       "pool_size": 300
     },
     {
-      "name": "job, metrics, maintainer",
-      "issue_count": 7,
+      "name": "dec, strict, page",
+      "issue_count": 5,
       "recent_issue": {
-        "title": "fix(e2e): skip ai-ml-dashboard backend checks when no Go backend is running (PR-gate path)",
-        "url": "https://github.com/kubestellar/console/pull/26822",
-        "created_at": "2026-12-31T15:15:21Z"
+        "title": "📖 docs(components): add ClusterGroups and ProviderHealth reference pages",
+        "url": "https://github.com/kubestellar/console/pull/26829",
+        "created_at": "2026-12-31T23:49:02Z"
       },
       "repos": [
-        "console",
-        "console-marketplace",
-        "docs"
+        "console"
       ],
-      "open_count": 1,
-      "closed_count": 6,
+      "open_count": 0,
+      "closed_count": 5,
       "pool_size": 300
     },
     {
@@ -164,12 +163,12 @@
       "pool_size": 300
     },
     {
-      "name": "strict, dec, rebased",
+      "name": "backend, job, playwright",
       "issue_count": 3,
       "recent_issue": {
-        "title": "Join INVENTORY rows to docs pages by Pascal type id in strict arm (rebase of #26777)",
-        "url": "https://github.com/kubestellar/console/pull/26791",
-        "created_at": "2026-12-31T09:09:49Z"
+        "title": "fix(e2e): skip ai-ml-dashboard backend checks when no Go backend is running (PR-gate path)",
+        "url": "https://github.com/kubestellar/console/pull/26822",
+        "created_at": "2026-12-31T15:15:21Z"
       },
       "repos": [
         "console"
@@ -209,6 +208,22 @@
       "pool_size": 300
     },
     {
+      "name": "metrics, maintainer, tracker",
+      "issue_count": 3,
+      "recent_issue": {
+        "title": "[ci] Adoption Metrics GA4 Refresh can collect but cannot push: main requires build-gate on direct push",
+        "url": "https://github.com/kubestellar/console/issues/25879",
+        "created_at": "2026-12-15T04:46:02Z"
+      },
+      "repos": [
+        "console",
+        "docs"
+      ],
+      "open_count": 1,
+      "closed_count": 2,
+      "pool_size": 300
+    },
+    {
       "name": "leaderboard, contributor, profile",
       "issue_count": 3,
       "recent_issue": {
@@ -239,21 +254,6 @@
       "pool_size": 300
     },
     {
-      "name": "nodes, reference, component",
-      "issue_count": 2,
-      "recent_issue": {
-        "title": "📖 docs: add Cluster Upgrade Status component reference (Nodes suite)",
-        "url": "https://github.com/kubestellar/console/pull/26036",
-        "created_at": "2026-12-17T18:01:30Z"
-      },
-      "repos": [
-        "console"
-      ],
-      "open_count": 0,
-      "closed_count": 2,
-      "pool_size": 300
-    },
-    {
       "name": "chart, trivy, helm",
       "issue_count": 2,
       "recent_issue": {
@@ -267,6 +267,21 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "residue, terminal, run",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "fix(ci): stuck-detection tolerates un-cancellable terminal-residue runs (#25804 class)",
+        "url": "https://github.com/kubestellar/console/pull/26832",
+        "created_at": "2027-01-01T01:48:22Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 0,
       "pool_size": 300
     },
     {
@@ -508,50 +523,16 @@
       "open_count": 0,
       "closed_count": 1,
       "pool_size": 300
-    },
-    {
-      "name": "deny, probe, checker",
-      "issue_count": 1,
-      "recent_issue": {
-        "title": "Link Checker: curl -o /dev/null probe still denied after python3 allowlist (#7493 follow-up)",
-        "url": "https://github.com/kubestellar/docs/issues/7503",
-        "created_at": "2026-10-26T00:36:06Z"
-      },
-      "repos": [
-        "docs"
-      ],
-      "open_count": 0,
-      "closed_count": 1,
-      "pool_size": 300
     }
   ],
   "suggestions": {
-    "deepen": [
-      {
-        "title": "📖 docs(components): add ProviderHealth reference page",
-        "url": "https://github.com/kubestellar/console/pull/26803",
-        "repo": "console",
-        "topic_match": "fragment, changelog, weekly"
-      },
-      {
-        "title": "📖 docs(components): add ClusterGroups reference page",
-        "url": "https://github.com/kubestellar/console/pull/26801",
-        "repo": "console",
-        "topic_match": "fragment, changelog, weekly"
-      }
-    ],
+    "deepen": [],
     "stretch": [
       {
         "name": "Cost Management",
         "path": "web/src/components/cost/",
         "description": "Cloud cost analysis, resource cost allocation, budgeting",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
-      },
-      {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       },
       {
         "name": "Authentication & Settings",
@@ -566,18 +547,20 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
       },
       {
-        "name": "GPU & AI/ML",
-        "path": "web/src/components/gpu/, web/src/components/aiml/, web/src/components/llmd-benchmarks/",
-        "description": "GPU namespace allocations, AI/ML workload monitoring, llm-d benchmarks and performance",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/gpu"
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
+        "name": "Networking & Services",
+        "path": "web/src/components/network/, web/src/components/services/",
+        "description": "Service mesh, ingress, network policies, service discovery",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/network"
       }
     ]
   },
   "activity_timeline": [
-    {
-      "month": "2026-01",
-      "issue_count": 425
-    },
     {
       "month": "2026-02",
       "issue_count": 997
@@ -620,17 +603,21 @@
     },
     {
       "month": "2026-12",
-      "issue_count": 167
+      "issue_count": 168
+    },
+    {
+      "month": "2027-01",
+      "issue_count": 2
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
       "bug_issues": 618,
-      "feature_issues": 1596,
+      "feature_issues": 1597,
       "other_issues": 1734,
-      "prs_opened": 6192,
-      "prs_merged": 5747
+      "prs_opened": 6194,
+      "prs_merged": 5749
     },
     {
       "repo": "console-kb",
