@@ -4918,7 +4918,8 @@ describe("canary summary record drift pins", () => {
     const text = existsSync(CANARY) ? readFileSync(CANARY, "utf8") : "";
     const bindsPushDispatchLegs =
       /PUSH_DISPATCH_STATUS: \$\{\{ steps\.push-dispatch\.outputs\.status \|\| 'unknown' \}\}/.test(text) &&
-      /PUSH_DISPATCH_RUN_COUNT: \$\{\{ steps\.push-dispatch\.outputs\.count \|\| 'unknown' \}\}/.test(text);
+      /PUSH_DISPATCH_RUN_COUNT: \$\{\{ steps\.push-dispatch\.outputs\.count \|\| 'unknown' \}\}/.test(text) &&
+      /PUSH_DISPATCH_ACTION: \$\{\{ steps\.push-dispatch\.outputs\.push_dispatch_action \|\| 'unknown' \}\}/.test(text);
     if (bindsPushDispatchLegs) {
       // landed: the not-yet-bound caveat must be gone
       expect(runbookText).not.toMatch(/push\/dispatch legs are\s+\*\*not yet bound\*\*/);
