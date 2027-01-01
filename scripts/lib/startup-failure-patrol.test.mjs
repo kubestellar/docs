@@ -2281,17 +2281,18 @@ describe("select-tracker extraction drift pins", () => {
 
   it("both workflow sites invoke select-tracker; no inline dedup paste survives", () => {
     // The workflow-file half of #7891, once landed: every dedup site
-    // calls the tested mode (three since the #8300 canary-liveness
-    // mirror-observer step landed: the burst check, the clean-window
-    // all-clear, and the canary alarm). The pin fails if an inline
-    // `gh issue list ... jq` dedup paste comes back or if a site
+    // calls the tested mode (four since the #8318 maintenance-liveness
+    // step landed: the burst check, the clean-window all-clear, the
+    // canary alarm, and the maintenance-liveness alarm). The pin
+    // fails if an inline `gh issue list ... jq` dedup paste comes
+    // back or if a site
     // stops invoking the mode and silently regresses to a private
     // copy.
     if (!rewired) return; // pins only once the rewiring lands
     const invocations = wf.match(
       /startup-failure-patrol\.mjs select-tracker/g,
     ) || [];
-    expect(invocations.length, "every dedup site must invoke the mode").toBe(3);
+    expect(invocations.length, "every dedup site must invoke the mode").toBe(4);
     expect(
       wf,
       "the pre-extraction inline dedup query must not come back",
@@ -2312,7 +2313,7 @@ describe("select-tracker extraction drift pins", () => {
     expect(
       exported.length,
       "each select-tracker site exports its TITLE",
-    ).toBe(3);
+    ).toBe(4);
   });
 });
 
@@ -6544,7 +6545,7 @@ describe("patrol-summary coherence guards in-process seam", () => {
 
 // ── file-alarm (the tap #1084 class, this repository's instance) ──────────
 //
-// The alarm-filing decision pasted inline at nine sites across
+// The alarm-filing decision pasted inline at ten sites across
 // three alarm workflows (netlify-error-reporter.yml x3,
 // healthz-monitor.yml x1, alert-canary.yml x4, plus the patrol's
 // split label/issue steps): the five drifted inline-copy pairs the
@@ -6561,7 +6562,7 @@ describe("patrol-summary coherence guards in-process seam", () => {
 // ordering, the per-branch body overrides, the label-ensure
 // tolerance, the exit polarity (0 after a successful filing either
 // way - the alarm exit belongs to the caller), and the drift pins
-// holding the tree's nine inline sites to their placeholder
+// holding the tree's ten inline sites to their placeholder
 // contract while the workflow rewiring (which this lane's token
 // cannot push) waits.
 describe("CLI file-alarm", () => {
@@ -6896,7 +6897,7 @@ describe("CLI file-alarm", () => {
 describe("file-alarm extraction drift pins", () => {
   // Both-directions pin (the repo's workflow-half convention, the
   // select-tracker pins' shape): while the alarm workflows still
-  // paste the decision inline (nine sites across three workflows
+  // paste the decision inline (ten sites across three workflows
   // plus the patrol's split steps - this lane's token cannot push
   // workflow files, so the rewiring waits on a workflows-capable
   // lane), the runbook must keep naming the unlanded state and carry
@@ -6932,7 +6933,7 @@ describe("file-alarm extraction drift pins", () => {
   it("while unwired, the tree's inline filing sites stay counted and the runbook names the unlanded state", () => {
     const invokees = fileAlarmInvokees();
     if (invokees.length > 0) return; // flips as the rewiring lands
-    // the nine inline sites exist today (the census the finding
+    // the ten inline sites exist today (the census the finding
     // filed): 4 in alert-canary, 1 in healthz, 3 in netlify, plus
     // the patrol's split label/issue steps
     for (const wf of ALARM_WORKFLOWS) {

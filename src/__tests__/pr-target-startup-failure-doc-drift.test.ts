@@ -597,14 +597,14 @@ describe("pr-target-startup-failure runbook drift", () => {
 });
 
 // ── The alarm-filing decision section (the tap #1084 class, this
-// repository's instance: nine inline filing sites across three alarm
+// repository's instance: ten inline filing sites across three alarm
 // workflows plus the patrol's split steps, five drifted inline-copy
 // pairs reported warning-only by check_workflow_inline_drift.py) ──
 //
 // The runbook's "The alarm-filing decision" section carries the
 // file-alarm mode's contract and its workflow-half state. Both
 // directions are pinned: while no workflow invokes the mode, the
-// section must keep the unlanded caveat (the nine inline sites stay
+// section must keep the unlanded caveat (the ten inline sites stay
 // the live filing path); the moment a site is rewired, the caveat
 // must flip in the same PR. The mode must also stay defined in the
 // CLI the section cites - a deleted case arm would leave the
@@ -624,9 +624,9 @@ describe("pr-target-startup-failure runbook drift (file-alarm)", () => {
       );
   }
 
-  it("the section names the class, the mode, the nine-site census and the drifted pairs", () => {
+  it("the section names the class, the mode, the ten-site census and the drifted pairs", () => {
     expect(runbook).toMatch(
-      /The alarm-filing decision \(the nine inline copies\)/
+      /The alarm-filing decision \(the ten inline copies\)/
     );
     expect(runbook).toMatch(/file-alarm/);
     // the census: the four workflows whose filing sites the section counts
@@ -671,9 +671,9 @@ describe("pr-target-startup-failure runbook drift (file-alarm)", () => {
       expect(runbook).toMatch(
         /carried\s+here for a workflows-capable lane to apply/
       );
-      // and the nine-site census stays present so a reader can see
+      // and the ten-site census stays present so a reader can see
       // what is still inline
-      expect(runbook).toMatch(/nine sites/);
+      expect(runbook).toMatch(/ten sites/);
     } else {
       expect(runbook).not.toMatch(
         /carried\s+here for a workflows-capable lane to apply/
