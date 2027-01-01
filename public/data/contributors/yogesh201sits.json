@@ -1,22 +1,22 @@
 {
   "login": "yogesh201sits",
-  "generated_at": "2026-12-31T22:14:29.779Z",
-  "total_issues_opened": 1,
-  "total_prs_opened": 3,
+  "generated_at": "2027-01-01T06:19:44.102Z",
+  "total_issues_opened": 2,
+  "total_prs_opened": 6,
   "avatar_url": "https://avatars.githubusercontent.com/u/172523647?v=4",
-  "total_points": 2400,
-  "level": "Navigator",
-  "level_rank": 3,
-  "rank": 64,
+  "total_points": 1900,
+  "level": "Explorer",
+  "level_rank": 2,
+  "rank": 1,
   "cadence": {
-    "avg_per_week": 0.3,
-    "avg_per_day": 4,
+    "avg_per_week": 0.7,
+    "avg_per_day": 8,
     "by_day_of_week": [
       0,
       0,
       0,
       4,
-      0,
+      4,
       0,
       0
     ],
@@ -25,8 +25,8 @@
       0,
       0,
       0,
-      0,
-      0,
+      3,
+      1,
       0,
       0,
       0,
@@ -50,9 +50,24 @@
     "longest_streak_weeks": 1,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-31T12:14:03.000Z",
-    "last_issue_at": "2026-12-31T13:45:38.000Z"
+    "last_issue_at": "2027-01-01T05:29:31.000Z"
   },
   "topics": [
+    {
+      "name": "unmount, await, connection",
+      "issue_count": 4,
+      "recent_issue": {
+        "title": "test(hooks): wait for getState before unmount in useStellarSource test",
+        "url": "https://github.com/kubestellar/console/pull/26844",
+        "created_at": "2027-01-01T05:29:31Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 3,
+      "pool_size": 8
+    },
     {
       "name": "report, csp, w3c",
       "issue_count": 2,
@@ -66,22 +81,22 @@
       ],
       "open_count": 0,
       "closed_count": 2,
-      "pool_size": 4
+      "pool_size": 8
     },
     {
-      "name": "redirect, scheduling, unmount",
+      "name": "naming, module, split",
       "issue_count": 1,
       "recent_issue": {
-        "title": "fix(web): clean up timers and HMR listeners",
-        "url": "https://github.com/kubestellar/console/pull/26817",
-        "created_at": "2026-12-31T13:45:38Z"
+        "title": "refactor(ui): split four oversized components into focused modules",
+        "url": "https://github.com/kubestellar/console/pull/26839",
+        "created_at": "2027-01-01T04:22:14Z"
       },
       "repos": [
         "console"
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 4
+      "pool_size": 8
     },
     {
       "name": "sparse, closure, checko",
@@ -96,11 +111,18 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 4
+      "pool_size": 8
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "🐛 1 test failure(s) in Coverage Suite run #5765",
+        "url": "https://github.com/kubestellar/console/issues/26843",
+        "repo": "console",
+        "topic_match": "unmount, await, connection"
+      }
+    ],
     "stretch": [
       {
         "name": "GPU & AI/ML",
@@ -135,10 +157,6 @@
     ]
   },
   "activity_timeline": [
-    {
-      "month": "2026-01",
-      "issue_count": 0
-    },
     {
       "month": "2026-02",
       "issue_count": 0
@@ -182,16 +200,20 @@
     {
       "month": "2026-12",
       "issue_count": 4
+    },
+    {
+      "month": "2027-01",
+      "issue_count": 4
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
-      "bug_issues": 1,
+      "bug_issues": 2,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 3,
-      "prs_merged": 3
+      "prs_opened": 6,
+      "prs_merged": 5
     }
   ]
 }

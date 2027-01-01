@@ -1,22 +1,22 @@
 {
   "login": "clubanderson",
-  "generated_at": "2027-01-01T02:16:59.454Z",
-  "total_issues_opened": 4608,
-  "total_prs_opened": 9101,
+  "generated_at": "2027-01-01T06:19:47.589Z",
+  "total_issues_opened": 4609,
+  "total_prs_opened": 9103,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 350,
-  "level": "Observer",
-  "level_rank": 1,
+  "total_points": 1800,
+  "level": "Explorer",
+  "level_rank": 2,
   "rank": 2,
   "cadence": {
-    "avg_per_week": 33.2,
-    "avg_per_day": 27.18,
+    "avg_per_week": 33.4,
+    "avg_per_day": 27.17,
     "by_day_of_week": [
       1449,
       1979,
       2583,
       2627,
-      2256,
+      2259,
       1576,
       1239
     ],
@@ -24,9 +24,9 @@
       519,
       682,
       729,
-      381,
+      382,
       354,
-      373,
+      375,
       1809,
       624,
       411,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 53,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2027-01-01T01:48:22.000Z"
+    "last_issue_at": "2027-01-01T05:53:06.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 172,
+      "issue_count": 169,
       "recent_issue": {
         "title": "[Auto-QA] High-complexity components could be split",
         "url": "https://github.com/kubestellar/console/issues/26831",
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 2,
-      "closed_count": 170,
+      "open_count": 1,
+      "closed_count": 168,
       "pool_size": 300
     },
     {
@@ -101,17 +101,17 @@
       "pool_size": 300
     },
     {
-      "name": "bot, suite, coverage",
-      "issue_count": 12,
+      "name": "bot, suite, test",
+      "issue_count": 13,
       "recent_issue": {
-        "title": "🐛 1 test failure(s) in Coverage Suite run #5698",
-        "url": "https://github.com/kubestellar/console/issues/26540",
-        "created_at": "2026-12-26T10:04:56Z"
+        "title": "🐛 1 test failure(s) in Coverage Suite run #5765",
+        "url": "https://github.com/kubestellar/console/issues/26843",
+        "created_at": "2027-01-01T05:22:44Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 0,
+      "open_count": 1,
       "closed_count": 12,
       "pool_size": 300
     },
@@ -239,6 +239,21 @@
       "pool_size": 300
     },
     {
+      "name": "residue, phrasing, cancel",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "fix(ci): terminal-residue detection also matches the 409 'not in progress' phrasing",
+        "url": "https://github.com/kubestellar/console/pull/26836",
+        "created_at": "2027-01-01T03:17:31Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 2,
+      "pool_size": 300
+    },
+    {
       "name": "live, ci, semantic",
       "issue_count": 2,
       "recent_issue": {
@@ -270,12 +285,12 @@
       "pool_size": 300
     },
     {
-      "name": "residue, terminal, run",
+      "name": "refreshstate, waitfortoken, unmount",
       "issue_count": 1,
       "recent_issue": {
-        "title": "fix(ci): stuck-detection tolerates un-cancellable terminal-residue runs (#25804 class)",
-        "url": "https://github.com/kubestellar/console/pull/26832",
-        "created_at": "2027-01-01T01:48:22Z"
+        "title": "test(hooks): align useStellarSource lifecycle tests with the post-#26838 unmount guard",
+        "url": "https://github.com/kubestellar/console/pull/26845",
+        "created_at": "2027-01-01T05:53:06Z"
       },
       "repos": [
         "console"
@@ -535,6 +550,12 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
+        "name": "Storage & Compute",
+        "path": "web/src/components/storage/, web/src/components/compute/",
+        "description": "Persistent volumes, storage classes, compute resource management",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
+      },
+      {
         "name": "Authentication & Settings",
         "path": "web/src/components/auth/, web/src/components/settings/, pkg/api/middleware/",
         "description": "OAuth flow, user settings, preferences, API middleware, authentication",
@@ -545,12 +566,6 @@
         "path": "web/src/components/logs/, web/src/components/events/, web/src/components/alerts/",
         "description": "Log streaming, event timeline, alerting, notifications",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/logs"
-      },
-      {
-        "name": "Storage & Compute",
-        "path": "web/src/components/storage/, web/src/components/compute/",
-        "description": "Persistent volumes, storage classes, compute resource management",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       },
       {
         "name": "Networking & Services",
@@ -607,7 +622,7 @@
     },
     {
       "month": "2027-01",
-      "issue_count": 2
+      "issue_count": 5
     }
   ],
   "repo_breakdown": [
@@ -615,9 +630,9 @@
       "repo": "console",
       "bug_issues": 618,
       "feature_issues": 1597,
-      "other_issues": 1734,
-      "prs_opened": 6194,
-      "prs_merged": 5749
+      "other_issues": 1735,
+      "prs_opened": 6196,
+      "prs_merged": 5751
     },
     {
       "repo": "console-kb",

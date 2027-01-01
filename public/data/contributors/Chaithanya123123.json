@@ -1,22 +1,22 @@
 {
   "login": "Chaithanya123123",
-  "generated_at": "2026-12-31T22:14:22.074Z",
+  "generated_at": "2027-01-01T06:19:52.898Z",
   "total_issues_opened": 0,
-  "total_prs_opened": 75,
+  "total_prs_opened": 77,
   "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-  "total_points": 52000,
-  "level": "Captain",
-  "level_rank": 6,
-  "rank": 11,
+  "total_points": 400,
+  "level": "Observer",
+  "level_rank": 1,
+  "rank": 4,
   "cadence": {
-    "avg_per_week": 6.3,
-    "avg_per_day": 3.53,
+    "avg_per_week": 6.4,
+    "avg_per_day": 3.55,
     "by_day_of_week": [
       1,
       7,
       7,
       10,
-      8,
+      10,
       16,
       26
     ],
@@ -27,7 +27,7 @@
       0,
       2,
       2,
-      11,
+      13,
       2,
       0,
       8,
@@ -50,23 +50,23 @@
     "longest_streak_weeks": 4,
     "trend": "ramping_up",
     "first_issue_at": "2026-12-10T13:55:28.000Z",
-    "last_issue_at": "2026-12-31T19:43:19.000Z"
+    "last_issue_at": "2027-01-01T06:10:54.000Z"
   },
   "topics": [
     {
       "name": "📌, 📝, ksv",
-      "issue_count": 74,
+      "issue_count": 76,
       "recent_issue": {
-        "title": "🐛 Report stuck pods for clusters read through the agent",
-        "url": "https://github.com/kubestellar/console/pull/26828",
-        "created_at": "2026-12-31T19:43:19Z"
+        "title": "🐛 Ignore <unknown> node metrics in getClusterUsage",
+        "url": "https://github.com/kubestellar/console/pull/26847",
+        "created_at": "2027-01-01T06:10:54Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 1,
+      "open_count": 3,
       "closed_count": 73,
-      "pool_size": 75
+      "pool_size": 77
     },
     {
       "name": "postscript, v0, release",
@@ -81,7 +81,7 @@
       ],
       "open_count": 0,
       "closed_count": 1,
-      "pool_size": 75
+      "pool_size": 77
     }
   ],
   "suggestions": {
@@ -100,30 +100,26 @@
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/cost"
       },
       {
-        "name": "Marketplace & Operators",
-        "path": "web/src/components/marketplace/, web/src/components/operators/",
-        "description": "Plugin marketplace, operator management, extensions",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
-      },
-      {
         "name": "Storage & Compute",
         "path": "web/src/components/storage/, web/src/components/compute/",
         "description": "Persistent volumes, storage classes, compute resource management",
         "url": "https://github.com/kubestellar/console/tree/main/web/src/components/storage"
       },
       {
-        "name": "Charts & Visualizations",
-        "path": "web/src/components/charts/, web/src/components/drilldown/",
-        "description": "Data visualization components, chart library, drill-down views",
-        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/charts"
+        "name": "Marketplace & Operators",
+        "path": "web/src/components/marketplace/, web/src/components/operators/",
+        "description": "Plugin marketplace, operator management, extensions",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/marketplace"
+      },
+      {
+        "name": "Onboarding & Rewards",
+        "path": "web/src/components/onboarding/, web/src/components/rewards/",
+        "description": "New user onboarding, gamification, contributor rewards system",
+        "url": "https://github.com/kubestellar/console/tree/main/web/src/components/onboarding"
       }
     ]
   },
   "activity_timeline": [
-    {
-      "month": "2026-01",
-      "issue_count": 0
-    },
     {
       "month": "2026-02",
       "issue_count": 0
@@ -167,6 +163,10 @@
     {
       "month": "2026-12",
       "issue_count": 75
+    },
+    {
+      "month": "2027-01",
+      "issue_count": 2
     }
   ],
   "repo_breakdown": [
@@ -175,7 +175,7 @@
       "bug_issues": 0,
       "feature_issues": 0,
       "other_issues": 0,
-      "prs_opened": 75,
+      "prs_opened": 77,
       "prs_merged": 74
     }
   ]
