@@ -1,6 +1,6 @@
 {
-  "generated_at": "2027-01-01T18:07:46.324Z",
-  "git_hash": "120687e",
+  "generated_at": "2027-01-01T22:06:03.962Z",
+  "git_hash": "df420a5",
   "year_start": "2027-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-10-12",
@@ -51,7 +51,7 @@
     {
       "login": "yogesh201sits",
       "avatar_url": "https://avatars.githubusercontent.com/u/172523647?v=4",
-      "total_points": 3100,
+      "total_points": 3600,
       "level": "Navigator",
       "level_rank": 3,
       "breakdown": {
@@ -59,7 +59,7 @@
         "feature_issues": 0,
         "other_issues": 0,
         "prs_opened": 5,
-        "prs_merged": 3
+        "prs_merged": 4
       },
       "weekly_activity": [
         0,
@@ -79,16 +79,16 @@
       "rank": 2
     },
     {
-      "login": "Chaithanya123123",
-      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
-      "total_points": 1400,
+      "login": "Lakshya-2440",
+      "avatar_url": "https://avatars.githubusercontent.com/u/98229279?v=4",
+      "total_points": 1600,
       "level": "Explorer",
       "level_rank": 2,
       "breakdown": {
         "bug_issues": 0,
         "feature_issues": 0,
         "other_issues": 0,
-        "prs_opened": 2,
+        "prs_opened": 3,
         "prs_merged": 2
       },
       "weekly_activity": [
@@ -103,14 +103,14 @@
         0,
         0,
         0,
-        2
+        3
       ],
-      "recent_activity_score": 2,
+      "recent_activity_score": 3,
       "rank": 3
     },
     {
-      "login": "Lakshya-2440",
-      "avatar_url": "https://avatars.githubusercontent.com/u/98229279?v=4",
+      "login": "Chaithanya123123",
+      "avatar_url": "https://avatars.githubusercontent.com/u/121756953?v=4",
       "total_points": 1400,
       "level": "Explorer",
       "level_rank": 2,
