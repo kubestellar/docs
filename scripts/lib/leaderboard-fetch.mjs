@@ -42,9 +42,8 @@ export async function fetchPagedItems(repo, sinceDate, untilDate, headers) {
   return allItems;
 }
 
-export async function fetchItemsSince(repo, sinceDate, headers) {
+export async function fetchItemsSince(repo, sinceDate, headers, now = new Date()) {
   const since = new Date(sinceDate);
-  const now = new Date();
   const totalDays = Math.ceil((now - since) / (86400 * 1000));
 
   if (totalDays <= CHUNK_DAYS) {

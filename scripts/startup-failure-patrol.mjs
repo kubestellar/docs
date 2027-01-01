@@ -2678,7 +2678,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|canary-liveness-count|canary-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count|file-alarm)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|canary-liveness-count|canary-liveness-body|maintenance-liveness-count|maintenance-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count|file-alarm)\n`,
       )
       process.exit(1)
   }

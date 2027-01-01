@@ -59,8 +59,7 @@ export function weekKeyForDate(isoDateStr) {
   return d.toISOString().slice(0, 10);
 }
 
-export function getRecentWeekKeys(numWeeks) {
-  const now = new Date();
+export function getRecentWeekKeys(numWeeks, now = new Date()) {
   const keys = [];
   for (let i = numWeeks - 1; i >= 0; i--) {
     const d = new Date(now);

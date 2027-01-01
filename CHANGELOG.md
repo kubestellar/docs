@@ -269,6 +269,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   delayed cron start or a manual `workflow_dispatch` racing a scheduled run
   cancels the older run instead of double-advancing or dropping the
   leaderboard snapshot day (#8309).
+- fixed(ci): `scripts/lib/generate-leaderboard-main.test.mjs` reds on every January 1 UTC rollover (first observed on PR #8320's `Run unit tests` check at 2027-01-01T00:42Z, the first UTC instant of the new year): the suite's fixtures pin 2026 `created_at` dates while the runner derives `YEAR_START` from the wall clock, so once the clock passes into the next year `YEAR_START` becomes the next year's January 1, `scoreItemsIntoMap`'s `created_at < sinceDate` guard drops every fixture item, and the freeze walk starts at a boundary the fixtures never saw — four arms red for a reason no change on the PR caused. The runner (`scripts/generate-leaderboard.mjs`) now reads an optional `NOW` environment override through a new `envNow()` (the same contract as the patrol's: absent it the real clock, a malformed value exits 1 loudly rather than silently widening every boundary), and every wall-clock read on the main path now derives from that one clock — `YEAR_START`, the live window, `generated_at`, the weekly-activity week keys (`getRecentWeekKeys` gains an optional `now` parameter), and the freeze walk's chunk grid (`fetchItemsSince` gains an optional `now` parameter). The spawning suite pins `NOW` to a fixed mid-June 2026 instant and derives every fixture date and expected boundary from it, so the suite is green in any timezone on any date; the override is test-only and the workflow never sets it.
 
 ### Security
 
@@ -293,3 +294,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   84.1.0). The prior pin was risk-accepted in #7606 while `oci-cli` still
   declared `setuptools<84`; oci-cli 3.99.1 dropped that bound (#8273), so
   the mechanical fix the re-review waited for is now possible (#8310).
+
