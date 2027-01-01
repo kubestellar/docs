@@ -279,11 +279,13 @@
  *     The alarm-filing leg (the tap #1084 class, this repository's
  *     instance): the `if [ -n "$EXISTING" ]; then gh issue comment
  *     ... else gh label create ... gh issue create ... fi` decision
- *     pasted inline at nine sites across three alarm workflows
+ *     pasted inline at eleven sites across three alarm workflows
  *     (netlify-error-reporter.yml x3, healthz-monitor.yml x1,
  *     alert-canary.yml x4, plus startup-failure-patrol.yml's split
- *     label/issue steps - the five drifted inline-copy pairs the
- *     check_workflow_inline_drift gate reports warning-only), where
+ *     label/issue steps and its canary-liveness and
+ *     maintenance-liveness alarm blocks - the five drifted
+ *     inline-copy pairs the check_workflow_inline_drift gate
+ *     reports warning-only), where
  *     every OTHER half of the same detector contract (dedup
  *     selection, body render, outcome record) is already a tested
  *     mode of this script. This mode is the tap's
@@ -2553,11 +2555,12 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
     case 'file-alarm': {
       // The alarm-filing leg (the tap #1084 class, this repository's
-      // instance): nine inline `if [ -n "$EXISTING" ]; then gh issue
+      // instance): eleven inline `if [ -n "$EXISTING" ]; then gh issue
       // comment ... else gh label create ... gh issue create ... fi`
       // sites across three alarm workflows plus the patrol's split
-      // steps, while every other half of the same detector contract
-      // (dedup, body render, outcome record) is a tested mode of
+      // steps and its two liveness alarms, while every other half of
+      // the same detector contract (dedup, body render, outcome
+      // record) is a tested mode of
       // this script. The five drifted pairs the inline-drift gate
       // reports warning-only are this surface's live drift. The
       // write-ahead discipline the inline blocks hand-copy (the

@@ -1465,14 +1465,16 @@ keep the alarm branch (a detected count reds the canary job, not
 just logs), and the unwired caveat cannot come back unless the
 invocation goes away.
 
-### The alarm-filing decision (the ten inline copies)
+### The alarm-filing decision (the eleven inline copies)
 
 Every alarm arm above ends in the same filing decision — `if [ -n
 "$EXISTING" ]; then gh issue comment ... else gh label create ...
-gh issue create ... fi` — pasted inline at **ten sites across
+gh issue create ... fi` — pasted inline at **eleven sites across
 three alarm workflows plus the patrol's steps** (nine when the
-section was written; the maintenance-liveness alarm added the
-tenth):
+section was written; the canary-liveness alarm added the tenth —
+[#8302](https://github.com/kubestellar/docs/pull/8302) landed the
+patrol's canary step without re-counting this census — and the
+maintenance-liveness alarm added the eleventh):
 `netlify-error-reporter.yml` (the deploy-failure, deploy-stale and
 freshness-check-failure arms, three sites),
 `healthz-monitor.yml` (the outage arm, one site),
@@ -1480,7 +1482,8 @@ freshness-check-failure arms, three sites),
 merged-without-validation and event-caller arms, four sites), and
 `startup-failure-patrol.yml` (the burst issue's label-ensure and
 issue-create steps, split across two steps, plus the
-maintenance-liveness alarm's comment-or-create block, one site).
+canary-liveness and maintenance-liveness alarms' comment-or-create
+blocks, one site each).
 While every OTHER
 half of the same detector contract — the dedup selection, the body
 render, the outcome record — is a tested mode of the patrol
@@ -1520,7 +1523,7 @@ pins the argv of every gh child, the write-ahead ordering, the
 overrides, the label-ensure tolerance, and the exit polarity,
 red-first verified.
 
-The workflow half — re-pointing the ten inline sites to
+The workflow half — re-pointing the eleven inline sites to
 `node scripts/startup-failure-patrol.mjs file-alarm` — is carried
 here for a workflows-capable lane to apply (this repository's agent
 tokens cannot push `.github/workflows/`). The replacement is mechanical per site:

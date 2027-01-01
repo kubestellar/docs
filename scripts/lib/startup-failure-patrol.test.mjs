@@ -6545,12 +6545,14 @@ describe("patrol-summary coherence guards in-process seam", () => {
 
 // ── file-alarm (the tap #1084 class, this repository's instance) ──────────
 //
-// The alarm-filing decision pasted inline at ten sites across
+// The alarm-filing decision pasted inline at eleven sites across
 // three alarm workflows (netlify-error-reporter.yml x3,
 // healthz-monitor.yml x1, alert-canary.yml x4, plus the patrol's
-// split label/issue steps): the five drifted inline-copy pairs the
-// check_workflow_inline_drift gate reports warning-only are this
-// surface's live drift, and the gate's own remedy line points at
+// split label/issue steps and its canary-liveness and
+// maintenance-liveness alarm blocks): the five drifted inline-copy
+// pairs the check_workflow_inline_drift gate reports warning-only
+// are this surface's live drift, and the gate's own remedy line
+// points at
 // closed #7860 - no open tracker carries the extraction. The mode
 // ports the tap's scripts/notify-modes/file-alarm.sh contract into
 // this repository's CLI: select-tracker dedup (failed query is
@@ -6562,7 +6564,7 @@ describe("patrol-summary coherence guards in-process seam", () => {
 // ordering, the per-branch body overrides, the label-ensure
 // tolerance, the exit polarity (0 after a successful filing either
 // way - the alarm exit belongs to the caller), and the drift pins
-// holding the tree's ten inline sites to their placeholder
+// holding the tree's eleven inline sites to their placeholder
 // contract while the workflow rewiring (which this lane's token
 // cannot push) waits.
 describe("CLI file-alarm", () => {
@@ -6897,9 +6899,10 @@ describe("CLI file-alarm", () => {
 describe("file-alarm extraction drift pins", () => {
   // Both-directions pin (the repo's workflow-half convention, the
   // select-tracker pins' shape): while the alarm workflows still
-  // paste the decision inline (ten sites across three workflows
-  // plus the patrol's split steps - this lane's token cannot push
-  // workflow files, so the rewiring waits on a workflows-capable
+  // paste the decision inline (eleven sites across three workflows
+  // plus the patrol's split steps and its two liveness alarms - this
+  // lane's token cannot push workflow files, so the rewiring waits on
+  // a workflows-capable
   // lane), the runbook must keep naming the unlanded state and carry
   // the replacement shape; the moment a site is rewired to
   // file-alarm, the inline paste cannot come back at that site.
@@ -6933,9 +6936,11 @@ describe("file-alarm extraction drift pins", () => {
   it("while unwired, the tree's inline filing sites stay counted and the runbook names the unlanded state", () => {
     const invokees = fileAlarmInvokees();
     if (invokees.length > 0) return; // flips as the rewiring lands
-    // the ten inline sites exist today (the census the finding
-    // filed): 4 in alert-canary, 1 in healthz, 3 in netlify, plus
-    // the patrol's split label/issue steps
+    // the eleven inline sites exist today (the census the finding
+    // filed, plus the two liveness alarms the patrol itself grew):
+    // 4 in alert-canary, 1 in healthz, 3 in netlify, plus the
+    // patrol's split label/issue steps and its canary-liveness and
+    // maintenance-liveness alarm blocks
     for (const wf of ALARM_WORKFLOWS) {
       const text = workflowText(wf);
       if (wf === "startup-failure-patrol.yml") {
