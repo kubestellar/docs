@@ -310,6 +310,79 @@ export const EVENT_CALLER_WATCH_TABLE = [
 export const EVENT_CALLER_WATCH_NAMES = EVENT_CALLER_WATCH_TABLE.map((e) => e.name)
 
 /**
+ * The default window for `push-dispatch-failure-count`, in hours
+ * (issue #8319, the push/dispatch member of the homebrew-tap #1294
+ * class). The same 26h shape DEFAULT_EVENT_CALLER_WINDOW_HOURS
+ * carries (one daily canary slot plus schedule-jitter slack), kept a
+ * SEPARATE constant so widening one window never silently widens
+ * another. Overridable via PUSH_DISPATCH_WINDOW_HOURS (validated by
+ * the same every-window-env contract).
+ */
+export const DEFAULT_PUSH_DISPATCH_WINDOW_HOURS = 26
+
+/**
+ * The page-walk bound for `push-dispatch-failure-count`: the same
+ * 10-page x PER_PAGE cap the event-caller walk carries, so an
+ * incident window larger than 1000 runs fails loudly instead of
+ * silently truncating (the tap #905 contract).
+ */
+export const PUSH_DISPATCH_MAX_PAGES = 10
+
+/**
+ * The `--jq` projection for one page of the
+ * `push-dispatch-failure-count` walk (issue #8319): the event-keyed
+ * twin of buildEventCallerJq. Same marker-plus-select split
+ * (EVENT_CALLER_JQ_PREFIX/SUFFIX), with the EVENT membership test
+ * riding the projection instead of the name membership test, and the
+ * same deliberate absence of a `# window_total` marker (the
+ * repository-wide startup_failure total includes the
+ * pull_request_target runs the burst projection already owns - the
+ * two arms PARTITION the startup_failure space, so neither may read
+ * the other's number as its window total).
+ *
+ * Output contract, one value per line:
+ *   - the pagination marker `# page_runs <n>` (the page's RAW run
+ *     count, before the event filter - pagination keys on it);
+ *   - one line per push-or-dispatch run: the run id, the only field
+ *     the count consumes.
+ *
+ * @param {string[]} events - the event values to select, e.g.
+ *        ["push", "workflow_dispatch"]
+ * @returns {string} the jq program for `gh api --jq`
+ */
+export function buildPushDispatchJq(events) {
+  const membership = events
+    .map((event) => `.event == ${JSON.stringify(event)}`)
+    .join(' or ')
+  return `${EVENT_CALLER_JQ_PREFIX}${membership}${EVENT_CALLER_JQ_SUFFIX}`
+}
+
+/**
+ * Builds the Actions API endpoint one page of the
+ * `push-dispatch-failure-count` mode queries (issue #8319): the
+ * event-caller twin keyed on the event instead of the name.
+ * Repository-wide, `status=startup_failure`, the window bounded
+ * server-side in `created=<since>..<until>` at per_page=PER_PAGE,
+ * with the event filter riding the call's `--jq` projection (see
+ * buildPushDispatchJq) - the same server-side/client-side split
+ * RUNS_JQ and buildEventCallerFailureUrl established.
+ *
+ * @param {string} repository - e.g. "kubestellar/docs"
+ * @param {string} sinceIso - the window's lower bound, an ISO-8601
+ *        UTC instant at second precision (lookbackCutoff's output)
+ * @param {number} [page] - 1-based page number
+ * @param {string} [untilIso] - the window's upper bound (the walk's
+ *        NOW floored to the second); defaults to open-ended `*`,
+ *        which only a caller with no clock may use
+ * @returns {string} the `gh api` path+query
+ */
+export function buildPushDispatchFailureUrl(repository, sinceIso, page = 1, untilIso = null) {
+  const pagePart = page > 1 ? `&page=${page}` : ''
+  const createdRange = untilIso === null ? `${sinceIso}..*` : `${sinceIso}..${untilIso}`
+  return `repos/${repository}/actions/runs?status=startup_failure&created=${createdRange}&per_page=${PER_PAGE}${pagePart}`
+}
+
+/**
  * The default window for `event-caller-failure-count`, in hours
  * (issue #8062). 26h mirrors DEFAULT_LOOKBACK_HOURS's
  * slightly-more-than-a-day shape so a daily canary never misses a
@@ -820,6 +893,24 @@ export function buildEventCallerJq(names) {
  * @returns {'clean'|'detected'|'query_error'} the status vocabulary
  */
 export function eventCallerStatus(runCount) {
+  return unvalidatedStatus(runCount)
+}
+
+/**
+ * The push/dispatch verdict from a measured watched-runs count (the
+ * `push-dispatch-failure-count` mode's classification, issue #8319).
+ * The event-caller rule verbatim (the clean/detected/query_error
+ * vocabulary, detected-stays-exit-0, only-a-well-formed-zero-reads-
+ * clean): the two arms PARTITION the startup_failure space, so they
+ * share the classification rule the same way eventCallerStatus
+ * delegates to unvalidatedStatus - a restated copy is jscpd debt and
+ * a drifted copy is a stale one.
+ *
+ * @param {number|string} runCount - the measured count, or the literal
+ *        string "unknown" when the query failed
+ * @returns {'clean'|'detected'|'query_error'} the status vocabulary
+ */
+export function pushDispatchStatus(runCount) {
   return unvalidatedStatus(runCount)
 }
 

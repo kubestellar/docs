@@ -1461,6 +1461,129 @@ keep the alarm branch (a detected count reds the canary job, not
 just logs), and the unwired caveat cannot come back unless the
 invocation goes away.
 
+### Push and dispatch events (the invisible push member)
+
+The event-keyed shadow of the event-caller class above (issue
+[#8319](https://github.com/kubestellar/docs/issues/8319), the docs
+port of the homebrew-tap
+[#1294](https://github.com/kubestellar/homebrew-tap/issues/1294)
+class's push member, landed there as PR #1295): a run that concludes
+`startup_failure` from a **`push` event on `main`** (or from a
+`workflow_dispatch`) is invisible to every startup-failure detector
+this repository runs, and the blind spot is proven live in this
+repository's own run record — **37 OpenSSF Scorecard `push`-event
+`startup_failure` runs on `main` between 2026-06-24T19:28:10Z and
+2026-06-27T22:27:24Z** (first 28124137838, last 28303706682, every
+one verified `total_count: 0` on its jobs endpoint — the same
+zero-job signature the burst class carries) were filed by nothing,
+commented by nothing, and recorded in no runbook, SLO doc or issue.
+The June window predates the patrol, but every detector that exists
+today is scoped so that the same window tomorrow is still seen by
+nothing:
+
+- `list-runs` selects `pull_request_target` only: `RUNS_JQ`'s
+  event-scoped select drops a `push` run from the TSV before any
+  alarm branch sees it (by design, for the burst class);
+- the event-caller walk filters to the seven
+  `EVENT_CALLER_WATCH_TABLE` names — OpenSSF Scorecard, the recorded
+  instance's own workflow, is not a member (it is not an infra
+  reusable caller at all);
+- `patrol-liveness-count` counts the patrol's own runs and
+  `canary-liveness-count` the canary's; neither watches scorecard,
+  and neither window is about run conclusions at all;
+- `stuck-queued-count` scopes to `status=queued`; a
+  `startup_failure` run is `status=completed`;
+- `merged-fork-unvalidated-count` reads `pull_request` runs
+  concluded plain `failure`; these conclude `startup_failure`;
+- `scorecard.yml`'s own `alert-on-failure` job (`if: failure()`,
+  `needs: [analysis]`) cannot fire for this class by construction: a
+  `startup_failure` run starts zero jobs, so the `analysis` job
+  never exists for `needs` to sequence against and `if: failure()`
+  never evaluates;
+- and a `workflow_run`-triggered arm can never observe a
+  `startup_failure` source at all (the console-kb#3980 constraint
+  every section above cites), so no watch list is the vehicle for
+  this class either.
+
+The trigger is exactly the burst class's own cause set arriving on
+`push` instead of `pull_request_target` — a permissions reshape
+that stops the reusable call from starting — and it re-fires on
+**every push to `main`** until fixed, which during an active window
+is every merge. The June window's cause: commit `aea1b1fa`
+("[sec-check] fix: restrict GITHUB_TOKEN permissions to least
+privilege", PR
+[#6076](https://github.com/kubestellar/docs/pull/6076)) replaced
+scorecard.yml's explicit top-level permissions with `permissions:
+read-all` while the callee still needed `security-events: write`
+and `id-token: write`; every push for the next 3 days failed at
+startup (3 runs on Jun 24, 18 on Jun 25, 9 on Jun 26, 7 on Jun 27),
+while the scheduled Monday leg never fired inside the window, so no
+`schedule`-event signal existed either; the window closed only at
+commit `2a1446e1` ("Sync workflows from kubestellar/infra", PR
+[#6120](https://github.com/kubestellar/docs/pull/6120)), an
+unrelated sync. The scorecard content went stale for 3 days while
+every consumer (branch-protection, SAST and code-review alerts)
+read the last successful run.
+
+**The narrower dispatch member (preventive, same class):**
+`copilot-automation.yml` carries `workflow_dispatch` beside
+`pull_request_target` and delegates its whole job body to a
+kubestellar/infra reusable. A dispatched run that startup-fails is
+dropped by `list-runs` (event filter), is not in
+`EVENT_CALLER_WATCH_TABLE`, and matches no other detector. Zero
+dispatched `copilot-automation` runs exist on record today, so this
+member is preventive — the same posture the event-caller detector
+landed in (issue #8062's own words: "which is when the detector
+should land, before the next instance").
+
+The tested script half is landed: the `push-dispatch-failure-count`
+mode of `scripts/startup-failure-patrol.mjs` is shaped like
+`event-caller-failure-count` but keyed on the event instead of the
+name — it counts runs with `status=startup_failure` and
+`event=push` or `event=workflow_dispatch` over the standard 26-hour
+server-side window (both bounds server-side, `PUSH_DISPATCH_WINDOW_HOURS`
+to override), with the event filter riding the `--jq` projection
+(the `RUNS_JQ` split, one filter over), pagination keying on each
+page's RAW count, a page-cap-exhausted walk failing loudly (the tap
+#905 contract: a truncated window must never read as a clean one),
+and `pull_request_target` excluded by the same projection so the
+two arms **partition** the `startup_failure` space instead of
+double-counting it (the burst projection owns
+`pull_request_target`; this arm owns `push` and `workflow_dispatch`).
+It prints `run_count=<N>` plus `status=<clean|detected|query_error>`;
+a non-zero count is the DETECTED state and still exits 0 (the alarm
+branch belongs to the caller), and a failed or unparsable query or a
+malformed window exits 1 with NO count line, so a dead query can
+never read as a clean window. The by-hand form, between canary runs:
+
+```bash
+REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs push-dispatch-failure-count
+```
+
+A non-zero count is the alarm. The manual triage shape is the
+signature check above: confirm the zero-jobs total on one run
+(`gh api repos/kubestellar/docs/actions/runs/<run-id>/jobs --jq
+'.total_count'` returns 0), then read the failing workflow's own
+permissions block against its callee's needs (the recorded instance
+was a permissions reshape, not pin drift). The recorded window
+resolved through an unrelated sync; the same class re-fires today on
+any permissions reshape that lands on a push.
+
+The workflow half — a "Check for push/dispatch startup failures"
+step in `.github/workflows/alert-canary.yml`, the event-caller
+step's shape one window over (one pass over the mode's two-line
+output, count and status written to `$GITHUB_OUTPUT` before any
+alarm branch, dedup against the stable title `Workflow failure:
+push/dispatch event startup_failure` through the tested
+`select-tracker` mode, filing or commenting on a detected window,
+exit 1 so the canary run reds) — waits on a workflows-capable lane
+(this repository's agent tokens cannot push `.github/workflows/`).
+The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
+(`push-dispatch wiring drift pins`) hold this section to the wiring
+state in both directions: the workflow that invokes the mode must
+keep the alarm branch, and the unwired caveat cannot come back once
+the step lands.
+
 ### The alarm-filing decision (the nine inline copies)
 
 Every alarm arm above ends in the same filing decision — `if [ -n
