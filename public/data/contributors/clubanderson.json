@@ -1,22 +1,22 @@
 {
   "login": "clubanderson",
-  "generated_at": "2027-01-01T06:19:47.589Z",
+  "generated_at": "2027-01-01T10:14:02.781Z",
   "total_issues_opened": 4609,
-  "total_prs_opened": 9103,
+  "total_prs_opened": 9106,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 1800,
-  "level": "Explorer",
-  "level_rank": 2,
-  "rank": 2,
+  "total_points": 3400,
+  "level": "Navigator",
+  "level_rank": 3,
+  "rank": 1,
   "cadence": {
-    "avg_per_week": 33.4,
+    "avg_per_week": 33.6,
     "avg_per_day": 27.17,
     "by_day_of_week": [
       1449,
       1979,
       2583,
       2627,
-      2259,
+      2262,
       1576,
       1239
     ],
@@ -27,9 +27,9 @@
       382,
       354,
       375,
-      1809,
-      624,
-      411,
+      1810,
+      625,
+      412,
       263,
       234,
       294,
@@ -50,12 +50,12 @@
     "longest_streak_weeks": 53,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2027-01-01T05:53:06.000Z"
+    "last_issue_at": "2027-01-01T08:15:36.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 169,
+      "issue_count": 166,
       "recent_issue": {
         "title": "[Auto-QA] High-complexity components could be split",
         "url": "https://github.com/kubestellar/console/issues/26831",
@@ -66,21 +66,21 @@
         "console-marketplace"
       ],
       "open_count": 1,
-      "closed_count": 168,
+      "closed_count": 165,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 38,
+      "issue_count": 39,
       "recent_issue": {
-        "title": "🌱 langflow: How can set subpath on my langflow ?",
-        "url": "https://github.com/kubestellar/console-kb/pull/4519",
-        "created_at": "2026-12-29T06:24:36Z"
+        "title": "🌱 clickhouse: A setting to allow case insensitive column, table and database names.",
+        "url": "https://github.com/kubestellar/console-kb/pull/4556",
+        "created_at": "2027-01-01T06:24:37Z"
       },
       "repos": [
         "console-kb"
       ],
-      "open_count": 1,
+      "open_count": 2,
       "closed_count": 37,
       "pool_size": 300
     },
@@ -111,8 +111,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 12,
+      "open_count": 0,
+      "closed_count": 13,
       "pool_size": 300
     },
     {
@@ -239,6 +239,21 @@
       "pool_size": 300
     },
     {
+      "name": "refreshstate, waitfortoken, safegetitem",
+      "issue_count": 2,
+      "recent_issue": {
+        "title": "test(hooks): fix useStellarSource unmount test mock for safeGetItem",
+        "url": "https://github.com/kubestellar/console/pull/26855",
+        "created_at": "2027-01-01T08:15:36Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 1,
+      "closed_count": 1,
+      "pool_size": 300
+    },
+    {
       "name": "residue, phrasing, cancel",
       "issue_count": 2,
       "recent_issue": {
@@ -285,18 +300,18 @@
       "pool_size": 300
     },
     {
-      "name": "refreshstate, waitfortoken, unmount",
+      "name": "apt, microsoft, playwright",
       "issue_count": 1,
       "recent_issue": {
-        "title": "test(hooks): align useStellarSource lifecycle tests with the post-#26838 unmount guard",
-        "url": "https://github.com/kubestellar/console/pull/26845",
-        "created_at": "2027-01-01T05:53:06Z"
+        "title": "fix(ci): remove broken Microsoft apt source before Playwright install in nightly compliance",
+        "url": "https://github.com/kubestellar/console/pull/26850",
+        "created_at": "2027-01-01T07:05:57Z"
       },
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -622,7 +637,7 @@
     },
     {
       "month": "2027-01",
-      "issue_count": 5
+      "issue_count": 8
     }
   ],
   "repo_breakdown": [
@@ -631,15 +646,15 @@
       "bug_issues": 618,
       "feature_issues": 1597,
       "other_issues": 1735,
-      "prs_opened": 6196,
-      "prs_merged": 5751
+      "prs_opened": 6198,
+      "prs_merged": 5753
     },
     {
       "repo": "console-kb",
       "bug_issues": 2,
       "feature_issues": 1,
       "other_issues": 149,
-      "prs_opened": 2149,
+      "prs_opened": 2150,
       "prs_merged": 1801
     },
     {
