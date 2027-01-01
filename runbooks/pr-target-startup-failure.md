@@ -736,16 +736,19 @@ away.
 
 ### The canary's own outcome record
 
-One canary run measures four detector windows in sequence — the patrol's
+One canary run measures five detector windows in sequence — the patrol's
 liveness (`Check startup-failure patrol ran in last 24h`), the
 run-that-never-starts window (`Check for stuck queued runs`, the
 [stuck-queued section](#a-run-that-never-starts-stuck-queued) below),
 the merged-without-validation window (`Check for
 merged-without-validation runs`, the
 [unvalidated section](#a-merge-no-check-ever-ran-for-fork-pr-zero-job-failure)
-below), and the event-caller window (`Check for event-caller startup
+below), the event-caller window (`Check for event-caller startup
 failures`, the
 [event-caller section](#event-triggered-reusable-callers-the-seven-file-class)
+below), and the push/dispatch window (`Check for push/dispatch
+startup failures`, the
+[push and dispatch section](#push-and-dispatch-events-the-invisible-push-member)
 below).
 The canary's final `Emit canary summary` step exists so its own outcome
 leaves one grep-able line behind on every exit path; the tested script
@@ -765,23 +768,33 @@ the `event_caller_status`, `event_caller_run_count` and
 the [event-caller
 section](#event-triggered-reusable-callers-the-seven-file-class)
 below covers, and the same issue's workflow half binds them from the
-canary's event-caller step.
+canary's event-caller step. Issue
+[#8319](https://github.com/kubestellar/docs/issues/8319) added the
+`push_dispatch_status`, `push_dispatch_run_count` and
+`push_dispatch_action` legs the same way (the record half of the
+`push-dispatch-failure-count` mode), so the record describes the
+fifth window the [push and dispatch
+section](#push-and-dispatch-events-the-invisible-push-member) below
+covers, and the same change's workflow half binds them from the
+canary's push/dispatch step.
 
 The legs carry the same polarity rules every window leg in the family
 carries: an unbound `STUCK_STATUS`/`STUCK_RUN_COUNT` (and, since
-#7929, `UNVALIDATED_STATUS`/`UNVALIDATED_RUN_COUNT`) defaults to the
+#7929, `UNVALIDATED_STATUS`/`UNVALIDATED_RUN_COUNT`; since #8067,
+`EVENT_CALLER_STATUS`/`EVENT_CALLER_RUN_COUNT`; since #8319,
+`PUSH_DISPATCH_STATUS`/`PUSH_DISPATCH_RUN_COUNT`) defaults to the
 literal `unknown`, never `clean`/`0`, so an absent measurement can
 never read as a measured clean window; a bound status is validated
 against its window's vocabulary (a typo exits 1 before any emission)
 — `clean`/`stuck`/`query_error` for the stuck legs,
-`clean`/`detected`/`query_error` for the unvalidated
-legs — and cross-checked against its count (`clean`
+`clean`/`detected`/`query_error` for the unvalidated, event-caller
+and push/dispatch legs — and cross-checked against its count (`clean`
 pairs with `0`, `stuck`/`detected` with a positive integer,
 `query_error` with the literal `unknown`); a detected window
 (`stuck`, `detected`) stays an
 info-level incident marker that exits 0, because the alarm belongs to
-the step that filed the tracker; and a stuck or unvalidated
-`query_error` exits
+the step that filed the tracker; and a stuck, unvalidated,
+event-caller or push/dispatch `query_error` exits
 1 after emitting, because the summary step runs `if: always()` and is
 the step that can wash a red out.
 
@@ -925,6 +938,12 @@ shape):
     UNVALIDATED_STATUS: ${{ steps.unvalidated.outputs.status || 'unknown' }}
     UNVALIDATED_RUN_COUNT: ${{ steps.unvalidated.outputs.count || 'unknown' }}
     UNVALIDATED_ACTION: ${{ steps.unvalidated.outputs.unvalidated_action || 'unknown' }}
+    EVENT_CALLER_STATUS: ${{ steps.event-caller.outputs.status || 'unknown' }}
+    EVENT_CALLER_RUN_COUNT: ${{ steps.event-caller.outputs.count || 'unknown' }}
+    EVENT_CALLER_ACTION: ${{ steps.event-caller.outputs.event_caller_action || 'unknown' }}
+    PUSH_DISPATCH_STATUS: ${{ steps.push-dispatch.outputs.status || 'unknown' }}
+    PUSH_DISPATCH_RUN_COUNT: ${{ steps.push-dispatch.outputs.count || 'unknown' }}
+    PUSH_DISPATCH_ACTION: ${{ steps.push-dispatch.outputs.push_dispatch_action || 'unknown' }}
     PATROL_ACTION: ${{ steps.patrol-liveness.outputs.patrol_action || 'unknown' }}
   run: node scripts/startup-failure-patrol.mjs patrol-summary
 ```
@@ -939,7 +958,9 @@ the mode's whole two-line output once (`run_count=` and `status=`),
 writes both to `$GITHUB_OUTPUT` before its alarm branch — the console
 #25737 shape, so a detected window's exit 1 cannot take the legs with
 it — and the unvalidated step (`id: unvalidated`, #7929) captures its
-mode's output the same one-pass way. The `|| 'unknown'` default on
+mode's output the same one-pass way, as do the event-caller step
+(`id: event-caller`, #8067) and the push/dispatch step
+(`id: push-dispatch`, #8319). The `|| 'unknown'` default on
 every binding is the
 absent-measurement polarity: a step that never ran leaves the leg at
 `unknown`, never `clean`. The by-hand form works from any checkout:
@@ -948,6 +969,7 @@ absent-measurement polarity: a step that never ran leaves the leg at
 REPOSITORY=kubestellar/docs PATROL_STATUS=pass RUN_COUNT=0 \
   STUCK_STATUS=stuck STUCK_RUN_COUNT=27 STUCK_ACTION=comment \
   UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 UNVALIDATED_ACTION=issue \
+  PUSH_DISPATCH_STATUS=detected PUSH_DISPATCH_RUN_COUNT=37 PUSH_DISPATCH_ACTION=issue \
   node scripts/startup-failure-patrol.mjs patrol-summary
 ```
 
@@ -1579,7 +1601,13 @@ push/dispatch event startup_failure` through the tested
 exit 1 so the canary run reds) — landed with this section's change
 (a workflows-capable lane pushed the step alongside the runbook
 flip the drift pins require; the earlier caveat that no lane could
-push `.github/workflows/` is retired with it).
+push `.github/workflows/` is retired with it). The record half
+landed with it: the `patrol-summary` mode's record carries
+`push_dispatch_status`, `push_dispatch_run_count` and
+`push_dispatch_action` legs (validated, count-cross-checked and
+pair-coherence-checked like every other window's), the summary
+step binds them from the push/dispatch step's outputs, and the
+step-summary table renders them at their own rows.
 The drift pins in `scripts/lib/startup-failure-patrol.test.mjs`
 (`push-dispatch wiring drift pins`) hold this section to the wiring
 state in both directions: the workflow that invokes the mode must

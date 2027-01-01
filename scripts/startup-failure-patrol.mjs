@@ -38,7 +38,9 @@
  *     Emits the single-line structured outcome record
  *     `PATROL_SUMMARY: {status,run_count,stuck_status,
  *     stuck_run_count,stuck_action,unvalidated_status,
- *     unvalidated_run_count,unvalidated_action,
+ *     unvalidated_run_count,unvalidated_action,event_caller_status,
+ *     event_caller_run_count,event_caller_action,push_dispatch_status,
+ *     push_dispatch_run_count,push_dispatch_action,
  *     lookback_hours,action}`, plus the
  *     $GITHUB_STEP_SUMMARY table when that variable is set.
  *     Meant for the workflow's final `if: always()` step so the record
@@ -312,7 +314,9 @@
  *     malformed PUSH_DISPATCH_WINDOW_HOURS exits 1 with no count
  *     line, so a dead query can never read as a clean window. The
  *     workflow half (the canary's "Check for push/dispatch startup
- *     failures" step) is landed in `.github/workflows/alert-canary.yml`
+ *     failures" step plus the `PUSH_DISPATCH_*` legs in the
+ *     `patrol-summary` record, issue #8319's record half) is landed
+ *     in `.github/workflows/alert-canary.yml`
  *     beside the event-caller step; the runbook's section is its
  *     spec home.
  *   node scripts/startup-failure-patrol.mjs file-alarm
@@ -456,6 +460,32 @@
  *                     carries "unknown" - never "none". A bound value
  *                     outside the vocabulary exits 1 before any
  *                     emission.
+ *   PUSH_DISPATCH_STATUS - patrol-summary only: the push/dispatch
+ *                     window's verdict (issue #8319, the record half
+ *                     of the push-dispatch-failure-count mode):
+ *                     "clean" / "detected" / "query_error".
+ *                     Optional - an unbound or empty value reads as
+ *                     the literal "unknown", never "clean", so an
+ *                     absent measurement cannot read as a measured
+ *                     clean window. A bound value outside the
+ *                     vocabulary exits 1 before any emission.
+ *   PUSH_DISPATCH_RUN_COUNT - patrol-summary only: the push/dispatch
+ *                     window's run_count output, cross-checked
+ *                     against PUSH_DISPATCH_STATUS (clean pairs with
+ *                     0, detected with a positive integer,
+ *                     query_error with the literal "unknown");
+ *                     defaults to "unknown"
+ *   PUSH_DISPATCH_ACTION - patrol-summary only: what the canary's
+ *                     push/dispatch step did about the push/dispatch
+ *                     window ("none" for a measured clean window,
+ *                     "issue" when its alarm branch filed the
+ *                     tracker, "comment" when it appended to one -
+ *                     issue #8319, the #7932 class's push/dispatch
+ *                     instance). Optional: unset means no
+ *                     push/dispatch action was bound, and the record
+ *                     carries "unknown" - never "none". A bound value
+ *                     outside the vocabulary exits 1 before any
+ *                     emission.
  *   TITLE           - select-tracker only: the exact issue title to
  *                     dedup against (required; exported to the gh
  *                     child so the embedded --jq filter reads it via
@@ -569,16 +599,18 @@
  * patrol-summary 0 when PATROL_STATUS is "pass" or "burst" and 1 on
  * "query_error" or any other value, so a step wired with
  * `if: always()` still surfaces the query failure through the job
- * conclusion (and 1 on a stuck leg's, the unvalidated leg's or the
- * event-caller leg's
+ * conclusion (and 1 on a stuck leg's, the unvalidated leg's, the
+ * event-caller leg's or the push/dispatch leg's
  * "query_error" after emitting, the same rule - the summary step is
  * the `if: always()` step that can wash a red out, so it re-surfaces
- * a dead stuck, unvalidated or event-caller query itself);
+ * a dead stuck, unvalidated, event-caller or push/dispatch query
+ * itself);
  * a detected stuck window ("stuck"), a detected unvalidated
- * window ("detected") and a detected event-caller window
- * ("detected") stay info-level incident
+ * window ("detected"), a detected event-caller window ("detected")
+ * and a detected push/dispatch window ("detected") stay info-level
+ * incident
  * markers that exit 0, the alarm exit belonging to the canary's stuck,
- * unvalidated and event-caller steps; select-tracker 0 on a successful query whether or not
+ * unvalidated, event-caller and push/dispatch steps; select-tracker 0 on a successful query whether or not
  * an open tracker matched (no-open-issue is an output, printed as
  * empty stdout, not a failure) and 1 on a failed or unparseable
  * query, so a dead dedup never reads as no-open-issue;
@@ -690,6 +722,7 @@ import {
   STUCK_ACTION_VOCABULARY,
   UNVALIDATED_ACTION_VOCABULARY,
   EVENT_CALLER_ACTION_VOCABULARY,
+  PUSH_DISPATCH_ACTION_VOCABULARY,
   PATROL_ACTION_VOCABULARY,
   MAX_PAGES,
   PER_PAGE,
@@ -1966,6 +1999,89 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         )
         process.exit(1)
       }
+      // The push/dispatch legs (issue #8319, the record half of the
+      // push-dispatch-failure-count mode): PUSH_DISPATCH_STATUS and
+      // PUSH_DISPATCH_RUN_COUNT come from the canary's "Check for
+      // push/dispatch startup failures" step. Both are optional so a
+      // caller that measures no push/dispatch window still gets a
+      // record - with unknown legs, never clean ones. A bound status
+      // is validated against pushDispatchStatus's vocabulary and
+      // cross-checked against its count for the same reasons the
+      // stuck, unvalidated and event-caller legs are.
+      const pushDispatchStatusLeg = env.PUSH_DISPATCH_STATUS === undefined || env.PUSH_DISPATCH_STATUS === '' ? 'unknown' : env.PUSH_DISPATCH_STATUS
+      const pushDispatchRunCount = env.PUSH_DISPATCH_RUN_COUNT === undefined || env.PUSH_DISPATCH_RUN_COUNT === '' ? 'unknown' : env.PUSH_DISPATCH_RUN_COUNT
+      // The push/dispatch arm's fallback pair carries the same
+      // both-legs-or-neither rule (issue #7973, the stuck,
+      // unvalidated and event-caller arms' twin): the binding arms
+      // deliver unknown on both legs or neither, so an unknown
+      // status riding a numeric count is a half-captured measurement
+      // a log pipeline could misread as a push/dispatch count.
+      if (pushDispatchStatusLeg === 'unknown' && pushDispatchRunCount !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: PUSH_DISPATCH_STATUS 'unknown' pairs only with PUSH_DISPATCH_RUN_COUNT 'unknown' (got '${pushDispatchRunCount}'; the fallback arms deliver both legs or neither)\n`,
+        )
+        process.exit(1)
+      }
+      if (pushDispatchStatusLeg !== 'unknown') {
+        const normalizedPushDispatch = pushDispatchStatus(pushDispatchStatusLeg === 'clean' ? 0 : pushDispatchStatusLeg === 'detected' ? 1 : 'unknown')
+        if (normalizedPushDispatch !== pushDispatchStatusLeg) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: invalid PUSH_DISPATCH_STATUS '${pushDispatchStatusLeg}' (expected clean|detected|query_error)\n`,
+          )
+          process.exit(1)
+        }
+        // clean pairs with 0, detected with a positive integer, and
+        // query_error with the literal unknown - anything else is a
+        // broken binding, not a measurement.
+        const normalizedPushDispatchCount = pushDispatchStatus(pushDispatchRunCount)
+        if (normalizedPushDispatchCount !== pushDispatchStatusLeg) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: PUSH_DISPATCH_RUN_COUNT '${pushDispatchRunCount}' does not match PUSH_DISPATCH_STATUS '${pushDispatchStatusLeg}' (expected ${pushDispatchStatusLeg === 'clean' ? '0' : pushDispatchStatusLeg === 'detected' ? 'a positive integer' : 'unknown'})\n`,
+          )
+          process.exit(1)
+        }
+      }
+      // The push/dispatch arm's action leg (issue #8319, the #7932
+      // class): what the canary's push/dispatch step did about the
+      // window the push/dispatch legs measured. Optional for the same
+      // reason the other action legs are, with the same unknown
+      // default and the same fail-fast vocabulary validation. The
+      // status/action pair coherence below is the push/dispatch twin
+      // of the event-caller arm's: the workflow writes
+      // push_dispatch_action on the exit path its own
+      // push_dispatch_status selected.
+      const pushDispatchAction = env.PUSH_DISPATCH_ACTION === undefined || env.PUSH_DISPATCH_ACTION === '' ? 'unknown' : env.PUSH_DISPATCH_ACTION
+      if (!PUSH_DISPATCH_ACTION_VOCABULARY.includes(pushDispatchAction)) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: invalid PUSH_DISPATCH_ACTION '${pushDispatchAction}' (expected ${PUSH_DISPATCH_ACTION_VOCABULARY.join('|')})\n`,
+        )
+        process.exit(1)
+      }
+      // The push/dispatch arm's pair coherence (issue #7973, the same
+      // #1595/#4197 class, this arm's vocabulary - no cancel_clean
+      // because the push/dispatch class has no sweep): a clean window
+      // only reaches the arm that filed nothing, a detected window
+      // always reaches a filing arm, and a dead query keeps the
+      // literal unknown. An unknown status keeps any in-vocabulary
+      // action.
+      if (pushDispatchStatusLeg === 'clean' && pushDispatchAction !== 'none' && pushDispatchAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a clean PUSH_DISPATCH_STATUS requires PUSH_DISPATCH_ACTION none or unknown (got '${pushDispatchAction}'; a clean window only reaches the arm that filed nothing)\n`,
+        )
+        process.exit(1)
+      }
+      if (pushDispatchStatusLeg === 'detected' && pushDispatchAction === 'none') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a detected PUSH_DISPATCH_STATUS requires a filing PUSH_DISPATCH_ACTION, not none (got '${pushDispatchAction}'; the arm that measured a push/dispatch window and did nothing is the shape this record exists to prevent)\n`,
+        )
+        process.exit(1)
+      }
+      if (pushDispatchStatusLeg === 'query_error' && pushDispatchAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a query_error PUSH_DISPATCH_STATUS requires the PUSH_DISPATCH_ACTION literal unknown (got '${pushDispatchAction}'; a dead push/dispatch query exits before any action write)\n`,
+        )
+        process.exit(1)
+      }
       // The run-wide action leg (issue #7973, the tap sibling's #1028
       // class - its run-wide CANARY_ACTION guard closed the same gap
       // on that record today, and the kb sibling filed its PATROL_ACTION
@@ -2024,6 +2140,9 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         eventCallerStatus: eventCallerStatusLeg,
         eventCallerRunCount,
         eventCallerAction,
+        pushDispatchStatus: pushDispatchStatusLeg,
+        pushDispatchRunCount,
+        pushDispatchAction,
       })
       stdout.write(`PATROL_SUMMARY: ${JSON.stringify(record)}\n`)
       if (env.GITHUB_STEP_SUMMARY) {
@@ -2047,6 +2166,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       if (stuckStatus === 'query_error') return 1
       if (unvalidatedStatusLeg === 'query_error') return 1
       if (eventCallerStatusLeg === 'query_error') return 1
+      if (pushDispatchStatusLeg === 'query_error') return 1
       return 0
     }
     case 'select-tracker': {

@@ -225,6 +225,22 @@ export const PATROL_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'clean_wind
 export const EVENT_CALLER_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
 
 /**
+ * The closed vocabulary of the record's `push_dispatch_action` leg
+ * (issue #8319, the #7932 class's push/dispatch instance): what the
+ * canary's push/dispatch step did about the window it measured.
+ * Same semantics as the event-caller arm's vocabulary verbatim - the
+ * push/dispatch class has no self-heal sweep either (a
+ * `startup_failure` run already concluded; the tracker is the
+ * triage record, not an alarm to clear), so its alarm arm is
+ * file-or-comment only, and `none` is a MEASURED clean window,
+ * never an absent measurement - that is `unknown`. Kept as a
+ * constant beside the other arm vocabularies so the CLI's
+ * validation and the tests' vocabulary assertions cannot drift
+ * apart.
+ */
+export const PUSH_DISPATCH_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
+
+/**
  * The watch table for `event-caller-failure-count` (issue #8062, the
  * docs port of the org-wide class console-kb #4311, console #26039,
  * kubestellar-mcp #1712 and homebrew-tap #1108 already carry): the
@@ -775,6 +791,19 @@ export function buildStuckQueuedUrl(repository, beforeIso) {
 }
 
 /**
+ * The shared repository-wide startup_failure runs page URL both
+ * page-walking count modes (event-caller and push-dispatch) query:
+ * the status, the BOTH-bounds-server-side `created=` range (an
+ * absent upper bound is the open-ended `*`, which only a caller
+ * with no clock may use), and the page size.
+ */
+function buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso) {
+  const pagePart = page > 1 ? `&page=${page}` : ''
+  const createdRange = untilIso === null ? `${sinceIso}..*` : `${sinceIso}..${untilIso}`
+  return `repos/${repository}/actions/runs?status=startup_failure&created=${createdRange}&per_page=${PER_PAGE}${pagePart}`
+}
+
+/**
  * Builds the Actions API runs endpoint one page of the
  * `event-caller-failure-count` mode queries (issue #8062, the docs
  * port of the org-wide class): repository-wide,
@@ -814,19 +843,6 @@ export function buildStuckQueuedUrl(repository, beforeIso) {
  *        the lower bound alone)
  * @returns {string} the `gh api` path+query
  */
-/**
- * The shared repository-wide startup_failure runs page URL both
- * page-walking count modes (event-caller and push-dispatch) query:
- * the status, the BOTH-bounds-server-side `created=` range (an
- * absent upper bound is the open-ended `*`, which only a caller
- * with no clock may use), and the page size.
- */
-function buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso) {
-  const pagePart = page > 1 ? `&page=${page}` : ''
-  const createdRange = untilIso === null ? `${sinceIso}..*` : `${sinceIso}..${untilIso}`
-  return `repos/${repository}/actions/runs?status=startup_failure&created=${createdRange}&per_page=${PER_PAGE}${pagePart}`
-}
-
 export function buildEventCallerFailureUrl(repository, sinceIso, page = 1, untilIso = null) {
   return buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso)
 }
@@ -1384,31 +1400,35 @@ export function patrolStatus(runCount) {
  * stays a string so the literal `unknown` (a failed query) can never be
  * parsed as a clean `0` by anything reading the record numerically.
  *
- * The record carries FOUR windows, because one patrol-summary caller
- * can measure four: the startup_failure burst window (`status` /
+ * The record carries FIVE windows, because one patrol-summary caller
+ * can measure five: the startup_failure burst window (`status` /
  * `run_count`), the run-that-never-starts window
  * (`stuck-queued-count`, the canary's "Check for stuck queued runs"
  * step, issue #7910's wiring), the merged-without-validation
  * window (`merged-fork-unvalidated-count`, the canary's "Check for
- * merged-without-validation runs" step, issue #7929's wiring), and
- * the event-caller window (`event-caller-failure-count`, the
- * canary's "Check for event-caller startup failures" step whose
- * wiring issue #8067 tracks, the mode issue #8062 landed). The
- * stuck, unvalidated and event-caller legs are additive: a record
- * from a caller that passes no stuck, unvalidated or event-caller
- * inputs (a sibling port, a by-hand
+ * merged-without-validation runs" step, issue #7929's wiring), the
+ * event-caller window (`event-caller-failure-count`, the canary's
+ * "Check for event-caller startup failures" step whose wiring issue
+ * #8067 tracks, the mode issue #8062 landed), and the push/dispatch
+ * window (`push-dispatch-failure-count`, the canary's "Check for
+ * push/dispatch startup failures" step, issue #8319's record half).
+ * The stuck, unvalidated, event-caller and push/dispatch legs are
+ * additive: a record
+ * from a caller that passes no stuck, unvalidated, event-caller or
+ * push/dispatch inputs (a sibling port, a by-hand
  * run) keeps its exact previous field set except the added legs, which
  * default to the literal `unknown` — never `clean`/`0` — so an absent
  * measurement can never read as a measured clean window, the same
  * polarity rule `run_count`'s `unknown` carries (the console #25737
  * shape).
  *
- * The record's action legs are five for the same reason one window per
+ * The record's action legs are six for the same reason one window per
  * arm needs its own: `action` names what the patrol workflow's burst
  * arm did (only its steps write `PATROL_ACTION`), and the canary's
  * alarm arms each need their own (`stuck_action`, `unvalidated_action`,
- * `event_caller_action` — the first two issue #7932, the event-caller
- * one issue #8067, the class the mcp sibling's #1573 review caught on
+ * `event_caller_action`, `push_dispatch_action` — the first two issue
+ * #7932, the event-caller one issue #8067, the push/dispatch one
+ * issue #8319, the class the mcp sibling's #1573 review caught on
  * its alert canary and console's #25766 caught on its patrol: a run
  * whose alarm arm filed or commented on a tracker must not record
  * "unknown" for what the run did). All carry the absent-measurement
@@ -1461,6 +1481,19 @@ export function patrolStatus(runCount) {
  *        filed the tracker, "comment" when it appended to one);
  *        defaults to "unknown" (no event-caller action bound in this
  *        record)
+ * @param {'clean'|'detected'|'query_error'} [options.pushDispatchStatus] -
+ *        the push/dispatch window's verdict (issue #8319, the
+ *        `push-dispatch-failure-count` mode's window); defaults to
+ *        "unknown" (no push/dispatch measurement in this record)
+ * @param {string} [options.pushDispatchRunCount] - the push/dispatch
+ *        window's `run_count` output, or the literal "unknown";
+ *        defaults to "unknown"
+ * @param {string} [options.pushDispatchAction] - what the canary's
+ *        push/dispatch arm did about the push/dispatch window ("none"
+ *        for a measured clean window, "issue" when its alarm branch
+ *        filed the tracker, "comment" when it appended to one);
+ *        defaults to "unknown" (no push/dispatch action bound in
+ *        this record)
  * @returns {Record<string, string|number>} the bounded record
  */
 export function buildPatrolSummaryRecord({
@@ -1477,13 +1510,17 @@ export function buildPatrolSummaryRecord({
   eventCallerStatus = 'unknown',
   eventCallerRunCount = 'unknown',
   eventCallerAction = 'unknown',
+  pushDispatchStatus = 'unknown',
+  pushDispatchRunCount = 'unknown',
+  pushDispatchAction = 'unknown',
 } = {}) {
   return {
     level:
       status === 'query_error' ||
       stuckStatus === 'query_error' ||
       unvalidatedStatus === 'query_error' ||
-      eventCallerStatus === 'query_error'
+      eventCallerStatus === 'query_error' ||
+      pushDispatchStatus === 'query_error'
         ? 'error'
         : 'info',
     status,
@@ -1497,6 +1534,9 @@ export function buildPatrolSummaryRecord({
     event_caller_status: String(eventCallerStatus),
     event_caller_run_count: String(eventCallerRunCount),
     event_caller_action: String(eventCallerAction),
+    push_dispatch_status: String(pushDispatchStatus),
+    push_dispatch_run_count: String(pushDispatchRunCount),
+    push_dispatch_action: String(pushDispatchAction),
     lookback_hours: lookbackHours,
     action,
   }
@@ -1509,7 +1549,9 @@ export function buildPatrolSummaryRecord({
  * The stuck legs follow the burst legs they shadow, so the table reads
  * burst window first, stuck window second — the same order the
  * canary's steps measure them in; the unvalidated legs follow the
- * stuck ones, matching their step's position in the canary. The
+ * stuck ones, the event-caller legs follow those, and the
+ * push/dispatch legs follow those, each matching its step's position
+ * in the canary. The
  * action rows sit beside the measurements they name (issue #7932):
  * a record field without a row is invisible in the one surface a
  * green run leaves behind.
@@ -1526,6 +1568,9 @@ export const PATROL_SUMMARY_ROWS = [
   ['event_caller_status', 'Event-caller status'],
   ['event_caller_run_count', 'Event-caller startup failures'],
   ['event_caller_action', 'Event-caller arm action'],
+  ['push_dispatch_status', 'Push/dispatch status'],
+  ['push_dispatch_run_count', 'Push/dispatch startup failures'],
+  ['push_dispatch_action', 'Push/dispatch arm action'],
   ['lookback_hours', 'Lookback (h)'],
   ['action', 'Action'],
 ]
@@ -1725,17 +1770,6 @@ export function hasMorePages(pageRawCount) {
 }
 
 /**
- * Extracts the raw run count from one page's projected output, from
- * RUNS_JQ's `# page_runs <n>` marker (the page is no longer a JSON
- * body the CLI parses, so the count travels as the marker line). The
- * marker may sit on any line: RUNS_JQ also emits the `# window_total`
- * marker ahead of it on pages whose response carries total_count, so a
- * first-line-only read would misparse every such page as markerless.
- * @param {string} pageTsv - the projected page (markers + run lines)
- * @returns {number} 0 when no marker line is present (a malformed page
- *   reads as partial, so pagination stops rather than loops)
- */
-/**
  * Parses and validates one projected page's id lines for the
  * page-walking count modes (event-caller and push-dispatch): the ids
  * are every non-marker, non-empty line of the projected page, and an
@@ -1751,6 +1785,17 @@ export function parseProjectedIdLines(pageOutput) {
     .filter((line) => line !== '' && !line.startsWith('#'))
 }
 
+/**
+ * Extracts the raw run count from one page's projected output, from
+ * RUNS_JQ's `# page_runs <n>` marker (the page is no longer a JSON
+ * body the CLI parses, so the count travels as the marker line). The
+ * marker may sit on any line: RUNS_JQ also emits the `# window_total`
+ * marker ahead of it on pages whose response carries total_count, so a
+ * first-line-only read would misparse every such page as markerless.
+ * @param {string} pageTsv - the projected page (markers + run lines)
+ * @returns {number} 0 when no marker line is present (a malformed page
+ *   reads as partial, so pagination stops rather than loops)
+ */
 export function pageRunCount(pageTsv) {
   if (typeof pageTsv !== 'string') return 0
   for (const line of pageTsv.split('\n')) {

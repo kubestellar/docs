@@ -62,6 +62,7 @@ import {
   STUCK_ACTION_VOCABULARY,
   UNVALIDATED_ACTION_VOCABULARY,
   EVENT_CALLER_ACTION_VOCABULARY,
+  PUSH_DISPATCH_ACTION_VOCABULARY,
   PATROL_ACTION_VOCABULARY,
   hasMorePages,
   pageRunCount,
@@ -431,6 +432,9 @@ describe("patrol-summary vocabulary and record", () => {
       event_caller_status: "unknown",
       event_caller_run_count: "unknown",
       event_caller_action: "unknown",
+      push_dispatch_status: "unknown",
+      push_dispatch_run_count: "unknown",
+      push_dispatch_action: "unknown",
       lookback_hours: 26,
       action: "comment",
     });
@@ -461,12 +465,18 @@ describe("patrol-summary vocabulary and record", () => {
       eventCallerStatus: "detected",
       eventCallerRunCount: "31",
       eventCallerAction: "comment",
+      pushDispatchStatus: "detected",
+      pushDispatchRunCount: "37",
+      pushDispatchAction: "comment",
     });
     expect(r.stuck_action).toBe("comment");
     expect(r.unvalidated_action).toBe("issue");
     expect(r.event_caller_status).toBe("detected");
     expect(r.event_caller_run_count).toBe("31");
     expect(r.event_caller_action).toBe("comment");
+    expect(r.push_dispatch_status).toBe("detected");
+    expect(r.push_dispatch_run_count).toBe("37");
+    expect(r.push_dispatch_action).toBe("comment");
     expect(r.level).toBe("info");
     // absent means unknown, never none, and stays a string
     const bare = buildPatrolSummaryRecord({ status: "pass", runCount: "0" });
@@ -474,12 +484,15 @@ describe("patrol-summary vocabulary and record", () => {
     expect(bare.unvalidated_action).toBe("unknown");
     expect(bare.event_caller_action).toBe("unknown");
     expect(bare.event_caller_status).toBe("unknown");
+    expect(bare.push_dispatch_action).toBe("unknown");
+    expect(bare.push_dispatch_status).toBe("unknown");
     expect(typeof bare.stuck_action).toBe("string");
     expect(typeof bare.unvalidated_action).toBe("string");
     expect(typeof bare.event_caller_action).toBe("string");
-    // an event-caller query_error is the only leg that can error the
-    // record on its own, the same widening the stuck and unvalidated
-    // query_error legs carry
+    expect(typeof bare.push_dispatch_action).toBe("string");
+    // an event-caller or push/dispatch query_error is a leg that can
+    // error the record on its own, the same widening the stuck and
+    // unvalidated query_error legs carry
     const dead = buildPatrolSummaryRecord({
       status: "pass",
       runCount: "0",
@@ -487,6 +500,13 @@ describe("patrol-summary vocabulary and record", () => {
       eventCallerRunCount: "unknown",
     });
     expect(dead.level).toBe("error");
+    const deadPushDispatch = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "0",
+      pushDispatchStatus: "query_error",
+      pushDispatchRunCount: "unknown",
+    });
+    expect(deadPushDispatch.level).toBe("error");
     // the self-heal sweep's word carries through too: a green run
     // after the sweep cleared the window is a MEASURED action, not an
     // unknown one
@@ -575,6 +595,9 @@ describe("patrol-summary vocabulary and record", () => {
       ["event_caller_status", "Event-caller status"],
       ["event_caller_run_count", "Event-caller startup failures"],
       ["event_caller_action", "Event-caller arm action"],
+      ["push_dispatch_status", "Push/dispatch status"],
+      ["push_dispatch_run_count", "Push/dispatch startup failures"],
+      ["push_dispatch_action", "Push/dispatch arm action"],
       ["lookback_hours", "Lookback (h)"],
       ["action", "Action"],
     ]);
@@ -613,6 +636,15 @@ describe("patrol-summary vocabulary and record", () => {
     // no-sweep shape the unvalidated arm carries - a startup_failure
     // run already concluded, so no self-heal can clear it
     expect(EVENT_CALLER_ACTION_VOCABULARY).toEqual([
+      "none",
+      "issue",
+      "comment",
+      "unknown",
+    ]);
+    // the push/dispatch arm's vocabulary (issue #8319, the #7932
+    // class's push/dispatch instance): the same no-sweep shape
+    // verbatim - the class has no self-heal either
+    expect(PUSH_DISPATCH_ACTION_VOCABULARY).toEqual([
       "none",
       "issue",
       "comment",
@@ -1222,7 +1254,7 @@ describe("CLI body and summary modes", () => {
     });
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(
-      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","lookback_hours":26,"action":"unknown"\}/
+      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","push_dispatch_status":"unknown","push_dispatch_run_count":"unknown","push_dispatch_action":"unknown","lookback_hours":26,"action":"unknown"\}/
     );
 
     const burst = runCli(["patrol-summary"], {
@@ -1582,6 +1614,132 @@ describe("CLI body and summary modes", () => {
     expect(cleanBad.code).toBe(1);
     expect(cleanBad.out).toMatch(
       /EVENT_CALLER_RUN_COUNT '31' does not match EVENT_CALLER_STATUS 'clean' \(expected 0\)/,
+    );
+  });
+
+  it("patrol-summary: the push/dispatch legs default to unknown, never clean (issue #8319)", () => {
+    // The absent-binding polarity, fifth window over: with no
+    // PUSH_DISPATCH_* in the env the record still emits, its
+    // push/dispatch legs reading the unknown literal rather than a
+    // faked clean window.
+    const res = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+    });
+    expect(res.code).toBe(0);
+    expect(res.out).toMatch(/"push_dispatch_status":"unknown"/);
+    expect(res.out).toMatch(/"push_dispatch_run_count":"unknown"/);
+    expect(res.out).not.toMatch(/"push_dispatch_status":"clean"/);
+  });
+
+  it("patrol-summary: a measured push/dispatch window carries through at info level, exit 0", () => {
+    // A detected push/dispatch window is the canary's push/dispatch
+    // step DETECTING its class - that step files its own tracker and
+    // exits 1 itself, so the record carries the verdict at info level
+    // and exits 0: the record is the marker, the alarm belongs to the
+    // step. A clean window pairs with 0 the same way.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "detected",
+      PUSH_DISPATCH_RUN_COUNT: "37",
+      PUSH_DISPATCH_ACTION: "issue",
+    });
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/"level":"info"/);
+    expect(r.out).toMatch(/"push_dispatch_status":"detected"/);
+    expect(r.out).toMatch(/"push_dispatch_run_count":"37"/);
+    expect(r.out).toMatch(/"push_dispatch_action":"issue"/);
+
+    const clean = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "clean",
+      PUSH_DISPATCH_RUN_COUNT: "0",
+      PUSH_DISPATCH_ACTION: "none",
+    });
+    expect(clean.code).toBe(0);
+    expect(clean.out).toMatch(/"push_dispatch_status":"clean"/);
+    expect(clean.out).toMatch(/"push_dispatch_run_count":"0"/);
+    expect(clean.out).toMatch(/"push_dispatch_action":"none"/);
+  });
+
+  it("patrol-summary: a push/dispatch query_error exits 1 after emitting the record", () => {
+    // The summary step runs if: always(), so it is the step that can
+    // wash a red out: a dead push/dispatch query must re-red this
+    // step even though the push/dispatch step that measured it
+    // already red it - the same rule the other legs carry.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "query_error",
+      PUSH_DISPATCH_RUN_COUNT: "unknown",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/"push_dispatch_status":"query_error"/);
+    expect(r.out).toMatch(/"level":"error"/);
+  });
+
+  it("patrol-summary: an out-of-vocabulary PUSH_DISPATCH_STATUS or ACTION is rejected, not emitted", () => {
+    const status = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "ok",
+      PUSH_DISPATCH_RUN_COUNT: "0",
+    });
+    expect(status.code).toBe(1);
+    expect(status.out).toMatch(
+      /invalid PUSH_DISPATCH_STATUS 'ok' \(expected clean\|detected\|query_error\)/,
+    );
+    // nothing was emitted: a partial record is worse than none
+    expect(status.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    // the sweep word belongs to the stuck arm's vocabulary alone
+    const action = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_ACTION: "cancel_clean",
+    });
+    expect(action.code).toBe(1);
+    expect(action.out).toMatch(
+      /invalid PUSH_DISPATCH_ACTION 'cancel_clean' \(expected none\|issue\|comment\|unknown\)/,
+    );
+    expect(action.out).not.toMatch(/PATROL_SUMMARY:/);
+  });
+
+  it("patrol-summary: a push/dispatch status with a mismatched count is rejected", () => {
+    // clean pairs with 0, detected with a positive integer,
+    // query_error with the literal unknown - anything else is a
+    // broken binding, not a measurement.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "detected",
+      PUSH_DISPATCH_RUN_COUNT: "0",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      /PUSH_DISPATCH_RUN_COUNT '0' does not match PUSH_DISPATCH_STATUS 'detected' \(expected a positive integer\)/,
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    const cleanBad = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "clean",
+      PUSH_DISPATCH_RUN_COUNT: "37",
+    });
+    expect(cleanBad.code).toBe(1);
+    expect(cleanBad.out).toMatch(
+      /PUSH_DISPATCH_RUN_COUNT '37' does not match PUSH_DISPATCH_STATUS 'clean' \(expected 0\)/,
     );
   });
 
@@ -4633,7 +4791,7 @@ describe("canary summary record drift pins", () => {
     // checkout, with the stuck legs bound so a reader sees both
     // windows in the record it prints
     expect(runbookText).toMatch(
-      /STUCK_STATUS=stuck STUCK_RUN_COUNT=27 STUCK_ACTION=comment \\\n {2}UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 UNVALIDATED_ACTION=issue \\\n {2}node scripts\/startup-failure-patrol\.mjs patrol-summary/
+      /STUCK_STATUS=stuck STUCK_RUN_COUNT=27 STUCK_ACTION=comment \\\n {2}UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 UNVALIDATED_ACTION=issue \\\n {2}PUSH_DISPATCH_STATUS=detected PUSH_DISPATCH_RUN_COUNT=37 PUSH_DISPATCH_ACTION=issue \\\n {2}node scripts\/startup-failure-patrol\.mjs patrol-summary/
     );
   });
 
@@ -4744,6 +4902,45 @@ describe("canary summary record drift pins", () => {
     expect(runbookText).toMatch(/event_caller_status/);
     expect(runbookText).toMatch(/event_caller_run_count/);
     expect(runbookText).toMatch(/event_caller_action/);
+  });
+
+  // Issue #8319, the record half of the push-dispatch mode's wiring:
+  // the patrol-summary record and the CLI mode carry the
+  // push_dispatch_* legs, and the canary's summary step must bind
+  // them from its push/dispatch step's outputs - the unwired-sibling
+  // shape issue #8067 filed for the event-caller window is exactly
+  // what this pin exists to prevent for the fifth window. While the
+  // binding is absent, the runbook must keep naming the gap and
+  // carry the replacement bindings verbatim; the moment they land,
+  // the caveat must flip in the same PR - the same both-directions
+  // shape every pin above uses.
+  it("the push/dispatch record legs are pinned to the summary step's binding state in both directions (issue #8319)", () => {
+    const text = existsSync(CANARY) ? readFileSync(CANARY, "utf8") : "";
+    const bindsPushDispatchLegs =
+      /PUSH_DISPATCH_STATUS: \$\{\{ steps\.push-dispatch\.outputs\.status \|\| 'unknown' \}\}/.test(text) &&
+      /PUSH_DISPATCH_RUN_COUNT: \$\{\{ steps\.push-dispatch\.outputs\.count \|\| 'unknown' \}\}/.test(text);
+    if (bindsPushDispatchLegs) {
+      // landed: the not-yet-bound caveat must be gone
+      expect(runbookText).not.toMatch(/push\/dispatch legs are\s+\*\*not yet bound\*\*/);
+      return;
+    }
+    // unlanded: the runbook names the gap and carries the
+    // replacement bindings verbatim
+    expect(runbookText).toMatch(/push\/dispatch legs are\s+\*\*not yet bound\*\*/);
+    expect(runbookText).toMatch(
+      /PUSH_DISPATCH_STATUS: \$\{\{ steps\.push-dispatch\.outputs\.status \|\| 'unknown' \}\}/
+    );
+    expect(runbookText).toMatch(
+      /PUSH_DISPATCH_RUN_COUNT: \$\{\{ steps\.push-dispatch\.outputs\.count \|\| 'unknown' \}\}/
+    );
+    expect(runbookText).toMatch(
+      /PUSH_DISPATCH_ACTION: \$\{\{ steps\.push-dispatch\.outputs\.push_dispatch_action \|\| 'unknown' \}\}/
+    );
+    // and the record's own legs are named in the section the pin
+    // holds (the leg names the CLI mode reads)
+    expect(runbookText).toMatch(/push_dispatch_status/);
+    expect(runbookText).toMatch(/push_dispatch_run_count/);
+    expect(runbookText).toMatch(/push_dispatch_action/);
   });
 });
 
@@ -5820,16 +6017,6 @@ describe("event-caller status vocabulary", () => {
 });
 
 /**
- * The query-shape assertions every page-walking count mode's detected
- * window shares (the event-caller and push-dispatch walks are the same
- * repository-wide runs query with a different --jq projection): the
- * endpoint, the startup_failure status, BOTH window bounds server-side,
- * the page size, the raw-count pagination marker, and page 1 carrying no
- * page parameter. The projection itself is mode-specific and stays in
- * each test - this helper pins only what the two modes genuinely share,
- * so the jscpd ratchet does not count the mirror as a new clone.
- */
-/**
  * A fake gh serving TWO fixture pages for the page-walking count
  * modes (the event-caller and push-dispatch pagination tests): page 1
  * is a full mixed page (the incident shape - the raw count is the
@@ -5909,6 +6096,16 @@ function expectTwoPagePagination(res, dir, expectedCount) {
   expect(calls).toMatch(/[?&]page=2/);
 }
 
+/**
+ * The query-shape assertions every page-walking count mode's detected
+ * window shares (the event-caller and push-dispatch walks are the same
+ * repository-wide runs query with a different --jq projection): the
+ * endpoint, the startup_failure status, BOTH window bounds server-side,
+ * the page size, the raw-count pagination marker, and page 1 carrying no
+ * page parameter. The projection itself is mode-specific and stays in
+ * each test - this helper pins only what the two modes genuinely share,
+ * so the jscpd ratchet does not count the mirror as a new clone.
+ */
 function expectPageWalkQueryShape(argv) {
   expect(argv).toContain("api");
   expect(argv).toContain("repos/kubestellar/docs/actions/runs");
@@ -6564,6 +6761,45 @@ describe("push-dispatch wiring drift pins", () => {
       expect(runbookText).not.toMatch(/waits on a\s+workflows-capable lane/);
     }
   });
+
+  it("the runbooks/README.md index row matches the canary step's wiring state in both directions (issue #8319)", () => {
+    // The quick-lookup index is the first document the runbooks
+    // README points on-call at, so its tracker column must not
+    // describe the wired detector as by-hand-only - the drift the
+    // step's own landing PR briefly introduced because no pin
+    // covered the row (the runbook proper was flipped; the row was
+    // not). While no workflow invokes the mode, the row carries the
+    // by-hand caveat; the moment a step lands, the row must name the
+    // step as the filing arm in the same PR - the same both-direction
+    // shape the runbook pins above use.
+    const readmeIndexPath = join(REPO_ROOT, "runbooks", "README.md");
+    const readmeIndexText = readFileSync(readmeIndexPath, "utf8");
+    // The row is one markdown table line (the link cell, the summary
+    // cell and the tracker cell - the tracker column is where the
+    // wiring state lives).
+    const row = readmeIndexText
+      .split("\n")
+      .find((line) => line.includes("](pr-target-startup-failure.md)")) || "";
+    expect(
+      row,
+      "the runbooks/README.md index row for pr-target-startup-failure.md was not found"
+    ).not.toBe("");
+    const invokees = listPushDispatchInvokees();
+    if (invokees.length === 0) {
+      // unlanded: the row names the by-hand detector and the caveat
+      expect(row).toMatch(/push-dispatch-failure-count/);
+      expect(row).toMatch(/waits on a\s+workflows-capable lane/);
+      return;
+    }
+    // landed: the row names the canary step as the filing arm (the
+    // same clause shape the event-caller tracker's entry carries),
+    // and the by-hand caveat is gone from the row in the same PR
+    expect(row).toMatch(
+      /Check for push\/dispatch startup failures" step files it/
+    );
+    expect(row).toMatch(/#8319/);
+    expect(row).not.toMatch(/waits on a\s+workflows-capable lane/);
+  });
 });
 
 describe("merged-fork-unvalidated wiring drift pins", () => {
@@ -6812,6 +7048,28 @@ describe("patrol-summary coherence guards in-process seam", () => {
     }
   });
 
+  it("the push/dispatch pair rejections return 1 with the diagnostic and no record (issue #8319)", () => {
+    // The #7932/#7973 class's push/dispatch instance: the workflow
+    // writes push_dispatch_action on the exit path its own
+    // push_dispatch_status selected, so the same incoherent pairs the
+    // other arms reject must fail here too - before any emission,
+    // because a partial record is worse than none.
+    for (const [status, count, action, pattern] of [
+      ["clean", "0", "issue", /a clean PUSH_DISPATCH_STATUS requires PUSH_DISPATCH_ACTION none or unknown/],
+      ["detected", "2", "none", /a detected PUSH_DISPATCH_STATUS requires a filing PUSH_DISPATCH_ACTION, not none/],
+      ["query_error", "unknown", "comment", /a query_error PUSH_DISPATCH_STATUS requires the PUSH_DISPATCH_ACTION literal unknown/],
+    ]) {
+      const res = runSummarySeam({
+        PUSH_DISPATCH_STATUS: status,
+        PUSH_DISPATCH_RUN_COUNT: count,
+        PUSH_DISPATCH_ACTION: action,
+      });
+      expect(res.code, `${status}+${action}`).toBe(1);
+      expect(res.stderr, `${status}+${action}`).toMatch(pattern);
+      expect(res.stdout).not.toMatch(/PATROL_SUMMARY:/);
+    }
+  });
+
   it("the run-wide vocabulary and coherence guards return 1 before any emission", () => {
     const typo = runSummarySeam({ PATROL_ACTION: "coment" });
     expect(typo.code).toBe(1);
@@ -6868,6 +7126,15 @@ describe("patrol-summary coherence guards in-process seam", () => {
     expect(rideEventCaller.code).toBe(1);
     expect(rideEventCaller.stderr).toMatch(
       /EVENT_CALLER_STATUS 'unknown' pairs only with EVENT_CALLER_RUN_COUNT 'unknown' \(got '9'/,
+    );
+
+    const ridePushDispatch = runSummarySeam({
+      PUSH_DISPATCH_STATUS: "unknown",
+      PUSH_DISPATCH_RUN_COUNT: "4",
+    });
+    expect(ridePushDispatch.code).toBe(1);
+    expect(ridePushDispatch.stderr).toMatch(
+      /PUSH_DISPATCH_STATUS 'unknown' pairs only with PUSH_DISPATCH_RUN_COUNT 'unknown' \(got '4'/,
     );
 
     const ok = runSummarySeam({
