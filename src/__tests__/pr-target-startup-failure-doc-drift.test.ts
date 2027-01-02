@@ -597,14 +597,15 @@ describe("pr-target-startup-failure runbook drift", () => {
 });
 
 // ── The alarm-filing decision section (the tap #1084 class, this
-// repository's instance: nine inline filing sites across three alarm
-// workflows plus the patrol's split steps, five drifted inline-copy
-// pairs reported warning-only by check_workflow_inline_drift.py) ──
+// repository's instance: eleven inline filing sites across three alarm
+// workflows plus the patrol's split steps and its two liveness
+// alarms, five drifted inline-copy pairs reported warning-only by
+// check_workflow_inline_drift.py) ──
 //
 // The runbook's "The alarm-filing decision" section carries the
 // file-alarm mode's contract and its workflow-half state. Both
 // directions are pinned: while no workflow invokes the mode, the
-// section must keep the unlanded caveat (the nine inline sites stay
+// section must keep the unlanded caveat (the eleven inline sites stay
 // the live filing path); the moment a site is rewired, the caveat
 // must flip in the same PR. The mode must also stay defined in the
 // CLI the section cites - a deleted case arm would leave the
@@ -624,9 +625,9 @@ describe("pr-target-startup-failure runbook drift (file-alarm)", () => {
       );
   }
 
-  it("the section names the class, the mode, the nine-site census and the drifted pairs", () => {
+  it("the section names the class, the mode, the eleven-site census and the drifted pairs", () => {
     expect(runbook).toMatch(
-      /The alarm-filing decision \(the nine inline copies\)/
+      /The alarm-filing decision \(the eleven inline copies\)/
     );
     expect(runbook).toMatch(/file-alarm/);
     // the census: the four workflows whose filing sites the section counts
@@ -671,9 +672,9 @@ describe("pr-target-startup-failure runbook drift (file-alarm)", () => {
       expect(runbook).toMatch(
         /carried\s+here for a workflows-capable lane to apply/
       );
-      // and the nine-site census stays present so a reader can see
+      // and the eleven-site census stays present so a reader can see
       // what is still inline
-      expect(runbook).toMatch(/nine sites/);
+      expect(runbook).toMatch(/eleven sites/);
     } else {
       expect(runbook).not.toMatch(
         /carried\s+here for a workflows-capable lane to apply/
