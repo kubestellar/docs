@@ -155,6 +155,7 @@ describe("acmm-history runbook documents the green-but-disarmed class", () => {
     // output half the workflow half reads only empty strings and the
     // step's if: guard never fires.
     const workflow = read(WORKFLOW);
+    const runner = read(RUNNER);
     expect(workflow).toContain("File or close the degraded tracker");
     expect(workflow).toContain(
       "steps.generate.outputs.acmm_history_status == 'degraded'"
