@@ -68,19 +68,31 @@ wipe the leaderboard's trend history. The cost is that a *permanent*
 outage is invisible everywhere the alerting looks: the run stays green,
 commits, and pushes, so the `if: failure()` issue step never fires.
 
-This was not hypothetical. From the **2026-06-03** data point through
-**2026-12-06**, every scheduled run looked exactly like this: the
-console scan API (`https://console.kubestellar.io/api/acmm/scan`)
-returned `403 {"error":"Repository not allowed"}` for every
-non-kubestellar repo, so **287 of 289** tracked repos' trend data froze
-at their June values while the workflow reported success and the
-leaderboard page kept rendering `Last scanned: <today>`. The only trace
-was one free-text step-log line ("Done: 289 scanned, 287 failed
-(carried forward)"). The allowlist that rejects them lives in the
-console repository (`web/netlify/functions/_shared/repo-allowlist.ts`):
-its default is the seven kubestellar repos, extended only by the
-`ACMM_REPOS`/`PIPELINE_REPOS` Netlify env vars, so resolving this class
-is a console-side configuration decision, not a docs-side code fix.
+This was not hypothetical, and it is still live. From the
+**2026-06-03** data point onward, every scheduled run has looked
+exactly like this: the console scan API
+(`https://console.kubestellar.io/api/acmm/scan`) returns
+`403 {"error":"Repository not allowed"}` for every non-kubestellar
+repo, so **287 of 289** tracked repos' trend data is frozen while the
+workflow reports success and the leaderboard page keeps rendering
+`Last scanned: <today>`. **2026-12-06** is when the
+`ACMM_HISTORY_SUMMARY` record landed (PR #7774), not when the outage
+ended: every scheduled run since then reports the same
+`status:"degraded"`, `287/289` record, and the 403 still answers
+today (verified 2027-01-02; the standalone tracker for the live
+outage is [#8330](https://github.com/kubestellar/docs/issues/8330)).
+The frozen population has two distinct shapes, not one: 208 of the
+287 external repos carry a trend row pinned at a single value, and 79
+have empty rows and empty `detectedIds` (no trend data has ever
+existed for them on this data path). The only trace before the record
+landed was one free-text step-log line ("Done: 289 scanned, 287
+failed (carried forward)"). The allowlist that rejects them lives in
+the console repository
+(`web/netlify/functions/_shared/repo-allowlist.ts`): its default is
+the seven kubestellar repos, extended only by the
+`ACMM_REPOS`/`PIPELINE_REPOS` Netlify env vars, so resolving this
+class is a console-side configuration decision, not a docs-side code
+fix.
 
 The `ACMM_HISTORY_SUMMARY` record added alongside this section is the
 detection step: `status` is `"degraded"` when more than half the
@@ -89,9 +101,13 @@ tracked repos carried forward (see `MAX_CARRY_FORWARD_FRAC` in
 early as already-recorded, and `"scanned"` otherwise. The record does
 not change the exit code — a degraded run is still a completed run — it
 makes the disarm greppable at a glance instead of requiring the raw
-step log.
+step log. It is a detection step, not an alert: no workflow step,
+script, or issue in this repository consumes the record yet, so the
+by-hand checks below are the only standing signal while the outage is
+live (the workflow half of #8330 would give the record its tracker).
 
-Detection step for this class (either works):
+Detection step for this class (either works; both answer "degraded"
+while the outage is live):
 
 1. Grep the run log for `ACMM_HISTORY_SUMMARY` and read `status` /
    `carried_pct`.
@@ -101,6 +117,15 @@ Detection step for this class (either works):
    — a `403` with `{"error":"Repository not allowed"}` in the body
    confirms the allowlist signature; a timeout or 5xx points at the
    scan API or its GitHub token instead.
+
+Current status (checked 2027-01-02): **degraded and untracked** — the
+403 answers for every external repo, every run since 2026-12-07 has
+reported `status:"degraded"` with `failed: 287`, and the open tracker
+for the live outage is
+[#8330](https://github.com/kubestellar/docs/issues/8330). Update this
+line, not the history above, when the state changes: a run reporting
+`status:"scanned"` is the recovery boundary, and the allowlist
+decision (or an `ACMM_REPOS` setting) is what moves it.
 
 ## Recovery
 
