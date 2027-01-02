@@ -1593,15 +1593,22 @@ page's RAW count, a page-cap-exhausted walk failing loudly (the tap
 and `pull_request_target` excluded by the same projection so the
 two arms own nearly disjoint slices of the `startup_failure` space
 (the burst projection owns `pull_request_target`; this arm owns
-`push` and `workflow_dispatch`). The one measured overlap: a
-dispatched `copilot-automation` run is counted by BOTH arms - this
-arm's event filter selects `workflow_dispatch`, and the event-caller
-walk's name filter selects the watch-table member - so a run of that
-one class that startup-fails is filed under two different tracker
-titles on the same canary run (the dispatch-member paragraph above
-records the watch-table half of the same overlap; zero such runs
-exist on record today). `schedule` and `issues` events are owned by
-neither arm.
+`push` and `workflow_dispatch`). The two overlapping classes: a
+dispatched `copilot-automation` or `ai-fix` run is counted by BOTH
+arms - this arm's event filter selects `workflow_dispatch`, and the
+event-caller walk's name filter selects the watch-table member - so
+a run of either class that startup-fails is filed under two
+different tracker titles on the same canary run (the
+dispatch-member paragraph above records the watch-table half of the
+same overlap; zero dispatched `copilot-automation` runs exist on
+record, and the one dispatched `ai-fix` run on record, 2026-07-16,
+concluded `success`). `schedule` events are owned by no arm at all.
+`issues`, `issue_comment` and `pull_request` events are owned by
+neither the burst projection nor this arm, but the event-caller
+walk still counts any watch-table member's run among them (its name
+filter selects the member whatever the event - the #8092 widening's
+whole point; its own instance was the 21 Greetings `issues`-event
+runs).
 It prints `run_count=<N>` plus `status=<clean|detected|query_error>`;
 a non-zero count is the DETECTED state and still exits 0 (the alarm
 branch belongs to the caller), and a failed or unparsable query or a

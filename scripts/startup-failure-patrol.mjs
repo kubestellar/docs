@@ -304,9 +304,11 @@
  *     construction until the #8319 dispatch-member widening put
  *     the file in EVENT_CALLER_WATCH_TABLE (zero dispatched runs
  *     exist on record today, so that member is preventive). This arm and the burst projection
- *     PARTITION the `startup_failure` space (push/dispatch here,
- *     pull_request_target there), so the two counts can never
- *     double-count one run. Queries the repository-wide runs
+ *     own nearly disjoint slices of the `startup_failure` space
+ *     (push/dispatch here, pull_request_target there; a dispatched
+ *     `copilot-automation` or `ai-fix` run is counted by BOTH this
+ *     arm and the event-caller walk - the two overlapping classes),
+ *     so the two counts can nearly never double-count one run. Queries the repository-wide runs
  *     endpoint with status=startup_failure and a server-side
  *     `created=<since>..<until>` window (BOTH bounds server-side),
  *     with the event filter riding the --jq projection, pages on
@@ -2422,11 +2424,13 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // 2026-06-27 (the #6076 permissions reshape; every one
       // zero-job), filed by nothing and recorded in no runbook - the
       // window closed only through an unrelated workflow sync. This
-      // arm and the burst projection PARTITION the
-      // `startup_failure` space (push/dispatch here,
-      // pull_request_target there; other events - `schedule`,
-      // `issues` - belong to no arm today), so the two counts can
-      // never double-count one run.
+      // arm and the burst projection own nearly disjoint slices of
+      // the `startup_failure` space (push/dispatch here,
+      // pull_request_target there; a dispatched `copilot-automation`
+      // or `ai-fix` run is counted by BOTH this arm and the
+      // event-caller walk - the two overlapping classes - while
+      // `schedule` events belong to no arm at all), so the two
+      // counts can nearly never double-count one run.
       const repository = requireEnv('REPOSITORY', env)
       const ghBin = env.GH || 'gh'
       const windowHours = pushDispatchWindowHours(env)

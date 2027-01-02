@@ -462,10 +462,13 @@ jobs:
       - name: Check for push/dispatch startup failures
         # The push/dispatch window (issue #8319, the homebrew-tap
         # #1294 class's docs port): the repository's runs that
-        # concluded `startup_failure` from a `push` event on main or
-        # a `workflow_dispatch` - the partition complement of the
-        # burst projection's pull_request_target-only window, so the
-        # two counts can never double-count one run. No other arm
+        # concluded `startup_failure` from a `push` event or a
+        # `workflow_dispatch` - nearly the complement of the burst
+        # projection's pull_request_target-only window (a dispatched
+        # copilot-automation or ai-fix run is counted by BOTH this
+        # arm's event filter and the event-caller walk's name
+        # filter, the two overlapping classes), so the two counts
+        # can nearly never double-count one run. No other arm
         # can see this class: the burst projection filters the event
         # server-side, the event-caller walk filters to its watch
         # table's eight reusable-caller names (a push-triggered
@@ -530,7 +533,7 @@ jobs:
           # (#7860) with the default workflow-failure label, the same
           # label the else-branch below creates.
           EXISTING="$(node scripts/startup-failure-patrol.mjs select-tracker)"
-          BODY="Push/dispatch event workflow(s) failed at startup: ${COUNT} watched run(s) concluded \`startup_failure\` with zero jobs in the window (push-event runs on main plus workflow_dispatch runs - the June 2026 window held 37 OpenSSF Scorecard startup_failure runs over three days with no tracker ever filed, a permissions reshape the burst and event-caller arms cannot see by construction). Find the runs: \`gh api \"repos/$REPOSITORY/actions/runs?status=startup_failure&per_page=100\" --jq '.workflow_runs[] | [.id, .name, .created_at] | @tsv'\`, then confirm the zero-jobs signature on one (\`gh api repos/$REPOSITORY/actions/runs/RUN-ID/jobs --jq '.total_count'\` returns 0) and read the workflow's permissions block against its callee's needs (the recorded instance was a permissions reshape, not pin drift). See runbooks/pr-target-startup-failure.md, the push/dispatch section. Canary run: ${PATROL_RUN_URL}."
+          BODY="Push/dispatch event workflow(s) failed at startup: ${COUNT} watched run(s) concluded \`startup_failure\` with zero jobs in the window (push-event runs on any branch plus workflow_dispatch runs - the June 2026 window held 37 OpenSSF Scorecard startup_failure runs over three days with no tracker ever filed, a permissions reshape the burst and event-caller arms cannot see by construction). Find the runs: \`gh api \"repos/$REPOSITORY/actions/runs?status=startup_failure&per_page=100\" --jq '.workflow_runs[] | [.id, .name, .created_at] | @tsv'\`, then confirm the zero-jobs signature on one (\`gh api repos/$REPOSITORY/actions/runs/RUN-ID/jobs --jq '.total_count'\` returns 0) and read the workflow's permissions block against its callee's needs (the recorded instance was a permissions reshape, not pin drift). See runbooks/pr-target-startup-failure.md, the push/dispatch section. Canary run: ${PATROL_RUN_URL}."
           if [ -n "$EXISTING" ]; then
             # The alarm branch's filing is named in the record (issue
             # #7932): the write precedes the exit 1 it is written
