@@ -7979,6 +7979,20 @@ function expectCheckRunStuckClean(res) {
   ]);
 }
 
+// The shared detected-window outcome assertion: exit 0 plus the
+// count/status pair and one detected= TSV line naming the live
+// instance (the dead-suite case asserts the identical outcome - a
+// dead suite lookup counts, never excludes - so the pair lives here
+// once).
+function expectCheckRunStuckDetected(res) {
+  expect(res.status).toBe(0);
+  expect((res.stdout || "").trim().split("\n")).toEqual([
+    "run_count=1",
+    "status=detected",
+    "detected=8322\tlint workflows\t164828576086",
+  ]);
+}
+
 describe("check-run-stuck query shape", () => {
   it("buildOpenPrHeadsUrl targets the pulls list, state=open, per_page=PER_PAGE, and the page rides the query", () => {
     expect(buildOpenPrHeadsUrl("kubestellar/docs")).toBe(
@@ -8101,12 +8115,7 @@ describe("CLI check-run-stuck-count", () => {
         { 143981555848: "completed" },
       );
       const res = runCheckRunStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
-      expect(res.status).toBe(0);
-      expect((res.stdout || "").trim().split("\n")).toEqual([
-        "run_count=1",
-        "status=detected",
-        "detected=8322\tlint workflows\t164828576086",
-      ]);
+      expectCheckRunStuckDetected(res);
       // the query shapes: the head walk reads pulls state=open, the
       // check-runs stage reads commits/<sha>/check-runs
       const headsArgv = readFileSync(join(dir, "gh.heads-argv"), "utf8");
@@ -8173,12 +8182,7 @@ describe("CLI check-run-stuck-count", () => {
         {},
       );
       const res = runCheckRunStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
-      expect(res.status).toBe(0);
-      expect((res.stdout || "").trim().split("\n")).toEqual([
-        "run_count=1",
-        "status=detected",
-        "detected=8322\tlint workflows\t164828576086",
-      ]);
+      expectCheckRunStuckDetected(res);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
