@@ -62,6 +62,7 @@ import {
   STUCK_ACTION_VOCABULARY,
   UNVALIDATED_ACTION_VOCABULARY,
   EVENT_CALLER_ACTION_VOCABULARY,
+  PUSH_DISPATCH_ACTION_VOCABULARY,
   PATROL_ACTION_VOCABULARY,
   hasMorePages,
   pageRunCount,
@@ -431,6 +432,9 @@ describe("patrol-summary vocabulary and record", () => {
       event_caller_status: "unknown",
       event_caller_run_count: "unknown",
       event_caller_action: "unknown",
+      push_dispatch_status: "unknown",
+      push_dispatch_run_count: "unknown",
+      push_dispatch_action: "unknown",
       lookback_hours: 26,
       action: "comment",
     });
@@ -461,12 +465,18 @@ describe("patrol-summary vocabulary and record", () => {
       eventCallerStatus: "detected",
       eventCallerRunCount: "31",
       eventCallerAction: "comment",
+      pushDispatchStatus: "detected",
+      pushDispatchRunCount: "37",
+      pushDispatchAction: "comment",
     });
     expect(r.stuck_action).toBe("comment");
     expect(r.unvalidated_action).toBe("issue");
     expect(r.event_caller_status).toBe("detected");
     expect(r.event_caller_run_count).toBe("31");
     expect(r.event_caller_action).toBe("comment");
+    expect(r.push_dispatch_status).toBe("detected");
+    expect(r.push_dispatch_run_count).toBe("37");
+    expect(r.push_dispatch_action).toBe("comment");
     expect(r.level).toBe("info");
     // absent means unknown, never none, and stays a string
     const bare = buildPatrolSummaryRecord({ status: "pass", runCount: "0" });
@@ -474,12 +484,15 @@ describe("patrol-summary vocabulary and record", () => {
     expect(bare.unvalidated_action).toBe("unknown");
     expect(bare.event_caller_action).toBe("unknown");
     expect(bare.event_caller_status).toBe("unknown");
+    expect(bare.push_dispatch_action).toBe("unknown");
+    expect(bare.push_dispatch_status).toBe("unknown");
     expect(typeof bare.stuck_action).toBe("string");
     expect(typeof bare.unvalidated_action).toBe("string");
     expect(typeof bare.event_caller_action).toBe("string");
-    // an event-caller query_error is the only leg that can error the
-    // record on its own, the same widening the stuck and unvalidated
-    // query_error legs carry
+    expect(typeof bare.push_dispatch_action).toBe("string");
+    // an event-caller or push/dispatch query_error is a leg that can
+    // error the record on its own, the same widening the stuck and
+    // unvalidated query_error legs carry
     const dead = buildPatrolSummaryRecord({
       status: "pass",
       runCount: "0",
@@ -487,6 +500,13 @@ describe("patrol-summary vocabulary and record", () => {
       eventCallerRunCount: "unknown",
     });
     expect(dead.level).toBe("error");
+    const deadPushDispatch = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "0",
+      pushDispatchStatus: "query_error",
+      pushDispatchRunCount: "unknown",
+    });
+    expect(deadPushDispatch.level).toBe("error");
     // the self-heal sweep's word carries through too: a green run
     // after the sweep cleared the window is a MEASURED action, not an
     // unknown one
@@ -575,6 +595,9 @@ describe("patrol-summary vocabulary and record", () => {
       ["event_caller_status", "Event-caller status"],
       ["event_caller_run_count", "Event-caller startup failures"],
       ["event_caller_action", "Event-caller arm action"],
+      ["push_dispatch_status", "Push/dispatch status"],
+      ["push_dispatch_run_count", "Push/dispatch startup failures"],
+      ["push_dispatch_action", "Push/dispatch arm action"],
       ["lookback_hours", "Lookback (h)"],
       ["action", "Action"],
     ]);
@@ -613,6 +636,15 @@ describe("patrol-summary vocabulary and record", () => {
     // no-sweep shape the unvalidated arm carries - a startup_failure
     // run already concluded, so no self-heal can clear it
     expect(EVENT_CALLER_ACTION_VOCABULARY).toEqual([
+      "none",
+      "issue",
+      "comment",
+      "unknown",
+    ]);
+    // the push/dispatch arm's vocabulary (issue #8319, the #7932
+    // class's push/dispatch instance): the same no-sweep shape
+    // verbatim - the class has no self-heal either
+    expect(PUSH_DISPATCH_ACTION_VOCABULARY).toEqual([
       "none",
       "issue",
       "comment",
@@ -1222,7 +1254,7 @@ describe("CLI body and summary modes", () => {
     });
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(
-      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","lookback_hours":26,"action":"unknown"\}/
+      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","push_dispatch_status":"unknown","push_dispatch_run_count":"unknown","push_dispatch_action":"unknown","lookback_hours":26,"action":"unknown"\}/
     );
 
     const burst = runCli(["patrol-summary"], {
@@ -1582,6 +1614,132 @@ describe("CLI body and summary modes", () => {
     expect(cleanBad.code).toBe(1);
     expect(cleanBad.out).toMatch(
       /EVENT_CALLER_RUN_COUNT '31' does not match EVENT_CALLER_STATUS 'clean' \(expected 0\)/,
+    );
+  });
+
+  it("patrol-summary: the push/dispatch legs default to unknown, never clean (issue #8319)", () => {
+    // The absent-binding polarity, fifth window over: with no
+    // PUSH_DISPATCH_* in the env the record still emits, its
+    // push/dispatch legs reading the unknown literal rather than a
+    // faked clean window.
+    const res = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+    });
+    expect(res.code).toBe(0);
+    expect(res.out).toMatch(/"push_dispatch_status":"unknown"/);
+    expect(res.out).toMatch(/"push_dispatch_run_count":"unknown"/);
+    expect(res.out).not.toMatch(/"push_dispatch_status":"clean"/);
+  });
+
+  it("patrol-summary: a measured push/dispatch window carries through at info level, exit 0", () => {
+    // A detected push/dispatch window is the canary's push/dispatch
+    // step DETECTING its class - that step files its own tracker and
+    // exits 1 itself, so the record carries the verdict at info level
+    // and exits 0: the record is the marker, the alarm belongs to the
+    // step. A clean window pairs with 0 the same way.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "detected",
+      PUSH_DISPATCH_RUN_COUNT: "37",
+      PUSH_DISPATCH_ACTION: "issue",
+    });
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/"level":"info"/);
+    expect(r.out).toMatch(/"push_dispatch_status":"detected"/);
+    expect(r.out).toMatch(/"push_dispatch_run_count":"37"/);
+    expect(r.out).toMatch(/"push_dispatch_action":"issue"/);
+
+    const clean = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "clean",
+      PUSH_DISPATCH_RUN_COUNT: "0",
+      PUSH_DISPATCH_ACTION: "none",
+    });
+    expect(clean.code).toBe(0);
+    expect(clean.out).toMatch(/"push_dispatch_status":"clean"/);
+    expect(clean.out).toMatch(/"push_dispatch_run_count":"0"/);
+    expect(clean.out).toMatch(/"push_dispatch_action":"none"/);
+  });
+
+  it("patrol-summary: a push/dispatch query_error exits 1 after emitting the record", () => {
+    // The summary step runs if: always(), so it is the step that can
+    // wash a red out: a dead push/dispatch query must re-red this
+    // step even though the push/dispatch step that measured it
+    // already red it - the same rule the other legs carry.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "query_error",
+      PUSH_DISPATCH_RUN_COUNT: "unknown",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/"push_dispatch_status":"query_error"/);
+    expect(r.out).toMatch(/"level":"error"/);
+  });
+
+  it("patrol-summary: an out-of-vocabulary PUSH_DISPATCH_STATUS or ACTION is rejected, not emitted", () => {
+    const status = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "ok",
+      PUSH_DISPATCH_RUN_COUNT: "0",
+    });
+    expect(status.code).toBe(1);
+    expect(status.out).toMatch(
+      /invalid PUSH_DISPATCH_STATUS 'ok' \(expected clean\|detected\|query_error\)/,
+    );
+    // nothing was emitted: a partial record is worse than none
+    expect(status.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    // the sweep word belongs to the stuck arm's vocabulary alone
+    const action = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_ACTION: "cancel_clean",
+    });
+    expect(action.code).toBe(1);
+    expect(action.out).toMatch(
+      /invalid PUSH_DISPATCH_ACTION 'cancel_clean' \(expected none\|issue\|comment\|unknown\)/,
+    );
+    expect(action.out).not.toMatch(/PATROL_SUMMARY:/);
+  });
+
+  it("patrol-summary: a push/dispatch status with a mismatched count is rejected", () => {
+    // clean pairs with 0, detected with a positive integer,
+    // query_error with the literal unknown - anything else is a
+    // broken binding, not a measurement.
+    const r = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "detected",
+      PUSH_DISPATCH_RUN_COUNT: "0",
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(
+      /PUSH_DISPATCH_RUN_COUNT '0' does not match PUSH_DISPATCH_STATUS 'detected' \(expected a positive integer\)/,
+    );
+    expect(r.out).not.toMatch(/PATROL_SUMMARY:/);
+
+    const cleanBad = runCli(["patrol-summary"], {
+      REPOSITORY: "kubestellar/docs",
+      PATROL_STATUS: "pass",
+      RUN_COUNT: "0",
+      PUSH_DISPATCH_STATUS: "clean",
+      PUSH_DISPATCH_RUN_COUNT: "37",
+    });
+    expect(cleanBad.code).toBe(1);
+    expect(cleanBad.out).toMatch(
+      /PUSH_DISPATCH_RUN_COUNT '37' does not match PUSH_DISPATCH_STATUS 'clean' \(expected 0\)/,
     );
   });
 
@@ -4634,7 +4792,7 @@ describe("canary summary record drift pins", () => {
     // checkout, with the stuck legs bound so a reader sees both
     // windows in the record it prints
     expect(runbookText).toMatch(
-      /STUCK_STATUS=stuck STUCK_RUN_COUNT=27 STUCK_ACTION=comment \\\n {2}UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 UNVALIDATED_ACTION=issue \\\n {2}node scripts\/startup-failure-patrol\.mjs patrol-summary/
+      /STUCK_STATUS=stuck STUCK_RUN_COUNT=27 STUCK_ACTION=comment \\\n {2}UNVALIDATED_STATUS=detected UNVALIDATED_RUN_COUNT=12 UNVALIDATED_ACTION=issue \\\n {2}PUSH_DISPATCH_STATUS=detected PUSH_DISPATCH_RUN_COUNT=37 PUSH_DISPATCH_ACTION=issue \\\n {2}node scripts\/startup-failure-patrol\.mjs patrol-summary/
     );
   });
 
@@ -4745,6 +4903,46 @@ describe("canary summary record drift pins", () => {
     expect(runbookText).toMatch(/event_caller_status/);
     expect(runbookText).toMatch(/event_caller_run_count/);
     expect(runbookText).toMatch(/event_caller_action/);
+  });
+
+  // Issue #8319, the record half of the push-dispatch mode's wiring:
+  // the patrol-summary record and the CLI mode carry the
+  // push_dispatch_* legs, and the canary's summary step must bind
+  // them from its push/dispatch step's outputs - the unwired-sibling
+  // shape issue #8067 filed for the event-caller window is exactly
+  // what this pin exists to prevent for the fifth window. While the
+  // binding is absent, the runbook must keep naming the gap and
+  // carry the replacement bindings verbatim; the moment they land,
+  // the caveat must flip in the same PR - the same both-directions
+  // shape every pin above uses.
+  it("the push/dispatch record legs are pinned to the summary step's binding state in both directions (issue #8319)", () => {
+    const text = existsSync(CANARY) ? readFileSync(CANARY, "utf8") : "";
+    const bindsPushDispatchLegs =
+      /PUSH_DISPATCH_STATUS: \$\{\{ steps\.push-dispatch\.outputs\.status \|\| 'unknown' \}\}/.test(text) &&
+      /PUSH_DISPATCH_RUN_COUNT: \$\{\{ steps\.push-dispatch\.outputs\.count \|\| 'unknown' \}\}/.test(text) &&
+      /PUSH_DISPATCH_ACTION: \$\{\{ steps\.push-dispatch\.outputs\.push_dispatch_action \|\| 'unknown' \}\}/.test(text);
+    if (bindsPushDispatchLegs) {
+      // landed: the not-yet-bound caveat must be gone
+      expect(runbookText).not.toMatch(/push\/dispatch legs are\s+\*\*not yet bound\*\*/);
+      return;
+    }
+    // unlanded: the runbook names the gap and carries the
+    // replacement bindings verbatim
+    expect(runbookText).toMatch(/push\/dispatch legs are\s+\*\*not yet bound\*\*/);
+    expect(runbookText).toMatch(
+      /PUSH_DISPATCH_STATUS: \$\{\{ steps\.push-dispatch\.outputs\.status \|\| 'unknown' \}\}/
+    );
+    expect(runbookText).toMatch(
+      /PUSH_DISPATCH_RUN_COUNT: \$\{\{ steps\.push-dispatch\.outputs\.count \|\| 'unknown' \}\}/
+    );
+    expect(runbookText).toMatch(
+      /PUSH_DISPATCH_ACTION: \$\{\{ steps\.push-dispatch\.outputs\.push_dispatch_action \|\| 'unknown' \}\}/
+    );
+    // and the record's own legs are named in the section the pin
+    // holds (the leg names the CLI mode reads)
+    expect(runbookText).toMatch(/push_dispatch_status/);
+    expect(runbookText).toMatch(/push_dispatch_run_count/);
+    expect(runbookText).toMatch(/push_dispatch_action/);
   });
 });
 
@@ -5788,14 +5986,18 @@ describe("stuck-queued modes in-process seam", () => {
 // console-kb #4311 / console #26039 / kubestellar-mcp #1712 /
 // homebrew-tap #1108) ─────────────────────────────────────────────
 //
-// The seven workflows that delegate their entire job body to a
+// The eight workflows that delegate their entire job body to a
 // kubestellar/infra reusable at a pinned SHA (add-help-wanted,
-// ai-fix, assignment-helper, copilot-dco, feedback, greetings,
-// label-helper) fire on `issues`, `issue_comment` and
-// `pull_request` events, and the two dual-trigger members (ai-fix,
-// greetings) ALSO fire on `pull_request_target` - whose runs the
+// ai-fix, assignment-helper, copilot-automation, copilot-dco,
+// feedback, greetings, label-helper) fire on `issues`,
+// `issue_comment`, `pull_request` and `workflow_dispatch` events,
+// and the two dual-trigger members (ai-fix, greetings) ALSO fire on
+// `pull_request_target` - whose runs the
 // burst projection covers, while its event-scoped select still
-// drops their `issues`-event runs, so no other
+// drops their `issues`-event runs; copilot-automation's dispatched
+// runs carry the `workflow_dispatch` event the same select drops,
+// the #8319 dispatch member (the mcp #1914 / tap #1295 widening
+// shape), so no other
 // detector can see them fail at startup: list-runs filters to the
 // `pull_request_target` burst event server-side, the liveness window
 // counts the patrol itself, the stuck-queued window holds runs that
@@ -5828,6 +6030,13 @@ import {
   EVENT_CALLER_WATCH_NAMES,
   EVENT_CALLER_MAX_PAGES,
   DEFAULT_EVENT_CALLER_WINDOW_HOURS,
+} from "./startup-failure-patrol.mjs";
+import {
+  buildPushDispatchFailureUrl,
+  buildPushDispatchJq,
+  pushDispatchStatus,
+  PUSH_DISPATCH_MAX_PAGES,
+  DEFAULT_PUSH_DISPATCH_WINDOW_HOURS,
 } from "./startup-failure-patrol.mjs";
 
 /**
@@ -5956,16 +6165,21 @@ describe("event-caller query shape", () => {
     ]);
   });
 
-  it("the watch table pins the seven files with their Actions-API names, and the defaults are independent constants", () => {
+  it("the watch table pins the eight files with their Actions-API names, and the defaults are independent constants", () => {
     // #8092 widened the table from five to seven: a dual-trigger
     // workflow (ai-fix, greetings) is covered for its
     // pull_request_target runs by the burst projection but its
     // issues-event runs are dropped by the same server-side event
-    // select, so it needs the table for the other arm.
+    // select, so it needs the table for the other arm. The #8319
+    // dispatch member widened it to eight: a `workflow_dispatch`
+    // run's event is never `pull_request_target`, so a prt+dispatch
+    // caller (copilot-automation) needs the table for its dispatched
+    // arm the same way a dual-trigger caller needs it for issues.
     expect(EVENT_CALLER_WATCH_TABLE).toEqual([
       { file: "add-help-wanted.yml", name: "Add Help Wanted Label" },
       { file: "ai-fix.yml", name: "AI Fix with Copilot" },
       { file: "assignment-helper.yml", name: "Assignment Helper" },
+      { file: "copilot-automation.yml", name: "Copilot PR Automation" },
       { file: "copilot-dco.yml", name: "Copilot DCO" },
       { file: "feedback.yml", name: "Feedback Wanted" },
       { file: "greetings.yml", name: "Greetings" },
@@ -5990,6 +6204,108 @@ describe("event-caller status vocabulary", () => {
   });
 });
 
+/**
+ * A fake gh serving TWO fixture pages for the page-walking count
+ * modes (the event-caller and push-dispatch pagination tests): page 1
+ * is a full mixed page (the incident shape - the raw count is the
+ * pagination key), page 2 a partial one, the argv recorded to
+ * <dir>/gh.calls so the page parameter is assertable. The two modes'
+ * tests share this stub because their walks are the same repository-
+ * wide query with a different --jq projection - the jscpd ratchet
+ * counts a restated copy as a new clone.
+ */
+function makeTwoPageWalkGh(dir, page1Ids, page2Ids) {
+  const gh = join(dir, "gh");
+  writeFileSync(join(dir, "page1"), ["# page_runs 100", ...page1Ids.map(String), ""].join("\n"));
+  writeFileSync(join(dir, "page2"), ["# page_runs 3", ...page2Ids.map(String), ""].join("\n"));
+  writeFileSync(
+    gh,
+    [
+      "#!/bin/bash",
+      'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.calls") + '"',
+      'if [ "$1" != "api" ]; then exit 99; fi',
+      'if printf \'%s\' "$*" | grep -q "page=2"; then',
+      '  cat "' + join(dir, "page2") + '"',
+      "else",
+      '  cat "' + join(dir, "page1") + '"',
+      "fi",
+      "exit 0",
+      "",
+    ].join("\n")
+  );
+  chmodSync(gh, 0o755);
+  return gh;
+}
+
+/**
+ * The detected-window preamble every page-walking count mode shares:
+ * exit 0 with the two-line run_count/status=detected output, then the
+ * shared query-shape contract on the recorded argv. Returns the argv
+ * string so each mode's test can pin its own --jq projection on it.
+ */
+function expectDetectedPageWalk(res, dir) {
+  expect(res.status).toBe(0);
+  expect((res.stdout || "").trim().split("\n")).toEqual([
+    "run_count=2",
+    "status=detected",
+  ]);
+  const argv = readFileSync(join(dir, "gh.calls"), "utf8");
+  expectPageWalkQueryShape(argv);
+  return argv;
+}
+
+/**
+ * The malformed-window-guard contract every page-walking count mode
+ * shares: exit 1 with the env-var-naming message, no gh call made
+ * (the guard fires before the query).
+ */
+function expectDeadWindowGuard(res, dir, envName) {
+  expect(res.status).toBe(1);
+  expect(res.stderr || "").toMatch(
+    new RegExp(`invalid ${envName} 'banana' \\(expected a positive number\\)`),
+  );
+  expect(existsSync(join(dir, "gh.calls"))).toBe(false);
+}
+
+/**
+ * The pagination contract every page-walking count mode shares: the
+ * count spans both pages and exactly one page=2 marker appears in the
+ * argv log (the argv carries the multi-line --jq program, so page
+ * markers, not lines, are what count).
+ */
+function expectTwoPagePagination(res, dir, expectedCount) {
+  expect(res.status).toBe(0);
+  expect((res.stdout || "").trim().split("\n")).toEqual([
+    `run_count=${expectedCount}`,
+    "status=detected",
+  ]);
+  const calls = readFileSync(join(dir, "gh.calls"), "utf8");
+  expect((calls.match(/[?&]page=\d+/g) || []).length).toBe(1);
+  expect(calls).toMatch(/[?&]page=2/);
+}
+
+/**
+ * The query-shape assertions every page-walking count mode's detected
+ * window shares (the event-caller and push-dispatch walks are the same
+ * repository-wide runs query with a different --jq projection): the
+ * endpoint, the startup_failure status, BOTH window bounds server-side,
+ * the page size, the raw-count pagination marker, and page 1 carrying no
+ * page parameter. The projection itself is mode-specific and stays in
+ * each test - this helper pins only what the two modes genuinely share,
+ * so the jscpd ratchet does not count the mirror as a new clone.
+ */
+function expectPageWalkQueryShape(argv) {
+  expect(argv).toContain("api");
+  expect(argv).toContain("repos/kubestellar/docs/actions/runs");
+  expect(argv).toMatch(/status=startup_failure/);
+  expect(argv).toMatch(/created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
+  expect(argv).toContain("per_page=100");
+  expect(argv).toContain('"# page_runs "');
+  // page 1 carries no page parameter (the URL query, not the jq
+  // program's text, is where the page marker would appear)
+  expect(argv.split(" --jq ")[0]).not.toMatch(/[?&]page=\d+/);
+}
+
 describe("CLI event-caller-failure-count", () => {
   it("a detected window prints run_count, status, and exits 0 (the alarm branch is the caller's)", () => {
     const dir = mkdtempSync(join(tmpdir(), "event-caller-detected-"));
@@ -6002,29 +6318,11 @@ describe("CLI event-caller-failure-count", () => {
       // real-jq arm above)
       const gh = makeFakeEventCallerGh(dir, [16786, 16784]);
       const res = runEventCallerCli(gh, { REPOSITORY: "kubestellar/docs" });
-      expect(res.status).toBe(0);
-      expect((res.stdout || "").trim().split("\n")).toEqual([
-        "run_count=2",
-        "status=detected",
-      ]);
-      // the query shape: repository-wide runs endpoint,
-      // status=startup_failure, BOTH window bounds server-side, the
-      // page size, and the name filter riding the --jq projection
-      const argv = readFileSync(join(dir, "gh.calls"), "utf8");
-      expect(argv).toContain("api");
-      expect(argv).toContain("repos/kubestellar/docs/actions/runs");
-      expect(argv).toMatch(/status=startup_failure/);
-      expect(argv).toMatch(/created=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.\.\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
-      expect(argv).toContain("per_page=100");
+      const argv = expectDetectedPageWalk(res, dir);
       // the watch-table name filter rides the --jq projection (the
-      // membership select), and the raw-count marker is the
-      // pagination key
-      expect(argv).toContain('"# page_runs "');
+      // membership select)
       expect(argv).toMatch(/map\(select\(\.name == "Add Help Wanted Label" or/);
       expect(argv).toContain('.name == "Label Helper"');
-      // page 1 carries no page parameter (the URL query, not the jq
-      // program's text, is where the page marker would appear)
-      expect(argv.split(" --jq ")[0]).not.toMatch(/[?&]page=\d+/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -6059,36 +6357,10 @@ describe("CLI event-caller-failure-count", () => {
     try {
       const page1Ids = Array.from({ length: 28 }, (_, i) => 16700 + i);
       const page2Ids = [16800, 16801, 16802];
-      const gh = join(dir, "gh");
-      writeFileSync(join(dir, "page1"), ["# page_runs 100", ...page1Ids.map(String), ""].join("\n"));
-      writeFileSync(join(dir, "page2"), ["# page_runs 3", ...page2Ids.map(String), ""].join("\n"));
-      writeFileSync(
-        gh,
-        [
-          "#!/bin/bash",
-          'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.calls") + '"',
-          'if [ "$1" != "api" ]; then exit 99; fi',
-          'if printf \'%s\' "$*" | grep -q "page=2"; then',
-          '  cat "' + join(dir, "page2") + '"',
-          "else",
-          '  cat "' + join(dir, "page1") + '"',
-          "fi",
-          "exit 0",
-          "",
-        ].join("\n")
-      );
-      chmodSync(gh, 0o755);
+      const gh = makeTwoPageWalkGh(dir, page1Ids, page2Ids);
       const res = runEventCallerCli(gh, { REPOSITORY: "kubestellar/docs" });
-      expect(res.status).toBe(0);
-      expect((res.stdout || "").trim().split("\n")).toEqual([
-        "run_count=31", // 28 watched on page 1 + 3 on page 2
-        "status=detected",
-      ]);
-      const calls = readFileSync(join(dir, "gh.calls"), "utf8");
-      // the argv log carries the multi-line --jq program (4 lines per
-      // call), so count page markers instead of lines
-      expect((calls.match(/[?&]page=\d+/g) || []).length).toBe(1);
-      expect(calls).toMatch(/[?&]page=2/);
+      // 28 watched on page 1 + 3 on page 2
+      expectTwoPagePagination(res, dir, 31);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -6130,12 +6402,11 @@ describe("CLI event-caller-failure-count", () => {
         REPOSITORY: "kubestellar/docs",
         EVENT_CALLER_WINDOW_HOURS: "banana",
       });
-      expect(res.status).toBe(1);
-      expect(res.stderr || "").toMatch(
-        /invalid EVENT_CALLER_WINDOW_HOURS 'banana' \(expected a positive number\)/,
+      // the shared dead-guard contract: exit 1 naming the env var
+      // and its bad value, before any gh call is made
+      expectDeadWindowGuard(
+        res, dir, "EVENT_CALLER_WINDOW_HOURS",
       );
-      // and no gh call was made: the guard fires before the query
-      expect(existsSync(join(dir, "gh.calls"))).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -6249,7 +6520,7 @@ describe("event-caller in-process seam", () => {
 describe("event-caller watch-table drift pins", () => {
   // The watch table is enumerated in the lib precisely so the drift
   // suite can pin it in BOTH directions: a deleted or reshaped
-  // workflow file leaves a stale entry (fails), and an eighth
+  // workflow file leaves a stale entry (fails), and a ninth
   // class-shaped caller - an event-triggered workflow whose entire
   // job body is one kubestellar/infra reusable call - lands
   // un-enumerated (fails). A derived table would silently drop a
@@ -6267,12 +6538,19 @@ describe("event-caller watch-table drift pins", () => {
    * issue_comment/pull_request), and its entire job body delegates
    * to a kubestellar/infra reusable. A `pull_request_target`
    * trigger excludes the file ONLY when it is the file's SOLE event
-   * trigger (copilot-automation's shape): the burst projection's
+   * trigger: the burst projection's
    * event-scoped select covers PRT runs but drops the class-event
    * runs of a multi-trigger workflow, so a dual-trigger file
    * (greetings, ai-fix) still needs the table for its issues-event
    * arm - the #8092 correction, the marketplace `prTargetOnly`
-   * predicate's shape.
+   * predicate's shape. A `workflow_dispatch` trigger breaks
+   * prt-only the same way a class trigger does (the #8319 dispatch
+   * member, the mcp #1914 / tap #1295 sibling shape): a dispatched
+   * run's event is `workflow_dispatch`, never
+   * `pull_request_target`, so the burst projection drops it exactly
+   * like an `issues` run - which is why copilot-automation.yml
+   * (pull_request_target + workflow_dispatch, whole job body one
+   * infra reusable) is in the table.
    *
    * Triggers are read from the `on:` block only (the same parse the
    * marketplace drift suite uses): a bare `^\s*(issues|...):` regex
@@ -6290,7 +6568,8 @@ describe("event-caller watch-table drift pins", () => {
     const onBlock = nextTop === -1 ? afterOn : afterOn.slice(0, nextTop);
     const triggers = [...onBlock.matchAll(/^  ([a-z_]+):/gm)].map((m) => m[1]);
     const hasEventTrigger = triggers.some((t) =>
-      t === "issues" || t === "issue_comment" || t === "pull_request");
+      t === "issues" || t === "issue_comment" || t === "pull_request" ||
+      t === "workflow_dispatch");
     if (!hasEventTrigger) return false;
     // the class shape: every `uses:` in the file targets
     // kubestellar/infra and no `run:` step exists beside them
@@ -6382,6 +6661,340 @@ describe("event-caller wiring drift pins", () => {
       // that lands the step
       expect(runbookText).not.toMatch(/waits on a\s+workflows-capable lane/);
     }
+  });
+});
+
+describe("push-dispatch query shape", () => {
+  it("buildPushDispatchFailureUrl targets the repository-wide runs endpoint, the status, both window bounds and the page", () => {
+    expect(
+      buildPushDispatchFailureUrl(
+        "kubestellar/docs",
+        "2026-06-24T19:28:10Z",
+        2,
+        "2026-06-27T22:27:24Z",
+      ),
+    ).toBe(
+      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-06-24T19:28:10Z..2026-06-27T22:27:24Z&per_page=100&page=2",
+    );
+    expect(buildPushDispatchFailureUrl("kubestellar/docs", "2026-06-24T19:28:10Z")).toBe(
+      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-06-24T19:28:10Z..*&per_page=100",
+    );
+    expect(
+      buildPushDispatchFailureUrl("kubestellar/docs", "2026-06-24T19:28:10Z", 1, "2026-06-27T22:27:24Z"),
+    ).toBe(
+      "repos/kubestellar/docs/actions/runs?status=startup_failure&created=2026-06-24T19:28:10Z..2026-06-27T22:27:24Z&per_page=100",
+    );
+  });
+
+  it("buildPushDispatchJq selects the push and workflow_dispatch events over the page marker", () => {
+    const jq = buildPushDispatchJq(["push", "workflow_dispatch"]);
+    expect(jq).toContain('"# page_runs "');
+    expect(jq).toMatch(/map\(select\(\.event == "push" or \.event == "workflow_dispatch"\)\)/);
+    // the burst event is NOT a member: the two arms partition the
+    // startup_failure space, so neither projection may select the
+    // other's runs
+    expect(jq).not.toContain('pull_request_target');
+  });
+
+  it("buildPushDispatchJq is a valid jq program a real jq executes (markers plus push/dispatch ids)", () => {
+    // The CLI stubs never run jq (the fake gh serves pre-projected
+    // pages), so a jq break in the projection would pass every
+    // stubbed test and die only inside a real canary run - the same
+    // gap the event-caller real-jq arm closes for its projection.
+    let jqBin;
+    try {
+      jqBin = realpathSync("/usr/bin/jq");
+    } catch {
+      return;
+    }
+    const sample = JSON.stringify({
+      total_count: 60,
+      workflow_runs: [
+        { id: 28124137838, event: "push", name: "OpenSSF Scorecard" },
+        { id: 5114, event: "pull_request_target", name: "PR Verifier" },
+        { id: 28303706682, event: "push", name: "OpenSSF Scorecard" },
+        { id: 7, event: "schedule", name: "Vitest" },
+      ],
+    });
+    const res = spawnSync(jqBin, ["-r", "-c", buildPushDispatchJq(["push", "workflow_dispatch"])], {
+      encoding: "utf8",
+      input: sample,
+    });
+    if (res.error) return;
+    expect(res.status, `jq rejected the push-dispatch projection: ${res.stderr}`).toBe(0);
+    expect((res.stdout || "").split("\n").filter((l) => l !== "")).toEqual([
+      "# page_runs 4",
+      "28124137838",
+      "28303706682",
+    ]);
+  });
+
+  it("the defaults are independent constants from the other windows", () => {
+    expect(DEFAULT_PUSH_DISPATCH_WINDOW_HOURS).toBe(26);
+    expect(PUSH_DISPATCH_MAX_PAGES).toBe(10);
+  });
+});
+
+describe("push-dispatch status vocabulary", () => {
+  it("only a well-formed 0 reads as clean; a positive count reads as detected; unknown never reads as a window", () => {
+    expect(pushDispatchStatus(0)).toBe("clean");
+    expect(pushDispatchStatus("0")).toBe("clean");
+    expect(pushDispatchStatus(37)).toBe("detected");
+    expect(pushDispatchStatus("1")).toBe("detected");
+    expect(pushDispatchStatus("unknown")).toBe("query_error");
+    expect(pushDispatchStatus("")).toBe("query_error");
+    expect(pushDispatchStatus(undefined)).toBe("query_error");
+    expect(pushDispatchStatus("NaN")).toBe("query_error");
+    expect(pushDispatchStatus(-1)).toBe("query_error");
+  });
+});
+
+describe("CLI push-dispatch-failure-count", () => {
+  // A fake gh for the push-dispatch walk: the event-caller fixture's
+  // exact shape (the stub hands the mode what the server-side --jq
+  // projection WOULD have produced - the marker line plus the
+  // projected id lines - with the argv recorded for query-shape
+  // assertions), so this delegates rather than restating it - the
+  // jscpd ratchet counts a restated copy as a new clone (the
+  // makeFakeStuckGh = makeFakeLivenessGh precedent).
+  const makeFakePushDispatchGh = makeFakeEventCallerGh;
+
+  function runPushDispatchCli(gh, env) {
+    return runLivenessCliWithMode("push-dispatch-failure-count", gh, env);
+  }
+
+  it("a detected window prints run_count, status, and exits 0 (the alarm branch is the caller's)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "push-dispatch-detected-"));
+    try {
+      // the June window's page shape: two push-event scorecard ids
+      // (the stub serves what the projection would yield)
+      const gh = makeFakePushDispatchGh(dir, [28124137838, 28303706682]);
+      const res = runPushDispatchCli(gh, { REPOSITORY: "kubestellar/docs" });
+      const argv = expectDetectedPageWalk(res, dir);
+      // the event filter rides the --jq projection, and the burst
+      // event is not a member (the partition)
+      expect(argv).toMatch(/map\(select\(\.event == "push" or \.event == "workflow_dispatch"\)\)/);
+      expect(argv).not.toContain("pull_request_target");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a clean window prints run_count=0, status=clean, exits 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "push-dispatch-clean-"));
+    try {
+      const gh = makeFakePushDispatchGh(dir, []);
+      const res = runPushDispatchCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim()).toBe("run_count=0\nstatus=clean");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a full mixed page walks on: pagination keys on the RAW count, not the filtered count", () => {
+    const dir = mkdtempSync(join(tmpdir(), "push-dispatch-pagination-"));
+    try {
+      const page1Ids = Array.from({ length: 37 }, (_, i) => 28124000000 + i);
+      const page2Ids = [28303706680, 28303706681, 28303706682];
+      const gh = makeTwoPageWalkGh(dir, page1Ids, page2Ids);
+      const res = runPushDispatchCli(gh, { REPOSITORY: "kubestellar/docs" });
+      // 37 on page 1 + 3 on page 2
+      expectTwoPagePagination(res, dir, 40);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a dead query exits 1 with NO count line on stdout", () => {
+    const dir = mkdtempSync(join(tmpdir(), "push-dispatch-dead-"));
+    try {
+      const gh = makeFakePushDispatchGh(dir, [], 1);
+      const res = runPushDispatchCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(
+        /push-dispatch-failure-count: gh api failed for repo=kubestellar\/docs page=1/,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an unparsable run id exits 1 (a corrupt page is never a silent undercount)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "push-dispatch-unparsable-"));
+    try {
+      const gh = makeFakePushDispatchGh(dir, ["not-an-id"]);
+      const res = runPushDispatchCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(/unparsable run id 'not-an-id'/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a malformed PUSH_DISPATCH_WINDOW_HOURS exits 1 before any query", () => {
+    const dir = mkdtempSync(join(tmpdir(), "push-dispatch-window-"));
+    try {
+      const gh = makeFakePushDispatchGh(dir, []);
+      const res = runPushDispatchCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        PUSH_DISPATCH_WINDOW_HOURS: "banana",
+      });
+      // the shared dead-guard contract: exit 1 naming the env var
+      // and its bad value, before any gh call is made
+      expectDeadWindowGuard(
+        res, dir, "PUSH_DISPATCH_WINDOW_HOURS",
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a window override widens the server-side lower bound", () => {
+    const dir = mkdtempSync(join(tmpdir(), "push-dispatch-override-"));
+    try {
+      const gh = makeFakePushDispatchGh(dir, []);
+      const res = runPushDispatchCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        NOW: "2026-06-28T02:00:00Z",
+        PUSH_DISPATCH_WINDOW_HOURS: "72",
+      });
+      expect(res.status).toBe(0);
+      const argv = readFileSync(join(dir, "gh.calls"), "utf8");
+      expect(argv).toContain("created=2026-06-25T02:00:00Z..2026-06-28T02:00:00Z");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a page-cap-exhausted walk is fatal with no count line (a truncated window never reads as clean)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "push-dispatch-cap-"));
+    try {
+      const fullPage = Array.from({ length: 100 }, (_, i) => 1000 + i);
+      const gh = makeFakePushDispatchGh(dir, fullPage);
+      const res = runPushDispatchCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toMatch(/run_count=/);
+      expect(res.stderr || "").toMatch(/page cap exhausted/);
+      expect(res.stderr || "").toMatch(
+        /raise PUSH_DISPATCH_MAX_PAGES \(currently 10 pages x 100 runs\)/,
+      );
+      const callsText = readFileSync(join(dir, "gh.calls"), "utf8");
+      const pageMarkers = (callsText.match(/&page=\d+/g) || []).length;
+      expect(pageMarkers).toBe(PUSH_DISPATCH_MAX_PAGES - 1);
+      expect(callsText).toContain("per_page=100");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const dir = mkdtempSync(join(tmpdir(), "push-dispatch-env-"));
+    try {
+      const gh = makeFakePushDispatchGh(dir, []);
+      const res = runPushDispatchCli(gh, {});
+      expect(res.status).toBe(1);
+      expect(res.stderr || "").toMatch(/missing required env var REPOSITORY/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("push-dispatch wiring drift pins", () => {
+  // While no workflow invokes the push-dispatch mode, the runbook
+  // must keep naming the by-hand backstop and the unwired caveat
+  // (the same both-direction pin the event-caller wiring pins use);
+  // the moment a canary step lands, the caveat must flip in the same
+  // PR.
+  const wfDir = join(REPO_ROOT, ".github", "workflows");
+  const runbookText = readFileSync(RUNBOOK, "utf8");
+
+  /** Every workflow that invokes the push-dispatch mode (normally zero). */
+  function listPushDispatchInvokees() {
+    if (!existsSync(wfDir)) return [];
+    return readdirSync(wfDir)
+      .filter((f) => f.endsWith(".yml") || f.endsWith(".yaml"))
+      .filter((f) => {
+        const text = readFileSync(join(wfDir, f), "utf8");
+        return /push-dispatch-failure-count/.test(text);
+      })
+      .sort();
+  }
+
+  it("the runbook's detection section names the class, the mode, and its issue", () => {
+    expect(runbookText).toMatch(/push-dispatch-failure-count/);
+    expect(runbookText).toMatch(/#8319/);
+  });
+
+  it("while the canary step is unlanded, the runbook carries the by-hand backstop", () => {
+    const invokees = listPushDispatchInvokees();
+    if (invokees.length > 0) return; // flips when the step lands
+    // the manual command must be runnable verbatim from any checkout
+    expect(runbookText).toMatch(
+      /REPOSITORY=kubestellar\/docs node scripts\/startup-failure-patrol\.mjs push-dispatch-failure-count/,
+    );
+    // and the unwired caveat must name what is waiting
+    expect(runbookText).toMatch(/waits on a\s+workflows-capable lane/);
+  });
+
+  it("when a canary step lands, it invokes the tested mode with the alarm branch", () => {
+    const invokees = listPushDispatchInvokees();
+    if (invokees.length === 0) return; // pins only once the step exists
+    for (const wf of invokees) {
+      const text = readFileSync(join(wfDir, wf), "utf8");
+      expect(
+        text,
+        `${wf} invokes the push-dispatch mode`,
+      ).toMatch(/push-dispatch-failure-count/);
+      // the alarm branch: a detected count must red the canary job,
+      // not just log
+      expect(text).toMatch(/exit 1/);
+      // and the runbook's unwired caveat must be gone in the same PR
+      // that lands the step
+      expect(runbookText).not.toMatch(/waits on a\s+workflows-capable lane/);
+    }
+  });
+
+  it("the runbooks/README.md index row matches the canary step's wiring state in both directions (issue #8319)", () => {
+    // The quick-lookup index is the first document the runbooks
+    // README points on-call at, so its tracker column must not
+    // describe the wired detector as by-hand-only - the drift the
+    // step's own landing PR briefly introduced because no pin
+    // covered the row (the runbook proper was flipped; the row was
+    // not). While no workflow invokes the mode, the row carries the
+    // by-hand caveat; the moment a step lands, the row must name the
+    // step as the filing arm in the same PR - the same both-direction
+    // shape the runbook pins above use.
+    const readmeIndexPath = join(REPO_ROOT, "runbooks", "README.md");
+    const readmeIndexText = readFileSync(readmeIndexPath, "utf8");
+    // The row is one markdown table line (the link cell, the summary
+    // cell and the tracker cell - the tracker column is where the
+    // wiring state lives).
+    const row = readmeIndexText
+      .split("\n")
+      .find((line) => line.includes("](pr-target-startup-failure.md)")) || "";
+    expect(
+      row,
+      "the runbooks/README.md index row for pr-target-startup-failure.md was not found"
+    ).not.toBe("");
+    const invokees = listPushDispatchInvokees();
+    if (invokees.length === 0) {
+      // unlanded: the row names the by-hand detector and the caveat
+      expect(row).toMatch(/push-dispatch-failure-count/);
+      expect(row).toMatch(/waits on a\s+workflows-capable lane/);
+      return;
+    }
+    // landed: the row names the canary step as the filing arm (the
+    // same clause shape the event-caller tracker's entry carries),
+    // and the by-hand caveat is gone from the row in the same PR
+    expect(row).toMatch(
+      /Check for push\/dispatch startup failures" step files it/
+    );
+    expect(row).toMatch(/#8319/);
+    expect(row).not.toMatch(/waits on a\s+workflows-capable lane/);
   });
 });
 
@@ -6646,6 +7259,28 @@ describe("patrol-summary coherence guards in-process seam", () => {
     }
   });
 
+  it("the push/dispatch pair rejections return 1 with the diagnostic and no record (issue #8319)", () => {
+    // The #7932/#7973 class's push/dispatch instance: the workflow
+    // writes push_dispatch_action on the exit path its own
+    // push_dispatch_status selected, so the same incoherent pairs the
+    // other arms reject must fail here too - before any emission,
+    // because a partial record is worse than none.
+    for (const [status, count, action, pattern] of [
+      ["clean", "0", "issue", /a clean PUSH_DISPATCH_STATUS requires PUSH_DISPATCH_ACTION none or unknown/],
+      ["detected", "2", "none", /a detected PUSH_DISPATCH_STATUS requires a filing PUSH_DISPATCH_ACTION, not none/],
+      ["query_error", "unknown", "comment", /a query_error PUSH_DISPATCH_STATUS requires the PUSH_DISPATCH_ACTION literal unknown/],
+    ]) {
+      const res = runSummarySeam({
+        PUSH_DISPATCH_STATUS: status,
+        PUSH_DISPATCH_RUN_COUNT: count,
+        PUSH_DISPATCH_ACTION: action,
+      });
+      expect(res.code, `${status}+${action}`).toBe(1);
+      expect(res.stderr, `${status}+${action}`).toMatch(pattern);
+      expect(res.stdout).not.toMatch(/PATROL_SUMMARY:/);
+    }
+  });
+
   it("the run-wide vocabulary and coherence guards return 1 before any emission", () => {
     const typo = runSummarySeam({ PATROL_ACTION: "coment" });
     expect(typo.code).toBe(1);
@@ -6702,6 +7337,15 @@ describe("patrol-summary coherence guards in-process seam", () => {
     expect(rideEventCaller.code).toBe(1);
     expect(rideEventCaller.stderr).toMatch(
       /EVENT_CALLER_STATUS 'unknown' pairs only with EVENT_CALLER_RUN_COUNT 'unknown' \(got '9'/,
+    );
+
+    const ridePushDispatch = runSummarySeam({
+      PUSH_DISPATCH_STATUS: "unknown",
+      PUSH_DISPATCH_RUN_COUNT: "4",
+    });
+    expect(ridePushDispatch.code).toBe(1);
+    expect(ridePushDispatch.stderr).toMatch(
+      /PUSH_DISPATCH_STATUS 'unknown' pairs only with PUSH_DISPATCH_RUN_COUNT 'unknown' \(got '4'/,
     );
 
     const ok = runSummarySeam({

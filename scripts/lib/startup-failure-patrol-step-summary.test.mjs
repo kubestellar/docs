@@ -111,7 +111,7 @@ describe("patrol-summary step summary (in-process main seam)", () => {
       const code = main("patrol-summary", burstEnv(summaryFile), out);
       expect(code).toBe(0);
       expect(out.text()).toMatch(
-        /PATROL_SUMMARY: \{"level":"info","status":"burst","run_count":"26","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","lookback_hours":26,"action":"issue"\}/
+        /PATROL_SUMMARY: \{"level":"info","status":"burst","run_count":"26","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","push_dispatch_status":"unknown","push_dispatch_run_count":"unknown","push_dispatch_action":"unknown","lookback_hours":26,"action":"issue"\}/
       );
       const written = readFileSync(summaryFile, "utf8");
       // the table renders under its own heading, the operator-facing
@@ -146,6 +146,12 @@ describe("patrol-summary step summary (in-process main seam)", () => {
       expect(written).toContain("| Event-caller status | unknown |");
       expect(written).toContain("| Event-caller startup failures | unknown |");
       expect(written).toContain("| Event-caller arm action | unknown |");
+      // the push/dispatch legs' absent-measurement default renders at
+      // their own labels too (issue #8319, the same polarity: the
+      // caller measured no push/dispatch window)
+      expect(written).toContain("| Push/dispatch status | unknown |");
+      expect(written).toContain("| Push/dispatch startup failures | unknown |");
+      expect(written).toContain("| Push/dispatch arm action | unknown |");
       expect(written).toContain("| Lookback (h) | 26 |");
       expect(written).toContain("| Action | issue |");
       // append, not rewrite: an existing summary (a previous step's

@@ -38,7 +38,9 @@
  *     Emits the single-line structured outcome record
  *     `PATROL_SUMMARY: {status,run_count,stuck_status,
  *     stuck_run_count,stuck_action,unvalidated_status,
- *     unvalidated_run_count,unvalidated_action,
+ *     unvalidated_run_count,unvalidated_action,event_caller_status,
+ *     event_caller_run_count,event_caller_action,push_dispatch_status,
+ *     push_dispatch_run_count,push_dispatch_action,
  *     lookback_hours,action}`, plus the
  *     $GITHUB_STEP_SUMMARY table when that variable is set.
  *     Meant for the workflow's final `if: always()` step so the record
@@ -228,14 +230,18 @@
  *     The event-triggered reusable-caller observer (issue #8062, the
  *     docs port of the org-wide class console-kb #4311, console
  *     #26039, kubestellar-mcp #1712 and homebrew-tap #1108 carry):
- *     counts the seven event-triggered workflows that delegate their
+ *     counts the eight event-triggered workflows that delegate their
  *     entire job body to a kubestellar/infra reusable at a pinned
- *     SHA (add-help-wanted, ai-fix, assignment-helper, copilot-dco,
- *     feedback, greetings, label-helper - the watch table
+ *     SHA (add-help-wanted, ai-fix, assignment-helper,
+ *     copilot-automation, copilot-dco, feedback, greetings,
+ *     label-helper - the watch table
  *     EVENT_CALLER_WATCH_TABLE, verified against /actions/workflows;
  *     the two dual-trigger members, ai-fix and greetings, are in
  *     the table for their `issues`-event runs, which the burst
- *     projection's event-scoped select drops - the #8092 widening)
+ *     projection's event-scoped select drops - the #8092 widening;
+ *     copilot-automation is in it for its dispatched runs, whose
+ *     `workflow_dispatch` event the same select drops - the #8319
+ *     dispatch-member widening)
  *     whose runs concluded `startup_failure` in the
  *     EVENT_CALLER_WINDOW_HOURS window (default 26). No existing
  *     detector can see this class: the patrol's list-runs filters to
@@ -275,6 +281,51 @@
  *     plus the `EVENT_CALLER_*` legs in the `patrol-summary` record,
  *     issue #8067) is landed in `.github/workflows/alert-canary.yml`;
  *     the runbook's section is its spec home.
+ *   node scripts/startup-failure-patrol.mjs push-dispatch-failure-count
+ *     The push/dispatch observer (issue #8319, the docs port of the
+ *     homebrew-tap #1294 class's landed mode, PR #1295): counts the
+ *     repository's runs that concluded `startup_failure` from a
+ *     `push` event on main (or a `workflow_dispatch`) in the
+ *     PUSH_DISPATCH_WINDOW_HOURS window (default 26). No existing
+ *     detector can see this class: the burst projection selects
+ *     `pull_request_target` only (RUNS_JQ's event-scoped select
+ *     drops a push run before any alarm branch sees it), the
+ *     event-caller walk filters to the watch table's eight names (a
+ *     push-triggered workflow like OpenSSF Scorecard is not a
+ *     member), and a `workflow_run`-triggered arm can never observe
+ *     a `startup_failure` source at all (console-kb#3980). The
+ *     recorded instance: 37 OpenSSF Scorecard push-event
+ *     `startup_failure` runs on main between 2026-06-24T19:28:10Z
+ *     and 2026-06-27T22:27:24Z (every one zero-job, the #6076
+ *     permissions reshape re-firing on every push to main for 3
+ *     days, closed only by the unrelated #6120 workflow sync), plus
+ *     the narrower dispatch member - copilot-automation.yml's
+ *     `workflow_dispatch` trigger sat in the same blind spot by
+ *     construction until the #8319 dispatch-member widening put
+ *     the file in EVENT_CALLER_WATCH_TABLE (zero dispatched runs
+ *     exist on record today, so that member is preventive). This arm and the burst projection
+ *     own nearly disjoint slices of the `startup_failure` space
+ *     (push/dispatch here, pull_request_target there; a dispatched
+ *     `copilot-automation` or `ai-fix` run is counted by BOTH this
+ *     arm and the event-caller walk - the two overlapping classes),
+ *     so the two counts can nearly never double-count one run. Queries the repository-wide runs
+ *     endpoint with status=startup_failure and a server-side
+ *     `created=<since>..<until>` window (BOTH bounds server-side),
+ *     with the event filter riding the --jq projection, pages on
+ *     each page's RAW count, stops on the first partial page, and
+ *     fails LOUDLY on a page-cap-exhausted walk (the tap #905
+ *     contract). Prints `run_count=<N>` plus
+ *     `status=<clean|detected|query_error>`; a non-zero count is
+ *     the DETECTED state and still exits 0 (the alarm branch
+ *     belongs to the caller); a failed or unparsable query or a
+ *     malformed PUSH_DISPATCH_WINDOW_HOURS exits 1 with no count
+ *     line, so a dead query can never read as a clean window. The
+ *     workflow half (the canary's "Check for push/dispatch startup
+ *     failures" step plus the `PUSH_DISPATCH_*` legs in the
+ *     `patrol-summary` record, issue #8319's record half) is landed
+ *     in `.github/workflows/alert-canary.yml`
+ *     beside the event-caller step; the runbook's section is its
+ *     spec home.
  *   node scripts/startup-failure-patrol.mjs file-alarm
  *     The alarm-filing leg (the tap #1084 class, this repository's
  *     instance): the `if [ -n "$EXISTING" ]; then gh issue comment
@@ -418,6 +469,32 @@
  *                     carries "unknown" - never "none". A bound value
  *                     outside the vocabulary exits 1 before any
  *                     emission.
+ *   PUSH_DISPATCH_STATUS - patrol-summary only: the push/dispatch
+ *                     window's verdict (issue #8319, the record half
+ *                     of the push-dispatch-failure-count mode):
+ *                     "clean" / "detected" / "query_error".
+ *                     Optional - an unbound or empty value reads as
+ *                     the literal "unknown", never "clean", so an
+ *                     absent measurement cannot read as a measured
+ *                     clean window. A bound value outside the
+ *                     vocabulary exits 1 before any emission.
+ *   PUSH_DISPATCH_RUN_COUNT - patrol-summary only: the push/dispatch
+ *                     window's run_count output, cross-checked
+ *                     against PUSH_DISPATCH_STATUS (clean pairs with
+ *                     0, detected with a positive integer,
+ *                     query_error with the literal "unknown");
+ *                     defaults to "unknown"
+ *   PUSH_DISPATCH_ACTION - patrol-summary only: what the canary's
+ *                     push/dispatch step did about the push/dispatch
+ *                     window ("none" for a measured clean window,
+ *                     "issue" when its alarm branch filed the
+ *                     tracker, "comment" when it appended to one -
+ *                     issue #8319, the #7932 class's push/dispatch
+ *                     instance). Optional: unset means no
+ *                     push/dispatch action was bound, and the record
+ *                     carries "unknown" - never "none". A bound value
+ *                     outside the vocabulary exits 1 before any
+ *                     emission.
  *   TITLE           - select-tracker only: the exact issue title to
  *                     dedup against (required; exported to the gh
  *                     child so the embedded --jq filter reads it via
@@ -500,6 +577,14 @@
  *                     A malformed value exits 1 rather than silently
  *                     widening or narrowing the window (the same
  *                     contract every window env carries)
+ *   PUSH_DISPATCH_WINDOW_HOURS - push-dispatch-failure-count only:
+ *                     the lookback window for the push/dispatch
+ *                     startup_failure class (default 26, a separate
+ *                     constant from LOOKBACK_HOURS and the other
+ *                     windows; see DEFAULT_PUSH_DISPATCH_WINDOW_HOURS).
+ *                     A malformed value exits 1 rather than silently
+ *                     widening or narrowing the window (the same
+ *                     contract every window env carries)
  *   STUCK_CANCEL_MAX_PAGES - stuck-queued-cancel and stuck-queued-
  *                     residue-count only: how many pages of stuck
  *                     run ids one sweep may cancel (and one
@@ -523,16 +608,18 @@
  * patrol-summary 0 when PATROL_STATUS is "pass" or "burst" and 1 on
  * "query_error" or any other value, so a step wired with
  * `if: always()` still surfaces the query failure through the job
- * conclusion (and 1 on a stuck leg's, the unvalidated leg's or the
- * event-caller leg's
+ * conclusion (and 1 on a stuck leg's, the unvalidated leg's, the
+ * event-caller leg's or the push/dispatch leg's
  * "query_error" after emitting, the same rule - the summary step is
  * the `if: always()` step that can wash a red out, so it re-surfaces
- * a dead stuck, unvalidated or event-caller query itself);
+ * a dead stuck, unvalidated, event-caller or push/dispatch query
+ * itself);
  * a detected stuck window ("stuck"), a detected unvalidated
- * window ("detected") and a detected event-caller window
- * ("detected") stay info-level incident
+ * window ("detected"), a detected event-caller window ("detected")
+ * and a detected push/dispatch window ("detected") stay info-level
+ * incident
  * markers that exit 0, the alarm exit belonging to the canary's stuck,
- * unvalidated and event-caller steps; select-tracker 0 on a successful query whether or not
+ * unvalidated, event-caller and push/dispatch steps; select-tracker 0 on a successful query whether or not
  * an open tracker matched (no-open-issue is an output, printed as
  * empty stdout, not a failure) and 1 on a failed or unparseable
  * query, so a dead dedup never reads as no-open-issue;
@@ -587,6 +674,7 @@ import { appendFileSync, readFileSync } from 'node:fs'
 import {
   buildRunsUrl,
   lookbackCutoff,
+  windowUntilIso,
   filterRunsToWindow,
   filterRunsAfterCutoff,
   stripPageMarkers,
@@ -596,6 +684,7 @@ import {
   patrolStatus,
   hasMorePages,
   pageRunCount,
+  parseProjectedIdLines,
   pageWindowTotal,
   renderRunTsv,
   parseRunTsv,
@@ -617,6 +706,8 @@ import {
   buildStuckQueuedUrl,
   buildEventCallerFailureUrl,
   buildEventCallerJq,
+  buildPushDispatchFailureUrl,
+  buildPushDispatchJq,
   buildUnvalidatedCandidatesUrl,
   buildRunJobsCountUrl,
   buildPullsByHeadUrl,
@@ -626,6 +717,7 @@ import {
   unvalidatedStatus,
   eventCallerStatus,
   eventCallerRecordStatus,
+  pushDispatchStatus,
   EVENT_CALLER_WATCH_NAMES,
   EVENT_CALLER_MAX_PAGES,
   RUNS_JQ,
@@ -636,15 +728,35 @@ import {
   DEFAULT_UNVALIDATED_WINDOW_HOURS,
   DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS,
   DEFAULT_EVENT_CALLER_WINDOW_HOURS,
+  DEFAULT_PUSH_DISPATCH_WINDOW_HOURS,
+  PUSH_DISPATCH_MAX_PAGES,
   DEFAULT_STUCK_CANCEL_MAX_PAGES,
   STUCK_ACTION_VOCABULARY,
   UNVALIDATED_ACTION_VOCABULARY,
   EVENT_CALLER_ACTION_VOCABULARY,
+  PUSH_DISPATCH_ACTION_VOCABULARY,
   PATROL_ACTION_VOCABULARY,
   MAX_PAGES,
   PER_PAGE,
   PATROL_SUMMARY_ROWS,
 } from './lib/startup-failure-patrol.mjs'
+
+/**
+ * Validates a projected page's id lines for the page-walking count
+ * modes: an id that is not a number is an unparsable page (stub drift
+ * or a corrupt response), never a silent undercount - fail loudly
+ * with the mode, repo and page named (the tap #905 contract).
+ */
+function validateProjectedIds(ids, modeName, repository, page) {
+  for (const id of ids) {
+    if (!/^\d+$/.test(id)) {
+      process.stderr.write(
+        `startup-failure-patrol.mjs: ${modeName}: unparsable run id '${id}' for repo=${repository} page=${page}\n`,
+      )
+      process.exit(1)
+    }
+  }
+}
 
 function requireEnv(name, env) {
   const value = env[name]
@@ -1104,6 +1216,28 @@ function eventCallerWindowHours(env) {
   if (!Number.isFinite(parsed) || parsed <= 0) {
     process.stderr.write(
       `startup-failure-patrol.mjs: invalid EVENT_CALLER_WINDOW_HOURS '${raw}' (expected a positive number)\n`,
+    )
+    process.exit(1)
+  }
+  return parsed
+}
+
+/**
+ * The window for `push-dispatch-failure-count`, from
+ * PUSH_DISPATCH_WINDOW_HOURS (default 26, a separate constant from
+ * the other windows - see DEFAULT_PUSH_DISPATCH_WINDOW_HOURS).
+ * Malformed input fails loudly rather than silently widening or
+ * narrowing the window, the same contract every window env carries.
+ * @param {object} env
+ * @returns {number}
+ */
+function pushDispatchWindowHours(env) {
+  const raw = env.PUSH_DISPATCH_WINDOW_HOURS
+  if (raw === undefined || raw === '') return DEFAULT_PUSH_DISPATCH_WINDOW_HOURS
+  const parsed = Number(raw)
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: invalid PUSH_DISPATCH_WINDOW_HOURS '${raw}' (expected a positive number)\n`,
     )
     process.exit(1)
   }
@@ -1894,6 +2028,89 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         )
         process.exit(1)
       }
+      // The push/dispatch legs (issue #8319, the record half of the
+      // push-dispatch-failure-count mode): PUSH_DISPATCH_STATUS and
+      // PUSH_DISPATCH_RUN_COUNT come from the canary's "Check for
+      // push/dispatch startup failures" step. Both are optional so a
+      // caller that measures no push/dispatch window still gets a
+      // record - with unknown legs, never clean ones. A bound status
+      // is validated against pushDispatchStatus's vocabulary and
+      // cross-checked against its count for the same reasons the
+      // stuck, unvalidated and event-caller legs are.
+      const pushDispatchStatusLeg = env.PUSH_DISPATCH_STATUS === undefined || env.PUSH_DISPATCH_STATUS === '' ? 'unknown' : env.PUSH_DISPATCH_STATUS
+      const pushDispatchRunCount = env.PUSH_DISPATCH_RUN_COUNT === undefined || env.PUSH_DISPATCH_RUN_COUNT === '' ? 'unknown' : env.PUSH_DISPATCH_RUN_COUNT
+      // The push/dispatch arm's fallback pair carries the same
+      // both-legs-or-neither rule (issue #7973, the stuck,
+      // unvalidated and event-caller arms' twin): the binding arms
+      // deliver unknown on both legs or neither, so an unknown
+      // status riding a numeric count is a half-captured measurement
+      // a log pipeline could misread as a push/dispatch count.
+      if (pushDispatchStatusLeg === 'unknown' && pushDispatchRunCount !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: PUSH_DISPATCH_STATUS 'unknown' pairs only with PUSH_DISPATCH_RUN_COUNT 'unknown' (got '${pushDispatchRunCount}'; the fallback arms deliver both legs or neither)\n`,
+        )
+        process.exit(1)
+      }
+      if (pushDispatchStatusLeg !== 'unknown') {
+        const normalizedPushDispatch = pushDispatchStatus(pushDispatchStatusLeg === 'clean' ? 0 : pushDispatchStatusLeg === 'detected' ? 1 : 'unknown')
+        if (normalizedPushDispatch !== pushDispatchStatusLeg) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: invalid PUSH_DISPATCH_STATUS '${pushDispatchStatusLeg}' (expected clean|detected|query_error)\n`,
+          )
+          process.exit(1)
+        }
+        // clean pairs with 0, detected with a positive integer, and
+        // query_error with the literal unknown - anything else is a
+        // broken binding, not a measurement.
+        const normalizedPushDispatchCount = pushDispatchStatus(pushDispatchRunCount)
+        if (normalizedPushDispatchCount !== pushDispatchStatusLeg) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: PUSH_DISPATCH_RUN_COUNT '${pushDispatchRunCount}' does not match PUSH_DISPATCH_STATUS '${pushDispatchStatusLeg}' (expected ${pushDispatchStatusLeg === 'clean' ? '0' : pushDispatchStatusLeg === 'detected' ? 'a positive integer' : 'unknown'})\n`,
+          )
+          process.exit(1)
+        }
+      }
+      // The push/dispatch arm's action leg (issue #8319, the #7932
+      // class): what the canary's push/dispatch step did about the
+      // window the push/dispatch legs measured. Optional for the same
+      // reason the other action legs are, with the same unknown
+      // default and the same fail-fast vocabulary validation. The
+      // status/action pair coherence below is the push/dispatch twin
+      // of the event-caller arm's: the workflow writes
+      // push_dispatch_action on the exit path its own
+      // push_dispatch_status selected.
+      const pushDispatchAction = env.PUSH_DISPATCH_ACTION === undefined || env.PUSH_DISPATCH_ACTION === '' ? 'unknown' : env.PUSH_DISPATCH_ACTION
+      if (!PUSH_DISPATCH_ACTION_VOCABULARY.includes(pushDispatchAction)) {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: invalid PUSH_DISPATCH_ACTION '${pushDispatchAction}' (expected ${PUSH_DISPATCH_ACTION_VOCABULARY.join('|')})\n`,
+        )
+        process.exit(1)
+      }
+      // The push/dispatch arm's pair coherence (issue #7973, the same
+      // #1595/#4197 class, this arm's vocabulary - no cancel_clean
+      // because the push/dispatch class has no sweep): a clean window
+      // only reaches the arm that filed nothing, a detected window
+      // always reaches a filing arm, and a dead query keeps the
+      // literal unknown. An unknown status keeps any in-vocabulary
+      // action.
+      if (pushDispatchStatusLeg === 'clean' && pushDispatchAction !== 'none' && pushDispatchAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a clean PUSH_DISPATCH_STATUS requires PUSH_DISPATCH_ACTION none or unknown (got '${pushDispatchAction}'; a clean window only reaches the arm that filed nothing)\n`,
+        )
+        process.exit(1)
+      }
+      if (pushDispatchStatusLeg === 'detected' && pushDispatchAction === 'none') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a detected PUSH_DISPATCH_STATUS requires a filing PUSH_DISPATCH_ACTION, not none (got '${pushDispatchAction}'; the arm that measured a push/dispatch window and did nothing is the shape this record exists to prevent)\n`,
+        )
+        process.exit(1)
+      }
+      if (pushDispatchStatusLeg === 'query_error' && pushDispatchAction !== 'unknown') {
+        process.stderr.write(
+          `startup-failure-patrol.mjs: a query_error PUSH_DISPATCH_STATUS requires the PUSH_DISPATCH_ACTION literal unknown (got '${pushDispatchAction}'; a dead push/dispatch query exits before any action write)\n`,
+        )
+        process.exit(1)
+      }
       // The run-wide action leg (issue #7973, the tap sibling's #1028
       // class - its run-wide CANARY_ACTION guard closed the same gap
       // on that record today, and the kb sibling filed its PATROL_ACTION
@@ -1952,6 +2169,9 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         eventCallerStatus: eventCallerStatusLeg,
         eventCallerRunCount,
         eventCallerAction,
+        pushDispatchStatus: pushDispatchStatusLeg,
+        pushDispatchRunCount,
+        pushDispatchAction,
       })
       stdout.write(`PATROL_SUMMARY: ${JSON.stringify(record)}\n`)
       if (env.GITHUB_STEP_SUMMARY) {
@@ -1975,6 +2195,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       if (stuckStatus === 'query_error') return 1
       if (unvalidatedStatusLeg === 'query_error') return 1
       if (eventCallerStatusLeg === 'query_error') return 1
+      if (pushDispatchStatusLeg === 'query_error') return 1
       return 0
     }
     case 'select-tracker': {
@@ -2116,13 +2337,17 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // The event-triggered reusable-caller observer (issue #8062,
       // the docs port of the org-wide class console-kb #4311,
       // console #26039, kubestellar-mcp #1712 and homebrew-tap #1108
-      // carry): counts the watch table's seven event-triggered
+      // carry): counts the watch table's eight event-triggered
       // workflows (add-help-wanted, ai-fix, assignment-helper,
-      // copilot-dco, feedback, greetings, label-helper - the
+      // copilot-automation, copilot-dco, feedback, greetings,
+      // label-helper - the
       // entire-job-body infra reusable callers; the two dual-trigger
       // members, ai-fix and greetings, are in the table for their
       // `issues`-event runs, which the burst projection drops - the
-      // #8092 widening) whose runs concluded `startup_failure` in the
+      // #8092 widening; copilot-automation for its dispatched runs,
+      // whose workflow_dispatch event the same projection drops -
+      // the #8319 dispatch-member widening) whose runs concluded
+      // `startup_failure` in the
       // EVENT_CALLER_WINDOW_HOURS window. No existing detector can
       // see this class: list-runs filters to the
       // `pull_request_target` burst event server-side by design, the
@@ -2145,15 +2370,10 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       const now = envNow(env)
       const sinceIso = lookbackCutoff(windowHours, now)
       // The upper bound is the walk's own clock, floored to the
-      // second: an open-ended `..*` page serves the repository's
-      // NEWEST matching runs, so with 2500+ startup_failure runs on
-      // record a historical by-hand run (NOW set to a past instant)
-      // would page through every newer run first and never reach its
-      // own window (measured live: the open-ended June-window query
-      // served December runs on page 1).
-      const untilIso = new Date(Math.floor(now.getTime() / 1000) * 1000)
-        .toISOString()
-        .replace(/\.\d{3}Z$/, 'Z')
+      // second (windowUntilIso's contract: an open-ended `..*` page
+      // serves the repository's NEWEST matching runs, so a historical
+      // by-hand run would page through every newer run first).
+      const untilIso = windowUntilIso(now)
       let runCount = 0
       for (let page = 1; page <= EVENT_CALLER_MAX_PAGES; page++) {
         let pageOutput
@@ -2179,20 +2399,12 @@ export function main(mode, env = process.env, stdout = process.stdout) {
           process.exit(1)
         }
         // The id lines are every non-marker, non-empty line of the
-        // projected page. An id that is not a number is an
-        // unparsable page (stub drift or a corrupt response), never
-        // a silent undercount: fail loudly with the page named.
-        const ids = pageOutput
-          .split('\n')
-          .filter((line) => line !== '' && !line.startsWith('#'))
-        for (const id of ids) {
-          if (!/^\d+$/.test(id)) {
-            process.stderr.write(
-              `startup-failure-patrol.mjs: event-caller-failure-count: unparsable run id '${id}' for repo=${repository} page=${page}\n`,
-            )
-            process.exit(1)
-          }
-        }
+        // projected page (parseProjectedIdLines); an id that is not
+        // a number is an unparsable page (stub drift or a corrupt
+        // response), never a silent undercount: fail loudly with the
+        // page named.
+        const ids = parseProjectedIdLines(pageOutput)
+        validateProjectedIds(ids, 'event-caller-failure-count', repository, page)
         runCount += ids.length
         // Pagination keys on the page's RAW count (before the name
         // filter): a full mixed page is the incident shape - the
@@ -2222,6 +2434,97 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // carry for their windows.
       stdout.write(`run_count=${runCount}\n`)
       stdout.write(`status=${eventCallerStatus(runCount)}\n`)
+      return 0
+    }
+    case 'push-dispatch-failure-count': {
+      // The push/dispatch observer (issue #8319, the docs port of
+      // the homebrew-tap #1294 class's push-dispatch-failure-count,
+      // PR #1295): counts the repository's runs that concluded
+      // `startup_failure` from a `push` event (or a
+      // `workflow_dispatch`) in the PUSH_DISPATCH_WINDOW_HOURS
+      // window. No existing detector can see this class: list-runs
+      // filters to the `pull_request_target` burst event server-side
+      // by design, the event-caller walk filters to the watch
+      // table's eight NAMES (a push-triggered workflow like OpenSSF
+      // Scorecard is not a member), the canary's liveness windows
+      // count the patrol's and the canary's own runs, the
+      // stuck-queued window holds runs that never concluded, the
+      // unvalidated window reads plain-`failure` `pull_request`
+      // runs, and a `workflow_run`-triggered arm can never observe a
+      // `startup_failure` source at all (console-kb#3980). The
+      // recorded instance: 37 OpenSSF Scorecard push-event
+      // `startup_failure` runs on main between 2026-06-24 and
+      // 2026-06-27 (the #6076 permissions reshape; every one
+      // zero-job), filed by nothing and recorded in no runbook - the
+      // window closed only through an unrelated workflow sync. This
+      // arm and the burst projection own nearly disjoint slices of
+      // the `startup_failure` space (push/dispatch here,
+      // pull_request_target there; a dispatched `copilot-automation`
+      // or `ai-fix` run is counted by BOTH this arm and the
+      // event-caller walk - the two overlapping classes - while
+      // `schedule` events belong to no arm at all), so the two
+      // counts can nearly never double-count one run.
+      const repository = requireEnv('REPOSITORY', env)
+      const ghBin = env.GH || 'gh'
+      const windowHours = pushDispatchWindowHours(env)
+      const now = envNow(env)
+      const sinceIso = lookbackCutoff(windowHours, now)
+      // Both bounds server-side, the walk's own clock floored to the
+      // second (windowUntilIso's contract, the event-caller walk's
+      // reasoning verbatim).
+      const untilIso = windowUntilIso(now)
+      let runCount = 0
+      for (let page = 1; page <= PUSH_DISPATCH_MAX_PAGES; page++) {
+        let pageOutput
+        try {
+          pageOutput = execFileSync(
+            ghBin,
+            [
+              'api',
+              buildPushDispatchFailureUrl(repository, sinceIso, page, untilIso),
+              '--jq',
+              buildPushDispatchJq(['push', 'workflow_dispatch']),
+            ],
+            {
+              encoding: 'utf8',
+              maxBuffer: MAX_BUFFER_BYTES,
+              stdio: ['ignore', 'pipe', 'ignore'],
+            },
+          )
+        } catch (err) {
+          process.stderr.write(
+            `startup-failure-patrol.mjs: push-dispatch-failure-count: gh api failed for repo=${repository} page=${page} window=${sinceIso}..${untilIso}: ${err.message}\n`,
+          )
+          process.exit(1)
+        }
+        // The id lines are every non-marker, non-empty line of the
+        // projected page (parseProjectedIdLines); an id that is not
+        // a number is an unparsable page, never a silent
+        // undercount.
+        const ids = parseProjectedIdLines(pageOutput)
+        validateProjectedIds(ids, 'push-dispatch-failure-count', repository, page)
+        runCount += ids.length
+        // Pagination keys on the page's RAW count (before the event
+        // filter), the event-caller walk's reasoning: a full mixed
+        // page is the incident shape. Stops on the first partial
+        // page.
+        const rawCount = pageRunCount(pageOutput)
+        if (!hasMorePages(rawCount)) break
+        if (page === PUSH_DISPATCH_MAX_PAGES) {
+          // Cap-exhausted walk: fatal, with the numbers the contract
+          // names (the tap #905 contract; a truncated window must
+          // never read as a clean one).
+          process.stderr.write(
+            `startup-failure-patrol.mjs: push-dispatch-failure-count: page cap exhausted for repo=${repository} window=${sinceIso}..${untilIso}: fetched ${page} full pages (${page * PER_PAGE} raw runs) without a partial page; raise PUSH_DISPATCH_MAX_PAGES (currently ${PUSH_DISPATCH_MAX_PAGES} pages x ${PER_PAGE} runs) so the mode reports the whole window - a truncated window must never read as a clean one\n`,
+          )
+          process.exit(1)
+        }
+      }
+      // A non-zero count is the DETECTED state and still exits 0
+      // (the alarm branch belongs to the caller), the same polarity
+      // the event-caller, stuck-queued and unvalidated counts carry.
+      stdout.write(`run_count=${runCount}\n`)
+      stdout.write(`status=${pushDispatchStatus(runCount)}\n`)
       return 0
     }
     case 'stuck-queued-cancel': {
@@ -2712,7 +3015,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|canary-liveness-count|canary-liveness-body|maintenance-liveness-count|maintenance-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count|file-alarm)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|canary-liveness-count|canary-liveness-body|maintenance-liveness-count|maintenance-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count|push-dispatch-failure-count|file-alarm)\n`,
       )
       process.exit(1)
   }
