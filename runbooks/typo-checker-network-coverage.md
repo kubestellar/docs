@@ -153,10 +153,12 @@ by WHERE the run dies:
   widened job condition) is that runbook's open spec, not this
   one's.
 
-The outage's measured shape at the **2026-12-30 writing**: every
-nightly run since the Dec 18 green run
-([50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395))
-has failed on this class - twelve consecutive nights completed, runs
+The outage's measured shape at the **2027-01-01 writing: CLOSED at
+night 14**. Every nightly run from the Dec 19 pair through the Dec 31
+pair failed on this class - thirteen consecutive red nights, from the
+pre-outage green boundary
+([50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395),
+Dec 18), runs
 [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
 (Dec 19),
 [50589105223](https://github.com/kubestellar/docs/actions/runs/50589105223)
@@ -180,8 +182,23 @@ has failed on this class - twelve consecutive nights completed, runs
 [52461364273](https://github.com/kubestellar/docs/actions/runs/52461364273)
 (Dec 29) and
 [52691640118](https://github.com/kubestellar/docs/actions/runs/52691640118)
-(Dec 30), each verified from its own run log, not from any tracker's
-prose. Night 9 was also the #7738 edit 1's first firing on this
+(Dec 30) and
+[52913027174](https://github.com/kubestellar/docs/actions/runs/52913027174)
+(Dec 31), each verified from its own run log, not from any tracker's
+prose. **Night 14 (Jan 1, run
+[53098215335](https://github.com/kubestellar/docs/actions/runs/53098215335))
+ended the outage: the first green run since Dec 18, and a full real
+scan** - 391 `.md`/`.mdx`/`.yml`/`.yaml` files through codespell
+(builtin clear, rare, informal dictionaries) plus a doubled-word
+pass, the venv `pip install` succeeding (the widened `python` policy
+doing its job), no actionable typos found (the only codespell hits
+were false positives: AKS, unparseable/re-use, and the illustrative
+teh/recieve pairs inside typo-checker.md's own example template),
+and the noop message recorded. The recovery arrived on no calendar
+the runbook predicted - the same engine class had reddened every
+night for thirteen nights - so the class stays "engine-side refusal
+of unknown duration, now recovered"; nothing here claims a future
+outage follows any schedule either. Night 9 was also the #7738 edit 1's first firing on this
 workflow: its conclusion job filed the gh-aw failure issue
 ([#8253](https://github.com/kubestellar/docs/issues/8253), the
 168-hour `gh-aw-expires` stamp included), so this engine class now
@@ -226,12 +243,14 @@ repo-side self-alert class, issue
 [#8293](https://github.com/kubestellar/docs/issues/8293)), which is
 recorded in the sibling runbook's measured-record section because it
 lives in that workflow's lock; this workflow's lock carries no
-self-alert step, so nothing here duplicates it. The same class took down the Dec 21 maintainer-metrics batch
+self-alert step, so nothing here duplicates it. The same class took
+down the Dec 21 maintainer-metrics batch
 (tracked in
 [#8121](https://github.com/kubestellar/docs/issues/8121)), so the
 outage is engine-wide, not typo-checker-specific. Nothing in this
-repository fixes it; the recovery is the engine-side wait, and the
-stale-coverage accounting lives in the link-checker runbook's
+repository fixed it; the recovery was the engine-side wait, ended at
+the Jan 1 pair, and the stale-coverage accounting lives in the
+link-checker runbook's
 measured-record section (the sibling workflow failed the same nights
 on its own engine class, and the last-green boundary is shared).
 That section also owns this outage's continuation contract - the
@@ -239,7 +258,11 @@ dated-writing freshness bound both runbooks' drift suites enforce -
 because the boundary and the night count are shared: this section's
 writing date moves with the link-checker record's, and the same
 re-measurement (night count, run ids, merged-PR counts) updates both
-in one change. Nothing here invents a second clock.
+in one change. Nothing here invents a second clock. With the outage
+closed at the 2027-01-01 writing, both records hold the closed shape
+(final night count, recovery run ids, the accumulated
+stale-coverage number) and a new outage begins a fresh open-shape
+record rather than reopening these sections.
 
 For triage, the discriminator is the first error line in the `agent`
 job: a model-routing fatal (exit 78, `provider_unavailable`) is the
