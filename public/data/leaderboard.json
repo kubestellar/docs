@@ -1,6 +1,6 @@
 {
-  "generated_at": "2027-01-02T10:06:09.058Z",
-  "git_hash": "c736b0c",
+  "generated_at": "2027-01-02T14:05:48.535Z",
+  "git_hash": "5b8521d",
   "year_start": "2027-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-10-12",
@@ -50,12 +50,12 @@
     {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 4650,
-      "level": "Navigator",
-      "level_rank": 3,
+      "total_points": 5350,
+      "level": "Pilot",
+      "level_rank": 4,
       "breakdown": {
-        "bug_issues": 0,
-        "feature_issues": 1,
+        "bug_issues": 2,
+        "feature_issues": 2,
         "other_issues": 2,
         "prs_opened": 7,
         "prs_merged": 6
@@ -73,9 +73,9 @@
         0,
         0,
         0,
-        10
+        13
       ],
-      "recent_activity_score": 10,
+      "recent_activity_score": 13,
       "rank": 2
     },
     {
