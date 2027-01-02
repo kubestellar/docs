@@ -1,6 +1,6 @@
 {
   "login": "clubanderson",
-  "generated_at": "2027-01-02T14:12:52.691Z",
+  "generated_at": "2027-01-02T18:14:30.010Z",
   "total_issues_opened": 4613,
   "total_prs_opened": 9107,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
@@ -65,8 +65,8 @@
         "console",
         "console-marketplace"
       ],
-      "open_count": 4,
-      "closed_count": 163,
+      "open_count": 1,
+      "closed_count": 166,
       "pool_size": 300
     },
     {
@@ -80,8 +80,8 @@
       "repos": [
         "console-kb"
       ],
-      "open_count": 2,
-      "closed_count": 34,
+      "open_count": 1,
+      "closed_count": 35,
       "pool_size": 300
     },
     {
@@ -670,7 +670,7 @@
       "feature_issues": 1,
       "other_issues": 149,
       "prs_opened": 2150,
-      "prs_merged": 1801
+      "prs_merged": 1802
     },
     {
       "repo": "docs",
