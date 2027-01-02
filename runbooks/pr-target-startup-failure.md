@@ -674,7 +674,9 @@ REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs maintenance-
 
 The `maintenance-liveness-body` mode renders the alarm text for that
 state (the trackers-never-expire statement and the failure modes a
-schedule-triggered workflow dies of). Unlike the canary leg this is a
+schedule-triggered workflow dies of), so a maintenance workflow that
+never runs now files an alarm instead of expiring the standing
+trackers silently. Unlike the canary leg this is a
 **one-way watch, not a mutual pair**: the maintenance workflow is
 gh-aw-generated ("DO NOT EDIT", header line 1) and cannot be given a
 mirror step back, so the patrol is the single observer. The
@@ -683,17 +685,19 @@ that remains the canary's leg above — the three watches together form
 a chain, not a loop.
 
 **The workflow half (one step in
-`.github/workflows/startup-failure-patrol.yml`) is not yet landed** —
-the `maintenance-liveness-count` mode is not yet invoked by any
-workflow — because
-the change lives in a `.github/workflows/**` file, which only a
-workflows-capable change can touch (see issue
-[#8318](https://github.com/kubestellar/docs/issues/8318)). The step
-spec, runnable
-verbatim (the `sed` pipe reads the count line only — the mode also
-prints a `status=` line — and the `export` on the TITLE line is
-load-bearing: `select-tracker` reads TITLE via `requireEnv` from its
-own environment):
+`.github/workflows/startup-failure-patrol.yml`) is landed** — the
+patrol's `Check agentic maintenance ran in last 24h` step, after the
+canary-liveness step, invokes the `maintenance-liveness-count` mode
+with the alarm branch below (issue
+[#8318](https://github.com/kubestellar/docs/issues/8318) recorded the
+two-part ask; its workflow half lost its carrier when #8320's closing
+keyword closed the tracker on the script half alone, and #8323
+re-filed it — the step is that re-filed carrier, landed by a
+workflows-capable lane). The step, runnable
+verbatim from the patrol job (the `sed` pipe reads the count line
+only — the mode also prints a `status=` line — and the `export` on
+the TITLE line is load-bearing: `select-tracker` reads TITLE via
+`requireEnv` from its own environment):
 
 ```bash
     COUNT=$(node scripts/startup-failure-patrol.mjs maintenance-liveness-count | sed -n 's/^run_count=//p')
@@ -1198,7 +1202,21 @@ The tested script half is landed: the `merged-fork-unvalidated-count`
 mode of `scripts/startup-failure-patrol.mjs` counts the window's
 `pull_request` runs concluded `failure` whose jobs endpoint reports
 zero jobs at the PR's final head — a three-stage query (the candidates
-page `status=failure&event=pull_request&created=<since>..*`, then one
+page `status=failure&event=pull_request&created=<fetch-since>..*`
+whose fetch bound is the real `UNVALIDATED_WINDOW_HOURS` window
+(default 26h) pushed back 96h
+(`DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS`, issue #8306, the
+console-kb [#4536](https://github.com/kubestellar/console-kb/issues/4536)
+fix shape: the class's `failure` conclusion only arrives at MERGE time
+while `created=` keys on push time and the endpoint ignores a
+server-side `updated=` filter — verified live in the kb investigation,
+so a run pushed outside the window whose flip sits inside it would
+otherwise scroll out of every canary's fetch before its conclusion
+exists to filter on; the real window is then restored client-side on
+each row's `updated_at`, the flip instant, so the mode's semantics
+stay "merged within the window"; a row whose `updated_at` is missing
+or unparsable is kept — an unknown never excludes, a dropped row
+would read as a clean window), then one
 `repos/<repo>/actions/runs/<id>/jobs` total_count per candidate, then
 one `repos/<repo>/commits/<head_sha>/pulls` per zero-job candidate,
 issue #7953) — prints `run_count=<N>` plus the status vocabulary line
@@ -1461,19 +1479,26 @@ keep the alarm branch (a detected count reds the canary job, not
 just logs), and the unwired caveat cannot come back unless the
 invocation goes away.
 
-### The alarm-filing decision (the nine inline copies)
+### The alarm-filing decision (the eleven inline copies)
 
 Every alarm arm above ends in the same filing decision — `if [ -n
 "$EXISTING" ]; then gh issue comment ... else gh label create ...
-gh issue create ... fi` — pasted inline at **nine sites across
-three alarm workflows plus the patrol's split steps**:
+gh issue create ... fi` — pasted inline at **eleven sites across
+three alarm workflows plus the patrol's steps** (nine when the
+section was written; the canary-liveness alarm added the tenth —
+[#8302](https://github.com/kubestellar/docs/pull/8302) landed the
+patrol's canary step without re-counting this census — and the
+maintenance-liveness alarm added the eleventh):
 `netlify-error-reporter.yml` (the deploy-failure, deploy-stale and
 freshness-check-failure arms, three sites),
 `healthz-monitor.yml` (the outage arm, one site),
 `alert-canary.yml` (the patrol-liveness, stuck-queued,
 merged-without-validation and event-caller arms, four sites), and
 `startup-failure-patrol.yml` (the burst issue's label-ensure and
-issue-create steps, split across two steps). While every OTHER
+issue-create steps, split across two steps, plus the
+canary-liveness and maintenance-liveness alarms' comment-or-create
+blocks, one site each).
+While every OTHER
 half of the same detector contract — the dedup selection, the body
 render, the outcome record — is a tested mode of the patrol
 script, the filing decision is hand-copied shell that no gate
@@ -1512,7 +1537,7 @@ pins the argv of every gh child, the write-ahead ordering, the
 overrides, the label-ensure tolerance, and the exit polarity,
 red-first verified.
 
-The workflow half — re-pointing the nine inline sites to
+The workflow half — re-pointing the eleven inline sites to
 `node scripts/startup-failure-patrol.mjs file-alarm` — is carried
 here for a workflows-capable lane to apply (this repository's agent
 tokens cannot push `.github/workflows/`). The replacement is mechanical per site:
