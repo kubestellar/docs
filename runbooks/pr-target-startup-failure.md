@@ -745,7 +745,7 @@ merged-without-validation runs`, the
 [unvalidated section](#a-merge-no-check-ever-ran-for-fork-pr-zero-job-failure)
 below), the event-caller window (`Check for event-caller startup
 failures`, the
-[event-caller section](#event-triggered-reusable-callers-the-seven-file-class)
+[event-caller section](#event-triggered-reusable-callers-the-eight-file-class)
 below), and the push/dispatch window (`Check for push/dispatch
 startup failures`, the
 [push and dispatch section](#push-and-dispatch-events-the-invisible-push-member)
@@ -766,7 +766,7 @@ the `event_caller_status`, `event_caller_run_count` and
 `event_caller_action` legs the same way (the record half of the
 #8062 mode), so the record describes the fourth window
 the [event-caller
-section](#event-triggered-reusable-callers-the-seven-file-class)
+section](#event-triggered-reusable-callers-the-eight-file-class)
 below covers, and the same issue's workflow half binds them from the
 canary's event-caller step. Issue
 [#8319](https://github.com/kubestellar/docs/issues/8319) added the
@@ -1290,27 +1290,37 @@ mode must keep the alarm branch (a detected count reds the canary
 job, not just logs), and the not-yet-wired caveat cannot come back
 unless the invocation goes away.
 
-### Event-triggered reusable callers (the seven-file class)
+### Event-triggered reusable callers (the eight-file class)
 
-The shadow class of all three above: the seven **event-triggered
+The shadow class of all three above: the eight **event-triggered
 workflows that delegate their entire job body to a
 `kubestellar/infra` reusable at a pinned SHA** —
 `add-help-wanted.yml` ("Add Help Wanted Label", `issues: labeled`),
 `ai-fix.yml` ("AI Fix with Copilot", `issues: labeled` plus
 `pull_request_target: opened` and `workflow_dispatch`),
 `assignment-helper.yml` ("Assignment Helper", `issue_comment:
-created`), `copilot-dco.yml` ("Copilot DCO", `pull_request`),
-`feedback.yml` ("Feedback Wanted", `pull_request: closed`),
-`greetings.yml` ("Greetings", `issues: opened` plus
-`pull_request_target: opened`) and `label-helper.yml` ("Label
-Helper", `issue_comment: created`). The two dual-trigger members
-(`ai-fix.yml`, `greetings.yml`) are covered for their
-`pull_request_target` runs by the burst projection above, but the
-projection's event-scoped select drops their `issues`-event runs —
-the #8092 widening, whose own confirmed instance is the 21 Greetings
-`issues`-event `startup_failure` runs of the June-July #6171 window
-(151.9 hours, zero of which the five-member table the mode shipped
-with counted). When
+created`), `copilot-automation.yml` ("Copilot PR Automation",
+`pull_request_target: opened/synchronize/ready_for_review` plus
+`workflow_dispatch`), `copilot-dco.yml` ("Copilot DCO",
+`pull_request`), `feedback.yml` ("Feedback Wanted",
+`pull_request: closed`), `greetings.yml` ("Greetings",
+`issues: opened` plus `pull_request_target: opened`) and
+`label-helper.yml` ("Label Helper", `issue_comment: created`).
+The two dual-trigger members (`ai-fix.yml`, `greetings.yml`) are
+covered for their `pull_request_target` runs by the burst
+projection above, but the projection's event-scoped select drops
+their `issues`-event runs — the #8092 widening, whose own confirmed
+instance is the 21 Greetings `issues`-event `startup_failure` runs
+of the June-July #6171 window (151.9 hours, zero of which the
+five-member table the mode shipped with counted) — and the
+#8319 dispatch-member widening added `copilot-automation.yml`
+because a dispatched run's event is `workflow_dispatch`, never
+`pull_request_target`, so the same select drops its dispatched runs
+exactly like an `issues` run (the mcp #1712-family sibling shape
+the mcp repository widened in #1914 and the tap in #1295; zero
+dispatched `copilot-automation` runs exist on record today, so the
+member is preventive - the same posture the event-caller detector
+itself landed in). When
 one of them cannot even start (a stale infra pin, a callee contract
 change, a permissions reshape that blocks the reusable call), every
 triggering event produces a run that concludes `startup_failure`
@@ -1362,7 +1372,7 @@ kubestellar-mcp #1712 and homebrew-tap #1108 carry):
    `startup_failure` runs beside it got nothing, because the class
    concluded instead of hanging.
 
-The failure mode is structural, not historical: all seven files are
+The failure mode is structural, not historical: all eight files are
 near-identical across the kubestellar repos (every sibling finding
 cited above carries the same table), so a future infra pin bump, a
 callee contract change, or another permissions reshape lands each of
@@ -1381,7 +1391,7 @@ the next instance.
 The tested script half is landed (issue
 [#8062](https://github.com/kubestellar/docs/issues/8062)): the
 `event-caller-failure-count` mode of
-`scripts/startup-failure-patrol.mjs` counts the watch table's seven
+`scripts/startup-failure-patrol.mjs` counts the watch table's eight
 workflows' runs that concluded `startup_failure` in a 26-hour window
 (`EVENT_CALLER_WINDOW_HOURS`, overridable), querying the
 repository-wide runs endpoint with the status and **both window
@@ -1407,9 +1417,11 @@ clean window. The watch table is enumerated in the lib
 (`EVENT_CALLER_WATCH_TABLE`, names verified against
 `/actions/workflows`) and pinned both directions by the drift suite
 (`event-caller watch-table drift pins`): a deleted or reshaped
-workflow file leaves a stale entry (fails), and an eighth
-event-triggered infra caller lands un-enumerated (fails, the #8092
-predicate: only a `pull_request_target`-ONLY file stays out of class).
+workflow file leaves a stale entry (fails), and a ninth
+event-triggered infra caller lands un-enumerated (fails, the
+#8092/#8319 predicate: only a `pull_request_target`-ONLY file with
+no class trigger and no `workflow_dispatch` trigger stays out of
+class).
 
 The workflow half is landed (issue
 [#8067](https://github.com/kubestellar/docs/issues/8067)): a
@@ -1506,10 +1518,12 @@ nothing:
 - `list-runs` selects `pull_request_target` only: `RUNS_JQ`'s
   event-scoped select drops a `push` run from the TSV before any
   alarm branch sees it (by design, for the burst class);
-- the event-caller walk filters to the seven
+- the event-caller walk filters to the eight
   `EVENT_CALLER_WATCH_TABLE` names — OpenSSF Scorecard, the recorded
   instance's own workflow, is not a member (it is not an infra
-  reusable caller at all);
+  reusable caller at all; `copilot-automation.yml`'s dispatched runs
+  joined the table with #8319's dispatch member, the push-member
+  PR's own widening);
 - `patrol-liveness-count` counts the patrol's own runs and
   `canary-liveness-count` the canary's; neither watches scorecard,
   and neither window is about run conclusions at all;
@@ -1547,16 +1561,24 @@ unrelated sync. The scorecard content went stale for 3 days while
 every consumer (branch-protection, SAST and code-review alerts)
 read the last successful run.
 
-**The narrower dispatch member (preventive, same class):**
+**The narrower dispatch member (closed with this issue's widening):**
 `copilot-automation.yml` carries `workflow_dispatch` beside
 `pull_request_target` and delegates its whole job body to a
-kubestellar/infra reusable. A dispatched run that startup-fails is
-dropped by `list-runs` (event filter), is not in
-`EVENT_CALLER_WATCH_TABLE`, and matches no other detector. Zero
-dispatched `copilot-automation` runs exist on record today, so this
-member is preventive — the same posture the event-caller detector
-landed in (issue #8062's own words: "which is when the detector
-should land, before the next instance").
+kubestellar/infra reusable. Before the widening, a dispatched run
+that startup-fails was dropped by `list-runs` (event filter), was
+not in `EVENT_CALLER_WATCH_TABLE`, and matched no other detector.
+The #8319 dispatch member closed it the way the mcp (#1914) and tap
+(#1295) siblings closed theirs: `copilot-automation.yml` joined the
+event-caller watch table (the [event-caller
+section](#event-triggered-reusable-callers-the-eight-file-class)
+above records the widened table and the corrected boundary rule - a
+`workflow_dispatch` trigger breaks prt-only the same way a class
+trigger does), so a dispatched `copilot-automation` run that
+startup-fails is counted by the event-caller window's walk. Zero
+dispatched `copilot-automation` runs exist on record today, so the
+member landed preventively — the same posture the event-caller
+detector itself landed in (issue #8062's own words: "which is when
+the detector should land, before the next instance").
 
 The tested script half is landed: the `push-dispatch-failure-count`
 mode of `scripts/startup-failure-patrol.mjs` is shaped like

@@ -230,14 +230,18 @@
  *     The event-triggered reusable-caller observer (issue #8062, the
  *     docs port of the org-wide class console-kb #4311, console
  *     #26039, kubestellar-mcp #1712 and homebrew-tap #1108 carry):
- *     counts the seven event-triggered workflows that delegate their
+ *     counts the eight event-triggered workflows that delegate their
  *     entire job body to a kubestellar/infra reusable at a pinned
- *     SHA (add-help-wanted, ai-fix, assignment-helper, copilot-dco,
- *     feedback, greetings, label-helper - the watch table
+ *     SHA (add-help-wanted, ai-fix, assignment-helper,
+ *     copilot-automation, copilot-dco, feedback, greetings,
+ *     label-helper - the watch table
  *     EVENT_CALLER_WATCH_TABLE, verified against /actions/workflows;
  *     the two dual-trigger members, ai-fix and greetings, are in
  *     the table for their `issues`-event runs, which the burst
- *     projection's event-scoped select drops - the #8092 widening)
+ *     projection's event-scoped select drops - the #8092 widening;
+ *     copilot-automation is in it for its dispatched runs, whose
+ *     `workflow_dispatch` event the same select drops - the #8319
+ *     dispatch-member widening)
  *     whose runs concluded `startup_failure` in the
  *     EVENT_CALLER_WINDOW_HOURS window (default 26). No existing
  *     detector can see this class: the patrol's list-runs filters to
@@ -286,7 +290,7 @@
  *     detector can see this class: the burst projection selects
  *     `pull_request_target` only (RUNS_JQ's event-scoped select
  *     drops a push run before any alarm branch sees it), the
- *     event-caller walk filters to the watch table's seven names (a
+ *     event-caller walk filters to the watch table's eight names (a
  *     push-triggered workflow like OpenSSF Scorecard is not a
  *     member), and a `workflow_run`-triggered arm can never observe
  *     a `startup_failure` source at all (console-kb#3980). The
@@ -296,9 +300,10 @@
  *     permissions reshape re-firing on every push to main for 3
  *     days, closed only by the unrelated #6120 workflow sync), plus
  *     the narrower dispatch member - copilot-automation.yml's
- *     `workflow_dispatch` trigger sits in the same blind spot by
- *     construction (zero dispatched runs exist on record today, so
- *     that member is preventive). This arm and the burst projection
+ *     `workflow_dispatch` trigger sat in the same blind spot by
+ *     construction until the #8319 dispatch-member widening put
+ *     the file in EVENT_CALLER_WATCH_TABLE (zero dispatched runs
+ *     exist on record today, so that member is preventive). This arm and the burst projection
  *     PARTITION the `startup_failure` space (push/dispatch here,
  *     pull_request_target there), so the two counts can never
  *     double-count one run. Queries the repository-wide runs
@@ -2297,13 +2302,17 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // The event-triggered reusable-caller observer (issue #8062,
       // the docs port of the org-wide class console-kb #4311,
       // console #26039, kubestellar-mcp #1712 and homebrew-tap #1108
-      // carry): counts the watch table's seven event-triggered
+      // carry): counts the watch table's eight event-triggered
       // workflows (add-help-wanted, ai-fix, assignment-helper,
-      // copilot-dco, feedback, greetings, label-helper - the
+      // copilot-automation, copilot-dco, feedback, greetings,
+      // label-helper - the
       // entire-job-body infra reusable callers; the two dual-trigger
       // members, ai-fix and greetings, are in the table for their
       // `issues`-event runs, which the burst projection drops - the
-      // #8092 widening) whose runs concluded `startup_failure` in the
+      // #8092 widening; copilot-automation for its dispatched runs,
+      // whose workflow_dispatch event the same projection drops -
+      // the #8319 dispatch-member widening) whose runs concluded
+      // `startup_failure` in the
       // EVENT_CALLER_WINDOW_HOURS window. No existing detector can
       // see this class: list-runs filters to the
       // `pull_request_target` burst event server-side by design, the
@@ -2401,7 +2410,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // window. No existing detector can see this class: list-runs
       // filters to the `pull_request_target` burst event server-side
       // by design, the event-caller walk filters to the watch
-      // table's seven NAMES (a push-triggered workflow like OpenSSF
+      // table's eight NAMES (a push-triggered workflow like OpenSSF
       // Scorecard is not a member), the canary's liveness windows
       // count the patrol's and the canary's own runs, the
       // stuck-queued window holds runs that never concluded, the

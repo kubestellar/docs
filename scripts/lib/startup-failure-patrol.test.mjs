@@ -5808,14 +5808,18 @@ describe("stuck-queued modes in-process seam", () => {
 // console-kb #4311 / console #26039 / kubestellar-mcp #1712 /
 // homebrew-tap #1108) ─────────────────────────────────────────────
 //
-// The seven workflows that delegate their entire job body to a
+// The eight workflows that delegate their entire job body to a
 // kubestellar/infra reusable at a pinned SHA (add-help-wanted,
-// ai-fix, assignment-helper, copilot-dco, feedback, greetings,
-// label-helper) fire on `issues`, `issue_comment` and
-// `pull_request` events, and the two dual-trigger members (ai-fix,
-// greetings) ALSO fire on `pull_request_target` - whose runs the
+// ai-fix, assignment-helper, copilot-automation, copilot-dco,
+// feedback, greetings, label-helper) fire on `issues`,
+// `issue_comment`, `pull_request` and `workflow_dispatch` events,
+// and the two dual-trigger members (ai-fix, greetings) ALSO fire on
+// `pull_request_target` - whose runs the
 // burst projection covers, while its event-scoped select still
-// drops their `issues`-event runs, so no other
+// drops their `issues`-event runs; copilot-automation's dispatched
+// runs carry the `workflow_dispatch` event the same select drops,
+// the #8319 dispatch member (the mcp #1914 / tap #1295 widening
+// shape), so no other
 // detector can see them fail at startup: list-runs filters to the
 // `pull_request_target` burst event server-side, the liveness window
 // counts the patrol itself, the stuck-queued window holds runs that
@@ -5983,16 +5987,21 @@ describe("event-caller query shape", () => {
     ]);
   });
 
-  it("the watch table pins the seven files with their Actions-API names, and the defaults are independent constants", () => {
+  it("the watch table pins the eight files with their Actions-API names, and the defaults are independent constants", () => {
     // #8092 widened the table from five to seven: a dual-trigger
     // workflow (ai-fix, greetings) is covered for its
     // pull_request_target runs by the burst projection but its
     // issues-event runs are dropped by the same server-side event
-    // select, so it needs the table for the other arm.
+    // select, so it needs the table for the other arm. The #8319
+    // dispatch member widened it to eight: a `workflow_dispatch`
+    // run's event is never `pull_request_target`, so a prt+dispatch
+    // caller (copilot-automation) needs the table for its dispatched
+    // arm the same way a dual-trigger caller needs it for issues.
     expect(EVENT_CALLER_WATCH_TABLE).toEqual([
       { file: "add-help-wanted.yml", name: "Add Help Wanted Label" },
       { file: "ai-fix.yml", name: "AI Fix with Copilot" },
       { file: "assignment-helper.yml", name: "Assignment Helper" },
+      { file: "copilot-automation.yml", name: "Copilot PR Automation" },
       { file: "copilot-dco.yml", name: "Copilot DCO" },
       { file: "feedback.yml", name: "Feedback Wanted" },
       { file: "greetings.yml", name: "Greetings" },
@@ -6333,7 +6342,7 @@ describe("event-caller in-process seam", () => {
 describe("event-caller watch-table drift pins", () => {
   // The watch table is enumerated in the lib precisely so the drift
   // suite can pin it in BOTH directions: a deleted or reshaped
-  // workflow file leaves a stale entry (fails), and an eighth
+  // workflow file leaves a stale entry (fails), and a ninth
   // class-shaped caller - an event-triggered workflow whose entire
   // job body is one kubestellar/infra reusable call - lands
   // un-enumerated (fails). A derived table would silently drop a
@@ -6351,12 +6360,19 @@ describe("event-caller watch-table drift pins", () => {
    * issue_comment/pull_request), and its entire job body delegates
    * to a kubestellar/infra reusable. A `pull_request_target`
    * trigger excludes the file ONLY when it is the file's SOLE event
-   * trigger (copilot-automation's shape): the burst projection's
+   * trigger: the burst projection's
    * event-scoped select covers PRT runs but drops the class-event
    * runs of a multi-trigger workflow, so a dual-trigger file
    * (greetings, ai-fix) still needs the table for its issues-event
    * arm - the #8092 correction, the marketplace `prTargetOnly`
-   * predicate's shape.
+   * predicate's shape. A `workflow_dispatch` trigger breaks
+   * prt-only the same way a class trigger does (the #8319 dispatch
+   * member, the mcp #1914 / tap #1295 sibling shape): a dispatched
+   * run's event is `workflow_dispatch`, never
+   * `pull_request_target`, so the burst projection drops it exactly
+   * like an `issues` run - which is why copilot-automation.yml
+   * (pull_request_target + workflow_dispatch, whole job body one
+   * infra reusable) is in the table.
    *
    * Triggers are read from the `on:` block only (the same parse the
    * marketplace drift suite uses): a bare `^\s*(issues|...):` regex
@@ -6374,7 +6390,8 @@ describe("event-caller watch-table drift pins", () => {
     const onBlock = nextTop === -1 ? afterOn : afterOn.slice(0, nextTop);
     const triggers = [...onBlock.matchAll(/^  ([a-z_]+):/gm)].map((m) => m[1]);
     const hasEventTrigger = triggers.some((t) =>
-      t === "issues" || t === "issue_comment" || t === "pull_request");
+      t === "issues" || t === "issue_comment" || t === "pull_request" ||
+      t === "workflow_dispatch");
     if (!hasEventTrigger) return false;
     // the class shape: every `uses:` in the file targets
     // kubestellar/infra and no `run:` step exists beside them

@@ -244,7 +244,7 @@ export const PUSH_DISPATCH_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unk
  * The watch table for `event-caller-failure-count` (issue #8062, the
  * docs port of the org-wide class console-kb #4311, console #26039,
  * kubestellar-mcp #1712 and homebrew-tap #1108 already carry): the
- * seven event-triggered workflows that delegate their ENTIRE job body
+ * eight event-triggered workflows that delegate their ENTIRE job body
  * to a `kubestellar/infra` reusable at a pinned SHA and so sit
  * outside every startup-failure detector this repository runs - the
  * patrol's list-runs (its `--jq` projection filters to the
@@ -263,7 +263,7 @@ export const PUSH_DISPATCH_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unk
  * `file` is the `.github/workflows/` filename the drift suite pins
  * presence-and-shape for (a deleted workflow file leaves a stale
  * entry; a shape drift - no infra call, no event trigger - leaves a
- * stale entry; an eighth class-shaped caller lands un-enumerated);
+ * stale entry; a ninth class-shaped caller lands un-enumerated);
  * `name` is the workflow name as the Actions API serves it (verified
  * via `/actions/workflows`), the membership set the mode's `--jq`
  * projection inlines. Both fields are required per entry: the
@@ -280,10 +280,17 @@ export const PUSH_DISPATCH_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unk
  * sibling shape, with its own confirmed instance: 21 Greetings
  * `issues`-event `startup_failure` runs over 151.9 hours in the
  * June-July #6171 window, zero of which the five-member table the
- * mode shipped with counted). Only a `pull_request_target`-ONLY
- * file (`copilot-automation.yml`, `pr-verifier.yml`, with no class
- * trigger at all) stays out: every run it can produce sits inside
- * the burst projection.
+ * mode shipped with counted). A `workflow_dispatch` trigger breaks
+ * prt-only the same way a class trigger does (#8319's dispatch
+ * member, the mcp #1914 / tap #1295 sibling shape): a dispatched
+ * run's event is `workflow_dispatch`, never `pull_request_target`,
+ * so the burst projection's event-scoped select drops it exactly
+ * like an `issues` run - which is why `copilot-automation.yml`
+ * (`pull_request_target` + `workflow_dispatch`, whole job body one
+ * kubestellar/infra reusable) joined the table with this widening.
+ * Only a `pull_request_target`-ONLY file with no class trigger and
+ * no dispatch trigger (`pr-verifier.yml`) stays out: every run it
+ * can produce sits inside the burst projection.
  *
  * The class has two confirmed real-world instances in this repository
  * (33 runs total on the five single-trigger files, no tracker ever
@@ -299,7 +306,7 @@ export const PUSH_DISPATCH_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unk
  * `issues`-event `startup_failure` runs spanning 151.9 hours -
  * recorded only because #6171's author re-noticed on July 2, six
  * days after onset (#8092's widening instance). The failure mode is
- * structural - all seven files are near-identical across the
+ * structural - all eight files are near-identical across the
  * kubestellar repos - so a pin bump, a callee contract change, or
  * another permissions reshape lands each file back in the June
  * shape, which is why the table is enumerated here rather than
@@ -311,6 +318,7 @@ export const EVENT_CALLER_WATCH_TABLE = [
   { file: 'add-help-wanted.yml', name: 'Add Help Wanted Label' },
   { file: 'ai-fix.yml', name: 'AI Fix with Copilot' },
   { file: 'assignment-helper.yml', name: 'Assignment Helper' },
+  { file: 'copilot-automation.yml', name: 'Copilot PR Automation' },
   { file: 'copilot-dco.yml', name: 'Copilot DCO' },
   { file: 'feedback.yml', name: 'Feedback Wanted' },
   { file: 'greetings.yml', name: 'Greetings' },
@@ -815,7 +823,7 @@ function buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso) {
  *
  * Why not `?workflow_id=` per watched file: the runs endpoint
  * exposes no server-side name filter, and one call per file would
- * need one query per table entry (seven today) where one
+ * need one query per table entry (eight today) where one
  * query plus a projection serves; the projection also keeps the
  * page small, server-side-truncated at the fields the mode
  * consumes.
