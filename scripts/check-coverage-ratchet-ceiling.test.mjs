@@ -24,7 +24,20 @@
  *      vitest.config.ts, so this arm fires on exactly the edits that
  *      could break the parse.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// This suite's arms spawn a `node` CLI subprocess (runCLI / the
+// default-path invocation below), which fits comfortably inside
+// vitest's 5000ms default on the GitHub Actions 4-core runner but can
+// exceed it under the full-suite worker contention the prow
+// `pull-kubestellar-docs-test` presubmit runs (~222 isolate-mode
+// workers on a 1 CPU container; the same head passes GitHub-side -
+// runbooks/prow-presubmit-slow-runner-timeouts.md, the #8000 class).
+// Same remedy as scripts/lib/startup-failure-patrol.test.mjs and the
+// other spawn-heavy suites: raise this file's timeout above the
+// default rather than the global vitest.config.ts, so no other test's
+// timeout is softened. Tracked in #8000 / #8007.
+vi.setConfig({ testTimeout: 30000 });
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   mkdirSync,
