@@ -1152,6 +1152,100 @@ the record of the contract. The drift pins in
 (`stuck-queued wiring drift pins`) hold this section to the wiring
 state in both directions, the same way the liveness pins hold theirs.
 
+### A check-run stuck `in_progress` on a completed run
+
+The sibling of the stuck-queued class one record layer over: instead
+of a run whose `status` never left `queued`, this is a check-run
+whose `status` never flipped to `completed` on a run that finished
+green. Every detector above reads a RUN-level signal (a run's
+`status`, its `conclusion`, or a run count), and this run reads
+`completed`/`success` on all of them; a `workflow_run`-triggered arm
+fires on the run's completion events, which completed normally. The
+platform's own records are internally contradictory, which is what
+proves the class is a GitHub-side transition failure and not a
+still-running job — the live instance (issue
+[#8329](https://github.com/kubestellar/docs/issues/8329), PR
+[#8322](https://github.com/kubestellar/docs/pull/8322)'s `lint
+workflows` check on head `b9f62af`): the actionlint run
+[53226282478](https://github.com/kubestellar/docs/actions/runs/53226282478)
+completed `success` at 2027-01-02T00:58:33Z, its job (164828576086,
+runner "GitHub Actions 1104521961") `success` with every step
+`completed`, its check suite (143981555848) `completed`/`success` —
+while the check-run itself (same id as the job) still read
+`in_progress` with `conclusion: success` and `completed_at` set, 11+
+hours later. The impact surface is the merge gate: any check-reading
+consumer (the hive automerge sweep, `gh pr checks`, the PR page)
+reads the PR as eternally pending on an otherwise green head — 23
+pass, 1 skipped, tide pending on labels — with no failure anywhere
+to alert on. The actionlint workflow's
+`concurrency: cancel-in-progress: true` is a plausible contributor
+(a cancelled sibling's check-run record left mid-transition), but
+the 00:58 run was the only one on that branch at the time, so the
+cause is platform-side, not reproducible from the repository.
+
+The tested script half is landed: the `check-run-stuck-count` mode
+of `scripts/startup-failure-patrol.mjs` counts the open PR heads'
+check-runs whose `status` is not `completed` while their check suite
+IS `completed` — a three-stage query (the
+`repos/<repo>/pulls?state=open` head walk bounded at
+`CHECK_RUN_STUCK_MAX_PAGES` pages, then one
+`repos/<repo>/commits/<sha>/check-runs` page per head projected to
+its NON-completed check-runs, then one
+`repos/<repo>/check-suites/<id>` status read per non-completed
+check-run — a check-run counts only when its suite reads
+`completed`, so an ordinary in-flight check on a live suite never
+counts). The window is the open PR heads (the impact surface a
+merge gate actually reads) rather than all runs, keeping the query
+bounded (a handful of SHAs, one page each) where an all-runs shape
+would page the whole run history for the same signal. Prints
+`run_count=<N>` plus the status vocabulary line (`clean` /
+`detected` / `query_error`) and one
+`detected=<pr>\t<name>\t<check-run-id>` TSV line per counted
+check-run, exits 0 whether the count is zero or non-zero (a
+non-zero count is the detected state — the alarm branch belongs to
+the caller), and exits 1 on a failed or unparsable heads or
+check-runs query or a cap-exhausted head walk so a dead or truncated
+query can never read as a clean window. A dead suite lookup in the
+third, discrimination stage instead counts the check-run — the
+dead-lookup-never-excludes polarity the unvalidated mode's pulls
+stage carries (a dead lookup never reads as an in-flight suite).
+The workflow half is wired too: the canary's "Check for check-runs
+stuck in_progress on completed suites" step
+(`.github/workflows/alert-canary.yml`) runs the mode on every daily
+canary run, renders the alarm body through the `check-run-stuck-body`
+mode, deduplicates onto the stable `Workflow failure: check-run
+stuck in_progress on a completed run` tracker title through the
+tested `select-tracker` mode, and reds the job (exit 1) after
+commenting or filing so a detected window is never silent — the
+event-caller leg's shape with the mode name and body swapped. The
+`check_run_stuck_*` legs in the `patrol-summary` record carry the
+window's verdict, count and the arm's filing word on every canary
+run. The by-hand backstop remains, for any head:
+
+```bash
+gh api "repos/kubestellar/docs/commits/<head-sha>/check-runs?per_page=100" \
+  --jq '.check_runs[] | select(.status != "completed") | "\(.name) \(.status) \(.conclusion // "-")"'
+```
+
+A completed run's head answering anything here is the class. The
+remedy for a live instance is a maintainer re-run of the affected
+workflow on that head (Actions tab, "Re-run jobs" on the run the
+check-run names) or any push/rebase to the branch — both mint a
+fresh check-run; agent tokens cannot re-run CI at any mode (the
+re-run and dispatch endpoints are refused server-side), which is
+why the detector files the tracker rather than fixing the instance
+in place. The manual walk for the whole repository:
+
+```bash
+REPOSITORY=kubestellar/docs node scripts/startup-failure-patrol.mjs check-run-stuck-count
+```
+
+A non-zero count is the alarm. The drift pins in
+`scripts/lib/startup-failure-patrol.test.mjs`
+(`check-run-stuck wiring drift pins`) hold this section to the
+wiring state in both directions, the same way the stuck-queued pins
+hold theirs.
+
 ### A merge no check ever ran for (fork PR, zero-job `failure`)
 
 The inverse of the stuck-queued class: instead of a run that never

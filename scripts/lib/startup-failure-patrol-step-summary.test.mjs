@@ -111,7 +111,7 @@ describe("patrol-summary step summary (in-process main seam)", () => {
       const code = main("patrol-summary", burstEnv(summaryFile), out);
       expect(code).toBe(0);
       expect(out.text()).toMatch(
-        /PATROL_SUMMARY: \{"level":"info","status":"burst","run_count":"26","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","push_dispatch_status":"unknown","push_dispatch_run_count":"unknown","push_dispatch_action":"unknown","lookback_hours":26,"action":"issue"\}/
+        /PATROL_SUMMARY: \{"level":"info","status":"burst","run_count":"26","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","push_dispatch_status":"unknown","push_dispatch_run_count":"unknown","push_dispatch_action":"unknown","check_run_stuck_status":"unknown","check_run_stuck_run_count":"unknown","check_run_stuck_action":"unknown","lookback_hours":26,"action":"issue"\}/
       );
       const written = readFileSync(summaryFile, "utf8");
       // the table renders under its own heading, the operator-facing

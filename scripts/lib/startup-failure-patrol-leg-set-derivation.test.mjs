@@ -82,7 +82,13 @@ function patrolSummaryBlock() {
  * Derivation 1: the window-leg names the mode validates - every
  * env.<LEG> / requireEnv('<LEG>') read of the shape
  * <PREFIX>_STATUS / <PREFIX>_RUN_COUNT / <PREFIX>_ACTION inside the
- * patrol-summary block.
+ * patrol-summary block, PLUS the per-window validator's call sites
+ * (issue #8329's readWindowLegs extraction): a window whose legs ride
+ * the shared validator names its prefix in the call's `prefix:`
+ * argument, and the three legs the validator reads for it
+ * (<PREFIX>_STATUS / <PREFIX>_RUN_COUNT / <PREFIX>_ACTION) are that
+ * window's validated set, same as the literal env.<LEG> reads the
+ * inline blocks carried.
  */
 function validatedLegNames() {
   const block = patrolSummaryBlock();
@@ -96,6 +102,13 @@ function validatedLegNames() {
     /\brequireEnv\('([A-Z][A-Z0-9_]*(?:_STATUS|_RUN_COUNT|_ACTION))'/g
   )) {
     names.add(match[1]);
+  }
+  // The extracted per-window validator's call sites (readWindowLegs):
+  // each names its leg prefix, which expands to the same three legs.
+  for (const match of block.matchAll(/\bprefix: '([A-Z][A-Z0-9_]+)',/g)) {
+    names.add(`${match[1]}_STATUS`);
+    names.add(`${match[1]}_RUN_COUNT`);
+    names.add(`${match[1]}_ACTION`);
   }
   return [...names].sort();
 }

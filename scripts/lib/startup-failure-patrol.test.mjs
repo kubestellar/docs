@@ -435,6 +435,9 @@ describe("patrol-summary vocabulary and record", () => {
       push_dispatch_status: "unknown",
       push_dispatch_run_count: "unknown",
       push_dispatch_action: "unknown",
+      check_run_stuck_status: "unknown",
+      check_run_stuck_run_count: "unknown",
+      check_run_stuck_action: "unknown",
       lookback_hours: 26,
       action: "comment",
     });
@@ -598,6 +601,9 @@ describe("patrol-summary vocabulary and record", () => {
       ["push_dispatch_status", "Push/dispatch status"],
       ["push_dispatch_run_count", "Push/dispatch startup failures"],
       ["push_dispatch_action", "Push/dispatch arm action"],
+      ["check_run_stuck_status", "Check-run-stuck status"],
+      ["check_run_stuck_run_count", "Check-runs stuck in_progress"],
+      ["check_run_stuck_action", "Check-run-stuck arm action"],
       ["lookback_hours", "Lookback (h)"],
       ["action", "Action"],
     ]);
@@ -1254,7 +1260,7 @@ describe("CLI body and summary modes", () => {
     });
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(
-      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","push_dispatch_status":"unknown","push_dispatch_run_count":"unknown","push_dispatch_action":"unknown","lookback_hours":26,"action":"unknown"\}/
+      /PATROL_SUMMARY: \{"level":"info","status":"pass","run_count":"0","stuck_status":"unknown","stuck_run_count":"unknown","stuck_action":"unknown","unvalidated_status":"unknown","unvalidated_run_count":"unknown","unvalidated_action":"unknown","event_caller_status":"unknown","event_caller_run_count":"unknown","event_caller_action":"unknown","push_dispatch_status":"unknown","push_dispatch_run_count":"unknown","push_dispatch_action":"unknown","check_run_stuck_status":"unknown","check_run_stuck_run_count":"unknown","check_run_stuck_action":"unknown","lookback_hours":26,"action":"unknown"\}/
     );
 
     const burst = runCli(["patrol-summary"], {
@@ -7814,5 +7820,660 @@ describe("file-alarm extraction drift pins", () => {
     const cli = readFileSync(CLI, "utf8");
     expect(cli).toMatch(/case 'file-alarm':/);
     expect(cli).toMatch(/file-alarm\)/);
+  });
+});
+
+// ── check-run-stuck-count (issue #8329, the check-run-stuck-
+// in_progress-on-a-completed-suite class) ─────────────────────────
+//
+// A check-run can stay `in_progress` forever on a run that completed
+// green: the platform closed the run, the job and the check suite
+// but never flipped the check-run's own `status` to `completed`, so
+// every check-reading consumer (the hive automerge sweep, `gh pr
+// checks`, the PR page) reads the PR as eternally pending on an
+// otherwise green head while no failure exists anywhere to alert
+// on. No run-level detector can see this class: every patrol window
+// reads a RUN's status or conclusion (queued, startup_failure,
+// failure, or the run count), and this run is `completed`/`success`
+// on all of them; a `workflow_run` arm fires on the run's completion
+// events, which completed normally. The live instance: PR #8322's
+// `lint workflows` check read pending 11+ hours on head `b9f62af`
+// while run 53226282478, job 164828576086 and suite 143981555848
+// all completed `success` by 2027-01-02T00:58Z. These cases pin the
+// mode's contract: the query shape (the pulls state=open head walk,
+// the per-head check-runs projection, the per-suite status read),
+// the class discrimination (a check-run counts only when its suite
+// reads `completed`), the exit polarity (a non-zero count is the
+// DETECTED state and still exits 0 - the alarm branch is the
+// caller's; a dead or unparsable heads or check-runs query or a
+// cap-exhausted walk exits 1 with no count line), the detected-lines
+// output the alarm body renders, the status vocabulary, the
+// patrol-summary record's check_run_stuck legs, and the alarm body
+// renderer.
+import {
+  buildOpenPrHeadsUrl,
+  buildCheckRunsUrl,
+  buildCheckSuiteStatusUrl,
+  checkRunStuckStatus,
+  renderCheckRunStuckBody,
+  CHECK_RUN_STUCK_ACTION_VOCABULARY,
+  CHECK_RUN_STUCK_MAX_PAGES,
+  CHECK_RUN_STUCK_JQ,
+  CHECK_SUITE_STATUS_JQ,
+  PULLS_HEAD_SHA_JQ,
+} from "./startup-failure-patrol.mjs";
+
+/**
+ * A fake gh for the check-run-stuck walk, the unvalidated fixture's
+ * shape one class over: a state=open heads page (the PR number and
+ * head sha TSV), one check-runs fixture file per head sha (the
+ * `name\tid\tsuite-id` TSV of the head's NON-completed check-runs,
+ * pre-projected the way the real --jq would serve it), and one
+ * suite-status fixture per suite id. The argv of every call is
+ * recorded to <dir>/gh.calls so the query shapes are assertable; a
+ * missing fixture fails the stub (the dead-query path) for
+ * check-runs and heads, while a missing suite fixture is the
+ * dead-suite path the mode counts (never excludes).
+ */
+function makeFakeCheckRunStuckGh(dir, heads, checkRunsBySha, suitesById, exitCode = 0) {
+  const gh = join(dir, "gh");
+  const headsPage =
+    [
+      "# page_runs " + String(heads.length),
+      ...heads.map((h) => [h.prNumber, h.headSha].join("\t")),
+      "",
+    ].join("\n");
+  writeFileSync(join(dir, "heads-page"), headsPage);
+  const crDir = join(dir, "check-runs");
+  mkdirSync(crDir, { recursive: true });
+  for (const [sha, rows] of Object.entries(checkRunsBySha ?? {})) {
+    writeFileSync(
+      join(crDir, sha),
+      [
+        "# page_runs " + String(rows.length),
+        ...rows.map((r) => [r.name, r.id, r.suiteId].join("\t")),
+        "",
+      ].join("\n"),
+    );
+  }
+  const suiteDir = join(dir, "suites");
+  mkdirSync(suiteDir, { recursive: true });
+  for (const [suiteId, status] of Object.entries(suitesById ?? {})) {
+    writeFileSync(join(suiteDir, suiteId), String(status));
+  }
+  writeFileSync(
+    gh,
+    [
+      "#!/bin/bash",
+      'printf \'%s\\n\' "$*" >> "' + join(dir, "gh.calls") + '"',
+      'if [ "$1" != "api" ]; then',
+      '  echo "unexpected gh invocation: $*" >&2',
+      "  exit 99",
+      "fi",
+      // stage 3: the suite status read (check-suites/<id>)
+      'if [[ "$2" == *"/check-suites/"* ]]; then',
+      '  SUITE_ID="${2##*/}"',
+      '  FIXTURE="' + suiteDir + '/${SUITE_ID}"',
+      '  if [ ! -f "$FIXTURE" ]; then',
+      '    echo "no suite fixture for $SUITE_ID (the dead-suite path)" >&2',
+      "    exit 3",
+      "  fi",
+      '  cat "$FIXTURE"',
+      "  exit 0",
+      "fi",
+      // stage 2: the per-head check-runs page (commits/<sha>/check-runs)
+      // - strip the trailing /check-runs segment and query, then the
+      // last path segment is the head sha (the unvalidated stub's
+      // jobs-stage shape: ${2%/jobs*} then ${RUN_ID##*/})
+      'if [[ "$2" == *"/commits/"*"/check-runs"* ]]; then',
+      '  printf \'%s\\n\' "$*" >> "' + join(dir, "gh.check-runs-argv") + '"',
+      '  HEAD_PATH="${2%%\\?*}"',
+      '  HEAD_PATH="${HEAD_PATH%/check-runs*}"',
+      '  HEAD_SHA="${HEAD_PATH##*/}"',
+      '  FIXTURE="' + crDir + '/${HEAD_SHA}"',
+      '  if [ ! -f "$FIXTURE" ]; then',
+      '    echo "no check-runs fixture for $HEAD_SHA" >&2',
+      "    exit 3",
+      "  fi",
+      '  cat "$FIXTURE"',
+      "  exit 0",
+      "fi",
+      // stage 1: the state=open heads page
+      'if [[ "$2" == *"/pulls?state=open"* ]]; then',
+      '  printf \'%s\\n\' "$*" > "' + join(dir, "gh.heads-argv") + '"',
+      '  cat "' + join(dir, "heads-page") + '"',
+      "  exit " + exitCode,
+      "fi",
+      'echo "unexpected gh api url: $*" >&2',
+      "exit 98",
+      "",
+    ].join("\n")
+  );
+  chmodSync(gh, 0o755);
+  return gh;
+}
+
+function runCheckRunStuckCli(gh, env) {
+  return runLivenessCliWithMode("check-run-stuck-count", gh, env);
+}
+
+function runCheckRunStuckSeam(gh, env) {
+  const out = makeCapturedWriter();
+  const code = cliMain("check-run-stuck-count", {
+    REPOSITORY: "kubestellar/docs",
+    GH: gh,
+    ...env,
+  }, out);
+  return { code, stdout: out.text() };
+}
+
+// The shared clean-window outcome assertion (the jscpd ratchet's
+// target): every clean-outcome test below asserts the same two-line
+// stdout pair, so the pair lives here once - the same dedup the
+// stuck-queued clean arm's assertion carries inline.
+function expectCheckRunStuckClean(res) {
+  expect(res.status).toBe(0);
+  expect((res.stdout || "").trim().split("\n")).toEqual([
+    "run_count=0",
+    "status=clean",
+  ]);
+}
+
+describe("check-run-stuck query shape", () => {
+  it("buildOpenPrHeadsUrl targets the pulls list, state=open, per_page=PER_PAGE, and the page rides the query", () => {
+    expect(buildOpenPrHeadsUrl("kubestellar/docs")).toBe(
+      "repos/kubestellar/docs/pulls?state=open&per_page=100",
+    );
+    expect(buildOpenPrHeadsUrl("kubestellar/docs", 3)).toBe(
+      "repos/kubestellar/docs/pulls?state=open&per_page=100&page=3",
+    );
+  });
+
+  it("buildCheckRunsUrl targets the per-head check-runs endpoint at PER_PAGE", () => {
+    expect(
+      buildCheckRunsUrl("kubestellar/docs", "b9f62af7b3184c088a2ea6a0ea51496d93a904f4"),
+    ).toBe(
+      "repos/kubestellar/docs/commits/b9f62af7b3184c088a2ea6a0ea51496d93a904f4/check-runs?per_page=100",
+    );
+  });
+
+  it("buildCheckSuiteStatusUrl targets the suite's own status endpoint", () => {
+    expect(buildCheckSuiteStatusUrl("kubestellar/docs", 143981555848)).toBe(
+      "repos/kubestellar/docs/check-suites/143981555848",
+    );
+  });
+
+  it("CHECK_RUN_STUCK_JQ projects only non-completed check-runs with their suite ids", () => {
+    expect(CHECK_RUN_STUCK_JQ).toContain('"# page_runs "');
+    expect(CHECK_RUN_STUCK_JQ).toContain('select(.status != "completed")');
+    expect(CHECK_RUN_STUCK_JQ).toContain(".check_suite.id");
+    expect(CHECK_RUN_STUCK_JQ).toContain("@tsv");
+  });
+
+  it("CHECK_RUN_STUCK_JQ is a valid jq program a real jq executes (markers plus non-completed rows)", () => {
+    // The CLI stubs never run jq (the fake gh serves pre-projected
+    // pages), so a jq break in the projection would pass every
+    // stubbed test and die only inside a real patrol run - the same
+    // arm RUNS_JQ and the event-caller projection carry.
+    let jqBin;
+    try {
+      jqBin = realpathSync("/usr/bin/jq");
+    } catch {
+      return;
+    }
+    const sample = JSON.stringify({
+      total_count: 2,
+      check_runs: [
+        { name: "lint workflows", id: 164828576086, status: "in_progress", check_suite: { id: 143981555848 } },
+        { name: "tide", id: 164828576999, status: "completed", check_suite: { id: 143981555849 } },
+      ],
+    });
+    const res = spawnSync(jqBin, ["-r", "-c", CHECK_RUN_STUCK_JQ], {
+      encoding: "utf8",
+      input: sample,
+    });
+    if (res.error) return;
+    expect(res.status, `jq rejected CHECK_RUN_STUCK_JQ: ${res.stderr}`).toBe(0);
+    expect((res.stdout || "").split("\n").filter(l => l !== "")).toEqual([
+      "# page_runs 2",
+      "lint workflows\t164828576086\t143981555848",
+    ]);
+  });
+
+  it("CHECK_SUITE_STATUS_JQ reads the suite's status with a none default", () => {
+    expect(CHECK_SUITE_STATUS_JQ).toBe('.status // "none"');
+  });
+
+  it("PULLS_HEAD_SHA_JQ projects the PR number and head sha with the page marker", () => {
+    expect(PULLS_HEAD_SHA_JQ).toContain('"# page_runs "');
+    expect(PULLS_HEAD_SHA_JQ).toContain(".head.sha");
+    expect(PULLS_HEAD_SHA_JQ).toContain("@tsv");
+  });
+
+  it("the head-walk bound is its own constant, not the burst walk's", () => {
+    expect(CHECK_RUN_STUCK_MAX_PAGES).toBe(10);
+    expect(CHECK_RUN_STUCK_MAX_PAGES).not.toBe(undefined);
+  });
+});
+
+describe("check-run-stuck status vocabulary", () => {
+  it("only a well-formed 0 reads as clean; a positive count reads as detected; unknown never reads as a window", () => {
+    expect(checkRunStuckStatus(0)).toBe("clean");
+    expect(checkRunStuckStatus("0")).toBe("clean");
+    expect(checkRunStuckStatus(1)).toBe("detected");
+    expect(checkRunStuckStatus("3")).toBe("detected");
+    expect(checkRunStuckStatus("unknown")).toBe("query_error");
+    expect(checkRunStuckStatus("")).toBe("query_error");
+    expect(checkRunStuckStatus(undefined)).toBe("query_error");
+    expect(checkRunStuckStatus("NaN")).toBe("query_error");
+    expect(checkRunStuckStatus(-1)).toBe("query_error");
+  });
+
+  it("the action vocabulary is the unvalidated set (no cancel_clean: the class has no sweep)", () => {
+    expect(CHECK_RUN_STUCK_ACTION_VOCABULARY).toEqual([
+      "none",
+      "issue",
+      "comment",
+      "unknown",
+    ]);
+  });
+});
+
+describe("CLI check-run-stuck-count", () => {
+  it("a detected window prints run_count, status and the detected TSV lines, and exits 0 (the alarm branch is the caller's)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "check-run-stuck-detected-"));
+    try {
+      // two open PR heads: 8322's head carries the live instance
+      // (one non-completed check-run on a completed suite), 8315's
+      // head is clean (no non-completed check-runs)
+      const gh = makeFakeCheckRunStuckGh(
+        dir,
+        [
+          { prNumber: "8322", headSha: "b9f62af7b3184c088a2ea6a0ea51496d93a904f4" },
+          { prNumber: "8315", headSha: "31e735ea98511c67a3d4886266dfbcb462051367" },
+        ],
+        {
+          "b9f62af7b3184c088a2ea6a0ea51496d93a904f4": [
+            { name: "lint workflows", id: "164828576086", suiteId: "143981555848" },
+          ],
+          "31e735ea98511c67a3d4886266dfbcb462051367": [],
+        },
+        { 143981555848: "completed" },
+      );
+      const res = runCheckRunStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "run_count=1",
+        "status=detected",
+        "detected=8322\tlint workflows\t164828576086",
+      ]);
+      // the query shapes: the head walk reads pulls state=open, the
+      // check-runs stage reads commits/<sha>/check-runs
+      const headsArgv = readFileSync(join(dir, "gh.heads-argv"), "utf8");
+      expect(headsArgv).toContain("repos/kubestellar/docs/pulls?state=open");
+      expect(headsArgv).toContain("per_page=100");
+      const crArgv = readFileSync(join(dir, "gh.check-runs-argv"), "utf8");
+      expect(crArgv).toContain(
+        "repos/kubestellar/docs/commits/b9f62af7b3184c088a2ea6a0ea51496d93a904f4/check-runs",
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a clean window (every head's check-runs completed) prints run_count=0, status=clean, exits 0", () => {
+    const dir = mkdtempSync(join(tmpdir(), "check-run-stuck-clean-"));
+    try {
+      const gh = makeFakeCheckRunStuckGh(
+        dir,
+        [{ prNumber: "8315", headSha: "31e735ea98511c67a3d4886266dfbcb462051367" }],
+        { "31e735ea98511c67a3d4886266dfbcb462051367": [] },
+        {},
+      );
+      const res = runCheckRunStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expectCheckRunStuckClean(res);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a non-completed check-run on a non-completed suite is an in-flight check, not the class", () => {
+    const dir = mkdtempSync(join(tmpdir(), "check-run-stuck-inflight-"));
+    try {
+      const gh = makeFakeCheckRunStuckGh(
+        dir,
+        [{ prNumber: "8322", headSha: "b9f62af7b3184c088a2ea6a0ea51496d93a904f4" }],
+        {
+          "b9f62af7b3184c088a2ea6a0ea51496d93a904f4": [
+            { name: "build-gate", id: "164828576999", suiteId: "143981555999" },
+          ],
+        },
+        { 143981555999: "queued" },
+      );
+      const res = runCheckRunStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expectCheckRunStuckClean(res);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a dead suite lookup counts the check-run (a dead lookup never reads as an exclusion)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "check-run-stuck-dead-suite-"));
+    try {
+      // the suite fixture is absent: the stub exits 3 on it, the
+      // mode counts the check-run rather than excluding it
+      const gh = makeFakeCheckRunStuckGh(
+        dir,
+        [{ prNumber: "8322", headSha: "b9f62af7b3184c088a2ea6a0ea51496d93a904f4" }],
+        {
+          "b9f62af7b3184c088a2ea6a0ea51496d93a904f4": [
+            { name: "lint workflows", id: "164828576086", suiteId: "143981555848" },
+          ],
+        },
+        {},
+      );
+      const res = runCheckRunStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim().split("\n")).toEqual([
+        "run_count=1",
+        "status=detected",
+        "detected=8322\tlint workflows\t164828576086",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a dead heads query exits 1 with NO count line on stdout", () => {
+    const dir = mkdtempSync(join(tmpdir(), "check-run-stuck-dead-heads-"));
+    try {
+      const gh = makeFakeCheckRunStuckGh(dir, [], {}, {}, 3);
+      const res = runCheckRunStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toContain("run_count=");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a dead per-head check-runs query exits 1 (one corrupt head must not silently undercount)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "check-run-stuck-dead-cr-"));
+    try {
+      // the head has no check-runs fixture: the stub exits 3 on the
+      // commits/<sha>/check-runs call
+      const gh = makeFakeCheckRunStuckGh(
+        dir,
+        [{ prNumber: "8322", headSha: "b9f62af7b3184c088a2ea6a0ea51496d93a904f4" }],
+        {},
+        {},
+      );
+      const res = runCheckRunStuckCli(gh, { REPOSITORY: "kubestellar/docs" });
+      expect(res.status).toBe(1);
+      expect(res.stdout || "").not.toContain("run_count=");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const dir = mkdtempSync(join(tmpdir(), "check-run-stuck-no-repo-"));
+    try {
+      const gh = makeFakeCheckRunStuckGh(dir, [], {}, {});
+      const res = runCheckRunStuckCli(gh, {});
+      expect(res.status).toBe(1);
+      expect((res.stderr || "") + (res.stdout || "")).toContain(
+        "missing required env var REPOSITORY",
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("check-run-stuck-count in-process seam", () => {
+  it("the detected and clean arms both run under the coverage instrument (the spawned CLI never lands here)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "check-run-stuck-seam-"));
+    try {
+      const gh = makeFakeCheckRunStuckGh(
+        dir,
+        [
+          { prNumber: "8322", headSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+          { prNumber: "8315", headSha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
+        ],
+        {
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": [
+            { name: "lint workflows", id: "164828576086", suiteId: "143981555848" },
+          ],
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": [],
+        },
+        { 143981555848: "completed" },
+      );
+      const res = runCheckRunStuckSeam(gh, {});
+      expect(res.code).toBe(0);
+      expect(res.stdout.trim().split("\n")).toEqual([
+        "run_count=1",
+        "status=detected",
+        "detected=8322\tlint workflows\t164828576086",
+      ]);
+      // the suite-status query shape under the seam too
+      const calls = readFileSync(join(dir, "gh.calls"), "utf8");
+      expect(calls).toContain("repos/kubestellar/docs/check-suites/143981555848");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("CLI check-run-stuck-body", () => {
+  it("renders the class statement, the by-hand backstop and one bullet per detected line", () => {
+    const dir = mkdtempSync(join(tmpdir(), "check-run-stuck-body-"));
+    try {
+      const res = runCli(
+        ["check-run-stuck-body"],
+        { REPOSITORY: "kubestellar/docs" },
+        "run_count=1\nstatus=detected\ndetected=8322\tlint workflows\t164828576086\n",
+      );
+      expect(res.code).toBe(0);
+      expect(res.out).toContain(
+        "A check-run is stuck `in_progress` on a run that completed",
+      );
+      expect(res.out).toContain(
+        "gh api \"repos/kubestellar/docs/commits/HEAD_SHA/check-runs?per_page=100\"",
+      );
+      expect(res.out).toContain(
+        "- PR #8322: `lint workflows` (check-run 164828576086)",
+      );
+      expect(res.out).toContain("mint a fresh check-run");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an empty stdin renders the statement with no bullets (a clean window's body still renders)", () => {
+    const res = runCli(["check-run-stuck-body"], { REPOSITORY: "kubestellar/docs" }, "");
+    expect(res.code).toBe(0);
+    expect(res.out).not.toContain("- PR #");
+  });
+
+  it("missing REPOSITORY exits 1", () => {
+    const res = runCli(["check-run-stuck-body"], {}, "");
+    expect(res.code).toBe(1);
+    expect(res.out).toContain("missing required env var REPOSITORY");
+  });
+});
+
+describe("check-run-stuck rendering (pure)", () => {
+  it("renderCheckRunStuckBody renders the detected lines as bullets and appends the run link when set", () => {
+    const body = renderCheckRunStuckBody({
+      repository: "kubestellar/docs",
+      detectedLines: ["8322\tlint workflows\t164828576086"],
+      patrolRunUrl: "https://github.com/kubestellar/docs/actions/runs/1",
+    });
+    expect(body).toContain("- PR #8322: `lint workflows` (check-run 164828576086)");
+    expect(body).toContain("Canary run: https://github.com/kubestellar/docs/actions/runs/1");
+    expect(body.endsWith("\n")).toBe(true);
+  });
+
+  it("a malformed detected line renders its fallback cells rather than crashing", () => {
+    const body = renderCheckRunStuckBody({
+      repository: "kubestellar/docs",
+      detectedLines: [""],
+    });
+    expect(body).toContain("- PR #?: `?` (check-run ?)");
+  });
+});
+
+describe("patrol-summary check-run-stuck legs", () => {
+  it("the record carries the legs at their unknown default when unbound, never clean", () => {
+    const record = buildPatrolSummaryRecord({ status: "pass", runCount: "0" });
+    expect(record.check_run_stuck_status).toBe("unknown");
+    expect(record.check_run_stuck_run_count).toBe("unknown");
+    expect(record.check_run_stuck_action).toBe("unknown");
+  });
+
+  it("the bound legs land in the record", () => {
+    const record = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "1",
+      checkRunStuckStatus: "detected",
+      checkRunStuckRunCount: "1",
+      checkRunStuckAction: "comment",
+    });
+    expect(record.check_run_stuck_status).toBe("detected");
+    expect(record.check_run_stuck_run_count).toBe("1");
+    expect(record.check_run_stuck_action).toBe("comment");
+    expect(record.level).toBe("info");
+  });
+
+  it("a query_error leg marks the record's level error", () => {
+    const record = buildPatrolSummaryRecord({
+      status: "pass",
+      runCount: "1",
+      checkRunStuckStatus: "query_error",
+    });
+    expect(record.level).toBe("error");
+  });
+
+  it("the legs have summary rows (a record field without a row is invisible on a green run)", () => {
+    const labels = PATROL_SUMMARY_ROWS.map(([key]) => key);
+    expect(labels).toContain("check_run_stuck_status");
+    expect(labels).toContain("check_run_stuck_run_count");
+    expect(labels).toContain("check_run_stuck_action");
+  });
+
+  it("an unknown status riding a numeric count fails the summary (the both-legs-or-neither rule)", () => {
+    const res = runCli(
+      ["patrol-summary"],
+      {
+        REPOSITORY: "kubestellar/docs",
+        PATROL_STATUS: "pass",
+        RUN_COUNT: "1",
+        CHECK_RUN_STUCK_STATUS: "unknown",
+        CHECK_RUN_STUCK_RUN_COUNT: "3",
+      },
+    );
+    expect(res.code).toBe(1);
+    expect(res.out).toContain("pairs only with CHECK_RUN_STUCK_RUN_COUNT 'unknown'");
+  });
+
+  it("a detected status with the none action fails the summary (the invisible-filing shape)", () => {
+    const res = runCli(
+      ["patrol-summary"],
+      {
+        REPOSITORY: "kubestellar/docs",
+        PATROL_STATUS: "pass",
+        RUN_COUNT: "1",
+        CHECK_RUN_STUCK_STATUS: "detected",
+        CHECK_RUN_STUCK_RUN_COUNT: "1",
+        CHECK_RUN_STUCK_ACTION: "none",
+      },
+    );
+    expect(res.code).toBe(1);
+    expect(res.out).toContain(
+      "a detected CHECK_RUN_STUCK_STATUS requires a filing CHECK_RUN_STUCK_ACTION",
+    );
+  });
+
+  it("a query_error status reds the summary step after emitting the record", () => {
+    const res = runCli(
+      ["patrol-summary"],
+      {
+        REPOSITORY: "kubestellar/docs",
+        PATROL_STATUS: "pass",
+        RUN_COUNT: "1",
+        CHECK_RUN_STUCK_STATUS: "query_error",
+        CHECK_RUN_STUCK_RUN_COUNT: "unknown",
+        CHECK_RUN_STUCK_ACTION: "unknown",
+      },
+    );
+    expect(res.code).toBe(1);
+    expect(res.out).toContain("PATROL_SUMMARY:");
+    expect(res.out).toContain('"check_run_stuck_status":"query_error"');
+  });
+});
+
+describe("check-run-stuck wiring drift pins", () => {
+  const wfDir = join(REPO_ROOT, ".github", "workflows");
+  const runbookText = readFileSync(RUNBOOK, "utf8");
+
+  /** Every workflow that invokes the check-run-stuck mode. */
+  function listCheckRunStuckInvokees() {
+    if (!existsSync(wfDir)) return [];
+    return readdirSync(wfDir)
+      .filter((f) => f.endsWith(".yml") || f.endsWith(".yaml"))
+      .filter((f) => {
+        const text = readFileSync(join(wfDir, f), "utf8");
+        return /check-run-stuck-count/.test(text);
+      })
+      .sort();
+  }
+
+  it("the runbook's detection section names the class, the mode, and its issue", () => {
+    expect(runbookText).toMatch(/check-run-stuck-count/);
+    expect(runbookText).toMatch(/#8329/);
+  });
+
+  it("the runbook carries the by-hand backstop runnable verbatim from any checkout", () => {
+    // the manual command must be runnable verbatim from any checkout
+    expect(runbookText).toMatch(
+      /REPOSITORY=kubestellar\/docs node scripts\/startup-failure-patrol\.mjs check-run-stuck-count/,
+    );
+  });
+
+  it("when a canary step lands, it invokes the tested mode with the alarm branch and the TITLE binding", () => {
+    const invokees = listCheckRunStuckInvokees();
+    if (invokees.length === 0) return; // pins only once the step exists
+    for (const wf of invokees) {
+      const text = readFileSync(join(wfDir, wf), "utf8");
+      expect(
+        text,
+        `${wf} invokes the check-run-stuck mode`,
+      ).toMatch(/check-run-stuck-count/);
+      // the alarm branch: a detected count must red the canary job,
+      // not just log
+      expect(text).toMatch(/exit 1/);
+      // the dedup leg must deliver TITLE to the select-tracker
+      // child's environment (the step's env: mapping is
+      // load-bearing)
+      expect(text).toMatch(
+        /TITLE: "Workflow failure: check-run stuck in_progress on a completed run"/,
+      );
+      // the step writes its outputs before the alarm branch (the
+      // one-pass capture shape, the event-caller step's twin)
+      expect(text).toMatch(/id: check-run-stuck/);
+      // and the body renders through the tested body mode
+      expect(text).toMatch(/check-run-stuck-body/);
+    }
+  });
+
+  it("the summary step binds the check-run-stuck legs with the unknown fallback", () => {
+    const canaryPath = join(wfDir, "alert-canary.yml");
+    const canaryText = existsSync(canaryPath)
+      ? readFileSync(canaryPath, "utf8")
+      : "";
+    if (!listCheckRunStuckInvokees().includes("alert-canary.yml")) return;
+    expect(canaryText).toMatch(/CHECK_RUN_STUCK_STATUS:/);
+    expect(canaryText).toMatch(/CHECK_RUN_STUCK_RUN_COUNT:/);
+    expect(canaryText).toMatch(/CHECK_RUN_STUCK_ACTION:/);
   });
 });

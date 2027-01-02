@@ -41,6 +41,8 @@
  *     unvalidated_run_count,unvalidated_action,event_caller_status,
  *     event_caller_run_count,event_caller_action,push_dispatch_status,
  *     push_dispatch_run_count,push_dispatch_action,
+ *     check_run_stuck_status,check_run_stuck_run_count,
+ *     check_run_stuck_action,
  *     lookback_hours,action}`, plus the
  *     $GITHUB_STEP_SUMMARY table when that variable is set.
  *     Meant for the workflow's final `if: always()` step so the record
@@ -326,6 +328,49 @@
  *     in `.github/workflows/alert-canary.yml`
  *     beside the event-caller step; the runbook's section is its
  *     spec home.
+ *   node scripts/startup-failure-patrol.mjs check-run-stuck-count
+ *     The check-run-stuck observer (issue #8329, the
+ *     check-run-stuck-in_progress-on-a-completed-suite class):
+ *     counts the open PR heads' check-runs whose `status` is not
+ *     `completed` while their check suite IS `completed`. The live
+ *     instance (PR #8322's head b9f62af): the actionlint run
+ *     53226282478 completed `success` at 2027-01-02T00:58:33Z, its
+ *     job 164828576086 `success` with every step completed, its
+ *     check suite 143981555848 `completed`/`success` - while the
+ *     check-run itself still read `in_progress` with `conclusion:
+ *     success` and `completed_at` set, a platform-side transition
+ *     failure that left the PR reading eternally pending to every
+ *     check-reading consumer (the hive automerge sweep, `gh pr
+ *     checks`, the PR page) for 11+ hours with nothing red anywhere.
+ *     No existing detector can see this class: every patrol window
+ *     reads a RUN's status or conclusion (queued, startup_failure,
+ *     failure, or the run count), and this run is `completed`/
+ *     `success` on all of them; a `workflow_run` arm fires on the
+ *     run's completion events, which completed normally. The window
+ *     is the open PR heads (the impact surface a merge gate reads):
+ *     a three-stage query (the `repos/<repo>/pulls?state=open` head
+ *     walk, then one `commits/<sha>/check-runs` page per head
+ *     projected to its NON-completed check-runs, then one
+ *     `check-suites/<id>` status read per non-completed check-run -
+ *     a check-run counts only when its suite reads `completed`),
+ *     bounded at CHECK_RUN_STUCK_MAX_PAGES head pages. Prints
+ *     `run_count=<N>` plus `status=<clean|detected|query_error>` and
+ *     one `detected=<pr>\t<name>\t<check-run-id>` TSV line per
+ *     counted check-run; a non-zero count is the DETECTED state and
+ *     still exits 0 (the alarm branch belongs to the caller); a
+ *     failed or unparsable heads or check-runs query, or a
+ *     cap-exhausted head walk, exits 1 with no count line, so a dead
+ *     query can never read as a clean window (a dead suite lookup
+ *     instead counts the check-run, the dead-lookup-never-excludes
+ *     polarity the unvalidated mode's pulls stage carries).
+ *   node scripts/startup-failure-patrol.mjs check-run-stuck-body
+ *     Renders the alarm body the canary's step posts when the walk
+ *     finds a stuck check-run (issue #8329): reads the count mode's
+ *     stdout (the `detected=` TSV lines) on stdin and renders the
+ *     class statement, the by-hand backstop query, and the
+ *     maintainer remedy (a re-run of the affected workflow on that
+ *     head, or any push/rebase - both mint a fresh check-run; agent
+ *     tokens cannot re-run CI).
  *   node scripts/startup-failure-patrol.mjs file-alarm
  *     The alarm-filing leg (the tap #1084 class, this repository's
  *     instance): the `if [ -n "$EXISTING" ]; then gh issue comment
@@ -495,6 +540,32 @@
  *                     carries "unknown" - never "none". A bound value
  *                     outside the vocabulary exits 1 before any
  *                     emission.
+ *   CHECK_RUN_STUCK_STATUS - patrol-summary only: the check-run-stuck
+ *                     window's verdict (issue #8329, the record half
+ *                     of the check-run-stuck-count mode): "clean" /
+ *                     "detected" / "query_error". Optional - an
+ *                     unbound or empty value reads as the literal
+ *                     "unknown", never "clean", so an absent
+ *                     measurement cannot read as a measured clean
+ *                     window. A bound value outside the vocabulary
+ *                     exits 1 before any emission.
+ *   CHECK_RUN_STUCK_RUN_COUNT - patrol-summary only: the
+ *                     check-run-stuck window's run_count output,
+ *                     cross-checked against CHECK_RUN_STUCK_STATUS
+ *                     (clean pairs with 0, detected with a positive
+ *                     integer, query_error with the literal
+ *                     "unknown"); defaults to "unknown"
+ *   CHECK_RUN_STUCK_ACTION - patrol-summary only: what the canary's
+ *                     check-run-stuck step did about the
+ *                     check-run-stuck window ("none" for a measured
+ *                     clean window, "issue" when its alarm branch
+ *                     filed the tracker, "comment" when it appended
+ *                     to one - issue #8329, the #7932 class's
+ *                     check-run-stuck instance). Optional: unset
+ *                     means no check-run-stuck action was bound, and
+ *                     the record carries "unknown" - never "none". A
+ *                     bound value outside the vocabulary exits 1
+ *                     before any emission.
  *   TITLE           - select-tracker only: the exact issue title to
  *                     dedup against (required; exported to the gh
  *                     child so the embedded --jq filter reads it via
@@ -654,6 +725,14 @@
  * query, a page-cap-exhausted walk, or a malformed
  * EVENT_CALLER_WINDOW_HOURS, so a dead or truncated query can never
  * read as a clean window;
+ * check-run-stuck-count 0 on a successful walk whether the count is
+ * zero or non-zero (a non-zero count is the detected state, the
+ * alarm branch is the caller's) and 1 on a failed or unparsable
+ * heads or check-runs query or a cap-exhausted head walk, so a dead
+ * or truncated query can never read as a clean window (a dead suite
+ * lookup in the third, discrimination stage instead counts the
+ * check-run); check-run-stuck-body 0 on success and 1 on a missing
+ * env var;
  * file-alarm 0 after a successful filing (comment or issue either
  * way - the alarm exit belongs to the calling step, exactly as it
  * does for the inline blocks it replaces) and 1 on a failed dedup
@@ -718,6 +797,16 @@ import {
   eventCallerStatus,
   eventCallerRecordStatus,
   pushDispatchStatus,
+  checkRunStuckStatus,
+  CHECK_RUN_STUCK_ACTION_VOCABULARY,
+  buildOpenPrHeadsUrl,
+  PULLS_HEAD_SHA_JQ,
+  buildCheckRunsUrl,
+  CHECK_RUN_STUCK_JQ,
+  buildCheckSuiteStatusUrl,
+  CHECK_SUITE_STATUS_JQ,
+  CHECK_RUN_STUCK_MAX_PAGES,
+  renderCheckRunStuckBody,
   EVENT_CALLER_WATCH_NAMES,
   EVENT_CALLER_MAX_PAGES,
   RUNS_JQ,
@@ -1109,6 +1198,238 @@ function countZeroJobRuns({ ghBin, repository, candidates, env }) {
     if (jobs === '0' && zeroJobRunCounts(ghBin, repository, run)) count++
   }
   return String(count)
+}
+
+/**
+ * The open-PR-heads walk for `check-run-stuck-count` (issue #8329):
+ * lists every open PR's head sha over `repos/<repo>/pulls?state=open`
+ * pages (PULLS_HEAD_SHA_JQ's `number\thead-sha` TSV), bounded at
+ * CHECK_RUN_STUCK_MAX_PAGES pages. The head walk is the mode's impact
+ * surface - the set of heads a merge decision can be made on - so a
+ * stuck check-run on a merged or closed head never counts while one
+ * blocking an open PR always does. A dead or unparsable heads query
+ * exits 1 (a dead query must never read as a clean window), and a
+ * cap-exhausted walk is fatal (a partial window must never read as a
+ * measured one - the same rule every capped walk carries).
+ *
+ * @param {object} args
+ * @param {string} args.ghBin - the gh binary (env.GH override or 'gh')
+ * @param {string} args.repository - the repo to query
+ * @param {object} args.env - the mode's environment (test overrides)
+ * @returns {Array<{prNumber: string, headSha: string}>} the open PR
+ *          heads (possibly empty)
+ */
+function queryOpenPrHeads({ ghBin, repository, env }) {
+  const heads = []
+  for (let page = 1; page <= CHECK_RUN_STUCK_MAX_PAGES; page++) {
+    const url = buildOpenPrHeadsUrl(repository, page)
+    let text
+    try {
+      text = execFileSync(ghBin, ['api', url, '--jq', PULLS_HEAD_SHA_JQ], {
+        encoding: 'utf8',
+        maxBuffer: MAX_BUFFER_BYTES,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+    } catch (err) {
+      process.stderr.write(
+        `startup-failure-patrol.mjs: check-run-stuck-count: gh api failed for repo=${repository} state=open heads (page ${page}): ${err.message}\n`,
+      )
+      process.exit(1)
+    }
+    let pageRows = 0
+    for (const line of text.split('\n')) {
+      if (line === '' || line.startsWith('#')) continue
+      const [prNumber, headSha] = line.split('\t')
+      if (prNumber === undefined) continue
+      heads.push({ prNumber, headSha: headSha ?? '' })
+      pageRows++
+    }
+    if (pageRows < PER_PAGE) return heads
+  }
+  process.stderr.write(
+    `startup-failure-patrol.mjs: check-run-stuck-count: page cap (${CHECK_RUN_STUCK_MAX_PAGES}) exhausted for repo=${repository} state=open heads — refusing to report a partial count\n`,
+  )
+  process.exit(1)
+}
+
+/**
+ * One head's NON-completed check-runs (the
+ * `check-run-stuck-count` mode's second-stage query, issue #8329):
+ * reads `repos/<repo>/commits/<sha>/check-runs` with the
+ * CHECK_RUN_STUCK_JQ projection (`name\tcheck-run-id\tsuite-id` TSV
+ * lines, only check-runs whose `status` is not `completed`). A dead
+ * or unparsable check-runs query on ANY head exits 1: one corrupt
+ * head must never silently undercount the class (the same rule
+ * countZeroJobRuns carries for a dead jobs query). An empty answer is
+ * a measured clean head, not a failure.
+ *
+ * @param {object} args
+ * @param {string} args.ghBin - the gh binary (env.GH override or 'gh')
+ * @param {string} args.repository - the repo to query
+ * @param {string} args.headSha - the head whose check-runs are read
+ * @param {object} args.env - the mode's environment (test overrides)
+ * @returns {Array<{name: string, id: string, suiteId: string}>} the
+ *          head's non-completed check-runs (possibly empty)
+ */
+function queryHeadNonCompletedCheckRuns({ ghBin, repository, headSha, env }) {
+  const url = buildCheckRunsUrl(repository, headSha)
+  let text
+  try {
+    text = execFileSync(ghBin, ['api', url, '--jq', CHECK_RUN_STUCK_JQ], {
+      encoding: 'utf8',
+      maxBuffer: MAX_BUFFER_BYTES,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+  } catch (err) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: check-run-stuck-count: gh api failed for repo=${repository} head=${headSha} check-runs: ${err.message}\n`,
+    )
+    process.exit(1)
+  }
+  const rows = []
+  for (const line of text.split('\n')) {
+    if (line === '' || line.startsWith('#')) continue
+    const [name, id, suiteId] = line.split('\t')
+    if (id === undefined) continue
+    rows.push({ name: name ?? '', id, suiteId: suiteId ?? '' })
+  }
+  return rows
+}
+
+/**
+ * One check suite's own `status` (the `check-run-stuck-count` mode's
+ * third-stage query, issue #8329): reads
+ * `repos/<repo>/check-suites/<id>` with the CHECK_SUITE_STATUS_JQ
+ * projection. The suite read is the class discrimination - a
+ * non-completed check-run whose suite is ALSO non-completed is an
+ * ordinary in-flight check, while one whose suite is `completed` is
+ * the stuck class. A failed or unparsable suite query returns
+ * `'stuck-suite'` (a sentinel the caller counts): a dead suite
+ * lookup must never read as an in-flight suite, which would silently
+ * exclude a stuck check-run from the count - the dead-query polarity
+ * every count mode carries (a dead lookup never reads as an
+ * exclusion).
+ *
+ * @param {object} args
+ * @param {string} args.ghBin - the gh binary (env.GH override or 'gh')
+ * @param {string} args.repository - the repo to query
+ * @param {string} args.suiteId - the check suite's id
+ * @param {object} args.env - the mode's environment (test overrides)
+ * @returns {string} the suite's `status`, or `'stuck-suite'` when the
+ *          query failed or answered an unparsable value
+ */
+function queryCheckSuiteStatus({ ghBin, repository, suiteId, env }) {
+  const url = buildCheckSuiteStatusUrl(repository, suiteId)
+  let status
+  try {
+    status = execFileSync(ghBin, ['api', url, '--jq', CHECK_SUITE_STATUS_JQ], {
+      encoding: 'utf8',
+      maxBuffer: MAX_BUFFER_BYTES,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch {
+    return 'stuck-suite'
+  }
+  if (status === '' || status === 'null' || status === 'none') return 'stuck-suite'
+  return status
+}
+
+/**
+ * The shared per-window record-leg validator for the patrol-summary
+ * mode's clean/detected/query_error windows (issue #7973's
+ * both-legs-or-neither, status-vocabulary, count-cross-check and
+ * action-coherence rules, extracted once for the three windows that
+ * share the shape - the unvalidated, event-caller and check-run-stuck
+ * arms - so the jscpd ratchet counts the next window landing as one
+ * call, not a new clone: the hand-copied blocks the event-caller and
+ * check-run-stuck arms landed with are this function's body, verbatim).
+ *
+ * Every error message names the calling window's own leg names (the
+ * message contract the tests pin byte-for-byte), so the leg names ride
+ * the arguments, never a restated copy. The stuck-queued window keeps
+ * its own inline block: its vocabulary ('stuck' not 'detected') and its
+ * cancel_clean action word differ, and restating those arms here would
+ * lose the per-window words the messages carry.
+ *
+ * @param {object} args
+ * @param {object} args.env - the mode's environment (the legs' source)
+ * @param {string} args.prefix - the leg prefix, e.g. 'CHECK_RUN_STUCK'
+ *        (the status leg is <prefix>_STATUS, the count <prefix>_RUN_COUNT,
+ *        the action <prefix>_ACTION)
+ * @param {Function} args.statusFn - the window's status classification
+ *        (unvalidatedStatus, eventCallerRecordStatus, checkRunStuckStatus)
+ * @param {string[]} args.actionVocabulary - the window's action vocabulary
+ * @param {string} args.windowLabel - the window's own name for the
+ *        detected-window coherence message, e.g. 'a check-run-stuck
+ *        window'
+ * @param {string} args.shortLabel - the window's short name for the
+ *        dead-query message, e.g. 'check-run-stuck'
+ * @returns {{status: string, runCount: string, action: string}} the
+ *          validated legs, each defaulting to the literal 'unknown'
+ */
+function readWindowLegs({ env, prefix, statusFn, actionVocabulary, windowLabel, shortLabel }) {
+  const status = env[prefix + '_STATUS'] === undefined || env[prefix + '_STATUS'] === '' ? 'unknown' : env[prefix + '_STATUS']
+  const runCount = env[prefix + '_RUN_COUNT'] === undefined || env[prefix + '_RUN_COUNT'] === '' ? 'unknown' : env[prefix + '_RUN_COUNT']
+  // The both-legs-or-neither rule: the binding arms deliver unknown on
+  // both legs or neither, so an unknown status riding a numeric count
+  // is a half-captured measurement a log pipeline could misread.
+  if (status === 'unknown' && runCount !== 'unknown') {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: ${prefix}_STATUS 'unknown' pairs only with ${prefix}_RUN_COUNT 'unknown' (got '${runCount}'; the fallback arms deliver both legs or neither)\n`,
+    )
+    process.exit(1)
+  }
+  if (status !== 'unknown') {
+    const normalized = statusFn(status === 'clean' ? 0 : status === 'detected' ? 1 : 'unknown')
+    if (normalized !== status) {
+      process.stderr.write(
+        `startup-failure-patrol.mjs: invalid ${prefix}_STATUS '${status}' (expected clean|detected|query_error)\n`,
+      )
+      process.exit(1)
+    }
+    // clean pairs with 0, detected with a positive integer, and
+    // query_error with the literal unknown - anything else is a
+    // broken binding, not a measurement.
+    const normalizedCount = statusFn(runCount)
+    if (normalizedCount !== status) {
+      process.stderr.write(
+        `startup-failure-patrol.mjs: ${prefix}_RUN_COUNT '${runCount}' does not match ${prefix}_STATUS '${status}' (expected ${status === 'clean' ? '0' : status === 'detected' ? 'a positive integer' : 'unknown'})\n`,
+      )
+      process.exit(1)
+    }
+  }
+  const action = env[prefix + '_ACTION'] === undefined || env[prefix + '_ACTION'] === '' ? 'unknown' : env[prefix + '_ACTION']
+  if (!actionVocabulary.includes(action)) {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: invalid ${prefix}_ACTION '${action}' (expected ${actionVocabulary.join('|')})\n`,
+    )
+    process.exit(1)
+  }
+  // The pair coherence (issue #7973, the #1595/#4197 class, this
+  // window's vocabulary - no cancel_clean because a clean/detected
+  // window has no sweep): a clean window only reaches the arm that
+  // filed nothing, a detected window always reaches a filing arm, and
+  // a dead query keeps the literal unknown. An unknown status keeps
+  // any in-vocabulary action.
+  if (status === 'clean' && action !== 'none' && action !== 'unknown') {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: a clean ${prefix}_STATUS requires ${prefix}_ACTION none or unknown (got '${action}'; a clean window only reaches the arm that filed nothing)\n`,
+    )
+    process.exit(1)
+  }
+  if (status === 'detected' && action === 'none') {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: a detected ${prefix}_STATUS requires a filing ${prefix}_ACTION, not none (got '${action}'; the arm that measured ${windowLabel} and did nothing is the shape this record exists to prevent)\n`,
+    )
+    process.exit(1)
+  }
+  if (status === 'query_error' && action !== 'unknown') {
+    process.stderr.write(
+      `startup-failure-patrol.mjs: a query_error ${prefix}_STATUS requires the ${prefix}_ACTION literal unknown (got '${action}'; a dead ${shortLabel} query exits before any action write)\n`,
+    )
+    process.exit(1)
+  }
+  return { status, runCount, action }
 }
 
 function lookbackHours(env) {
@@ -1870,81 +2191,19 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // measures no unvalidated window still gets a record - with
       // unknown legs, never clean ones. A bound status is validated
       // against unvalidatedStatus's vocabulary and cross-checked
-      // against its count for the same reasons the stuck legs are.
-      const unvalidatedStatusLeg = env.UNVALIDATED_STATUS === undefined || env.UNVALIDATED_STATUS === '' ? 'unknown' : env.UNVALIDATED_STATUS
-      const unvalidatedRunCount = env.UNVALIDATED_RUN_COUNT === undefined || env.UNVALIDATED_RUN_COUNT === '' ? 'unknown' : env.UNVALIDATED_RUN_COUNT
-      // The unvalidated arm's fallback pair carries the same
-      // both-legs-or-neither rule (issue #7973, the stuck arm's twin):
-      // the binding arms deliver unknown on both legs or neither, so
-      // an unknown status riding a numeric count is a half-captured
-      // measurement a log pipeline could misread as an unvalidated
-      // count - the same silent-pass class the stuck arm's twin guard
-      // closes on its own leg.
-      if (unvalidatedStatusLeg === 'unknown' && unvalidatedRunCount !== 'unknown') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: UNVALIDATED_STATUS 'unknown' pairs only with UNVALIDATED_RUN_COUNT 'unknown' (got '${unvalidatedRunCount}'; the fallback arms deliver both legs or neither)\n`,
-        )
-        process.exit(1)
-      }
-      if (unvalidatedStatusLeg !== 'unknown') {
-        const normalizedUnvalidated = unvalidatedStatus(unvalidatedStatusLeg === 'clean' ? 0 : unvalidatedStatusLeg === 'detected' ? 1 : 'unknown')
-        if (normalizedUnvalidated !== unvalidatedStatusLeg) {
-          process.stderr.write(
-            `startup-failure-patrol.mjs: invalid UNVALIDATED_STATUS '${unvalidatedStatusLeg}' (expected clean|detected|query_error)\n`,
-          )
-          process.exit(1)
-        }
-        // clean pairs with 0, detected with a positive integer, and
-        // query_error with the literal unknown - anything else is a
-        // broken binding, not a measurement.
-        const normalizedUnvalidatedCount = unvalidatedStatus(unvalidatedRunCount)
-        if (normalizedUnvalidatedCount !== unvalidatedStatusLeg) {
-          process.stderr.write(
-            `startup-failure-patrol.mjs: UNVALIDATED_RUN_COUNT '${unvalidatedRunCount}' does not match UNVALIDATED_STATUS '${unvalidatedStatusLeg}' (expected ${unvalidatedStatusLeg === 'clean' ? '0' : unvalidatedStatusLeg === 'detected' ? 'a positive integer' : 'unknown'})\n`,
-          )
-          process.exit(1)
-        }
-      }
-      // The unvalidated arm's action leg (issue #7932, the same
-      // class): what the canary's unvalidated step did about the
-      // window the unvalidated legs measured. Optional for the same
-      // reason the stuck action is, with the same unknown default and
-      // the same fail-fast vocabulary validation. The status/action
-      // pair coherence below (issue #7973) is the unvalidated twin of
-      // the stuck arm's: the workflow writes unvalidated_action on
-      // the exit path its own unvalidated_status selected.
-      const unvalidatedAction = env.UNVALIDATED_ACTION === undefined || env.UNVALIDATED_ACTION === '' ? 'unknown' : env.UNVALIDATED_ACTION
-      if (!UNVALIDATED_ACTION_VOCABULARY.includes(unvalidatedAction)) {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: invalid UNVALIDATED_ACTION '${unvalidatedAction}' (expected ${UNVALIDATED_ACTION_VOCABULARY.join('|')})\n`,
-        )
-        process.exit(1)
-      }
-      // The unvalidated arm's pair coherence (issue #7973, the same
-      // #1595/#4197 class, this arm's vocabulary - no cancel_clean
-      // because the unvalidated class has no sweep): a clean window
-      // only reaches the arm that filed nothing, a detected window
-      // always reaches a filing arm, and a dead query keeps the
-      // literal unknown. An unknown status keeps any in-vocabulary
-      // action.
-      if (unvalidatedStatusLeg === 'clean' && unvalidatedAction !== 'none' && unvalidatedAction !== 'unknown') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: a clean UNVALIDATED_STATUS requires UNVALIDATED_ACTION none or unknown (got '${unvalidatedAction}'; a clean window only reaches the arm that filed nothing)\n`,
-        )
-        process.exit(1)
-      }
-      if (unvalidatedStatusLeg === 'detected' && unvalidatedAction === 'none') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: a detected UNVALIDATED_STATUS requires a filing UNVALIDATED_ACTION, not none (got '${unvalidatedAction}'; the arm that measured an unvalidated window and did nothing is the shape this record exists to prevent)\n`,
-        )
-        process.exit(1)
-      }
-      if (unvalidatedStatusLeg === 'query_error' && unvalidatedAction !== 'unknown') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: a query_error UNVALIDATED_STATUS requires the UNVALIDATED_ACTION literal unknown (got '${unvalidatedAction}'; a dead unvalidated query exits before any action write)\n`,
-        )
-        process.exit(1)
-      }
+      // against its count for the same reasons the stuck legs are,
+      // through the shared per-window validator (readWindowLegs) so
+      // the jscpd ratchet counts the next window as one call, not a
+      // new clone.
+      const { status: unvalidatedStatusLeg, runCount: unvalidatedRunCount, action: unvalidatedAction } = readWindowLegs({
+        env,
+        prefix: 'UNVALIDATED',
+        statusFn: unvalidatedStatus,
+        actionVocabulary: UNVALIDATED_ACTION_VOCABULARY,
+        windowLabel: 'an unvalidated window',
+        shortLabel: 'unvalidated',
+      })
+
       // The event-caller legs (issue #8067, the #8062 mode's record
       // half): EVENT_CALLER_STATUS and EVENT_CALLER_RUN_COUNT come
       // from the canary's "Check for event-caller startup failures"
@@ -1953,81 +2212,17 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // record - with unknown legs, never clean ones. A bound status
       // is validated against eventCallerRecordStatus's vocabulary and
       // cross-checked against its count for the same reasons the
-      // stuck and unvalidated legs are.
-      const eventCallerStatusLeg = env.EVENT_CALLER_STATUS === undefined || env.EVENT_CALLER_STATUS === '' ? 'unknown' : env.EVENT_CALLER_STATUS
-      const eventCallerRunCount = env.EVENT_CALLER_RUN_COUNT === undefined || env.EVENT_CALLER_RUN_COUNT === '' ? 'unknown' : env.EVENT_CALLER_RUN_COUNT
-      // The event-caller arm's fallback pair carries the same
-      // both-legs-or-neither rule (issue #7973, the stuck and
-      // unvalidated arms' twin): the binding arms deliver unknown on
-      // both legs or neither, so an unknown status riding a numeric
-      // count is a half-captured measurement a log pipeline could
-      // misread as an event-caller count.
-      if (eventCallerStatusLeg === 'unknown' && eventCallerRunCount !== 'unknown') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: EVENT_CALLER_STATUS 'unknown' pairs only with EVENT_CALLER_RUN_COUNT 'unknown' (got '${eventCallerRunCount}'; the fallback arms deliver both legs or neither)\n`,
-        )
-        process.exit(1)
-      }
-      if (eventCallerStatusLeg !== 'unknown') {
-        const normalizedEventCaller = eventCallerRecordStatus(eventCallerStatusLeg === 'clean' ? 0 : eventCallerStatusLeg === 'detected' ? 1 : 'unknown')
-        if (normalizedEventCaller !== eventCallerStatusLeg) {
-          process.stderr.write(
-            `startup-failure-patrol.mjs: invalid EVENT_CALLER_STATUS '${eventCallerStatusLeg}' (expected clean|detected|query_error)\n`,
-          )
-          process.exit(1)
-        }
-        // clean pairs with 0, detected with a positive integer, and
-        // query_error with the literal unknown - anything else is a
-        // broken binding, not a measurement.
-        const normalizedEventCallerCount = eventCallerRecordStatus(eventCallerRunCount)
-        if (normalizedEventCallerCount !== eventCallerStatusLeg) {
-          process.stderr.write(
-            `startup-failure-patrol.mjs: EVENT_CALLER_RUN_COUNT '${eventCallerRunCount}' does not match EVENT_CALLER_STATUS '${eventCallerStatusLeg}' (expected ${eventCallerStatusLeg === 'clean' ? '0' : eventCallerStatusLeg === 'detected' ? 'a positive integer' : 'unknown'})\n`,
-          )
-          process.exit(1)
-        }
-      }
-      // The event-caller arm's action leg (issue #8067, the #7932
-      // class): what the canary's event-caller step did about the
-      // window the event-caller legs measured. Optional for the same
-      // reason the other action legs are, with the same unknown
-      // default and the same fail-fast vocabulary validation. The
-      // status/action pair coherence below is the event-caller twin
-      // of the unvalidated arm's: the workflow writes
-      // event_caller_action on the exit path its own
-      // event_caller_status selected.
-      const eventCallerAction = env.EVENT_CALLER_ACTION === undefined || env.EVENT_CALLER_ACTION === '' ? 'unknown' : env.EVENT_CALLER_ACTION
-      if (!EVENT_CALLER_ACTION_VOCABULARY.includes(eventCallerAction)) {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: invalid EVENT_CALLER_ACTION '${eventCallerAction}' (expected ${EVENT_CALLER_ACTION_VOCABULARY.join('|')})\n`,
-        )
-        process.exit(1)
-      }
-      // The event-caller arm's pair coherence (issue #7973, the same
-      // #1595/#4197 class, this arm's vocabulary - no cancel_clean
-      // because the event-caller class has no sweep): a clean window
-      // only reaches the arm that filed nothing, a detected window
-      // always reaches a filing arm, and a dead query keeps the
-      // literal unknown. An unknown status keeps any in-vocabulary
-      // action.
-      if (eventCallerStatusLeg === 'clean' && eventCallerAction !== 'none' && eventCallerAction !== 'unknown') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: a clean EVENT_CALLER_STATUS requires EVENT_CALLER_ACTION none or unknown (got '${eventCallerAction}'; a clean window only reaches the arm that filed nothing)\n`,
-        )
-        process.exit(1)
-      }
-      if (eventCallerStatusLeg === 'detected' && eventCallerAction === 'none') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: a detected EVENT_CALLER_STATUS requires a filing EVENT_CALLER_ACTION, not none (got '${eventCallerAction}'; the arm that measured an event-caller window and did nothing is the shape this record exists to prevent)\n`,
-        )
-        process.exit(1)
-      }
-      if (eventCallerStatusLeg === 'query_error' && eventCallerAction !== 'unknown') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: a query_error EVENT_CALLER_STATUS requires the EVENT_CALLER_ACTION literal unknown (got '${eventCallerAction}'; a dead event-caller query exits before any action write)\n`,
-        )
-        process.exit(1)
-      }
+      // stuck and unvalidated legs are, through the shared
+      // per-window validator (readWindowLegs).
+      const { status: eventCallerStatusLeg, runCount: eventCallerRunCount, action: eventCallerAction } = readWindowLegs({
+        env,
+        prefix: 'EVENT_CALLER',
+        statusFn: eventCallerRecordStatus,
+        actionVocabulary: EVENT_CALLER_ACTION_VOCABULARY,
+        windowLabel: 'an event-caller window',
+        shortLabel: 'event-caller',
+      })
+
       // The push/dispatch legs (issue #8319, the record half of the
       // push-dispatch-failure-count mode): PUSH_DISPATCH_STATUS and
       // PUSH_DISPATCH_RUN_COUNT come from the canary's "Check for
@@ -2036,81 +2231,35 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // record - with unknown legs, never clean ones. A bound status
       // is validated against pushDispatchStatus's vocabulary and
       // cross-checked against its count for the same reasons the
-      // stuck, unvalidated and event-caller legs are.
-      const pushDispatchStatusLeg = env.PUSH_DISPATCH_STATUS === undefined || env.PUSH_DISPATCH_STATUS === '' ? 'unknown' : env.PUSH_DISPATCH_STATUS
-      const pushDispatchRunCount = env.PUSH_DISPATCH_RUN_COUNT === undefined || env.PUSH_DISPATCH_RUN_COUNT === '' ? 'unknown' : env.PUSH_DISPATCH_RUN_COUNT
-      // The push/dispatch arm's fallback pair carries the same
-      // both-legs-or-neither rule (issue #7973, the stuck,
-      // unvalidated and event-caller arms' twin): the binding arms
-      // deliver unknown on both legs or neither, so an unknown
-      // status riding a numeric count is a half-captured measurement
-      // a log pipeline could misread as a push/dispatch count.
-      if (pushDispatchStatusLeg === 'unknown' && pushDispatchRunCount !== 'unknown') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: PUSH_DISPATCH_STATUS 'unknown' pairs only with PUSH_DISPATCH_RUN_COUNT 'unknown' (got '${pushDispatchRunCount}'; the fallback arms deliver both legs or neither)\n`,
-        )
-        process.exit(1)
-      }
-      if (pushDispatchStatusLeg !== 'unknown') {
-        const normalizedPushDispatch = pushDispatchStatus(pushDispatchStatusLeg === 'clean' ? 0 : pushDispatchStatusLeg === 'detected' ? 1 : 'unknown')
-        if (normalizedPushDispatch !== pushDispatchStatusLeg) {
-          process.stderr.write(
-            `startup-failure-patrol.mjs: invalid PUSH_DISPATCH_STATUS '${pushDispatchStatusLeg}' (expected clean|detected|query_error)\n`,
-          )
-          process.exit(1)
-        }
-        // clean pairs with 0, detected with a positive integer, and
-        // query_error with the literal unknown - anything else is a
-        // broken binding, not a measurement.
-        const normalizedPushDispatchCount = pushDispatchStatus(pushDispatchRunCount)
-        if (normalizedPushDispatchCount !== pushDispatchStatusLeg) {
-          process.stderr.write(
-            `startup-failure-patrol.mjs: PUSH_DISPATCH_RUN_COUNT '${pushDispatchRunCount}' does not match PUSH_DISPATCH_STATUS '${pushDispatchStatusLeg}' (expected ${pushDispatchStatusLeg === 'clean' ? '0' : pushDispatchStatusLeg === 'detected' ? 'a positive integer' : 'unknown'})\n`,
-          )
-          process.exit(1)
-        }
-      }
-      // The push/dispatch arm's action leg (issue #8319, the #7932
-      // class): what the canary's push/dispatch step did about the
-      // window the push/dispatch legs measured. Optional for the same
-      // reason the other action legs are, with the same unknown
-      // default and the same fail-fast vocabulary validation. The
-      // status/action pair coherence below is the push/dispatch twin
-      // of the event-caller arm's: the workflow writes
-      // push_dispatch_action on the exit path its own
-      // push_dispatch_status selected.
-      const pushDispatchAction = env.PUSH_DISPATCH_ACTION === undefined || env.PUSH_DISPATCH_ACTION === '' ? 'unknown' : env.PUSH_DISPATCH_ACTION
-      if (!PUSH_DISPATCH_ACTION_VOCABULARY.includes(pushDispatchAction)) {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: invalid PUSH_DISPATCH_ACTION '${pushDispatchAction}' (expected ${PUSH_DISPATCH_ACTION_VOCABULARY.join('|')})\n`,
-        )
-        process.exit(1)
-      }
-      // The push/dispatch arm's pair coherence (issue #7973, the same
-      // #1595/#4197 class, this arm's vocabulary - no cancel_clean
-      // because the push/dispatch class has no sweep): a clean window
-      // only reaches the arm that filed nothing, a detected window
-      // always reaches a filing arm, and a dead query keeps the
-      // literal unknown. An unknown status keeps any in-vocabulary
-      // action.
-      if (pushDispatchStatusLeg === 'clean' && pushDispatchAction !== 'none' && pushDispatchAction !== 'unknown') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: a clean PUSH_DISPATCH_STATUS requires PUSH_DISPATCH_ACTION none or unknown (got '${pushDispatchAction}'; a clean window only reaches the arm that filed nothing)\n`,
-        )
-        process.exit(1)
-      }
-      if (pushDispatchStatusLeg === 'detected' && pushDispatchAction === 'none') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: a detected PUSH_DISPATCH_STATUS requires a filing PUSH_DISPATCH_ACTION, not none (got '${pushDispatchAction}'; the arm that measured a push/dispatch window and did nothing is the shape this record exists to prevent)\n`,
-        )
-        process.exit(1)
-      }
-      if (pushDispatchStatusLeg === 'query_error' && pushDispatchAction !== 'unknown') {
-        process.stderr.write(
-          `startup-failure-patrol.mjs: a query_error PUSH_DISPATCH_STATUS requires the PUSH_DISPATCH_ACTION literal unknown (got '${pushDispatchAction}'; a dead push/dispatch query exits before any action write)\n`,
-        )
-        process.exit(1)
-      }
+      // stuck, unvalidated and event-caller legs are, through the
+      // shared per-window validator (readWindowLegs).
+      const { status: pushDispatchStatusLeg, runCount: pushDispatchRunCount, action: pushDispatchAction } = readWindowLegs({
+        env,
+        prefix: 'PUSH_DISPATCH',
+        statusFn: pushDispatchStatus,
+        actionVocabulary: PUSH_DISPATCH_ACTION_VOCABULARY,
+        windowLabel: 'a push/dispatch window',
+        shortLabel: 'push/dispatch',
+      })
+
+      // The check-run-stuck legs (issue #8329, the
+      // check-run-stuck-count mode's record half): CHECK_RUN_STUCK_STATUS
+      // and CHECK_RUN_STUCK_RUN_COUNT come from the canary's "Check
+      // for check-runs stuck in_progress on completed suites" step.
+      // Both are optional so a caller that measures no
+      // check-run-stuck window still gets a record - with unknown
+      // legs, never clean ones. A bound status is validated against
+      // checkRunStuckStatus's vocabulary and cross-checked against
+      // its count for the same reasons the event-caller legs are,
+      // through the shared per-window validator (readWindowLegs).
+      const { status: checkRunStuckStatusLeg, runCount: checkRunStuckRunCount, action: checkRunStuckAction } = readWindowLegs({
+        env,
+        prefix: 'CHECK_RUN_STUCK',
+        statusFn: checkRunStuckStatus,
+        actionVocabulary: CHECK_RUN_STUCK_ACTION_VOCABULARY,
+        windowLabel: 'a check-run-stuck window',
+        shortLabel: 'check-run-stuck',
+      })
       // The run-wide action leg (issue #7973, the tap sibling's #1028
       // class - its run-wide CANARY_ACTION guard closed the same gap
       // on that record today, and the kb sibling filed its PATROL_ACTION
@@ -2172,6 +2321,9 @@ export function main(mode, env = process.env, stdout = process.stdout) {
         pushDispatchStatus: pushDispatchStatusLeg,
         pushDispatchRunCount,
         pushDispatchAction,
+        checkRunStuckStatus: checkRunStuckStatusLeg,
+        checkRunStuckRunCount,
+        checkRunStuckAction,
       })
       stdout.write(`PATROL_SUMMARY: ${JSON.stringify(record)}\n`)
       if (env.GITHUB_STEP_SUMMARY) {
@@ -2196,6 +2348,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       if (unvalidatedStatusLeg === 'query_error') return 1
       if (eventCallerStatusLeg === 'query_error') return 1
       if (pushDispatchStatusLeg === 'query_error') return 1
+      if (checkRunStuckStatusLeg === 'query_error') return 1
       return 0
     }
     case 'select-tracker': {
@@ -2525,6 +2678,98 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       // the event-caller, stuck-queued and unvalidated counts carry.
       stdout.write(`run_count=${runCount}\n`)
       stdout.write(`status=${pushDispatchStatus(runCount)}\n`)
+      return 0
+    }
+    case 'check-run-stuck-count': {
+      // The check-run-stuck observer (issue #8329, the
+      // check-run-stuck-in_progress-on-a-completed-suite class):
+      // counts the open PR heads' check-runs whose `status` is not
+      // `completed` while their check suite IS `completed` - the
+      // platform-side transition failure where the run, the job and
+      // the suite all closed (the live instance: run 53226282478
+      // `success`, job 164828576086 `success` with every step
+      // completed, suite 143981555848 `completed`/`success`) but the
+      // check-run's `status` never flipped, so every check-reading
+      // consumer (the hive automerge sweep, `gh pr checks`, the PR
+      // page) reads the PR as eternally pending on an otherwise
+      // green head. No existing detector can see this class: every
+      // patrol window reads a RUN's status or conclusion (queued,
+      // startup_failure, failure, or the run count), and this run is
+      // `completed`/`success` on all of them; a `workflow_run` arm
+      // fires on the run's completion events, which completed
+      // normally. The window is the open PR heads (the impact
+      // surface a merge gate actually reads), kept bounded: at most
+      // CHECK_RUN_STUCK_MAX_PAGES pages of heads, one check-runs
+      // page per head, one suite-status query per non-completed
+      // check-run.
+      const repository = requireEnv('REPOSITORY', env)
+      const ghBin = env.GH || 'gh'
+      const heads = queryOpenPrHeads({ ghBin, repository, env })
+      let stuckCount = 0
+      const detectedLines = []
+      for (const head of heads) {
+        const nonCompleted = queryHeadNonCompletedCheckRuns({
+          ghBin,
+          repository,
+          headSha: head.headSha,
+          env,
+        })
+        for (const checkRun of nonCompleted) {
+          // The suite read carries the class discrimination: a
+          // non-completed check-run whose suite is ALSO
+          // non-completed is an ordinary in-flight check the walk
+          // must not count, while one whose suite is `completed` is
+          // the stuck class. A dead suite lookup returns the
+          // 'stuck-suite' sentinel and counts (the dead-query
+          // polarity every count mode carries: a dead lookup never
+          // reads as an exclusion), so only a MEASURED non-completed
+          // suite excludes the check-run.
+          const suiteStatus = queryCheckSuiteStatus({
+            ghBin,
+            repository,
+            suiteId: checkRun.suiteId,
+            env,
+          })
+          if (suiteStatus !== 'completed' && suiteStatus !== 'stuck-suite') continue
+          stuckCount++
+          detectedLines.push(
+            [head.prNumber, checkRun.name, checkRun.id].join('\t'),
+          )
+        }
+      }
+      // A non-zero count is the DETECTED state and still exits 0: the
+      // alarm branch (filing the check-run-stuck tracker, exiting 1
+      // to red the caller) belongs to the caller, not this mode -
+      // the same polarity every count mode carries. The detected
+      // lines ride stdout after the count pair so the caller's alarm
+      // body can name what the window found without a second walk.
+      stdout.write(`run_count=${stuckCount}\n`)
+      stdout.write(`status=${checkRunStuckStatus(stuckCount)}\n`)
+      for (const line of detectedLines) {
+        stdout.write(`detected=${line}\n`)
+      }
+      return 0
+    }
+    case 'check-run-stuck-body': {
+      // The alarm-body renderer for the check-run-stuck class (issue
+      // #8329): reads the count mode's stdout (the `detected=` TSV
+      // lines) on stdin and renders the markdown body the canary's
+      // step files or comments on the deduplicated tracker - the same
+      // body-from-stdin split renderPatrolBody carries for the burst
+      // tracker.
+      const repository = requireEnv('REPOSITORY', env)
+      const stdinText = readFileSyncUtf8()
+      const detectedLines = stdinText
+        .split('\n')
+        .filter((line) => line.startsWith('detected='))
+        .map((line) => line.slice('detected='.length))
+      stdout.write(
+        renderCheckRunStuckBody({
+          repository,
+          detectedLines,
+          patrolRunUrl: env.PATROL_RUN_URL || '',
+        }),
+      )
       return 0
     }
     case 'stuck-queued-cancel': {
@@ -3015,7 +3260,7 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
     default:
       process.stderr.write(
-        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|canary-liveness-count|canary-liveness-body|maintenance-liveness-count|maintenance-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count|push-dispatch-failure-count|file-alarm)\n`,
+        `startup-failure-patrol.mjs: unknown mode '${mode}' (expected list-runs|patrol-body|clean-window-body|patrol-summary|select-tracker|patrol-liveness-count|patrol-liveness-body|canary-liveness-count|canary-liveness-body|maintenance-liveness-count|maintenance-liveness-body|stuck-queued-count|stuck-queued-cancel|stuck-queued-residue-count|merged-fork-unvalidated-count|event-caller-failure-count|push-dispatch-failure-count|check-run-stuck-count|check-run-stuck-body|file-alarm)\n`,
       )
       process.exit(1)
   }

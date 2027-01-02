@@ -253,6 +253,126 @@ export function filterUnvalidatedCandidatesToWindow(rows, windowHours, now) {
 export const DEFAULT_STUCK_CANCEL_MAX_PAGES = 10
 
 /**
+ * Default page-walk bound for `check-run-stuck-count` (issue #8329,
+ * the check-run-stuck-in_progress class): how many pages of open PR
+ * heads the walk may fetch before cap exhaustion is fatal. The walk
+ * reads `repos/<repo>/pulls?state=open` (one head sha per open PR),
+ * and this repository's open-PR population sits in the low tens, so
+ * 10 pages x PER_PAGE heads covers any real window with the same
+ * headroom MAX_PAGES gives the burst walk. A separate constant from
+ * MAX_PAGES so the two walks' bounds can move independently, the
+ * same separation DEFAULT_STUCK_CANCEL_MAX_PAGES keeps.
+ */
+export const CHECK_RUN_STUCK_MAX_PAGES = 10
+
+/**
+ * The `--jq` projection for one head's check-runs page (the
+ * `check-run-stuck-count` mode's per-head query, issue #8329): one
+ * TSV line per non-completed check-run —
+ * `<name>\t<check-run-id>\t<suite-id>` — plus the page's raw
+ * check-run count, the same marker convention UNVALIDATED_CANDIDATES_JQ
+ * carries. The suite id rides the projection so the caller can run
+ * the second stage - the per-suite `status` lookup - without a
+ * second check-runs query; a non-completed check-run whose suite is
+ * ALSO non-completed is an ordinary in-flight check the walk must
+ * not count, while one whose suite is `completed` is the stuck class
+ * (the platform closed the suite but never flipped the check-run's
+ * `status` to `completed` - the exact GitHub-side transition failure
+ * the live instance proved: run 53226282478 success, job 164828576086
+ * success, check-run `in_progress` with `completed_at` set, suite
+ * 143981555848 `completed`/`success`).
+ */
+export const CHECK_RUN_STUCK_JQ = `(.check_runs
+  | (. | length | "# page_runs " + tostring),
+    (map(select(.status != "completed")
+      | [(.name // ""), (.id | tostring), (.check_suite.id | tostring)] | @tsv)
+    | .[]))`
+
+/**
+ * The `--jq` projection for one suite's status (the
+ * `check-run-stuck-count` mode's second-stage query, issue #8329):
+ * the suite's own `status` field only, `none` when the suite cannot
+ * be resolved - the dead-lookup polarity every count mode carries (a
+ * dead suite lookup never reads as an in-flight suite, which would
+ * silently exclude a stuck check-run from the count).
+ */
+export const CHECK_SUITE_STATUS_JQ = '.status // "none"'
+
+/**
+ * Builds the Actions API endpoint whose page holds one head's
+ * check-runs (the `check-run-stuck-count` mode's first-stage query,
+ * issue #8329).
+ *
+ * Why open PR heads and not all runs: the impact surface of a stuck
+ * check-run is the merge gate - any check-reading consumer (the hive
+ * automerge sweep, `gh pr checks`, the PR page) reads the PR as
+ * eternally pending, which is exactly what blocked PR #8322's
+ * otherwise fully green head - so the window that matters is the set
+ * of heads a merge decision can be made on. Scoping to open PR heads
+ * also keeps the query bounded (a handful of SHAs, one page each,
+ * at most CHECK_RUN_STUCK_MAX_PAGES pages of heads) where an
+ * all-commits or all-runs shape would page the repository's whole
+ * history for the same signal.
+ *
+ * `per_page=100` (not 1): this class needs per-check-run detail
+ * (the name, id and suite id of every NON-completed check-run), not
+ * just a total - the same reason UNVALIDATED_CANDIDATES_JQ rides a
+ * full page.
+ *
+ * @param {string} repository - e.g. "kubestellar/docs"
+ * @param {string} headSha - the commit whose check-runs are read
+ * @returns {string} the `gh api` path+query
+ */
+export function buildCheckRunsUrl(repository, headSha) {
+  return `repos/${repository}/commits/${headSha}/check-runs?per_page=${PER_PAGE}`
+}
+
+/**
+ * Builds the Actions API endpoint whose `.status` is one check
+ * suite's own status (the `check-run-stuck-count` mode's
+ * second-stage query, issue #8329): a check-run stuck
+ * `in_progress` on a suite the platform already closed. The suite
+ * id comes from the first stage's projection (CHECK_RUN_STUCK_JQ's
+ * third TSV field), so this stage never re-reads the check-runs
+ * page.
+ *
+ * @param {string} repository - e.g. "kubestellar/docs"
+ * @param {string|number} suiteId - the check suite's id
+ * @returns {string} the `gh api` path+query
+ */
+export function buildCheckSuiteStatusUrl(repository, suiteId) {
+  return `repos/${repository}/check-suites/${suiteId}`
+}
+
+/**
+ * Builds the open-PR-heads page URL (the `check-run-stuck-count`
+ * mode's head walk, issue #8329): `repos/<repo>/pulls?state=open`
+ * at PER_PAGE heads per page. The projection (PULLS_HEAD_SHA_JQ)
+ * keeps the page to one sha per open PR, so the walk reads only the
+ * impact surface a merge gate actually reads.
+ *
+ * @param {string} repository - e.g. "kubestellar/docs"
+ * @param {number} [page] - 1-based page number
+ * @returns {string} the `gh api` path+query
+ */
+export function buildOpenPrHeadsUrl(repository, page = 1) {
+  const pagePart = page > 1 ? `&page=${page}` : ''
+  return `repos/${repository}/pulls?state=open&per_page=${PER_PAGE}${pagePart}`
+}
+
+/**
+ * The `--jq` projection for the open-PR-heads page: one TSV line
+ * per open PR - `<number>\t<head-sha>` - plus the page's raw PR
+ * count, the same marker convention every walk projection carries.
+ * The PR number rides the projection so a detected window's tracker
+ * body can name the PR a stuck check-run blocks without a second
+ * pulls query.
+ */
+export const PULLS_HEAD_SHA_JQ = `(. | length | "# page_runs " + tostring),
+  (map([(.number | tostring), (.head.sha // "")] | @tsv)
+  | .[])`
+
+/**
  * The closed vocabulary of the record's `stuck_action` leg (issue
  * #7932): what the canary's stuck step did about the window it
  * measured. Mirrors the burst window's `action` semantics word for
@@ -327,6 +447,21 @@ export const EVENT_CALLER_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unkn
  * apart.
  */
 export const PUSH_DISPATCH_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
+
+/**
+ * The closed vocabulary of the record's `check_run_stuck_action` leg
+ * (issue #8329, the check-run-stuck class's action leg): what the
+ * canary's check-run-stuck step did about the window it measured -
+ * `none` for a MEASURED clean window (never an absent measurement,
+ * which is `unknown`), `issue`/`comment` for its alarm branch's
+ * tracker filing, `unknown` when no binding or a dead query. Kept as
+ * a constant so the CLI's validation and the tests' vocabulary
+ * assertions cannot drift apart, the same discipline the other
+ * action vocabularies keep. No `cancel_clean`: the check-run-stuck
+ * class has no self-heal sweep (the remedy is a maintainer re-run or
+ * a push, both mint a fresh check-run server-side).
+ */
+export const CHECK_RUN_STUCK_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
 
 /**
  * The watch table for `event-caller-failure-count` (issue #8062, the
@@ -1227,6 +1362,40 @@ export function eventCallerRecordStatus(runCount) {
 }
 
 /**
+ * The check-run-stuck verdict from a measured stuck check-run count
+ * (the `check-run-stuck-count` mode's classification, issue #8329,
+ * the check-run-stuck-in_progress-on-a-completed-suite class): the
+ * vocabulary the canary's step and any record leg validates against.
+ *
+ * `detected` is the detected state - one or more open-PR-head
+ * check-runs whose `status` never flipped to `completed` while their
+ * suite did, the alarm a caller exists to file - not a mode failure,
+ * so a well-formed non-zero count is a valid output the mode prints
+ * (`run_count=N`, `status=detected`, exit 0); the alarm branch
+ * (filing the tracker, exiting 1 to red the caller) belongs to the
+ * caller, the same polarity rule `unvalidatedStatus` applies to the
+ * unvalidated window. `clean` is the healthy window. `query_error`
+ * is a failure of the mode's own query and must never read as
+ * either: an empty or non-numeric count is a broken query result,
+ * not a zero - a dead query must never report a false all-clear, and
+ * never a false alarm either.
+ *
+ * The classification rule is `unvalidatedStatus`'s verbatim (the
+ * `clean`/`detected`/`query_error` vocabulary, detected-stays-exit-0,
+ * only-a-well-formed-zero-reads-clean): the classes share the rule,
+ * so this is a delegate, not a restated copy - the jscpd ratchet
+ * counts a restated copy as a new clone, and a drifted copy as a
+ * stale one (the same discipline eventCallerStatus keeps).
+ *
+ * @param {number|string} runCount - the measured count, or the literal
+ *        string "unknown" when the query failed
+ * @returns {'clean'|'detected'|'query_error'} the status vocabulary
+ */
+export function checkRunStuckStatus(runCount) {
+  return unvalidatedStatus(runCount)
+}
+
+/**
  * The liveness verdict from a measured patrol run count (the
  * `patrol-liveness-count` mode's classification, issue #7883).
  *
@@ -1611,6 +1780,19 @@ export function patrolStatus(runCount) {
  *        filed the tracker, "comment" when it appended to one);
  *        defaults to "unknown" (no push/dispatch action bound in
  *        this record)
+ * @param {'clean'|'detected'|'query_error'} [options.checkRunStuckStatus] -
+ *        the check-run-stuck window's verdict (issue #8329, the
+ *        `check-run-stuck-count` mode's window); defaults to
+ *        "unknown" (no check-run-stuck measurement in this record)
+ * @param {string} [options.checkRunStuckRunCount] - the
+ *        check-run-stuck window's `run_count` output, or the literal
+ *        "unknown"; defaults to "unknown"
+ * @param {string} [options.checkRunStuckAction] - what the canary's
+ *        check-run-stuck arm did about the check-run-stuck window
+ *        ("none" for a measured clean window, "issue" when its alarm
+ *        branch filed the tracker, "comment" when it appended to
+ *        one); defaults to "unknown" (no check-run-stuck action
+ *        bound in this record)
  * @returns {Record<string, string|number>} the bounded record
  */
 export function buildPatrolSummaryRecord({
@@ -1630,6 +1812,9 @@ export function buildPatrolSummaryRecord({
   pushDispatchStatus = 'unknown',
   pushDispatchRunCount = 'unknown',
   pushDispatchAction = 'unknown',
+  checkRunStuckStatus = 'unknown',
+  checkRunStuckRunCount = 'unknown',
+  checkRunStuckAction = 'unknown',
 } = {}) {
   return {
     level:
@@ -1637,7 +1822,8 @@ export function buildPatrolSummaryRecord({
       stuckStatus === 'query_error' ||
       unvalidatedStatus === 'query_error' ||
       eventCallerStatus === 'query_error' ||
-      pushDispatchStatus === 'query_error'
+      pushDispatchStatus === 'query_error' ||
+      checkRunStuckStatus === 'query_error'
         ? 'error'
         : 'info',
     status,
@@ -1654,6 +1840,9 @@ export function buildPatrolSummaryRecord({
     push_dispatch_status: String(pushDispatchStatus),
     push_dispatch_run_count: String(pushDispatchRunCount),
     push_dispatch_action: String(pushDispatchAction),
+    check_run_stuck_status: String(checkRunStuckStatus),
+    check_run_stuck_run_count: String(checkRunStuckRunCount),
+    check_run_stuck_action: String(checkRunStuckAction),
     lookback_hours: lookbackHours,
     action,
   }
@@ -1688,6 +1877,9 @@ export const PATROL_SUMMARY_ROWS = [
   ['push_dispatch_status', 'Push/dispatch status'],
   ['push_dispatch_run_count', 'Push/dispatch startup failures'],
   ['push_dispatch_action', 'Push/dispatch arm action'],
+  ['check_run_stuck_status', 'Check-run-stuck status'],
+  ['check_run_stuck_run_count', 'Check-runs stuck in_progress'],
+  ['check_run_stuck_action', 'Check-run-stuck arm action'],
   ['lookback_hours', 'Lookback (h)'],
   ['action', 'Action'],
 ]
@@ -1864,6 +2056,57 @@ export function renderMaintenanceLivenessBody({
   ]
   if (observerRunUrl) {
     lines.push('', `Patrol run: ${observerRunUrl}`)
+  }
+  return `${lines.join('\n')}\n`
+}
+
+/**
+ * Renders the check-run-stuck alarm body the canary's step posts when
+ * the walk finds a check-run stuck `in_progress` on a completed suite
+ * (the `check-run-stuck-count` mode's companion renderer, issue
+ * #8329): the class statement (a check-run whose `status` never
+ * flipped to `completed` while its suite did), the by-hand backstop
+ * a responder runs from any checkout, and the maintainer remedy (a
+ * re-run of the affected workflow on that head, or any push/rebase
+ * to the branch - both mint a fresh check-run).
+ *
+ * The detected lines are the walk's own TSV rows (one per stuck
+ * check-run: `<pr-number>\t<check-run-name>\t<check-run-id>`,
+ * rendered as one markdown bullet each), passed by the caller so
+ * this renderer stays pure - the same body-from-stdin shape
+ * renderPatrolBody uses for the burst tracker.
+ *
+ * @param {object} options
+ * @param {string} options.repository - e.g. "kubestellar/docs"
+ * @param {string[]} options.detectedLines - the walk's detected TSV
+ *        rows, one bullet per line
+ * @param {string} [options.patrolRunUrl] - link to the canary run
+ *   that detected the window, appended when set
+ * @returns {string} the bullet-list body, newline-terminated
+ */
+export function renderCheckRunStuckBody({
+  repository,
+  detectedLines,
+  patrolRunUrl = '',
+} = {}) {
+  const bullets = detectedLines.map((line) => {
+    const [prNumber, name, checkRunId] = line.split('\t')
+    return `- PR #${prNumber || '?'}: \`${name || '?'}\` (check-run ${checkRunId || '?'}) still reads \`in_progress\` while its check suite is \`completed\` - every check-reading consumer sees this PR as eternally pending on an otherwise green head.`
+  })
+  const lines = [
+    'A check-run is stuck `in_progress` on a run that completed: the platform closed the check suite (and the run, and the job) but never flipped the check-run\'s `status` to `completed`, so the run\'s own green conclusion is invisible to every check-reading consumer - the merge gate, `gh pr checks`, the PR page - while nothing red exists anywhere to alert on. No run-level detector can see this class: every patrol window reads a run\'s `status` or `conclusion` (queued, startup_failure, failure, or the run count), and this run is `completed`/`success` on every one of those fields. Verify by hand from any checkout:',
+    '',
+    '```bash',
+    `gh api "repos/${repository}/commits/HEAD_SHA/check-runs?per_page=100" \\`,
+    '  --jq \'.check_runs[] | select(.status != "completed") | "\\(.name) \\(.status) \\(.conclusion // \\"-\\")"\'',
+    '```',
+    '',
+    'A completed run\'s head answering anything here is the class. The remedy is a maintainer re-run of the affected workflow on that head (Actions tab, "Re-run jobs" on the run the check-run names) or any push/rebase to the branch - both mint a fresh check-run; agent tokens cannot re-run CI (the re-run endpoint is refused server-side). The detected check-runs this window:',
+    '',
+    ...bullets,
+  ]
+  if (patrolRunUrl) {
+    lines.push('', `Canary run: ${patrolRunUrl}`)
   }
   return `${lines.join('\n')}\n`
 }
