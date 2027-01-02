@@ -182,6 +182,17 @@ function reportObservability(summary) {
   if (stepSummaryPath) {
     appendFileSync(stepSummaryPath, renderSummaryMarkdown(summary))
   }
+  // Also publish the record's status to $GITHUB_OUTPUT so the workflow's
+  // degraded-tracker step (issue #8330's workflow half) can act on the
+  // record without scraping stdout: the step reads ACMM_HISTORY_STATUS
+  // and files/closes the `[acmm-history-degraded]` tracker accordingly.
+  const ghOutputPath = process.env.GITHUB_OUTPUT
+  if (ghOutputPath) {
+    appendFileSync(ghOutputPath, `acmm_history_status=${summary.status}\n`)
+    appendFileSync(ghOutputPath, `acmm_history_carried_pct=${summary.carried_pct}\n`)
+    appendFileSync(ghOutputPath, `acmm_history_failed=${summary.failed}\n`)
+    appendFileSync(ghOutputPath, `acmm_history_tracked=${summary.tracked}\n`)
+  }
 }
 
 async function main() {
