@@ -1502,7 +1502,7 @@ The event-keyed shadow of the event-caller class above (issue
 port of the homebrew-tap
 [#1294](https://github.com/kubestellar/homebrew-tap/issues/1294)
 class's push member, landed there as PR #1295): a run that concludes
-`startup_failure` from a **`push` event on `main`** (or from a
+`startup_failure` from a **`push` event** (or from a
 `workflow_dispatch`) is invisible to every startup-failure detector
 this repository runs, and the blind spot is proven live in this
 repository's own run record — **37 OpenSSF Scorecard `push`-event
@@ -1591,9 +1591,17 @@ to override), with the event filter riding the `--jq` projection
 page's RAW count, a page-cap-exhausted walk failing loudly (the tap
 #905 contract: a truncated window must never read as a clean one),
 and `pull_request_target` excluded by the same projection so the
-two arms **partition** the `startup_failure` space instead of
-double-counting it (the burst projection owns
-`pull_request_target`; this arm owns `push` and `workflow_dispatch`).
+two arms own nearly disjoint slices of the `startup_failure` space
+(the burst projection owns `pull_request_target`; this arm owns
+`push` and `workflow_dispatch`). The one measured overlap: a
+dispatched `copilot-automation` run is counted by BOTH arms - this
+arm's event filter selects `workflow_dispatch`, and the event-caller
+walk's name filter selects the watch-table member - so a run of that
+one class that startup-fails is filed under two different tracker
+titles on the same canary run (the dispatch-member paragraph above
+records the watch-table half of the same overlap; zero such runs
+exist on record today). `schedule` and `issues` events are owned by
+neither arm.
 It prints `run_count=<N>` plus `status=<clean|detected|query_error>`;
 a non-zero count is the DETECTED state and still exits 0 (the alarm
 branch belongs to the caller), and a failed or unparsable query or a
