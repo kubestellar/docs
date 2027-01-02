@@ -381,7 +381,7 @@ describe("real tree: the config parse the CI run depends on", () => {
         realSummary,
         JSON.stringify({
           total: {
-            lines: { pct: 77.70 },
+            lines: { pct: 77.7 },
             statements: { pct: 77.63 },
             functions: { pct: 90.18 },
             branches: { pct: 79.85 },
