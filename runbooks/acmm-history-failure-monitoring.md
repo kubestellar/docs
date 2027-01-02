@@ -105,6 +105,14 @@ step log. It is a detection step, not an alert: no workflow step,
 script, or issue in this repository consumes the record yet, so the
 by-hand checks below are the only standing signal while the outage is
 live (the workflow half of #8330 would give the record its tracker).
+The workflow half has landed since: `generate-acmm-history.yml`'s
+"File or close the degraded tracker" step reads the record's
+`acmm_history_status` output leg (the generator also publishes the
+record to `$GITHUB_OUTPUT`) and files one deduplicated
+`[acmm-history-degraded]` tracker while a run reports
+`status:"degraded"`, commenting the live counts on it per run and
+closing it when a run reports `status:"scanned"`. A `noop` run touches
+nothing.
 
 Detection step for this class (either works; both answer "degraded"
 while the outage is live):
@@ -118,14 +126,17 @@ while the outage is live):
    confirms the allowlist signature; a timeout or 5xx points at the
    scan API or its GitHub token instead.
 
-Current status (checked 2027-01-02): **degraded and untracked** — the
-403 answers for every external repo, every run since 2026-12-07 has
-reported `status:"degraded"` with `failed: 287`, and the open tracker
-for the live outage is
-[#8330](https://github.com/kubestellar/docs/issues/8330). Update this
+Current status (checked 2027-01-02): **degraded** — the 403 answers
+for every external repo, every run since 2026-12-07 has reported
+`status:"degraded"` with `failed: 287`, and the standing signal is the
+`[acmm-history-degraded]` tracker the workflow's "File or close the
+degraded tracker" step keeps open while the state holds (the original
+outage tracker for the history of the finding is
+[#8330](https://github.com/kubestellar/docs/issues/8330)). Update this
 line, not the history above, when the state changes: a run reporting
-`status:"scanned"` is the recovery boundary, and the allowlist
-decision (or an `ACMM_REPOS` setting) is what moves it.
+`status:"scanned"` is the recovery boundary (it closes the tracker
+automatically), and the allowlist decision (or an `ACMM_REPOS`
+setting) is what moves it.
 
 ## Recovery
 

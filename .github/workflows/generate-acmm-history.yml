@@ -34,9 +34,82 @@ jobs:
           node-version: '22'
 
       - name: Generate ACMM history
+        id: generate
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
         run: node scripts/generate-acmm-history.mjs
+
+      - name: File or close the degraded tracker
+        # The workflow half of issue #8330: the ACMM_HISTORY_SUMMARY record
+        # the generator emits had no consumer, so a green-but-disarmed run
+        # (status:"degraded" - the scan API rejects most tracked repos and
+        # the trend data is carried forward stale) stayed green with no
+        # standing signal. This step reads the record's status from the
+        # generate step's GITHUB_OUTPUT legs and files one deduplicated
+        # [acmm-history-degraded] tracker while degraded, closing it when a
+        # run reports "scanned". The [acmm-history-failure] step below keeps
+        # covering the red-run class; a "noop" run touches nothing here.
+        if: always() && (steps.generate.outputs.acmm_history_status == 'degraded' || steps.generate.outputs.acmm_history_status == 'scanned')
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const tag = '[acmm-history-degraded]';
+            const status = '${{ steps.generate.outputs.acmm_history_status }}';
+            const failed = '${{ steps.generate.outputs.acmm_history_failed }}';
+            const tracked = '${{ steps.generate.outputs.acmm_history_tracked }}';
+            const carriedPct = '${{ steps.generate.outputs.acmm_history_carried_pct }}';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'bug',
+            });
+            const tracker = issues.find(i => i.title.includes(tag));
+            if (status === 'degraded') {
+              const body = [
+                'The scheduled ACMM history run recorded `status:"degraded"`: ' + failed + ' of ' + tracked + ' tracked repos carried forward a failed scan (' + carriedPct + '%).',
+                '',
+                'Latest run: ' + runUrl,
+                '',
+                'This is the green-but-disarmed class `runbooks/acmm-history-failure-monitoring.md` documents: the run exits 0 by design, the `if: failure()` step never fires, and the leaderboard keeps rendering "Last scanned: <today>" while the trend data is stale. See the runbook\'s green-but-disarmed section for the scan-API 403 signature and the by-hand checks.',
+                '',
+                'This tracker closes automatically when a scheduled run reports `status:"scanned"`.',
+              ].join('\n');
+              if (tracker) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: tracker.number,
+                  body: 'Degraded run still live: ' + failed + '/' + tracked + ' repos carried forward (' + carriedPct + '%). Latest run: ' + runUrl,
+                });
+              } else {
+                await github.rest.issues.create({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  title: tag + ' ACMM history generation degraded (green-but-disarmed)',
+                  body: body,
+                  labels: ['bug'],
+                });
+              }
+              return;
+            }
+            // status === 'scanned': a healthy run closes the tracker.
+            if (tracker) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: tracker.number,
+                body: 'A scheduled run reported `status:"scanned"` - trend data is fresh again, closing. Latest run: ' + runUrl,
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: tracker.number,
+                state: 'closed',
+              });
+            }
 
       - name: Commit and push if changed
         run: |

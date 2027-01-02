@@ -146,11 +146,38 @@ describe("acmm-history runbook documents the green-but-disarmed class", () => {
     expect(runbook).toContain("not an alert");
   });
 
+  it("the workflow half landed: a degraded-tracker step consumes the record (issue #8330)", () => {
+    // The "File or close the degraded tracker" step in
+    // generate-acmm-history.yml reads the generate step's
+    // acmm_history_status output leg and files/closes the
+    // [acmm-history-degraded] tracker. The generator publishes the
+    // record's legs to $GITHUB_OUTPUT in the same change; without the
+    // output half the workflow half reads only empty strings and the
+    // step's if: guard never fires.
+    const workflow = read(WORKFLOW);
+    expect(workflow).toContain("File or close the degraded tracker");
+    expect(workflow).toContain(
+      "steps.generate.outputs.acmm_history_status == 'degraded'"
+    );
+    expect(workflow).toContain(
+      "steps.generate.outputs.acmm_history_status == 'scanned'"
+    );
+    expect(workflow).toContain("[acmm-history-degraded]");
+    expect(runner).toContain("acmm_history_status=");
+    expect(runner).toContain("process.env.GITHUB_OUTPUT");
+  });
+
   it("carries a dated current-status line the responder updates in place", () => {
     // The one line that moves when the state changes, so the history
-    // paragraphs above it stay stable.
+    // paragraphs above it stay stable. The "untracked" qualifier
+    // retired with the workflow half of #8330: the
+    // [acmm-history-degraded] tracker the "File or close the degraded
+    // tracker" step files IS the standing signal now, so the line
+    // reads "degraded" (the state) and names the tracker (the signal).
     expect(runbook).toMatch(/Current status \(checked/);
-    expect(runbook).toContain("degraded and untracked");
+    expect(runbook).toMatch(/Current status \(checked [0-9-]+\): \*\*degraded\*\*/);
+    expect(runbook).toContain("[acmm-history-degraded]");
+    expect(runbook).not.toContain("degraded and untracked");
   });
 
   it("the runbooks README index row names the green-but-disarmed trigger and the record", () => {
