@@ -1,10 +1,10 @@
 {
   "login": "yogesh201sits",
-  "generated_at": "2027-01-02T06:17:30.280Z",
+  "generated_at": "2027-01-02T10:13:03.125Z",
   "total_issues_opened": 5,
   "total_prs_opened": 10,
   "avatar_url": "https://avatars.githubusercontent.com/u/172523647?v=4",
-  "total_points": 5100,
+  "total_points": 5600,
   "level": "Pilot",
   "level_rank": 4,
   "rank": 1,
@@ -79,8 +79,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 2,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 2,
       "pool_size": 15
     },
     {
@@ -266,7 +266,7 @@
       "feature_issues": 0,
       "other_issues": 0,
       "prs_opened": 10,
-      "prs_merged": 8
+      "prs_merged": 9
     }
   ]
 }
