@@ -556,6 +556,107 @@ jobs:
           fi
           exit 1
 
+      - name: Check for check-runs stuck in_progress on completed suites
+        # The check-run-stuck leg (issue #8329, the workflow half of
+        # the check-run-stuck-count mode): a check-run can stay
+        # `in_progress` forever on a run that completed green, and
+        # nothing in this repository can see that class. The live
+        # instance: PR #8322's `lint workflows` check read pending
+        # for 11+ hours on head `b9f62af` while its underlying run
+        # (53226282478), job (164828576086) and check suite
+        # (143981555848) all completed `success` by 2027-01-02T00:58Z
+        # - the platform closed everything except the check-run's own
+        # `status` field. Every run-level window in the patrol family
+        # reads a run's status or conclusion (queued,
+        # startup_failure, failure, or the run count), and this run
+        # is `completed`/`success` on all of them; a
+        # `workflow_run`-triggered arm fires on the run's completion
+        # events, which completed normally. The impact surface is the
+        # merge gate: any check-reading consumer (the hive automerge
+        # sweep, `gh pr checks`, the PR page) reads the PR as
+        # eternally pending on an otherwise green head. The count
+        # comes from the regression-tested check-run-stuck-count mode
+        # of scripts/startup-failure-patrol.mjs: a three-stage query
+        # bounded at CHECK_RUN_STUCK_MAX_PAGES head pages (the
+        # `repos/<repo>/pulls?state=open` head walk, one
+        # `commits/<sha>/check-runs` page per head projected to its
+        # NON-completed check-runs, then one `check-suites/<id>`
+        # status read per non-completed check-run - a check-run
+        # counts only when its suite reads `completed`), with the
+        # same one-pass two-line capture and exit contract the
+        # event-caller step carries: 0 on a successful query whether
+        # the count is zero or non-zero (the alarm branch belongs to
+        # this step), 1 on a failed or unparsable query or a
+        # cap-exhausted head walk, which under set -euo pipefail reds
+        # the canary instead of reading as a clean window. The run
+        # block captures the mode's whole output in one pass (the
+        # count/status pair plus the `detected=` TSV lines the alarm
+        # body renders) and writes count/status to $GITHUB_OUTPUT
+        # before any alarm branch, so the summary step's
+        # check-run-stuck legs survive this step's exit 1 on a
+        # detected window.
+        if: always() && steps.checkout.outcome == 'success'
+        id: check-run-stuck
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PATROL_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # select-tracker reads TITLE via requireEnv (the #7860
+          # extraction): the value must sit in this step's env: map,
+          # never only in an inline export the run block could drop.
+          # This step's stable title is the check-run-stuck
+          # tracker's own - a different class, a different issue.
+          TITLE: "Workflow failure: check-run stuck in_progress on a completed run"
+        run: |
+          set -euo pipefail
+          # One pass, the whole output (the #7918 record-half shape,
+          # the event-caller step's twin plus the detected= TSV
+          # lines the body step renders): capture the mode's output
+          # once, read the count/status pair out of it, and keep the
+          # detected lines for the alarm body. Written to
+          # $GITHUB_OUTPUT before any alarm branch so the summary
+          # step's legs survive a detected window's exit 1 below; a
+          # dead query exits 1 before any output, which leaves both
+          # legs at their safe 'unknown' default (never clean) in the
+          # record.
+          CHECK_RUN_STUCK_OUT="$(node scripts/startup-failure-patrol.mjs check-run-stuck-count)"
+          COUNT="$(printf '%s\n' "$CHECK_RUN_STUCK_OUT" | sed -n 's/^run_count=//p')"
+          CHECK_RUN_STUCK_ST="$(printf '%s\n' "$CHECK_RUN_STUCK_OUT" | sed -n 's/^status=//p')"
+          echo "Check-runs stuck in_progress on completed suites: $COUNT"
+          {
+            echo "count=$COUNT"
+            echo "status=$CHECK_RUN_STUCK_ST"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$COUNT" -eq 0 ]; then
+            echo "check_run_stuck_action=none" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Dedup onto one stable title so a multi-day detection
+          # comments one issue instead of filing one per day. The
+          # selection uses the canary's own tested select-tracker mode
+          # (#7860) with the default workflow-failure label, the same
+          # label the else-branch below creates.
+          EXISTING="$(node scripts/startup-failure-patrol.mjs select-tracker)"
+          BODY_FILE="$(mktemp)"
+          printf '%s\n' "$CHECK_RUN_STUCK_OUT" \
+            | node scripts/startup-failure-patrol.mjs check-run-stuck-body > "$BODY_FILE"
+          if [ -n "$EXISTING" ]; then
+            # The alarm branch's filing is named in the record (issue
+            # #7932): the write precedes the exit 1 it is written
+            # for, the same one-pass shape the steps above use.
+            echo "check_run_stuck_action=comment" >> "$GITHUB_OUTPUT"
+            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE"
+          else
+            echo "check_run_stuck_action=issue" >> "$GITHUB_OUTPUT"
+            gh label create "workflow-failure" --repo "$REPOSITORY" \
+              --description "Automated: a workflow-failure class the alert gates cannot see" \
+              --color "d93f0b" 2>/dev/null || true
+            gh issue create --repo "$REPOSITORY" --title "$TITLE" \
+              --label "workflow-failure,kind/bug,lifecycle/frozen" --body-file "$BODY_FILE"
+          fi
+          rm -f "$BODY_FILE"
+          exit 1
+
       - name: Emit canary summary
         if: always()
         env:
@@ -574,13 +675,17 @@ jobs:
           PUSH_DISPATCH_STATUS: ${{ steps.push-dispatch.outputs.status || 'unknown' }}
           PUSH_DISPATCH_RUN_COUNT: ${{ steps.push-dispatch.outputs.count || 'unknown' }}
           PUSH_DISPATCH_ACTION: ${{ steps.push-dispatch.outputs.push_dispatch_action || 'unknown' }}
+          CHECK_RUN_STUCK_STATUS: ${{ steps.check-run-stuck.outputs.status || 'unknown' }}
+          CHECK_RUN_STUCK_RUN_COUNT: ${{ steps.check-run-stuck.outputs.count || 'unknown' }}
+          CHECK_RUN_STUCK_ACTION: ${{ steps.check-run-stuck.outputs.check_run_stuck_action || 'unknown' }}
           PATROL_ACTION: ${{ steps.patrol-liveness.outputs.patrol_action || 'unknown' }}
         # One greppable structured line on every exit path (the canary
         # is the only detector for a dark patrol, so its own outcome
         # must not be silent either), delegated to the tested
         # patrol-summary mode of scripts/startup-failure-patrol.mjs
         # (#7918, the unvalidated legs #7929, the event-caller legs
-        # #8067, the push/dispatch legs #8319): the record's
+        # #8067, the push/dispatch legs #8319, the check-run-stuck
+        # legs #8329): the record's
         # burst-window legs carry the liveness
         # window (PATROL_STATUS keys on the liveness step's outcome
         # and detected flag - its zero-count alarm branch marks
@@ -595,7 +700,9 @@ jobs:
         # event-triggered reusable-caller window from the
         # event-caller step's outputs, the push/dispatch legs carry
         # the push-event/dispatch window from the push-dispatch
-        # step's outputs, and the run-wide action leg (#8022) carries
+        # step's outputs, the check-run-stuck legs carry the
+        # check-run-stuck window from the check-run-stuck step's
+        # outputs, and the run-wide action leg (#8022) carries
         # the liveness arm's own filing word from its patrol_action
         # output (none on the measured live window, comment/issue on
         # the detected window's tracker filing, unknown only when the
