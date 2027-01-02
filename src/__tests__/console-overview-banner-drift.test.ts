@@ -69,7 +69,7 @@ function readLatestPickerVersion(): string {
   const match = content.match(LATEST_LABEL_RE);
   if (!match) {
     throw new Error(
-      "console-overview-banner-drift: could not read the picker's latest label from src/config/versions/data/console.ts (expected `latest: { label: \"vX.Y.Z (Latest)\"`)"
+      'console-overview-banner-drift: could not read the picker\'s latest label from src/config/versions/data/console.ts (expected `latest: { label: "vX.Y.Z (Latest)"`)'
     );
   }
   return match[1];
@@ -94,7 +94,7 @@ describe("console docs release banner drift (docs#8334)", () => {
   it("keeps the 'always reflect the latest console release' promise next to the version", () => {
     const line = readOverview()
       .split("\n")
-      .find((l) => BANNER_RE.test(l));
+      .find(l => BANNER_RE.test(l));
     expect(line, "banner line not found").toBeDefined();
     expect(line).toContain("always reflect the latest console release");
   });
