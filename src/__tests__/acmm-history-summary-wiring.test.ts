@@ -106,7 +106,7 @@ describe("acmm-history CI-observability record wiring", () => {
 describe("acmm-history runbook documents the green-but-disarmed class", () => {
   const runbook = read(RUNBOOK);
 
-  it("records the 2026-06-03 to 2026-12-06 carry-forward incident", () => {
+  it("records the 2026-06-03 carry-forward incident and its live state", () => {
     expect(runbook).toContain("2026-06-03");
     expect(runbook).toContain("287");
   });
@@ -120,9 +120,54 @@ describe("acmm-history runbook documents the green-but-disarmed class", () => {
     expect(runbook).toContain("Repository not allowed");
   });
 
+  it("presents the outage as live until a tracker says otherwise (issue #8330)", () => {
+    // The 2026-12-06 date is when the record landed (PR #7774), not when
+    // the outage ended: every run since reports status:"degraded" and the
+    // 403 still answers. The runbook must not read as a closed window
+    // while that is true - the "through 2026-12-06" phrasing hid the
+    // eighth month of the live outage - and must name the open tracker
+    // that carries the state.
+    expect(runbook).not.toMatch(/through\s*\*\*2026-12-06\*\*/);
+    expect(runbook).toMatch(/not when the outage\s+ended/);
+    expect(runbook).toMatch(/#8330/);
+  });
+
+  it("splits the frozen population into its two real shapes", () => {
+    // 208 external repos carry a single-value trend row; 79 have empty
+    // rows and empty detectedIds (never scanned on this data path). The
+    // old "froze at their June values" sentence claimed all 287 had June
+    // values, which is false for the 79.
+    expect(runbook).toContain("208");
+    expect(runbook).toMatch(/79\b/);
+    expect(runbook).toContain("empty rows and empty `detectedIds`");
+  });
+
+  it("states the record has no consumer yet (detection step, not alert)", () => {
+    expect(runbook).toContain("not an alert");
+  });
+
+  it("carries a dated current-status line the responder updates in place", () => {
+    // The one line that moves when the state changes, so the history
+    // paragraphs above it stay stable.
+    expect(runbook).toMatch(/Current status \(checked/);
+    expect(runbook).toContain("degraded and untracked");
+  });
+
   it("the runbooks README index row names the green-but-disarmed trigger and the record", () => {
     const index = read(RUNBOOKS_INDEX);
     expect(index).toContain("green-but-disarmed");
     expect(index).toContain("ACMM_HISTORY_SUMMARY");
+  });
+
+  it("the runbooks README index row does not present the outage window as closed", () => {
+    // Same contract as the runbook arm above, on the index row a
+    // responder reads first: the window arrow ending at 2026-12-06 read
+    // as an end date while the outage continued.
+    const index = read(RUNBOOKS_INDEX);
+    expect(index).not.toMatch(
+      /carries forward frozen \(2026-06-03 \u2192 2026-12-06/
+    );
+    expect(index).toContain("stays frozen (live since the 2026-06-03 data point");
+    expect(index).toContain("#8330");
   });
 });
