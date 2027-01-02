@@ -337,6 +337,34 @@ describe("generate-acmm-history.mjs main() — the degraded (green-but-disarmed)
     expect(history.scores["fixture/gamma"]).toEqual([4, 4]);
   });
 
+  it("publishes the record legs to $GITHUB_OUTPUT for the degraded-tracker step (issue #8330)", () => {
+    // The workflow half of #8330 (generate-acmm-history.yml's "File or
+    // close the degraded tracker" step) reads acmm_history_status and
+    // siblings from the generate step's outputs; a0ff10ff added the
+    // reportObservability arm that writes them. Without this case that
+    // arm's branches run only in the scheduled workflow, and the union
+    // branches floor erodes under the coverage ratchet ceiling (main
+    // a0ff10ff measured 79.98 against the 80 floor).
+    const dir = newFixture({
+      "fixture/alpha": { body: { detectedIds: [] } },
+      "fixture/beta": null,
+      "fixture/gamma": { body: { detectedIds: [] } },
+    });
+    const outputPath = join(dir, "github-output.txt");
+    writeFile(outputPath, "");
+
+    const res = runRunner(dir, { GITHUB_OUTPUT: outputPath });
+    expect(res.status).toBe(0);
+
+    const output = readFile(outputPath, "utf8");
+    // One of three repos failed: under MAX_CARRY_FORWARD_FRAC (0.5), so
+    // the run records status=scanned, not degraded.
+    expect(output).toContain("acmm_history_status=scanned");
+    expect(output).toMatch(/acmm_history_carried_pct=33\.3/);
+    expect(output).toContain("acmm_history_failed=1");
+    expect(output).toContain("acmm_history_tracked=3");
+  });
+
   it("appends the step-summary Markdown table when $GITHUB_STEP_SUMMARY is set", () => {
     const dir = newFixture({
       "fixture/alpha": { body: { detectedIds: [] } },
