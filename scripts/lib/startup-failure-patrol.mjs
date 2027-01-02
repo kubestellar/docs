@@ -34,7 +34,7 @@
 /**
  * Runs the Actions API will return per page (the API's maximum).
  */
-export const PER_PAGE = 100
+export const PER_PAGE = 100;
 
 /**
  * Sanity cap on pagination so a pathological result set cannot loop a
@@ -43,13 +43,13 @@ export const PER_PAGE = 100
  * cap is kept identical so every sibling patrol reports the same
  * ceiling and the bodies stay comparable).
  */
-export const MAX_PAGES = 10
+export const MAX_PAGES = 10;
 
 /**
  * Default lookback window in hours: slightly more than a day so a
  * daily patrol never misses a burst that straddles two patrol runs.
  */
-export const DEFAULT_LOOKBACK_HOURS = 26
+export const DEFAULT_LOOKBACK_HOURS = 26;
 
 /**
  * The workflow file the patrol-liveness mode watches: the startup-failure
@@ -63,7 +63,7 @@ export const DEFAULT_LOOKBACK_HOURS = 26
  * makes the pinned URL 404, which the mode reads as a failed query
  * (exit 1), never as a clean window.
  */
-export const PATROL_WORKFLOW_FILE = 'startup-failure-patrol.yml'
+export const PATROL_WORKFLOW_FILE = "startup-failure-patrol.yml";
 
 /**
  * The workflow file the canary-liveness mode watches: the alert canary
@@ -86,7 +86,7 @@ export const PATROL_WORKFLOW_FILE = 'startup-failure-patrol.yml'
  * (patrol watches canary, canary watches patrol) is loop-free by
  * construction — each observes the other's runs, never its output.
  */
-export const ALERT_CANARY_WORKFLOW_FILE = 'alert-canary.yml'
+export const ALERT_CANARY_WORKFLOW_FILE = "alert-canary.yml";
 
 /**
  * The workflow file the maintenance-liveness mode watches: the gh-aw
@@ -114,7 +114,7 @@ export const ALERT_CANARY_WORKFLOW_FILE = 'alert-canary.yml'
  * gh-aw-generated ("DO NOT EDIT") and cannot be given a mirror step
  * back, so the patrol is the single observer.
  */
-export const AGENTICS_MAINTENANCE_WORKFLOW_FILE = 'agentics-maintenance.yml'
+export const AGENTICS_MAINTENANCE_WORKFLOW_FILE = "agentics-maintenance.yml";
 
 /**
  * Default liveness window in hours for the patrol-liveness mode. Any
@@ -127,7 +127,7 @@ export const AGENTICS_MAINTENANCE_WORKFLOW_FILE = 'agentics-maintenance.yml'
  * DEFAULT_LOOKBACK_HOURS (the burst window the patrol queries), the
  * same separation the sibling modes keep.
  */
-export const DEFAULT_LIVENESS_WINDOW_HOURS = 24
+export const DEFAULT_LIVENESS_WINDOW_HOURS = 24;
 
 /**
  * The default stuck-run threshold for `stuck-queued-count`, in hours:
@@ -139,7 +139,7 @@ export const DEFAULT_LIVENESS_WINDOW_HOURS = 24
  * threshold is deliberately independent of the liveness and lookback
  * windows, the same separation the sibling modes keep.
  */
-export const DEFAULT_STUCK_THRESHOLD_HOURS = 6
+export const DEFAULT_STUCK_THRESHOLD_HOURS = 6;
 
 /**
  * Default lookback window in hours for `merged-fork-unvalidated-count`
@@ -151,7 +151,7 @@ export const DEFAULT_STUCK_THRESHOLD_HOURS = 6
  * is deliberately independent of the stuck threshold and the liveness
  * window, the same separation every count mode keeps.
  */
-export const DEFAULT_UNVALIDATED_WINDOW_HOURS = 26
+export const DEFAULT_UNVALIDATED_WINDOW_HOURS = 26;
 
 /**
  * The candidates-page fetch bound for `merged-fork-unvalidated-count`,
@@ -175,7 +175,7 @@ export const DEFAULT_UNVALIDATED_WINDOW_HOURS = 26
  * observed merge latency while the window itself stays the canary
  * cadence (issue #8306, the console-kb #4536 / #4537 fix shape).
  */
-export const DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS = 96
+export const DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS = 96;
 
 /**
  * The candidates page's fetch bound: the real window's lower bound
@@ -202,9 +202,13 @@ export const DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS = 96
  *        for tests; defaults to DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS
  * @returns {string} an ISO-8601 UTC instant at second precision
  */
-export function unvalidatedFetchCutoff(windowHours, now, fetchWindowHours = DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS) {
-  const fetchHours = Math.max(windowHours, fetchWindowHours)
-  return lookbackCutoff(fetchHours, now)
+export function unvalidatedFetchCutoff(
+  windowHours,
+  now,
+  fetchWindowHours = DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS
+) {
+  const fetchHours = Math.max(windowHours, fetchWindowHours);
+  return lookbackCutoff(fetchHours, now);
 }
 
 /**
@@ -231,14 +235,15 @@ export function unvalidatedFetchCutoff(windowHours, now, fetchWindowHours = DEFA
  *   falls inside the window (or cannot be shown to fall outside it)
  */
 export function filterUnvalidatedCandidatesToWindow(rows, windowHours, now) {
-  if (!Array.isArray(rows)) return []
-  const cutoffMs = now.getTime() - windowHours * 3600 * 1000
-  return rows.filter((row) => {
-    if (typeof row?.updated_at !== 'string' || row.updated_at === '') return true
-    const updatedMs = Date.parse(row.updated_at)
-    if (Number.isNaN(updatedMs)) return true
-    return updatedMs >= cutoffMs && updatedMs <= now.getTime()
-  })
+  if (!Array.isArray(rows)) return [];
+  const cutoffMs = now.getTime() - windowHours * 3600 * 1000;
+  return rows.filter(row => {
+    if (typeof row?.updated_at !== "string" || row.updated_at === "")
+      return true;
+    const updatedMs = Date.parse(row.updated_at);
+    if (Number.isNaN(updatedMs)) return true;
+    return updatedMs >= cutoffMs && updatedMs <= now.getTime();
+  });
 }
 
 /**
@@ -250,7 +255,7 @@ export function filterUnvalidatedCandidatesToWindow(rows, windowHours, now) {
  * same window, so a partial sweep converges instead of growing
  * without bound.
  */
-export const DEFAULT_STUCK_CANCEL_MAX_PAGES = 10
+export const DEFAULT_STUCK_CANCEL_MAX_PAGES = 10;
 
 /**
  * The closed vocabulary of the record's `stuck_action` leg (issue
@@ -265,7 +270,13 @@ export const DEFAULT_STUCK_CANCEL_MAX_PAGES = 10
  * constant so the CLI's validation and the tests' vocabulary
  * assertions cannot drift apart.
  */
-export const STUCK_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'cancel_clean', 'unknown']
+export const STUCK_ACTION_VOCABULARY = [
+  "none",
+  "issue",
+  "comment",
+  "cancel_clean",
+  "unknown",
+];
 
 /**
  * The closed vocabulary of the record's `unvalidated_action` leg
@@ -276,7 +287,12 @@ export const STUCK_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'cancel_clea
  * triage marker, not an alarm to clear), so its alarm arm is
  * file-or-comment only.
  */
-export const UNVALIDATED_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
+export const UNVALIDATED_ACTION_VOCABULARY = [
+  "none",
+  "issue",
+  "comment",
+  "unknown",
+];
 
 /**
  * The closed vocabulary of the record's run-wide `action` leg (issue
@@ -294,7 +310,14 @@ export const UNVALIDATED_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unkno
  * summary step and the canary's, whose PATROL_ACTION binding stays
  * unbound today and reads `unknown`, never `none`).
  */
-export const PATROL_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'clean_window', 'skipped', 'unknown']
+export const PATROL_ACTION_VOCABULARY = [
+  "none",
+  "issue",
+  "comment",
+  "clean_window",
+  "skipped",
+  "unknown",
+];
 
 /**
  * The closed vocabulary of the record's `event_caller_action` leg
@@ -310,7 +333,12 @@ export const PATROL_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'clean_wind
  * validation and the tests' vocabulary assertions cannot drift
  * apart.
  */
-export const EVENT_CALLER_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
+export const EVENT_CALLER_ACTION_VOCABULARY = [
+  "none",
+  "issue",
+  "comment",
+  "unknown",
+];
 
 /**
  * The closed vocabulary of the record's `push_dispatch_action` leg
@@ -326,7 +354,12 @@ export const EVENT_CALLER_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unkn
  * validation and the tests' vocabulary assertions cannot drift
  * apart.
  */
-export const PUSH_DISPATCH_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unknown']
+export const PUSH_DISPATCH_ACTION_VOCABULARY = [
+  "none",
+  "issue",
+  "comment",
+  "unknown",
+];
 
 /**
  * The watch table for `event-caller-failure-count` (issue #8062, the
@@ -403,15 +436,15 @@ export const PUSH_DISPATCH_ACTION_VOCABULARY = ['none', 'issue', 'comment', 'unk
  * one makes the drift suite's both-directions pin the enforcement).
  */
 export const EVENT_CALLER_WATCH_TABLE = [
-  { file: 'add-help-wanted.yml', name: 'Add Help Wanted Label' },
-  { file: 'ai-fix.yml', name: 'AI Fix with Copilot' },
-  { file: 'assignment-helper.yml', name: 'Assignment Helper' },
-  { file: 'copilot-automation.yml', name: 'Copilot PR Automation' },
-  { file: 'copilot-dco.yml', name: 'Copilot DCO' },
-  { file: 'feedback.yml', name: 'Feedback Wanted' },
-  { file: 'greetings.yml', name: 'Greetings' },
-  { file: 'label-helper.yml', name: 'Label Helper' },
-]
+  { file: "add-help-wanted.yml", name: "Add Help Wanted Label" },
+  { file: "ai-fix.yml", name: "AI Fix with Copilot" },
+  { file: "assignment-helper.yml", name: "Assignment Helper" },
+  { file: "copilot-automation.yml", name: "Copilot PR Automation" },
+  { file: "copilot-dco.yml", name: "Copilot DCO" },
+  { file: "feedback.yml", name: "Feedback Wanted" },
+  { file: "greetings.yml", name: "Greetings" },
+  { file: "label-helper.yml", name: "Label Helper" },
+];
 
 /**
  * The watch table's workflow names as a plain array (the membership
@@ -419,7 +452,9 @@ export const EVENT_CALLER_WATCH_TABLE = [
  * Kept beside the table it derives from so the two cannot drift
  * apart.
  */
-export const EVENT_CALLER_WATCH_NAMES = EVENT_CALLER_WATCH_TABLE.map((e) => e.name)
+export const EVENT_CALLER_WATCH_NAMES = EVENT_CALLER_WATCH_TABLE.map(
+  e => e.name
+);
 
 /**
  * The default window for `push-dispatch-failure-count`, in hours
@@ -430,7 +465,7 @@ export const EVENT_CALLER_WATCH_NAMES = EVENT_CALLER_WATCH_TABLE.map((e) => e.na
  * another. Overridable via PUSH_DISPATCH_WINDOW_HOURS (validated by
  * the same every-window-env contract).
  */
-export const DEFAULT_PUSH_DISPATCH_WINDOW_HOURS = 26
+export const DEFAULT_PUSH_DISPATCH_WINDOW_HOURS = 26;
 
 /**
  * The page-walk bound for `push-dispatch-failure-count`: the same
@@ -438,7 +473,7 @@ export const DEFAULT_PUSH_DISPATCH_WINDOW_HOURS = 26
  * incident window larger than 1000 runs fails loudly instead of
  * silently truncating (the tap #905 contract).
  */
-export const PUSH_DISPATCH_MAX_PAGES = 10
+export const PUSH_DISPATCH_MAX_PAGES = 10;
 
 /**
  * The `--jq` projection for one page of the
@@ -464,9 +499,9 @@ export const PUSH_DISPATCH_MAX_PAGES = 10
  */
 export function buildPushDispatchJq(events) {
   const membership = events
-    .map((event) => `.event == ${JSON.stringify(event)}`)
-    .join(' or ')
-  return `${EVENT_CALLER_JQ_PREFIX}${membership}${EVENT_CALLER_JQ_SUFFIX}`
+    .map(event => `.event == ${JSON.stringify(event)}`)
+    .join(" or ");
+  return `${EVENT_CALLER_JQ_PREFIX}${membership}${EVENT_CALLER_JQ_SUFFIX}`;
 }
 
 /**
@@ -488,8 +523,13 @@ export function buildPushDispatchJq(events) {
  *        which only a caller with no clock may use
  * @returns {string} the `gh api` path+query
  */
-export function buildPushDispatchFailureUrl(repository, sinceIso, page = 1, untilIso = null) {
-  return buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso)
+export function buildPushDispatchFailureUrl(
+  repository,
+  sinceIso,
+  page = 1,
+  untilIso = null
+) {
+  return buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso);
 }
 
 /**
@@ -503,7 +543,7 @@ export function buildPushDispatchFailureUrl(repository, sinceIso, page = 1, unti
  * Overridable via EVENT_CALLER_WINDOW_HOURS (validated by the same
  * malformed-value-fails-loudly contract the other windows carry).
  */
-export const DEFAULT_EVENT_CALLER_WINDOW_HOURS = 26
+export const DEFAULT_EVENT_CALLER_WINDOW_HOURS = 26;
 
 /**
  * The page-walk bound for `event-caller-failure-count`: how many
@@ -518,14 +558,14 @@ export const DEFAULT_EVENT_CALLER_WINDOW_HOURS = 26
  * already carry). A separate constant from MAX_PAGES so the burst
  * walk's bound and this walk's bound can move independently.
  */
-export const EVENT_CALLER_MAX_PAGES = 10
+export const EVENT_CALLER_MAX_PAGES = 10;
 
 /**
  * The burst class the patrol scopes to: only `pull_request_target`
  * runs. Ordinary scheduled or push startup failures are the alert
  * workflow's own (live) coverage question, not this patrol's.
  */
-export const PATROL_EVENT = 'pull_request_target'
+export const PATROL_EVENT = "pull_request_target";
 
 /**
  * The API path of the repository's Actions policies list (the
@@ -538,7 +578,7 @@ export const PATROL_EVENT = 'pull_request_target'
  * @returns {string}
  */
 export function buildPoliciesUrl(repository) {
-  return `repos/${repository}/actions/policies`
+  return `repos/${repository}/actions/policies`;
 }
 
 /**
@@ -549,7 +589,7 @@ export function buildPoliciesUrl(repository) {
  * @returns {string}
  */
 export function buildPolicyUrl(repository, policyId) {
-  return `repos/${repository}/actions/policies/${policyId}`
+  return `repos/${repository}/actions/policies/${policyId}`;
 }
 
 /**
@@ -562,20 +602,21 @@ export function buildPolicyUrl(repository, policyId) {
  * @returns {Array<{id: string|number, created_at: string, enforcement: string}>}
  */
 export function parsePolicyList(json) {
-  let parsed
+  let parsed;
   try {
-    parsed = JSON.parse(json)
+    parsed = JSON.parse(json);
   } catch {
-    throw new Error('policies response is not JSON')
+    throw new Error("policies response is not JSON");
   }
   if (!parsed || !Array.isArray(parsed.policies)) {
-    throw new Error('policies response carried no policies array')
+    throw new Error("policies response carried no policies array");
   }
-  return parsed.policies.map((policy) => ({
+  return parsed.policies.map(policy => ({
     id: policy.id,
-    created_at: typeof policy.created_at === 'string' ? policy.created_at : '',
-    enforcement: typeof policy.enforcement === 'string' ? policy.enforcement : '',
-  }))
+    created_at: typeof policy.created_at === "string" ? policy.created_at : "",
+    enforcement:
+      typeof policy.enforcement === "string" ? policy.enforcement : "",
+  }));
 }
 
 /**
@@ -588,15 +629,15 @@ export function parsePolicyList(json) {
  * @returns {boolean}
  */
 export function policyAllowsEvent(policy, event = PATROL_EVENT) {
-  if (!policy || !Array.isArray(policy.rules)) return false
+  if (!policy || !Array.isArray(policy.rules)) return false;
   return policy.rules.some(
-    (rule) =>
+    rule =>
       rule &&
-      rule.type === 'restrict_action_events' &&
+      rule.type === "restrict_action_events" &&
       rule.parameters &&
       Array.isArray(rule.parameters.allowed_events) &&
-      rule.parameters.allowed_events.includes(event),
-  )
+      rule.parameters.allowed_events.includes(event)
+  );
 }
 
 /**
@@ -621,16 +662,16 @@ export function policyAllowsEvent(policy, event = PATROL_EVENT) {
  * @returns {number|null} epoch ms, or null
  */
 export function resolvePolicyCutoffMs(policyDetails, event = PATROL_EVENT) {
-  if (!Array.isArray(policyDetails)) return null
-  let earliest = null
+  if (!Array.isArray(policyDetails)) return null;
+  let earliest = null;
   for (const policy of policyDetails) {
-    if (!policy || policy.enforcement !== 'active') continue
-    if (!policyAllowsEvent(policy, event)) continue
-    const ms = Date.parse(policy.created_at ?? '')
-    if (!Number.isFinite(ms)) continue
-    if (earliest === null || ms < earliest) earliest = ms
+    if (!policy || policy.enforcement !== "active") continue;
+    if (!policyAllowsEvent(policy, event)) continue;
+    const ms = Date.parse(policy.created_at ?? "");
+    if (!Number.isFinite(ms)) continue;
+    if (earliest === null || ms < earliest) earliest = ms;
   }
-  return earliest
+  return earliest;
 }
 
 /**
@@ -642,7 +683,7 @@ export function resolvePolicyCutoffMs(policyDetails, event = PATROL_EVENT) {
  * created before the remediation can never re-file a settled burst even
  * on a runner whose token cannot read the policies endpoint.
  */
-export const DEFAULT_POLICY_CUTOFF_ISO = '2026-12-09T15:27:20Z'
+export const DEFAULT_POLICY_CUTOFF_ISO = "2026-12-09T15:27:20Z";
 
 /**
  * The env var a caller uses to override the cutoffs above (the
@@ -651,12 +692,12 @@ export const DEFAULT_POLICY_CUTOFF_ISO = '2026-12-09T15:27:20Z'
  * (1970-01-01T00:00:00Z) legitimately disables the cutoff for the
  * window-filter tests.
  */
-export const POLICY_CUTOFF_ENV = 'POLICY_CUTOFF'
+export const POLICY_CUTOFF_ENV = "POLICY_CUTOFF";
 
 /**
  * Prefix of the pagination marker line RUNS_JQ emits first per page.
  */
-export const PAGE_RUNS_PREFIX = '# page_runs '
+export const PAGE_RUNS_PREFIX = "# page_runs ";
 
 /**
  * Prefix of the window-total marker line RUNS_JQ emits when the API
@@ -668,7 +709,7 @@ export const PAGE_RUNS_PREFIX = '# page_runs '
  * "the window is bigger than the cap" (fatal, both numbers named) from
  * "the cap exactly covered the window" (full report, exit 0).
  */
-export const WINDOW_TOTAL_PREFIX = '# window_total '
+export const WINDOW_TOTAL_PREFIX = "# window_total ";
 
 /**
  * The server-side `gh api --jq` projection for one runs page (the
@@ -708,7 +749,7 @@ export const RUNS_JQ = `(if .total_count then "# window_total " + (.total_count 
   | (. | length | "# page_runs " + tostring),
     (map(select(.event == "${PATROL_EVENT}"))
     | map([(.id | tostring), .name, .created_at, .head_branch // ""] | @tsv)
-    | .[]))`
+    | .[]))`;
 
 /**
  * `maxBuffer` for the `gh api` child call, in bytes.
@@ -720,7 +761,7 @@ export const RUNS_JQ = `(if .total_count then "# window_total " + (.total_count 
  * leaving headroom above the ~1 MB raw-page size that broke the 1 MiB
  * default.
  */
-export const MAX_BUFFER_BYTES = 16 * 1024 * 1024
+export const MAX_BUFFER_BYTES = 16 * 1024 * 1024;
 
 /**
  * Builds the Actions API runs URL for one page of `startup_failure`
@@ -736,8 +777,8 @@ export const MAX_BUFFER_BYTES = 16 * 1024 * 1024
  * @returns {string} the `gh api` path (no leading slash)
  */
 export function buildRunsUrl(repository, sinceIso, page = 1) {
-  const pagePart = page > 1 ? `&page=${page}` : ''
-  return `repos/${repository}/actions/runs?status=startup_failure&created=${sinceIso}..*&per_page=${PER_PAGE}${pagePart}`
+  const pagePart = page > 1 ? `&page=${page}` : "";
+  return `repos/${repository}/actions/runs?status=startup_failure&created=${sinceIso}..*&per_page=${PER_PAGE}${pagePart}`;
 }
 
 /**
@@ -750,7 +791,7 @@ export function buildRunsUrl(repository, sinceIso, page = 1) {
 export function lookbackCutoff(lookbackHours, now = new Date()) {
   return new Date(now.getTime() - lookbackHours * 3600 * 1000)
     .toISOString()
-    .replace(/\.\d{3}Z$/, 'Z')
+    .replace(/\.\d{3}Z$/, "Z");
 }
 
 /**
@@ -768,7 +809,7 @@ export function lookbackCutoff(lookbackHours, now = new Date()) {
 export function windowUntilIso(now) {
   return new Date(Math.floor(now.getTime() / 1000) * 1000)
     .toISOString()
-    .replace(/\.\d{3}Z$/, 'Z')
+    .replace(/\.\d{3}Z$/, "Z");
 }
 
 /**
@@ -801,7 +842,7 @@ export function windowUntilIso(now) {
  * @returns {string} the `gh api` path+query
  */
 export function buildPatrolLivenessUrl(repository, sinceIso) {
-  return `repos/${repository}/actions/workflows/${PATROL_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`
+  return `repos/${repository}/actions/workflows/${PATROL_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`;
 }
 
 /**
@@ -826,7 +867,7 @@ export function buildPatrolLivenessUrl(repository, sinceIso) {
  * @returns {string} the `gh api` path+query
  */
 export function buildCanaryLivenessUrl(repository, sinceIso) {
-  return `repos/${repository}/actions/workflows/${ALERT_CANARY_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`
+  return `repos/${repository}/actions/workflows/${ALERT_CANARY_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`;
 }
 
 /**
@@ -850,7 +891,7 @@ export function buildCanaryLivenessUrl(repository, sinceIso) {
  * @returns {string} the `gh api` path+query
  */
 export function buildMaintenanceLivenessUrl(repository, sinceIso) {
-  return `repos/${repository}/actions/workflows/${AGENTICS_MAINTENANCE_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`
+  return `repos/${repository}/actions/workflows/${AGENTICS_MAINTENANCE_WORKFLOW_FILE}/runs?created=${sinceIso}..*&per_page=1`;
 }
 
 /**
@@ -883,7 +924,7 @@ export function buildMaintenanceLivenessUrl(repository, sinceIso) {
  * @returns {string} the `gh api` path+query
  */
 export function buildStuckQueuedUrl(repository, beforeIso) {
-  return `repos/${repository}/actions/runs?status=queued&created=*..${beforeIso}&per_page=1`
+  return `repos/${repository}/actions/runs?status=queued&created=*..${beforeIso}&per_page=1`;
 }
 
 /**
@@ -894,9 +935,10 @@ export function buildStuckQueuedUrl(repository, beforeIso) {
  * with no clock may use), and the page size.
  */
 function buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso) {
-  const pagePart = page > 1 ? `&page=${page}` : ''
-  const createdRange = untilIso === null ? `${sinceIso}..*` : `${sinceIso}..${untilIso}`
-  return `repos/${repository}/actions/runs?status=startup_failure&created=${createdRange}&per_page=${PER_PAGE}${pagePart}`
+  const pagePart = page > 1 ? `&page=${page}` : "";
+  const createdRange =
+    untilIso === null ? `${sinceIso}..*` : `${sinceIso}..${untilIso}`;
+  return `repos/${repository}/actions/runs?status=startup_failure&created=${createdRange}&per_page=${PER_PAGE}${pagePart}`;
 }
 
 /**
@@ -939,8 +981,13 @@ function buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso) {
  *        the lower bound alone)
  * @returns {string} the `gh api` path+query
  */
-export function buildEventCallerFailureUrl(repository, sinceIso, page = 1, untilIso = null) {
-  return buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso)
+export function buildEventCallerFailureUrl(
+  repository,
+  sinceIso,
+  page = 1,
+  untilIso = null
+) {
+  return buildStartupFailureRunsUrl(repository, sinceIso, page, untilIso);
 }
 
 /**
@@ -976,7 +1023,7 @@ export function buildEventCallerFailureUrl(repository, sinceIso, page = 1, until
  */
 export const EVENT_CALLER_JQ_PREFIX = `(.workflow_runs
   | (. | length | "# page_runs " + tostring),
-    (map(select(`
+    (map(select(`;
 
 /**
  * The suffix appended to EVENT_CALLER_JQ_PREFIX after the name
@@ -985,7 +1032,7 @@ export const EVENT_CALLER_JQ_PREFIX = `(.workflow_runs
  * membership set stays derived from the table).
  */
 export const EVENT_CALLER_JQ_SUFFIX = `))
-    | .[] | (.id | tostring)))`
+    | .[] | (.id | tostring)))`;
 
 /**
  * Renders the full `event-caller-failure-count` projection for a
@@ -997,9 +1044,9 @@ export const EVENT_CALLER_JQ_SUFFIX = `))
  */
 export function buildEventCallerJq(names) {
   const membership = names
-    .map((name) => `.name == ${JSON.stringify(name)}`)
-    .join(' or ')
-  return `${EVENT_CALLER_JQ_PREFIX}${membership}${EVENT_CALLER_JQ_SUFFIX}`
+    .map(name => `.name == ${JSON.stringify(name)}`)
+    .join(" or ");
+  return `${EVENT_CALLER_JQ_PREFIX}${membership}${EVENT_CALLER_JQ_SUFFIX}`;
 }
 
 /**
@@ -1032,7 +1079,7 @@ export function buildEventCallerJq(names) {
  * @returns {'clean'|'detected'|'query_error'} the status vocabulary
  */
 export function eventCallerStatus(runCount) {
-  return unvalidatedStatus(runCount)
+  return unvalidatedStatus(runCount);
 }
 
 /**
@@ -1050,7 +1097,7 @@ export function eventCallerStatus(runCount) {
  * @returns {'clean'|'detected'|'query_error'} the status vocabulary
  */
 export function pushDispatchStatus(runCount) {
-  return unvalidatedStatus(runCount)
+  return unvalidatedStatus(runCount);
 }
 
 /**
@@ -1099,9 +1146,13 @@ export function pushDispatchStatus(runCount) {
  * @param {number} [page] - 1-based page number
  * @returns {string} the `gh api` path+query
  */
-export function buildUnvalidatedCandidatesUrl(repository, fetchSinceIso, page = 1) {
-  const pagePart = page > 1 ? `&page=${page}` : ''
-  return `repos/${repository}/actions/runs?status=failure&event=pull_request&created=${fetchSinceIso}..*&per_page=${PER_PAGE}${pagePart}`
+export function buildUnvalidatedCandidatesUrl(
+  repository,
+  fetchSinceIso,
+  page = 1
+) {
+  const pagePart = page > 1 ? `&page=${page}` : "";
+  return `repos/${repository}/actions/runs?status=failure&event=pull_request&created=${fetchSinceIso}..*&per_page=${PER_PAGE}${pagePart}`;
 }
 
 /**
@@ -1132,7 +1183,7 @@ export const UNVALIDATED_CANDIDATES_JQ = `(if .total_count then "# window_total 
   (.workflow_runs
   | (. | length | "# page_runs " + tostring),
     (map([(.id | tostring), .head_sha // "", .head_branch // "", .head_repository.full_name // "", .html_url // "", .updated_at // ""] | @tsv)
-    | .[]))`
+    | .[]))`;
 
 /**
  * Builds the fork-fallback pulls query for a zero-job candidate whose
@@ -1157,10 +1208,12 @@ export const UNVALIDATED_CANDIDATES_JQ = `(if .total_count then "# window_total 
  *   input is missing (no fallback is possible; the caller counts the run)
  */
 export function buildPullsByHeadUrl(repository, headRepository, headBranch) {
-  const owner = typeof headRepository === 'string' ? headRepository.split('/')[0] : ''
-  if (!owner || typeof headBranch !== 'string' || headBranch === '') return null
-  const head = `${encodeURIComponent(owner)}:${encodeURIComponent(headBranch).replace(/%2F/gi, '/')}`
-  return `repos/${repository}/pulls?head=${head}&state=all`
+  const owner =
+    typeof headRepository === "string" ? headRepository.split("/")[0] : "";
+  if (!owner || typeof headBranch !== "string" || headBranch === "")
+    return null;
+  const head = `${encodeURIComponent(owner)}:${encodeURIComponent(headBranch).replace(/%2F/gi, "/")}`;
+  return `repos/${repository}/pulls?head=${head}&state=all`;
 }
 
 /**
@@ -1176,7 +1229,7 @@ export function buildPullsByHeadUrl(repository, headRepository, headBranch) {
  * @returns {string} the `gh api` path+query
  */
 export function buildRunJobsCountUrl(repository, runId) {
-  return `repos/${repository}/actions/runs/${runId}/jobs?per_page=1`
+  return `repos/${repository}/actions/runs/${runId}/jobs?per_page=1`;
 }
 
 /**
@@ -1200,11 +1253,12 @@ export function buildRunJobsCountUrl(repository, runId) {
  * @returns {'clean'|'detected'|'query_error'} the status vocabulary
  */
 export function unvalidatedStatus(runCount) {
-  if (runCount === 'unknown') return 'query_error'
-  const n = Number(runCount)
-  if (runCount === '' || runCount === undefined || runCount === null) return 'query_error'
-  if (!Number.isFinite(n) || n < 0) return 'query_error'
-  return n > 0 ? 'detected' : 'clean'
+  if (runCount === "unknown") return "query_error";
+  const n = Number(runCount);
+  if (runCount === "" || runCount === undefined || runCount === null)
+    return "query_error";
+  if (!Number.isFinite(n) || n < 0) return "query_error";
+  return n > 0 ? "detected" : "clean";
 }
 
 /**
@@ -1223,7 +1277,7 @@ export function unvalidatedStatus(runCount) {
  * @returns {'clean'|'detected'|'query_error'} the status vocabulary
  */
 export function eventCallerRecordStatus(runCount) {
-  return unvalidatedStatus(runCount)
+  return unvalidatedStatus(runCount);
 }
 
 /**
@@ -1248,11 +1302,12 @@ export function eventCallerRecordStatus(runCount) {
  * @returns {'pass'|'stale'|'query_error'} the status vocabulary
  */
 export function patrolLivenessStatus(runCount) {
-  if (runCount === 'unknown') return 'query_error'
-  const n = Number(runCount)
-  if (runCount === '' || runCount === undefined || runCount === null) return 'query_error'
-  if (!Number.isFinite(n) || n < 0) return 'query_error'
-  return n > 0 ? 'pass' : 'stale'
+  if (runCount === "unknown") return "query_error";
+  const n = Number(runCount);
+  if (runCount === "" || runCount === undefined || runCount === null)
+    return "query_error";
+  if (!Number.isFinite(n) || n < 0) return "query_error";
+  return n > 0 ? "pass" : "stale";
 }
 
 /**
@@ -1278,22 +1333,22 @@ export function patrolLivenessStatus(runCount) {
  *   non-empty; the empty string when no run is in the window
  */
 export function filterRunsToWindow(tsv, lookbackHours, now = new Date()) {
-  if (typeof tsv !== 'string' || tsv === '') return ''
-  const cutoffMs = now.getTime() - lookbackHours * 3600 * 1000
-  const kept = []
-  for (const line of tsv.split('\n')) {
-    if (line === '') continue
+  if (typeof tsv !== "string" || tsv === "") return "";
+  const cutoffMs = now.getTime() - lookbackHours * 3600 * 1000;
+  const kept = [];
+  for (const line of tsv.split("\n")) {
+    if (line === "") continue;
     if (line.startsWith(PAGE_RUNS_PREFIX)) {
-      kept.push(line)
-      continue
+      kept.push(line);
+      continue;
     }
-    const created_at = line.split('\t')[2] ?? ''
-    const createdMs = Date.parse(created_at)
+    const created_at = line.split("\t")[2] ?? "";
+    const createdMs = Date.parse(created_at);
     // A run with no parseable timestamp cannot be shown to be in or out
     // of the window; skipping it is the conservative non-fatal read.
-    if (Number.isFinite(createdMs) && createdMs >= cutoffMs) kept.push(line)
+    if (Number.isFinite(createdMs) && createdMs >= cutoffMs) kept.push(line);
   }
-  return kept.length === 0 ? '' : kept.join('\n') + '\n'
+  return kept.length === 0 ? "" : kept.join("\n") + "\n";
 }
 
 /**
@@ -1317,19 +1372,22 @@ export function filterRunsToWindow(tsv, lookbackHours, now = new Date()) {
  * @returns {string}
  */
 export function filterRunsAfterCutoff(tsv, cutoffMs) {
-  if (typeof tsv !== 'string' || tsv === '') return ''
-  if (!Number.isFinite(cutoffMs)) return tsv
-  const kept = []
-  for (const line of tsv.split('\n')) {
-    if (line === '') continue
-    if (line.startsWith(PAGE_RUNS_PREFIX) || line.startsWith(WINDOW_TOTAL_PREFIX)) {
-      kept.push(line)
-      continue
+  if (typeof tsv !== "string" || tsv === "") return "";
+  if (!Number.isFinite(cutoffMs)) return tsv;
+  const kept = [];
+  for (const line of tsv.split("\n")) {
+    if (line === "") continue;
+    if (
+      line.startsWith(PAGE_RUNS_PREFIX) ||
+      line.startsWith(WINDOW_TOTAL_PREFIX)
+    ) {
+      kept.push(line);
+      continue;
     }
-    const createdMs = Date.parse(line.split('\t')[2] ?? '')
-    if (Number.isFinite(createdMs) && createdMs >= cutoffMs) kept.push(line)
+    const createdMs = Date.parse(line.split("\t")[2] ?? "");
+    if (Number.isFinite(createdMs) && createdMs >= cutoffMs) kept.push(line);
   }
-  return kept.length === 0 ? '' : kept.join('\n') + '\n'
+  return kept.length === 0 ? "" : kept.join("\n") + "\n";
 }
 
 /**
@@ -1344,17 +1402,19 @@ export function filterRunsAfterCutoff(tsv, cutoffMs) {
  * non-empty; the empty string for an empty window (a clean window).
  */
 export function renderRunTsv(runs) {
-  if (!Array.isArray(runs) || runs.length === 0) return ''
-  return runs
-    .map((run) =>
-      [
-        String(run.id),
-        typeof run.name === 'string' ? run.name : '',
-        typeof run.created_at === 'string' ? run.created_at : '',
-        typeof run.head_branch === 'string' ? run.head_branch : '',
-      ].join('\t'),
-    )
-    .join('\n') + '\n'
+  if (!Array.isArray(runs) || runs.length === 0) return "";
+  return (
+    runs
+      .map(run =>
+        [
+          String(run.id),
+          typeof run.name === "string" ? run.name : "",
+          typeof run.created_at === "string" ? run.created_at : "",
+          typeof run.head_branch === "string" ? run.head_branch : "",
+        ].join("\t")
+      )
+      .join("\n") + "\n"
+  );
 }
 
 /**
@@ -1364,20 +1424,20 @@ export function renderRunTsv(runs) {
  * @returns {Array<{id: string, name: string, created_at: string, head_branch: string}>}
  */
 export function parseRunTsv(tsv) {
-  if (typeof tsv !== 'string' || tsv === '') return []
-  const runs = []
-  for (const line of tsv.split('\n')) {
-    if (line === '') continue
-    const [id, name, created_at, head_branch] = line.split('\t')
-    if (id === undefined) continue
+  if (typeof tsv !== "string" || tsv === "") return [];
+  const runs = [];
+  for (const line of tsv.split("\n")) {
+    if (line === "") continue;
+    const [id, name, created_at, head_branch] = line.split("\t");
+    if (id === undefined) continue;
     runs.push({
       id,
-      name: name ?? '',
-      created_at: created_at ?? '',
-      head_branch: head_branch ?? '',
-    })
+      name: name ?? "",
+      created_at: created_at ?? "",
+      head_branch: head_branch ?? "",
+    });
   }
-  return runs
+  return runs;
 }
 
 /**
@@ -1400,20 +1460,20 @@ export function parseRunTsv(tsv) {
  * @returns {string}
  */
 export function mdEscapeField(value) {
-  if (typeof value !== 'string') return ''
+  if (typeof value !== "string") return "";
   return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('`', '&#96;')
-    .replaceAll('[', '&#91;')
-    .replaceAll(']', '&#93;')
-    .replaceAll('|', '\\|')
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("`", "&#96;")
+    .replaceAll("[", "&#91;")
+    .replaceAll("]", "&#93;")
+    .replaceAll("|", "\\|");
 }
 
 /** The runbook section the patrol body links an operator to. */
 export const RUNBOOK_INCIDENT_URL =
-  'https://github.com/kubestellar/docs/blob/main/runbooks/pr-target-startup-failure.md'
+  "https://github.com/kubestellar/docs/blob/main/runbooks/pr-target-startup-failure.md";
 
 /**
  * Renders the markdown body for the burst issue/comment from the TSV
@@ -1434,45 +1494,52 @@ export function renderPatrolBody({
   repository,
   tsv,
   lookbackHours = DEFAULT_LOOKBACK_HOURS,
-  now = new Date().toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC'),
-  patrolRunUrl = '',
+  now = new Date()
+    .toISOString()
+    .replace("T", " ")
+    .replace(/\.\d+Z$/, " UTC"),
+  patrolRunUrl = "",
 } = {}) {
-  const runs = parseRunTsv(tsv)
+  const runs = parseRunTsv(tsv);
   const lines = [
-    '## pull_request_target startup_failure burst',
-    '',
+    "## pull_request_target startup_failure burst",
+    "",
     `The scheduled Actions-API patrol found \`pull_request_target\` workflow runs that concluded \`startup_failure\` in the last ${lookbackHours} hours.`,
-    '',
-    '| Detail | Value |',
-    '|--------|-------|',
+    "",
+    "| Detail | Value |",
+    "|--------|-------|",
     `| **Repository** | \`${mdEscapeField(repository)}\` |`,
     `| **Detected** | ${now} |`,
-  ]
+  ];
   if (patrolRunUrl) {
-    lines.push(`| **Patrol run** | ${patrolRunUrl} |`)
+    lines.push(`| **Patrol run** | ${patrolRunUrl} |`);
   }
-  lines.push('')
+  lines.push("");
   if (runs.length > 0) {
-    lines.push('| Run | Workflow | Created | Branch |')
-    lines.push('|-----|----------|---------|--------|')
+    lines.push("| Run | Workflow | Created | Branch |");
+    lines.push("|-----|----------|---------|--------|");
     for (const run of runs) {
       // Workflow name and branch are escaped: both can carry markdown
       // metacharacters, and branch is attacker-chosen via a PR source
       // branch. run_id and created_at come from the API and are inert.
       lines.push(
-        `| [${run.id}](https://github.com/${repository}/actions/runs/${run.id}) | ${mdEscapeField(run.name)} | ${run.created_at} | \`${mdEscapeField(run.head_branch)}\` |`,
-      )
+        `| [${run.id}](https://github.com/${repository}/actions/runs/${run.id}) | ${mdEscapeField(run.name)} | ${run.created_at} | \`${mdEscapeField(run.head_branch)}\` |`
+      );
     }
-    const branches = new Set(runs.map((run) => run.head_branch))
-    lines.push('', `**${runs.length} run(s) across ${branches.size} branch(es).**`, '')
+    const branches = new Set(runs.map(run => run.head_branch));
+    lines.push(
+      "",
+      `**${runs.length} run(s) across ${branches.size} branch(es).**`,
+      ""
+    );
   }
   lines.push(
     `Follow the [pull_request_target startup failure runbook](${RUNBOOK_INCIDENT_URL}): verify the burst signature, corroborate against sibling repositories before assuming a repo-local cause, and do not change any \`.github/workflows/\` file in response to a sibling-correlated burst.`,
-    '',
-    '---',
-    '*This issue was automatically created by the startup-failure patrol workflow.*',
-  )
-  return `${lines.join('\n')}\n`
+    "",
+    "---",
+    "*This issue was automatically created by the startup-failure patrol workflow.*"
+  );
+  return `${lines.join("\n")}\n`;
 }
 
 /**
@@ -1500,14 +1567,16 @@ export function renderPatrolBody({
  * @returns {'pass'|'burst'|'query_error'} the status vocabulary
  */
 export function patrolStatus(runCount) {
-  if (runCount === 0 || runCount === '0') return 'pass'
+  if (runCount === 0 || runCount === "0") return "pass";
   if (
-    (typeof runCount === 'number' && Number.isFinite(runCount) && runCount > 0) ||
-    (/^[1-9][0-9]*$/.test(String(runCount)))
+    (typeof runCount === "number" &&
+      Number.isFinite(runCount) &&
+      runCount > 0) ||
+    /^[1-9][0-9]*$/.test(String(runCount))
   ) {
-    return 'burst'
+    return "burst";
   }
-  return 'query_error'
+  return "query_error";
 }
 
 /**
@@ -1617,29 +1686,29 @@ export function buildPatrolSummaryRecord({
   status,
   runCount,
   lookbackHours = DEFAULT_LOOKBACK_HOURS,
-  action = 'unknown',
-  stuckStatus = 'unknown',
-  stuckRunCount = 'unknown',
-  stuckAction = 'unknown',
-  unvalidatedStatus = 'unknown',
-  unvalidatedRunCount = 'unknown',
-  unvalidatedAction = 'unknown',
-  eventCallerStatus = 'unknown',
-  eventCallerRunCount = 'unknown',
-  eventCallerAction = 'unknown',
-  pushDispatchStatus = 'unknown',
-  pushDispatchRunCount = 'unknown',
-  pushDispatchAction = 'unknown',
+  action = "unknown",
+  stuckStatus = "unknown",
+  stuckRunCount = "unknown",
+  stuckAction = "unknown",
+  unvalidatedStatus = "unknown",
+  unvalidatedRunCount = "unknown",
+  unvalidatedAction = "unknown",
+  eventCallerStatus = "unknown",
+  eventCallerRunCount = "unknown",
+  eventCallerAction = "unknown",
+  pushDispatchStatus = "unknown",
+  pushDispatchRunCount = "unknown",
+  pushDispatchAction = "unknown",
 } = {}) {
   return {
     level:
-      status === 'query_error' ||
-      stuckStatus === 'query_error' ||
-      unvalidatedStatus === 'query_error' ||
-      eventCallerStatus === 'query_error' ||
-      pushDispatchStatus === 'query_error'
-        ? 'error'
-        : 'info',
+      status === "query_error" ||
+      stuckStatus === "query_error" ||
+      unvalidatedStatus === "query_error" ||
+      eventCallerStatus === "query_error" ||
+      pushDispatchStatus === "query_error"
+        ? "error"
+        : "info",
     status,
     run_count: String(runCount),
     stuck_status: String(stuckStatus),
@@ -1656,7 +1725,7 @@ export function buildPatrolSummaryRecord({
     push_dispatch_action: String(pushDispatchAction),
     lookback_hours: lookbackHours,
     action,
-  }
+  };
 }
 
 /**
@@ -1674,23 +1743,23 @@ export function buildPatrolSummaryRecord({
  * green run leaves behind.
  */
 export const PATROL_SUMMARY_ROWS = [
-  ['status', 'Status'],
-  ['run_count', 'Runs in window'],
-  ['stuck_status', 'Stuck-queued status'],
-  ['stuck_run_count', 'Runs stuck queued'],
-  ['stuck_action', 'Stuck arm action'],
-  ['unvalidated_status', 'Unvalidated-merge status'],
-  ['unvalidated_run_count', 'Runs merged unvalidated'],
-  ['unvalidated_action', 'Unvalidated arm action'],
-  ['event_caller_status', 'Event-caller status'],
-  ['event_caller_run_count', 'Event-caller startup failures'],
-  ['event_caller_action', 'Event-caller arm action'],
-  ['push_dispatch_status', 'Push/dispatch status'],
-  ['push_dispatch_run_count', 'Push/dispatch startup failures'],
-  ['push_dispatch_action', 'Push/dispatch arm action'],
-  ['lookback_hours', 'Lookback (h)'],
-  ['action', 'Action'],
-]
+  ["status", "Status"],
+  ["run_count", "Runs in window"],
+  ["stuck_status", "Stuck-queued status"],
+  ["stuck_run_count", "Runs stuck queued"],
+  ["stuck_action", "Stuck arm action"],
+  ["unvalidated_status", "Unvalidated-merge status"],
+  ["unvalidated_run_count", "Runs merged unvalidated"],
+  ["unvalidated_action", "Unvalidated arm action"],
+  ["event_caller_status", "Event-caller status"],
+  ["event_caller_run_count", "Event-caller startup failures"],
+  ["event_caller_action", "Event-caller arm action"],
+  ["push_dispatch_status", "Push/dispatch status"],
+  ["push_dispatch_run_count", "Push/dispatch startup failures"],
+  ["push_dispatch_action", "Push/dispatch arm action"],
+  ["lookback_hours", "Lookback (h)"],
+  ["action", "Action"],
+];
 
 /**
  * Renders the resolution-comment body a clean window posts on the
@@ -1715,34 +1784,37 @@ export const PATROL_SUMMARY_ROWS = [
 export function renderCleanWindowBody({
   repository,
   lookbackHours = DEFAULT_LOOKBACK_HOURS,
-  now = new Date().toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC'),
-  patrolRunUrl = '',
+  now = new Date()
+    .toISOString()
+    .replace("T", " ")
+    .replace(/\.\d+Z$/, " UTC"),
+  patrolRunUrl = "",
 } = {}) {
   const lines = [
-    '## Clean window: pull_request_target startup_failure burst',
-    '',
+    "## Clean window: pull_request_target startup_failure burst",
+    "",
     `The scheduled Actions-API patrol found **zero** \`pull_request_target\` workflow runs that concluded \`startup_failure\` in the last ${lookbackHours} hours.`,
-    '',
-    '| Detail | Value |',
-    '|--------|-------|',
+    "",
+    "| Detail | Value |",
+    "|--------|-------|",
     `| **Repository** | \`${mdEscapeField(repository)}\` |`,
     `| **Clean window reported** | ${now} |`,
-  ]
+  ];
   if (patrolRunUrl) {
-    lines.push(`| **Patrol run** | ${patrolRunUrl} |`)
+    lines.push(`| **Patrol run** | ${patrolRunUrl} |`);
   }
   lines.push(
-    '',
+    "",
     `This is the close condition this issue was waiting on: the tracker stays open until the burst clears **and** a patrol window reports a clean pass, and this run's ${lookbackHours}-hour lookback found no in-class run. Both halves now hold.`,
-    '',
+    "",
     `A maintainer can close this issue with this comment as the evidence (the patrol deliberately does not close it itself, so ending an incident stays a human act). If the burst recurs, the patrol files or comments on this issue again within its next ${lookbackHours}-hour window.`,
-    '',
+    "",
     `Follow the [pull_request_target startup failure runbook](${RUNBOOK_INCIDENT_URL}) for the full close discipline.`,
-    '',
-    '---',
-    '*This comment was automatically created by the startup-failure patrol workflow.*',
-  )
-  return `${lines.join('\n')}\n`
+    "",
+    "---",
+    "*This comment was automatically created by the startup-failure patrol workflow.*"
+  );
+  return `${lines.join("\n")}\n`;
 }
 
 /**
@@ -1776,16 +1848,16 @@ export function renderCleanWindowBody({
 export function renderPatrolLivenessBody({
   repository,
   windowHours = DEFAULT_LIVENESS_WINDOW_HOURS,
-  canaryRunUrl = '',
+  canaryRunUrl = "",
   patrolWorkflowFile = PATROL_WORKFLOW_FILE,
 } = {}) {
   const lines = [
     `No run of \`${patrolWorkflowFile}\` in the last ${windowHours}h, so the \`pull_request_target\` \`startup_failure\` burst class is unwatched — the patrol is the only detector for it (a \`workflow_run\`-triggered arm can never observe a \`startup_failure\` source run). It may be disabled (GitHub's 60-day scheduled-workflow inactivity auto-disable, or manually in the Actions UI), have a dropped or renamed \`schedule:\` trigger, or the file itself may have been renamed so the pinned workflow path no longer resolves. A patrol run that merely fails reds its own job; a patrol that never runs produces zero signal, which is exactly what this canary leg exists to catch. Check https://github.com/${repository}/actions/workflows/${patrolWorkflowFile} and see \`runbooks/pr-target-startup-failure.md\` (the liveness section).`,
-  ]
+  ];
   if (canaryRunUrl) {
-    lines.push('', `Canary run: ${canaryRunUrl}`)
+    lines.push("", `Canary run: ${canaryRunUrl}`);
   }
-  return `${lines.join('\n')}\n`
+  return `${lines.join("\n")}\n`;
 }
 
 /**
@@ -1816,16 +1888,16 @@ export function renderPatrolLivenessBody({
 export function renderCanaryLivenessBody({
   repository,
   windowHours = DEFAULT_LIVENESS_WINDOW_HOURS,
-  observerRunUrl = '',
+  observerRunUrl = "",
   canaryWorkflowFile = ALERT_CANARY_WORKFLOW_FILE,
 } = {}) {
   const lines = [
     `No run of \`${canaryWorkflowFile}\` in the last ${windowHours}h, so every window the alert canary is the sole detector for is unwatched: the startup-failure patrol's own liveness, runs stuck \`queued\` that never start, fork PRs merged without validation, and event-triggered reusable-caller startup failures — four windows that go dark together because a canary that stops triggering completes nothing (no \`workflow_run\` event, no red X, no issue; the last run's green record sits in the Actions log forever). It may be disabled (GitHub's 60-day scheduled-workflow inactivity auto-disable, or manually in the Actions UI), have a dropped or renamed \`schedule:\` trigger, or the file itself may have been renamed so the pinned workflow path no longer resolves. A canary run that merely fails reds its own job; a canary that never runs produces zero signal, which is exactly what this patrol leg exists to catch (the mirror observer — the canary cannot watch itself, a dead canary runs no step). Check https://github.com/${repository}/actions/workflows/${canaryWorkflowFile} and see \`runbooks/pr-target-startup-failure.md\` (the canary's own liveness section).`,
-  ]
+  ];
   if (observerRunUrl) {
-    lines.push('', `Patrol run: ${observerRunUrl}`)
+    lines.push("", `Patrol run: ${observerRunUrl}`);
   }
-  return `${lines.join('\n')}\n`
+  return `${lines.join("\n")}\n`;
 }
 
 /**
@@ -1856,16 +1928,16 @@ export function renderCanaryLivenessBody({
 export function renderMaintenanceLivenessBody({
   repository,
   windowHours = DEFAULT_LIVENESS_WINDOW_HOURS,
-  observerRunUrl = '',
+  observerRunUrl = "",
   maintenanceWorkflowFile = AGENTICS_MAINTENANCE_WORKFLOW_FILE,
 } = {}) {
   const lines = [
     `No run of \`${maintenanceWorkflowFile}\` in the last ${windowHours}h, so the standing gh-aw failure trackers have lost their only expiry mechanism: this workflow closes expired safe-output trackers on schedule, and while it is dark every tracker whose \`gh-aw-expires\` stamp has passed stays open forever, with each new gh-aw classification adding another - nothing turns red anywhere a responder looks (the workflow carries no \`if: failure()\` step, it is not a \`*.lock.yml\` so the gh-aw monitoring runbooks' audit loops skip it, and no other liveness leg watches it). It may be disabled (GitHub's 60-day scheduled-workflow inactivity auto-disable, or manually in the Actions UI), have a dropped or renamed \`schedule:\` trigger in a regeneration, or the file itself may have been renamed so the pinned workflow path no longer resolves. A maintenance run that merely fails reds its own job; a maintenance workflow that never runs produces zero signal, which is exactly what this patrol leg exists to catch. Check https://github.com/${repository}/actions/workflows/${maintenanceWorkflowFile} and see \`runbooks/pr-target-startup-failure.md\` (the maintenance workflow's own liveness section).`,
-  ]
+  ];
   if (observerRunUrl) {
-    lines.push('', `Patrol run: ${observerRunUrl}`)
+    lines.push("", `Patrol run: ${observerRunUrl}`);
   }
-  return `${lines.join('\n')}\n`
+  return `${lines.join("\n")}\n`;
 }
 
 /**
@@ -1883,7 +1955,7 @@ export function renderMaintenanceLivenessBody({
  * @returns {boolean} true when another page should be fetched
  */
 export function hasMorePages(pageRawCount) {
-  return pageRawCount >= PER_PAGE
+  return pageRawCount >= PER_PAGE;
 }
 
 /**
@@ -1898,8 +1970,8 @@ export function hasMorePages(pageRawCount) {
  */
 export function parseProjectedIdLines(pageOutput) {
   return pageOutput
-    .split('\n')
-    .filter((line) => line !== '' && !line.startsWith('#'))
+    .split("\n")
+    .filter(line => line !== "" && !line.startsWith("#"));
 }
 
 /**
@@ -1914,14 +1986,14 @@ export function parseProjectedIdLines(pageOutput) {
  *   reads as partial, so pagination stops rather than loops)
  */
 export function pageRunCount(pageTsv) {
-  if (typeof pageTsv !== 'string') return 0
-  for (const line of pageTsv.split('\n')) {
+  if (typeof pageTsv !== "string") return 0;
+  for (const line of pageTsv.split("\n")) {
     if (line.startsWith(PAGE_RUNS_PREFIX)) {
-      const n = Number(line.slice(PAGE_RUNS_PREFIX.length))
-      return Number.isFinite(n) ? n : 0
+      const n = Number(line.slice(PAGE_RUNS_PREFIX.length));
+      return Number.isFinite(n) ? n : 0;
     }
   }
-  return 0
+  return 0;
 }
 
 /**
@@ -1944,14 +2016,14 @@ export function pageRunCount(pageTsv) {
  *   carries no numeric window-total marker
  */
 export function pageWindowTotal(pageTsv) {
-  if (typeof pageTsv !== 'string') return null
-  for (const line of pageTsv.split('\n')) {
+  if (typeof pageTsv !== "string") return null;
+  for (const line of pageTsv.split("\n")) {
     if (line.startsWith(WINDOW_TOTAL_PREFIX)) {
-      const n = Number(line.slice(WINDOW_TOTAL_PREFIX.length))
-      return Number.isFinite(n) ? n : null
+      const n = Number(line.slice(WINDOW_TOTAL_PREFIX.length));
+      return Number.isFinite(n) ? n : null;
     }
   }
-  return null
+  return null;
 }
 
 /**
@@ -1970,16 +2042,16 @@ export function pageWindowTotal(pageTsv) {
  * @returns {string}
  */
 export function stripPageMarkers(pageTsv) {
-  if (typeof pageTsv !== 'string' || pageTsv === '') return ''
+  if (typeof pageTsv !== "string" || pageTsv === "") return "";
   const kept = pageTsv
-    .split('\n')
+    .split("\n")
     .filter(
-      (line) =>
-        line !== '' &&
+      line =>
+        line !== "" &&
         !line.startsWith(PAGE_RUNS_PREFIX) &&
-        !line.startsWith(WINDOW_TOTAL_PREFIX),
-    )
-  return kept.length === 0 ? '' : kept.join('\n') + '\n'
+        !line.startsWith(WINDOW_TOTAL_PREFIX)
+    );
+  return kept.length === 0 ? "" : kept.join("\n") + "\n";
 }
 
 /**
@@ -2035,7 +2107,7 @@ export const SELECT_JQ = `[.[] | select(.title == env.TITLE) | .number]
     ]
   elif length == 1 then [ .[0] ]
   else []
-  end`
+  end`;
 
 /**
  * Parses the SELECT_JQ result into the selected number and the
@@ -2053,31 +2125,31 @@ export const SELECT_JQ = `[.[] | select(.title == env.TITLE) | .number]
  * @returns {{number: string|null, warning: string|null}}
  */
 export function parseSelectResult(output) {
-  let parsed
+  let parsed;
   try {
-    parsed = JSON.parse(output)
+    parsed = JSON.parse(output);
   } catch {
-    return { number: null, warning: null }
+    return { number: null, warning: null };
   }
   if (!Array.isArray(parsed)) {
-    return { number: null, warning: null }
+    return { number: null, warning: null };
   }
   if (parsed.length === 0) {
     // `[]` is the SELECT_JQ no-match shape: a KNOWN result (no open
     // tracker), not an error - empty stdout, exit 0.
-    return { number: '', warning: null }
+    return { number: "", warning: null };
   }
-  if (parsed.length === 1 && typeof parsed[0] === 'number') {
-    return { number: String(parsed[0]), warning: null }
+  if (parsed.length === 1 && typeof parsed[0] === "number") {
+    return { number: String(parsed[0]), warning: null };
   }
   if (
     parsed.length === 2 &&
-    typeof parsed[0] === 'number' &&
-    typeof parsed[1] === 'string'
+    typeof parsed[0] === "number" &&
+    typeof parsed[1] === "string"
   ) {
-    return { number: String(parsed[0]), warning: parsed[1] }
+    return { number: String(parsed[0]), warning: parsed[1] };
   }
-  return { number: null, warning: null }
+  return { number: null, warning: null };
 }
 
 /**
@@ -2094,11 +2166,17 @@ export function parseSelectResult(output) {
  */
 export function buildSelectArgv(repository, title) {
   return [
-    'issue', 'list',
-    '--repo', repository,
-    '--state', 'open',
-    '--search', `in:title "${title}"`,
-    '--json', 'number,title',
-    '--jq', SELECT_JQ,
-  ]
+    "issue",
+    "list",
+    "--repo",
+    repository,
+    "--state",
+    "open",
+    "--search",
+    `in:title "${title}"`,
+    "--json",
+    "number,title",
+    "--jq",
+    SELECT_JQ,
+  ];
 }
