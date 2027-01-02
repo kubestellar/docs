@@ -1,6 +1,6 @@
 {
-  "generated_at": "2027-01-02T02:09:11.212Z",
-  "git_hash": "158d55b",
+  "generated_at": "2027-01-02T06:10:44.055Z",
+  "git_hash": "3ca6aaa",
   "year_start": "2027-01-01T00:00:00Z",
   "activity_weeks": [
     "2026-10-12",
@@ -18,9 +18,39 @@
   ],
   "entries": [
     {
+      "login": "yogesh201sits",
+      "avatar_url": "https://avatars.githubusercontent.com/u/172523647?v=4",
+      "total_points": 5100,
+      "level": "Pilot",
+      "level_rank": 4,
+      "breakdown": {
+        "bug_issues": 4,
+        "feature_issues": 0,
+        "other_issues": 0,
+        "prs_opened": 7,
+        "prs_merged": 5
+      },
+      "weekly_activity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      "recent_activity_score": 11,
+      "rank": 1
+    },
+    {
       "login": "clubanderson",
       "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-      "total_points": 4150,
+      "total_points": 4650,
       "level": "Navigator",
       "level_rank": 3,
       "breakdown": {
@@ -28,7 +58,7 @@
         "feature_issues": 1,
         "other_issues": 2,
         "prs_opened": 7,
-        "prs_merged": 5
+        "prs_merged": 6
       },
       "bonus_points": 50,
       "weekly_activity": [
@@ -46,36 +76,6 @@
         10
       ],
       "recent_activity_score": 10,
-      "rank": 1
-    },
-    {
-      "login": "yogesh201sits",
-      "avatar_url": "https://avatars.githubusercontent.com/u/172523647?v=4",
-      "total_points": 3600,
-      "level": "Navigator",
-      "level_rank": 3,
-      "breakdown": {
-        "bug_issues": 2,
-        "feature_issues": 0,
-        "other_issues": 0,
-        "prs_opened": 5,
-        "prs_merged": 4
-      },
-      "weekly_activity": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        7
-      ],
-      "recent_activity_score": 7,
       "rank": 2
     },
     {

@@ -1,13 +1,13 @@
 {
   "login": "clubanderson",
-  "generated_at": "2027-01-02T02:16:08.977Z",
+  "generated_at": "2027-01-02T06:17:36.996Z",
   "total_issues_opened": 4610,
   "total_prs_opened": 9107,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 4150,
+  "total_points": 4650,
   "level": "Navigator",
   "level_rank": 3,
-  "rank": 1,
+  "rank": 2,
   "cadence": {
     "avg_per_week": 33.7,
     "avg_per_day": 27.14,
@@ -310,8 +310,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 0,
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -571,7 +571,14 @@
     }
   ],
   "suggestions": {
-    "deepen": [],
+    "deepen": [
+      {
+        "title": "fix(mcp): avoid closing Drasi proxy resp.Body before SendStream",
+        "url": "https://github.com/kubestellar/console/pull/26896",
+        "repo": "console",
+        "topic_match": "fragment, changelog, weekly"
+      }
+    ],
     "stretch": [
       {
         "name": "Cost Management",
@@ -662,7 +669,7 @@
       "feature_issues": 1597,
       "other_issues": 1736,
       "prs_opened": 6199,
-      "prs_merged": 5754
+      "prs_merged": 5755
     },
     {
       "repo": "console-kb",
