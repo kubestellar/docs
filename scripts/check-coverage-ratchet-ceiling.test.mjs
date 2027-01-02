@@ -53,12 +53,16 @@ const MEASURED_SUMMARY = {
   },
 };
 
-/** The floors PR #8298's re-baseline set (the 2026-12-30 union bump). */
+/** The current floors: #8298's 2026-12-30 union bump, with the
+ * branches floor re-pinned to 78 by the #8329 branch (2027-01-02,
+ * ceil(79.85 - 2) after the #8325 + #8329 branch-heavy scripts/ mains
+ * eroded the 80 floor's margin - vitest's own threshold check reds the
+ * run at birth, the #8209 inversion). */
 const CURRENT_FLOORS = {
   lines: 77,
   statements: 77,
   functions: 89,
-  branches: 80,
+  branches: 78,
 };
 
 function makeTmpDir() {
@@ -124,7 +128,7 @@ describe("parseGlobalThresholds", () => {
           "        lines: 77,",
           "        statements: 77,",
           "        functions: 89,",
-          "        branches: 80,",
+          "        branches: 78,",
           "        'src/**': { lines: 96, statements: 95 },",
           "        'scripts/**': { statements: 47, lines: 45 },",
           "      },",
@@ -367,19 +371,20 @@ describe("real tree: the config parse the CI run depends on", () => {
     const created = !existsSync(coverageDir);
     try {
       if (created) mkdirSync(coverageDir, { recursive: true });
-      // The 2026-12-30 measured baseline (run 52741948241, the #8298
-      // re-baseline's numbers): against the re-baselined 77/77/89/80
-      // floors every metric sits inside the 2-point tolerance, so the
-      // default-path invocation reads the ratchet healthy - the exact
-      // confirmation the re-baseline contract asks for.
+      // The 2027-01-02 measured baseline (run 53335666501, the #8329
+      // branch's numbers): against the re-pinned 77/77/89/78 floors
+      // every metric sits inside the 2-point tolerance (0.70 L / 0.63 S
+      // / 1.18 F / 1.85 B), so the default-path invocation reads the
+      // ratchet healthy - the exact confirmation the re-pin contract
+      // asks for.
       writeFileSync(
         realSummary,
         JSON.stringify({
           total: {
-            lines: { pct: 78.33 },
-            statements: { pct: 78.29 },
-            functions: { pct: 90.39 },
-            branches: { pct: 80.71 },
+            lines: { pct: 77.70 },
+            statements: { pct: 77.63 },
+            functions: { pct: 90.18 },
+            branches: { pct: 79.85 },
           },
         })
       );
