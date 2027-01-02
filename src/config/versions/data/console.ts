@@ -113,11 +113,6 @@ export const CONSOLE_VERSIONS: Record<string, VersionInfo> = {
     branch: "docs/console/0.3.26",
     isDefault: false,
   },
-  "0.3.25": {
-    label: "v0.3.25",
-    branch: "docs/console/0.3.25",
-    isDefault: false,
-  },
   "0.3.22": {
     label: "v0.3.22",
     branch: "docs/console/0.3.22",
@@ -216,36 +211,6 @@ export const CONSOLE_VERSIONS: Record<string, VersionInfo> = {
   "0.3.0": {
     label: "v0.3.0",
     branch: "docs/console/0.3.0",
-    isDefault: false,
-  },
-  "0.3.23": {
-    label: "v0.3.23",
-    branch: "docs/console/0.3.23",
-    isDefault: false,
-  },
-  "0.3.24": {
-    label: "v0.3.24",
-    branch: "docs/console/0.3.24",
-    isDefault: false,
-  },
-  "0.3.20": {
-    label: "v0.3.20",
-    branch: "docs/console/0.3.20",
-    isDefault: false,
-  },
-  "0.3.19": {
-    label: "v0.3.19",
-    branch: "docs/console/0.3.19",
-    isDefault: false,
-  },
-  "0.3.6": {
-    label: "v0.3.6",
-    branch: "docs/console/0.3.6",
-    isDefault: false,
-  },
-  "0.1.0": {
-    label: "v0.1.0",
-    branch: "docs/console/0.1.0",
     isDefault: false,
   },
 }

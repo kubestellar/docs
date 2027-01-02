@@ -2439,17 +2439,18 @@ describe("select-tracker extraction drift pins", () => {
 
   it("both workflow sites invoke select-tracker; no inline dedup paste survives", () => {
     // The workflow-file half of #7891, once landed: every dedup site
-    // calls the tested mode (three since the #8300 canary-liveness
-    // mirror-observer step landed: the burst check, the clean-window
-    // all-clear, and the canary alarm). The pin fails if an inline
-    // `gh issue list ... jq` dedup paste comes back or if a site
+    // calls the tested mode (four since the #8318 maintenance-liveness
+    // step landed: the burst check, the clean-window all-clear, the
+    // canary alarm, and the maintenance-liveness alarm). The pin
+    // fails if an inline `gh issue list ... jq` dedup paste comes
+    // back or if a site
     // stops invoking the mode and silently regresses to a private
     // copy.
     if (!rewired) return; // pins only once the rewiring lands
     const invocations = wf.match(
       /startup-failure-patrol\.mjs select-tracker/g,
     ) || [];
-    expect(invocations.length, "every dedup site must invoke the mode").toBe(3);
+    expect(invocations.length, "every dedup site must invoke the mode").toBe(4);
     expect(
       wf,
       "the pre-extraction inline dedup query must not come back",
@@ -2470,7 +2471,7 @@ describe("select-tracker extraction drift pins", () => {
     expect(
       exported.length,
       "each select-tracker site exports its TITLE",
-    ).toBe(3);
+    ).toBe(4);
   });
 });
 
@@ -4967,7 +4968,10 @@ import {
   buildPullsByHeadUrl,
   UNVALIDATED_CANDIDATES_JQ,
   unvalidatedStatus,
+  unvalidatedFetchCutoff,
+  filterUnvalidatedCandidatesToWindow,
   DEFAULT_UNVALIDATED_WINDOW_HOURS,
+  DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS,
 } from "./startup-failure-patrol.mjs";
 
 describe("merged-fork-unvalidated query shape", () => {
@@ -5005,6 +5009,61 @@ describe("merged-fork-unvalidated query shape", () => {
     expect(UNVALIDATED_CANDIDATES_JQ).toContain(".head_sha");
   });
 
+  it("the candidates projection carries updated_at for the client-side window re-key (issue #8306)", () => {
+    // The fetch bound widens created= past the real window (the
+    // class's failure conclusion only arrives at merge time), so the
+    // projection must carry each row's flip instant or the real
+    // window cannot be restored client-side.
+    expect(UNVALIDATED_CANDIDATES_JQ).toContain('.updated_at // ""');
+  });
+
+  it("unvalidatedFetchCutoff pushes the fetch bound back by the fetch slack, never inside the real window (issue #8306)", () => {
+    // 26h real window, 96h fetch slack: the fetch bound is 96h back.
+    expect(unvalidatedFetchCutoff(26, new Date("2026-12-08T12:00:00Z"))).toBe(
+      "2026-12-04T12:00:00Z",
+    );
+    // A window override WIDER than the slack moves the fetch bound
+    // with the window (the fetch never sits inside the real window).
+    expect(unvalidatedFetchCutoff(200, new Date("2026-12-08T12:00:00Z"))).toBe(
+      "2026-11-30T04:00:00Z",
+    );
+    // An explicit fetch slack override is honored (the test seam):
+    // a slack WIDER than the window pushes the fetch bound back by
+    // the slack; one narrower than the window is clamped to the
+    // window (the fetch never sits inside the real window).
+    expect(
+      unvalidatedFetchCutoff(26, new Date("2026-12-08T12:00:00Z"), 48),
+    ).toBe("2026-12-06T12:00:00Z");
+    expect(
+      unvalidatedFetchCutoff(26, new Date("2026-12-08T12:00:00Z"), 10),
+    ).toBe("2026-12-07T10:00:00Z");
+    // The default fetch slack is 96h, independent of the real window.
+    expect(DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS).toBe(96);
+  });
+
+  it("filterUnvalidatedCandidatesToWindow restores the real window on the flip instant and keeps unknowns (issue #8306)", () => {
+    const now = new Date("2026-12-08T12:00:00Z");
+    const rows = [
+      { id: "in-window", updated_at: "2026-12-08T00:00:00Z" },
+      { id: "flip-outside", updated_at: "2026-12-01T00:00:00Z" },
+      { id: "flip-missing", updated_at: "" },
+      { id: "flip-unparsable", updated_at: "not-a-timestamp" },
+      { id: "flip-future", updated_at: "2026-12-09T00:00:00Z" },
+    ];
+    const kept = filterUnvalidatedCandidatesToWindow(rows, 26, now);
+    // A flip inside the window counts; a flip outside it (before the
+    // cutoff or after now) does not; a missing or unparsable flip
+    // time is KEPT (an unknown never excludes - a dropped row would
+    // read as a clean window).
+    expect(kept.map((r) => r.id)).toEqual([
+      "in-window",
+      "flip-missing",
+      "flip-unparsable",
+    ]);
+    // Non-array input reads as an empty window, never a crash.
+    expect(filterUnvalidatedCandidatesToWindow(null, 26, now)).toEqual([]);
+  });
+
   it("buildPullsByHeadUrl builds the head fallback query and refuses a missing identity", () => {
     expect(
       buildPullsByHeadUrl("kubestellar/docs", "tunnabri-ops/docs", "fix/7933-compose-a-pr"),
@@ -5040,13 +5099,19 @@ describe("merged-fork-unvalidated status vocabulary", () => {
 /**
  * A fake gh for the three-stage mode (issue #7953): the candidates
  * query returns a page with the given runs (id, head_sha, head_branch,
- * head_repository, html_url TSV lines plus the marker lines - the
- * five-field projection UNVALIDATED_CANDIDATES_JQ now emits), each
- * run's jobs query returns the jobs count mapped from its id, and a
- * zero-job run's pulls query (`commits/<head_sha>/pulls`) returns the
- * fixture for that head sha. jobsById keys are ids, values the printed
- * total_count. exitCode applies to the candidates query only (the
- * dead-first-stage path).
+ * head_repository, html_url, updated_at TSV lines plus the marker
+ * lines - the six-field projection UNVALIDATED_CANDIDATES_JQ now
+ * emits), each run's jobs query returns the jobs count mapped from
+ * its id, and a zero-job run's pulls query (`commits/<head_sha>/pulls`)
+ * returns the fixture for that head sha. jobsById keys are ids, values
+ * the printed total_count. exitCode applies to the candidates query
+ * only (the dead-first-stage path).
+ * A run's `updated_at` defaults to the EMPTY string: an unpinned flip
+ * time is an unknown, and the client-side window filter's polarity
+ * keeps unknowns (an unknown never excludes), so every pre-#8306
+ * fixture run still counts on any clock the runner pins. A test that
+ * wants an explicit flip time sets `updated_at` on the run fixture
+ * (the issue #8306 shapes).
  * pullsBySha keys are run head shas, values the pulls body for that
  * sha (an array/object is JSON-stringified, a string is written raw,
  * so an unparsable body is one fixture line away); when omitted, each
@@ -5072,7 +5137,7 @@ function makeFakeUnvalidatedGh(dir, runs, jobsById, exitCode = 0, pullsBySha = u
       "# window_total " + String(runs.length),
       "# page_runs " + String(runs.length),
       ...runs.map((r) =>
-        [r.id, r.head_sha || "", r.head_branch || "", r.head_repository || "", r.html_url || ""].join("\t"),
+        [r.id, r.head_sha || "", r.head_branch || "", r.head_repository || "", r.html_url || "", r.updated_at ?? ""].join("\t"),
       ),
       "",
     ].join("\n");
@@ -5360,19 +5425,132 @@ describe("CLI merged-fork-unvalidated-count", () => {
     expect(res.stderr || "").toMatch(/REPOSITORY/);
   });
 
-  it("UNVALIDATED_WINDOW_HOURS is honored (the window rides the created= bound)", () => {
+  it("UNVALIDATED_WINDOW_HOURS is honored (the window rides the created= bound once it is wider than the fetch slack)", () => {
     const dir = mkdtempSync(join(tmpdir(), "unvalidated-window-"));
     try {
       const gh = makeFakeUnvalidatedGh(dir, [], {});
       const res = runUnvalidatedCli(gh, {
         REPOSITORY: "kubestellar/docs",
-        UNVALIDATED_WINDOW_HOURS: "5",
+        UNVALIDATED_WINDOW_HOURS: "200",
         NOW: NOW.toISOString(),
       });
       expect(res.status).toBe(0);
       const argv = readFileSync(join(dir, "gh.candidates-argv"), "utf8");
-      // 5h before the pinned NOW
-      expect(argv).toContain("created=2026-12-08T07:00:00Z..*");
+      // 200h before the pinned NOW (2026-12-08T12:00:00Z): wider than
+      // the 96h fetch slack, so the fetch bound moves with the window
+      // (the fetch never sits inside the real window)
+      expect(argv).toContain("created=2026-11-30T04:00:00Z..*");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // Issue #8306 (the console-kb #4536 fix shape): the fetch bound
+  // widens to 96h while the real window stays 26h, and the
+  // client-side filter restores the real window on the row's
+  // `updated_at`. The two shapes below pin both halves: a run pushed
+  // (created) 71.1h before the clock whose flip (updated_at) sits
+  // inside the window COUNTS (the exact console-marketplace PR #1527
+  // blind spot - invisible before the fix), and one whose flip sits
+  // outside the window does not (the wider fetch must not widen the
+  // count). One loop rather than two near-identical its keeps the
+  // jscpd ratchet at its baseline (a restated copy counts as a new
+  // clone) - the same convention as the clean-window pair below.
+  for (const [dirTag, flipNote, updatedAt, expectedCount, expectFetchBound] of [
+    // The PR #1527 shape (console-marketplace): created at push
+    // 71.1h before the clock, flipped to failure (merged) 12h before
+    // it - outside every 26h created-keyed window, inside every 26h
+    // flip-keyed one.
+    [
+      "unvalidated-flip-inside-",
+      "flipped inside it COUNTS (issue #8306: the 71.1h push-to-merge blind spot)",
+      "2026-12-08T00:19:43Z",
+      "1",
+      true,
+    ],
+    // Same pushed-outside shape, but the flip (merge) is 4 days
+    // before the clock: the wider 96h fetch surfaces the row, and
+    // the client-side filter must drop it from the count.
+    [
+      "unvalidated-flip-outside-",
+      "flip time sits OUTSIDE the window does not count (the wider fetch must not widen the count)",
+      "2026-12-04T14:00:00Z",
+      "0",
+      false,
+    ],
+  ]) {
+    it(`a run pushed outside the 26h window but ${flipNote}`, () => {
+      const dir = mkdtempSync(join(tmpdir(), dirTag));
+      try {
+        const gh = makeFakeUnvalidatedGh(
+          dir,
+          [
+            {
+              id: "51977725720",
+              head_sha: "64b0dafe00000000000000000000000000000000",
+              head_branch: "fix/summary-drift",
+              head_repository: "rajatkolhapure/console-marketplace",
+              html_url: "https://example/run1527",
+              updated_at: updatedAt,
+            },
+          ],
+          { "51977725720": 0 },
+        );
+        const res = runUnvalidatedCli(gh, {
+          REPOSITORY: "kubestellar/docs",
+          NOW: NOW.toISOString(),
+        });
+        expect(res.status).toBe(0);
+        expect((res.stdout || "").trim()).toBe(
+          `run_count=${expectedCount}\nstatus=${expectedCount === "0" ? "clean" : "detected"}`,
+        );
+        if (expectFetchBound) {
+          // and the fetch bound the query actually used is the 96h one
+          const argv = readFileSync(join(dir, "gh.candidates-argv"), "utf8");
+          expect(argv).toContain("created=2026-12-04T12:00:00Z..*");
+        }
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  }
+
+  it("a run whose updated_at is missing or unparsable still counts (an unknown never excludes)", () => {
+    // The polarity contract of the client-side filter: a row the
+    // wider fetch surfaced with no parseable flip time cannot be
+    // shown to be outside the window, and dropping it would read as
+    // a clean window - the exact false all-clear the mode's exit-1
+    // contract exists to prevent.
+    const dir = mkdtempSync(join(tmpdir(), "unvalidated-flip-unknown-"));
+    try {
+      const gh = makeFakeUnvalidatedGh(
+        dir,
+        [
+          {
+            id: "51977725721",
+            head_sha: "64b0dafe00000000000000000000000000000001",
+            head_branch: "fix/summary-drift",
+            head_repository: "rajatkolhapure/console-marketplace",
+            html_url: "https://example/run-unknown-flip",
+            updated_at: "",
+          },
+          {
+            id: "51977725722",
+            head_sha: "64b0dafe00000000000000000000000000000002",
+            head_branch: "fix/summary-drift",
+            head_repository: "rajatkolhapure/console-marketplace",
+            html_url: "https://example/run-bad-flip",
+            updated_at: "not-a-timestamp",
+          },
+        ],
+        { "51977725721": 0, "51977725722": 0 },
+      );
+      const res = runUnvalidatedCli(gh, {
+        REPOSITORY: "kubestellar/docs",
+        NOW: NOW.toISOString(),
+      });
+      expect(res.status).toBe(0);
+      expect((res.stdout || "").trim()).toBe("run_count=2\nstatus=detected");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -6846,6 +7024,21 @@ describe("merged-fork-unvalidated wiring drift pins", () => {
     expect(runbookText).toMatch(/#7929/);
   });
 
+  // Issue #8306 (the console-kb #4536 fix shape): the fetch bound
+  // widens to 96h while the real window stays 26h, and the
+  // client-side filter restores the real window on each row's
+  // `updated_at`. These pins hold the lib's new exports, the
+  // projection's new column, and the runbook's description of the
+  // staged query to the same change, so the window re-key cannot be
+  // half-landed (a widened fetch with no client-side filter would
+  // widen the count; a filter with no widened fetch would keep the
+  // blind spot).
+  it("the runbook describes the widened fetch bound and the client-side flip filter (issue #8306)", () => {
+    expect(runbookText).toContain("DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS");
+    expect(runbookText).toMatch(/restored client-side on\s+each row's `updated_at`/);
+    expect(runbookText).toContain("#8306");
+  });
+
   it("while the canary step is unlanded, the runbook carries the by-hand backstop", () => {
     const invokees = listUnvalidatedInvokees();
     if (invokees.length > 0) return; // flips when the step lands
@@ -7188,12 +7381,14 @@ describe("patrol-summary coherence guards in-process seam", () => {
 
 // ── file-alarm (the tap #1084 class, this repository's instance) ──────────
 //
-// The alarm-filing decision pasted inline at nine sites across
+// The alarm-filing decision pasted inline at eleven sites across
 // three alarm workflows (netlify-error-reporter.yml x3,
 // healthz-monitor.yml x1, alert-canary.yml x4, plus the patrol's
-// split label/issue steps): the five drifted inline-copy pairs the
-// check_workflow_inline_drift gate reports warning-only are this
-// surface's live drift, and the gate's own remedy line points at
+// split label/issue steps and its canary-liveness and
+// maintenance-liveness alarm blocks): the five drifted inline-copy
+// pairs the check_workflow_inline_drift gate reports warning-only
+// are this surface's live drift, and the gate's own remedy line
+// points at
 // closed #7860 - no open tracker carries the extraction. The mode
 // ports the tap's scripts/notify-modes/file-alarm.sh contract into
 // this repository's CLI: select-tracker dedup (failed query is
@@ -7205,7 +7400,7 @@ describe("patrol-summary coherence guards in-process seam", () => {
 // ordering, the per-branch body overrides, the label-ensure
 // tolerance, the exit polarity (0 after a successful filing either
 // way - the alarm exit belongs to the caller), and the drift pins
-// holding the tree's nine inline sites to their placeholder
+// holding the tree's eleven inline sites to their placeholder
 // contract while the workflow rewiring (which this lane's token
 // cannot push) waits.
 describe("CLI file-alarm", () => {
@@ -7540,9 +7735,10 @@ describe("CLI file-alarm", () => {
 describe("file-alarm extraction drift pins", () => {
   // Both-directions pin (the repo's workflow-half convention, the
   // select-tracker pins' shape): while the alarm workflows still
-  // paste the decision inline (nine sites across three workflows
-  // plus the patrol's split steps - this lane's token cannot push
-  // workflow files, so the rewiring waits on a workflows-capable
+  // paste the decision inline (eleven sites across three workflows
+  // plus the patrol's split steps and its two liveness alarms - this
+  // lane's token cannot push workflow files, so the rewiring waits on
+  // a workflows-capable
   // lane), the runbook must keep naming the unlanded state and carry
   // the replacement shape; the moment a site is rewired to
   // file-alarm, the inline paste cannot come back at that site.
@@ -7576,9 +7772,11 @@ describe("file-alarm extraction drift pins", () => {
   it("while unwired, the tree's inline filing sites stay counted and the runbook names the unlanded state", () => {
     const invokees = fileAlarmInvokees();
     if (invokees.length > 0) return; // flips as the rewiring lands
-    // the nine inline sites exist today (the census the finding
-    // filed): 4 in alert-canary, 1 in healthz, 3 in netlify, plus
-    // the patrol's split label/issue steps
+    // the eleven inline sites exist today (the census the finding
+    // filed, plus the two liveness alarms the patrol itself grew):
+    // 4 in alert-canary, 1 in healthz, 3 in netlify, plus the
+    // patrol's split label/issue steps and its canary-liveness and
+    // maintenance-liveness alarm blocks
     for (const wf of ALARM_WORKFLOWS) {
       const text = workflowText(wf);
       if (wf === "startup-failure-patrol.yml") {

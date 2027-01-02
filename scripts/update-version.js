@@ -128,6 +128,47 @@ const versionDataFiles = {
   'console': 'console.ts',
 };
 
+/**
+ * Versions pruned from the console version picker (docs#8314): the seven
+ * `docs/console/*` branches whose tips carry branch-local commits, so they
+ * are permanently diverged from `main` and the daily sync's fast-forward
+ * (the never-rewrite decision in #7730) can never heal them. The picker
+ * must not offer them, so this sync script — the one surface that
+ * re-adds a released version's entry on every run — refuses them here
+ * instead. A version may only leave this list in a change that also
+ * states why the branch is now safe to serve (rebased, or content
+ * verified), per runbooks/version-branch-rollback.md "Pruned from the
+ * picker". The blocklist guard
+ * (src/__tests__/version-picker-diverged-branch-drift.test.ts) pins the
+ * same seven against the picker config, and that suite pins this list
+ * against this script.
+ */
+const PRUNED_DIVERGED_CONSOLE_VERSIONS = [
+  '0.1.0',
+  '0.3.6',
+  '0.3.19',
+  '0.3.20',
+  '0.3.23',
+  '0.3.24',
+  '0.3.25',
+];
+
+/**
+ * True when this invocation would re-add a pruned diverged entry to the
+ * picker config — the sync refusing the prune, not a caller error: the
+ * seven remain stable console releases, so the historical loop reaches
+ * here on every daily run by design. Consulted by every entry-addition
+ * arm below (the TS table write and the shared.json write); each warns
+ * and continues so the run keeps updating every OTHER version rather
+ * than dying on the first pruned one it meets.
+ */
+function isPrunedDivergedConsoleEntry(project, version) {
+  return (
+    project === 'console' &&
+    PRUNED_DIVERGED_CONSOLE_VERSIONS.includes(version)
+  );
+}
+
 const constName = versionConstants[project];
 if (!constName) {
   console.error(`Unknown project: ${project}`);
@@ -310,7 +351,26 @@ if (setLatest) {
 
 // Add version entry for previous latest (when setting new latest) or for non-latest versions
 const versionEntryRegex = new RegExp(`"${escapeRegex(version)}":\\s*\\{`);
-if (setLatest && previousLatestVersion) {
+if (setLatest && isPrunedDivergedConsoleEntry(project, version)) {
+  // This run's --set-latest version is one of the pruned diverged
+  // branches (docs#8314): refuse to make it the picker's latest entry.
+  // Practically unreachable (a pruned version is an old release by
+  // construction), but the guard is free and keeps the list honest.
+  console.warn(
+    `  Warning: v${version} is one of the pruned diverged console branches (docs#8314); not making it the latest entry`
+  );
+  countWarning();
+} else if (setLatest && isPrunedDivergedConsoleEntry(project, previousLatestVersion)) {
+  // The repoint would PRESERVE the outgoing latest as a historical
+  // entry (the arm below) — the re-add path a pruned version can
+  // actually reach, since the pruned set is by definition old
+  // releases. Refuse the preservation; the entry simply does not come
+  // back. Nothing else about the repoint changes.
+  console.warn(
+    `  Warning: previous latest v${previousLatestVersion} is one of the pruned diverged console branches (docs#8314); not re-adding its historical entry`
+  );
+  countWarning();
+} else if (setLatest && previousLatestVersion) {
   // Add entry for the PREVIOUS latest version (so it remains accessible)
   const prevVersionEntryRegex = new RegExp(`"${escapeRegex(previousLatestVersion)}":\\s*\\{`);
   if (!prevVersionEntryRegex.test(content)) {
@@ -334,6 +394,18 @@ if (setLatest && previousLatestVersion) {
   }
 } else if (setLatest) {
   console.log(`  No previous latest to preserve (was pointing to main)`);
+} else if (isPrunedDivergedConsoleEntry(project, version)) {
+  // The historical loop's arm (docs#8314): a pruned diverged version
+  // reaches here on every daily sync run, because the seven remain
+  // stable console releases the release enumeration still lists. This
+  // is the exact re-add the prune removed — refuse it, warn, and let
+  // the run continue with the remaining versions (same warn-and-
+  // continue shape as every other arm here; the record's `warnings`
+  // leg and the runbook's `partial` row carry it).
+  console.warn(
+    `  Warning: v${version} is one of the pruned diverged console branches (docs#8314); not re-adding it to the version config`
+  );
+  countWarning();
 } else if (versionEntryRegex.test(content)) {
   console.log(`  Version ${version} already exists in ${constName}, skipping addition`);
 } else {
@@ -483,7 +555,21 @@ if (fs.existsSync(sharedJsonPath)) {
   }
 
   // Add entry for previous latest (when setting new latest) or for non-latest versions
-  if (setLatest && sharedPrevVersion && !sharedConfig.versions[project][sharedPrevVersion]) {
+  if (isPrunedDivergedConsoleEntry(project, version)) {
+    // Mirror of the TS-table arm above, for this second surface the
+    // sync writes (docs#8314): refuse to re-add a pruned diverged
+    // entry to shared.json too, so the generated file cannot drift
+    // back ahead of the config it is generated from.
+    console.warn(
+      `  Warning: v${version} is one of the pruned diverged console branches (docs#8314); not re-adding it to shared.json`
+    );
+    countWarning();
+  } else if (setLatest && isPrunedDivergedConsoleEntry(project, sharedPrevVersion)) {
+    console.warn(
+      `  Warning: previous latest v${sharedPrevVersion} is one of the pruned diverged console branches (docs#8314); not re-adding its historical entry to shared.json`
+    );
+    countWarning();
+  } else if (setLatest && sharedPrevVersion && !sharedConfig.versions[project][sharedPrevVersion]) {
     // Add entry for the PREVIOUS latest version (so it remains accessible)
     sharedConfig.versions[project][sharedPrevVersion] = {
       label: `v${sharedPrevVersion}`,

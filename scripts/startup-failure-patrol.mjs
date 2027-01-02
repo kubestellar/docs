@@ -330,11 +330,13 @@
  *     The alarm-filing leg (the tap #1084 class, this repository's
  *     instance): the `if [ -n "$EXISTING" ]; then gh issue comment
  *     ... else gh label create ... gh issue create ... fi` decision
- *     pasted inline at nine sites across three alarm workflows
+ *     pasted inline at eleven sites across three alarm workflows
  *     (netlify-error-reporter.yml x3, healthz-monitor.yml x1,
  *     alert-canary.yml x4, plus startup-failure-patrol.yml's split
- *     label/issue steps - the five drifted inline-copy pairs the
- *     check_workflow_inline_drift gate reports warning-only), where
+ *     label/issue steps and its canary-liveness and
+ *     maintenance-liveness alarm blocks - the five drifted
+ *     inline-copy pairs the check_workflow_inline_drift gate
+ *     reports warning-only), where
  *     every OTHER half of the same detector contract (dedup
  *     selection, body render, outcome record) is already a tested
  *     mode of this script. This mode is the tap's
@@ -709,6 +711,8 @@ import {
   buildUnvalidatedCandidatesUrl,
   buildRunJobsCountUrl,
   buildPullsByHeadUrl,
+  unvalidatedFetchCutoff,
+  filterUnvalidatedCandidatesToWindow,
   UNVALIDATED_CANDIDATES_JQ,
   unvalidatedStatus,
   eventCallerStatus,
@@ -722,6 +726,7 @@ import {
   DEFAULT_LIVENESS_WINDOW_HOURS,
   DEFAULT_STUCK_THRESHOLD_HOURS,
   DEFAULT_UNVALIDATED_WINDOW_HOURS,
+  DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS,
   DEFAULT_EVENT_CALLER_WINDOW_HOURS,
   DEFAULT_PUSH_DISPATCH_WINDOW_HOURS,
   PUSH_DISPATCH_MAX_PAGES,
@@ -881,24 +886,41 @@ function queryRunCount({ ghBin, url, mode, context }) {
 /**
  * Fetches the window's candidate runs for the
  * `merged-fork-unvalidated-count` mode: `pull_request` runs concluded
- * `failure` created inside the window, projected server-side to
- * `id\thead_sha\thead_branch\thead_repository\thtml_url` TSV lines (plus
- * the page/window marker lines, stripped here). Paginates under MAX_PAGES;
- * a capped walk is fatal, never silently truncated (the same rule
- * list-runs carries). A dead query exits 1: the mode must never read as
- * a clean window.
+ * `failure`, projected server-side to
+ * `id\thead_sha\thead_branch\thead_repository\thtml_url\tupdated_at`
+ * TSV lines (plus the page/window marker lines, stripped here).
+ *
+ * The fetch bound (issue #8306, the console-kb #4536 fix shape) is
+ * WIDER than the mode's real window - `fetchSinceIso`, now minus
+ * DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS - because the class's
+ * `failure` conclusion only arrives at merge time while `created=`
+ * keys on push time and the endpoint has no server-side `updated=`
+ * filter. The real window is restored client-side on each row's
+ * `updated_at` (the flip instant, merge time to the second for the
+ * zero-job class) by filterUnvalidatedCandidatesToWindow, so the
+ * mode's semantics stay "merged within the window". A row with a
+ * missing or unparsable `updated_at` is kept by that filter (an
+ * unknown never excludes), so the fetch widening cannot silently
+ * drop a candidate the wider fetch surfaced.
+ *
+ * Paginates under MAX_PAGES; a capped walk is fatal, never silently
+ * truncated (the same rule list-runs carries). A dead query exits 1:
+ * the mode must never read as a clean window.
  * @param {object} args
  * @param {string} args.ghBin
  * @param {string} args.repository
- * @param {string} args.sinceIso - the window's lower bound
+ * @param {string} args.fetchSinceIso - the FETCH window's lower bound
+ *   (the real window pushed back by the fetch slack)
+ * @param {number} args.windowHours - the mode's real window hours
+ * @param {Date} args.now - the mode's clock
  * @param {object} args.env - the caller's env (unused now; kept for
  *   symmetry with the CLI's other query helpers' future overrides)
- * @returns {Array<{id: string, head_sha: string, head_branch: string, head_repository: string, html_url: string}>}
+ * @returns {Array<{id: string, head_sha: string, head_branch: string, head_repository: string, html_url: string, updated_at: string}>}
  */
-function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
+function queryUnvalidatedCandidates({ ghBin, repository, fetchSinceIso, windowHours, now, env }) {
   const rows = []
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const url = buildUnvalidatedCandidatesUrl(repository, sinceIso, page)
+    const url = buildUnvalidatedCandidatesUrl(repository, fetchSinceIso, page)
     let text
     try {
       text = execFileSync(
@@ -912,25 +934,25 @@ function queryUnvalidatedCandidates({ ghBin, repository, sinceIso, env }) {
       )
     } catch (err) {
       process.stderr.write(
-        `startup-failure-patrol.mjs: merged-fork-unvalidated-count: gh api failed for repo=${repository} status=failure event=pull_request window=${sinceIso}..* (page ${page}): ${err.message}\n`,
+        `startup-failure-patrol.mjs: merged-fork-unvalidated-count: gh api failed for repo=${repository} status=failure event=pull_request fetch_window=${fetchSinceIso}..* (page ${page}): ${err.message}\n`,
       )
       process.exit(1)
     }
     let pageRows = 0
     for (const line of text.split('\n')) {
       if (line === '' || line.startsWith('#')) continue
-      const [id, head_sha, head_branch, head_repository, html_url] = line.split('\t')
+      const [id, head_sha, head_branch, head_repository, html_url, updated_at] = line.split('\t')
       if (id === undefined) continue
-      rows.push({ id, head_sha: head_sha ?? '', head_branch: head_branch ?? '', head_repository: head_repository ?? '', html_url: html_url ?? '' })
+      rows.push({ id, head_sha: head_sha ?? '', head_branch: head_branch ?? '', head_repository: head_repository ?? '', html_url: html_url ?? '', updated_at: updated_at ?? '' })
       pageRows++
     }
-    if (pageRows < PER_PAGE) return rows
+    if (pageRows < PER_PAGE) return filterUnvalidatedCandidatesToWindow(rows, windowHours, now)
   }
   // Capped walk: the window holds more candidate rows than MAX_PAGES
   // pages. Never silently truncate (a partial count could read as a
   // smaller detection or, worse, as clean): fail the mode loudly.
   process.stderr.write(
-    `startup-failure-patrol.mjs: merged-fork-unvalidated-count: page cap (${MAX_PAGES}) exhausted for repo=${repository} window=${sinceIso}..* — refusing to report a partial count\n`,
+    `startup-failure-patrol.mjs: merged-fork-unvalidated-count: page cap (${MAX_PAGES}) exhausted for repo=${repository} fetch_window=${fetchSinceIso}..* — refusing to report a partial count\n`,
   )
   process.exit(1)
 }
@@ -2278,12 +2300,23 @@ export function main(mode, env = process.env, stdout = process.stdout) {
       const repository = requireEnv('REPOSITORY', env)
       const windowHours = unvalidatedWindowHours(env)
       const now = envNow(env)
+      // The real window's lower bound (kept for the record's
+      // semantics) and the FETCH bound (issue #8306, the console-kb
+      // #4536 fix shape): the class's runs conclude `failure` at
+      // merge time while the server-side `created=` filter keys on
+      // push time, and the endpoint has no `updated=` filter, so the
+      // fetch widens to DEFAULT_UNVALIDATED_FETCH_WINDOW_HOURS (or
+      // the window itself, whichever is larger) and the real window
+      // is restored client-side on each row's `updated_at`.
       const sinceIso = lookbackCutoff(windowHours, now)
+      const fetchSinceIso = unvalidatedFetchCutoff(windowHours, now)
       const ghBin = env.GH || 'gh'
       const candidates = queryUnvalidatedCandidates({
         ghBin,
         repository,
-        sinceIso,
+        fetchSinceIso,
+        windowHours,
+        now,
         env,
       })
       const count = countZeroJobRuns({
@@ -2856,11 +2889,12 @@ export function main(mode, env = process.env, stdout = process.stdout) {
     }
     case 'file-alarm': {
       // The alarm-filing leg (the tap #1084 class, this repository's
-      // instance): nine inline `if [ -n "$EXISTING" ]; then gh issue
+      // instance): eleven inline `if [ -n "$EXISTING" ]; then gh issue
       // comment ... else gh label create ... gh issue create ... fi`
       // sites across three alarm workflows plus the patrol's split
-      // steps, while every other half of the same detector contract
-      // (dedup, body render, outcome record) is a tested mode of
+      // steps and its two liveness alarms, while every other half of
+      // the same detector contract (dedup, body render, outcome
+      // record) is a tested mode of
       // this script. The five drifted pairs the inline-drift gate
       // reports warning-only are this surface's live drift. The
       // write-ahead discipline the inline blocks hand-copy (the

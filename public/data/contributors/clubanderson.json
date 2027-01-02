@@ -1,28 +1,28 @@
 {
   "login": "clubanderson",
-  "generated_at": "2027-01-01T14:14:21.736Z",
-  "total_issues_opened": 4609,
-  "total_prs_opened": 9106,
+  "generated_at": "2027-01-02T14:12:52.691Z",
+  "total_issues_opened": 4613,
+  "total_prs_opened": 9107,
   "avatar_url": "https://avatars.githubusercontent.com/u/407614?v=4",
-  "total_points": 3400,
-  "level": "Navigator",
-  "level_rank": 3,
-  "rank": 1,
+  "total_points": 5350,
+  "level": "Pilot",
+  "level_rank": 4,
+  "rank": 2,
   "cadence": {
-    "avg_per_week": 33.6,
-    "avg_per_day": 27.17,
+    "avg_per_week": 33.8,
+    "avg_per_day": 27.12,
     "by_day_of_week": [
       1449,
       1979,
       2583,
       2627,
-      2262,
-      1576,
+      2263,
+      1580,
       1239
     ],
     "by_hour_of_day": [
       519,
-      682,
+      683,
       729,
       382,
       354,
@@ -34,8 +34,8 @@
       234,
       294,
       308,
-      674,
-      702,
+      677,
+      703,
       668,
       469,
       533,
@@ -50,28 +50,28 @@
     "longest_streak_weeks": 53,
     "trend": "ramping_up",
     "first_issue_at": "2025-08-14T15:16:28.000Z",
-    "last_issue_at": "2027-01-01T08:15:36.000Z"
+    "last_issue_at": "2027-01-02T13:22:01.000Z"
   },
   "topics": [
     {
       "name": "qa, auto, tsx",
-      "issue_count": 166,
+      "issue_count": 167,
       "recent_issue": {
-        "title": "[Auto-QA] High-complexity components could be split",
-        "url": "https://github.com/kubestellar/console/issues/26831",
-        "created_at": "2027-01-01T01:22:03Z"
+        "title": "[Auto-QA] Silent failures in error handling detected",
+        "url": "https://github.com/kubestellar/console/issues/26907",
+        "created_at": "2027-01-02T13:22:01Z"
       },
       "repos": [
         "console",
         "console-marketplace"
       ],
-      "open_count": 1,
-      "closed_count": 165,
+      "open_count": 4,
+      "closed_count": 163,
       "pool_size": 300
     },
     {
       "name": "🌱, source, mission",
-      "issue_count": 39,
+      "issue_count": 36,
       "recent_issue": {
         "title": "🌱 clickhouse: A setting to allow case insensitive column, table and database names.",
         "url": "https://github.com/kubestellar/console-kb/pull/4556",
@@ -81,7 +81,7 @@
         "console-kb"
       ],
       "open_count": 2,
-      "closed_count": 37,
+      "closed_count": 34,
       "pool_size": 300
     },
     {
@@ -102,17 +102,17 @@
     },
     {
       "name": "bot, suite, test",
-      "issue_count": 13,
+      "issue_count": 14,
       "recent_issue": {
-        "title": "🐛 1 test failure(s) in Coverage Suite run #5765",
-        "url": "https://github.com/kubestellar/console/issues/26843",
-        "created_at": "2027-01-01T05:22:44Z"
+        "title": "🐛 1 test failure(s) in Coverage Suite run #5771",
+        "url": "https://github.com/kubestellar/console/issues/26871",
+        "created_at": "2027-01-01T14:23:56Z"
       },
       "repos": [
         "console"
       ],
       "open_count": 0,
-      "closed_count": 13,
+      "closed_count": 14,
       "pool_size": 300
     },
     {
@@ -249,8 +249,8 @@
       "repos": [
         "console"
       ],
-      "open_count": 1,
-      "closed_count": 1,
+      "open_count": 0,
+      "closed_count": 2,
       "pool_size": 300
     },
     {
@@ -297,6 +297,21 @@
       ],
       "open_count": 0,
       "closed_count": 2,
+      "pool_size": 300
+    },
+    {
+      "name": "contrast, ratio, badge",
+      "issue_count": 1,
+      "recent_issue": {
+        "title": "style(clusters): enhance contrast ratio for cluster card (supersedes #26885)",
+        "url": "https://github.com/kubestellar/console/pull/26888",
+        "created_at": "2027-01-02T01:53:49Z"
+      },
+      "repos": [
+        "console"
+      ],
+      "open_count": 0,
+      "closed_count": 1,
       "pool_size": 300
     },
     {
@@ -637,17 +652,17 @@
     },
     {
       "month": "2027-01",
-      "issue_count": 8
+      "issue_count": 13
     }
   ],
   "repo_breakdown": [
     {
       "repo": "console",
-      "bug_issues": 618,
-      "feature_issues": 1597,
-      "other_issues": 1735,
-      "prs_opened": 6198,
-      "prs_merged": 5753
+      "bug_issues": 620,
+      "feature_issues": 1598,
+      "other_issues": 1736,
+      "prs_opened": 6199,
+      "prs_merged": 5755
     },
     {
       "repo": "console-kb",

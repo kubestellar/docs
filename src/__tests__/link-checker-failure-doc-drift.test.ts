@@ -292,9 +292,17 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // the stale-coverage count), and the one-night shape must not
     // come back as the section's last word.
     expect(runbook).toContain("#8227");
-    expect(runbook).toContain("**2026-12-30 writing**");
-    expect(runbook).toContain("twelve consecutive nights");
-    expect(runbook).toContain("24 of");
+    expect(runbook).toContain("**2027-01-01 writing**");
+    expect(runbook).toContain("thirteen consecutive nights completed red");
+    expect(runbook).toContain("26\n  of 26 runs");
+    // The closed shape's recovery boundary: the Jan 1 pair and what
+    // each half of it proved. The Typo Checker's green is a full scan;
+    // the Link Checker's agent completed its scan while the run's red
+    // is the #8321 close-side transport class, not the engine.
+    expect(runbook).toContain("53098215335");
+    expect(runbook).toContain("53099097334");
+    expect(unwrapped(runbook)).toContain("outage closed at the Jan 1 pair");
+    expect(runbook).toContain("#8321");
     // Every night's Link Checker run id stays named (the per-run
     // evidence the table cites).
     expect(runbook).toContain("50452808923");
@@ -309,6 +317,7 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     expect(runbook).toContain("52238217259");
     expect(runbook).toContain("52462490437");
     expect(runbook).toContain("52692735569");
+    expect(runbook).toContain("52914068087");
     // The typo sibling's boundary runs stay named on both ends.
     expect(runbook).toContain("50452217715");
     expect(runbook).toContain("51736555240");
@@ -317,11 +326,12 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     expect(runbook).toContain("52236642282");
     expect(runbook).toContain("52461364273");
     expect(runbook).toContain("52691640118");
+    expect(runbook).toContain("52913027174");
     // The last-green pair and the stale-coverage measurement.
     expect(runbook).toContain("50238081377");
     expect(runbook).toContain("50237014395");
-    expect(runbook).toContain("113 PRs had merged");
-    expect(runbook).toContain("69 of them touching markdown");
+    expect(runbook).toContain("128 PRs had merged");
+    expect(runbook).toContain("81 of them touching markdown");
     // Night 9 was the flag's first firing: the record names both
     // issues the night-9 pair filed (the prediction is now a record).
     expect(runbook).toContain("#8254");
@@ -368,7 +378,7 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     );
     // The stale-coverage paragraph's writing statement stays tied to
     // the record's dated writing, not stranded at an older one.
-    expect(runbook).toContain("the same 2026-12-30 writing");
+    expect(runbook).toContain("the same 2027-01-01 writing");
     // The November precedent comparison and the quota-month
     // correction: the outage falsified "top of a new quota month" as
     // a calendar event.
@@ -401,6 +411,18 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // Dec-29 writing's count, superseded by the Dec-30 movement.
     expect(runbook).not.toMatch(/eleven consecutive nights completed/);
     expect(runbook).not.toContain("22 of 22");
+    // Nor the night-12 shape: twelve nights and 24 of 24 were the
+    // Dec-30 writing's count, superseded by the 2027-01-01 closing
+    // movement (the closed shape counts thirteen red nights through
+    // Dec 31 and names the recovery pair).
+    expect(runbook).not.toMatch(/twelve consecutive nights\s+completed/);
+    expect(runbook).not.toContain("24 of 24 runs red");
+    // And the still-open framing must not come back: the outage is
+    // closed, so "outage itself is unchanged" (the Dec-30 record's
+    // wording) is the stale shape now.
+    expect(unwrapped(runbook)).not.toContain(
+      "The outage itself is unchanged and the"
+    );
   });
 
   it("runbook's spec does not claim gh-aw dedupes failure issues (the July record proves it does not)", () => {
@@ -541,6 +563,46 @@ describe("link-checker-failure-monitoring runbook drift", () => {
     // speculative date must not satisfy the bound by going forward).
     expect(age).toBeGreaterThanOrEqual(0);
     expect(age).toBeLessThanOrEqual(RECORD_FRESHNESS_DAYS);
+  });
+
+  it("the closed shape: a closed outage record names its recovery pair and holds a fresh dated writing (issue #8236)", () => {
+    // Claim 4's closed-shape sibling. The 2027-01-01 closing movement
+    // moved the record out of the open state, so the freshness arm
+    // above no longer describes the section: the outage is CLOSED,
+    // and the contract's closed shape ("When either nightly goes
+    // green, the outage is closing") governs. This arm pins that
+    // shape in both directions so it cannot rot back to an open-outage
+    // framing while the runs it cites stay green, and cannot silently
+    // un-close either.
+    const section = outageSection(runbook);
+    // The section describes the closed state.
+    expect(section).toContain("2026-12-19 onward");
+    expect(unwrapped(section)).toContain("outage closed at the Jan 1 pair");
+    // The recovery run ids are named on both halves, and the
+    // recovery-night Link Checker red is attributed to the tracked
+    // close-side transport class, not to the engine (so a responder
+    // counting reds does not re-open the outage on it).
+    expect(section).toContain("53098215335");
+    expect(section).toContain("53099097334");
+    expect(section).toContain("#8321");
+    expect(unwrapped(section)).toContain("a repo-side transport defect");
+    // The final night count and the accumulated stale-coverage
+    // number the outage leaves behind are the closed shape's
+    // required fields.
+    expect(section).toContain("thirteen consecutive nights completed red");
+    expect(section).toMatch(/128 PRs had merged/);
+    // The dated writing of the closed record is still stated and
+    // single-valued (the closing change carries it by construction;
+    // a future edit that strands it at an older date fails here).
+    const dates = extractWritingDates(section);
+    expect(dates.length).toBeGreaterThan(0);
+    expect(new Set(dates).size).toBe(1);
+    expect(dates[0]).toBe("2027-01-01");
+    // And the still-open framing is gone: the closed record must not
+    // describe the outage as unchanged/standing while naming a
+    // recovery pair.
+    expect(unwrapped(section)).not.toContain("outage itself is unchanged");
+    expect(section).not.toMatch(/every nightly run of both workflows since/);
   });
 
   it("README index row exists and states the no-issue failure headline", () => {

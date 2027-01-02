@@ -187,8 +187,9 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("exit code");
     // The outage record's dated writing matches the link-checker
     // sibling's (the shared-boundary rule the pointer below states).
-    expect(runbook).toContain("**2026-12-30 writing**");
-    expect(runbook).toContain("twelve consecutive nights");
+    expect(runbook).toContain("**2027-01-01 writing: CLOSED at");
+    expect(runbook).toContain("night 14**");
+    expect(runbook).toContain("thirteen consecutive red nights");
     expect(unwrapped(runbook)).toContain(
       "Model routing failed (provider_unavailable)"
     );
@@ -210,6 +211,13 @@ describe("typo-checker-network-coverage runbook drift", () => {
     expect(runbook).toContain("52236642282");
     expect(runbook).toContain("52461364273");
     expect(runbook).toContain("52691640118");
+    expect(runbook).toContain("52913027174");
+    // Night 14 (Jan 1) is the recovery: the first green run since
+    // Dec 18 and a full real scan, named by its run id.
+    expect(runbook).toContain("53098215335");
+    expect(unwrapped(runbook)).toContain("ended the outage");
+    // The stale open-shape count must not come back.
+    expect(runbook).not.toContain("twelve consecutive nights");
     // Night 9 was the #7738 edit 1's first firing on this workflow:
     // the issue it filed is named (the prediction is now a record).
     expect(runbook).toContain("#8253");

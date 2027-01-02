@@ -259,6 +259,76 @@ jobs:
           rm -f "$BODY_FILE"
           exit 1
 
+      - name: Check agentic maintenance ran in last 24h
+        # The agentic maintenance workflow's own liveness (issue #8318,
+        # the workflow half its tracker lost when #8320's closing keyword
+        # closed the two-part ask on the script half alone):
+        # `.github/workflows/agentics-maintenance.yml` is the only expiry
+        # mechanism for the standing gh-aw failure trackers - its close
+        # jobs are what retire a tracker once its gh-aw-expires stamp
+        # passes - and it is the one scheduled workflow in the repository
+        # whose own failure or silence produces no signal anywhere: it
+        # carries no `if: failure()` step (a dead run executes nothing),
+        # it is not a `*.lock.yml` so every gh-aw monitoring runbook's
+        # audit loop skips it, and no liveness leg watched it until this
+        # step. A maintenance workflow that stops running entirely
+        # (GitHub's 60-day scheduled-workflow inactivity auto-disable, a
+        # dropped `schedule:` block in a regeneration, a manual disable
+        # in the Actions UI, a renamed file leaving the pinned path
+        # dead) completes nothing: no tracker closes, every new gh-aw
+        # classification adds another, and nothing turns red anywhere a
+        # responder looks while the last run's green record sits in the
+        # Actions log forever. The count comes from the
+        # regression-tested maintenance-liveness-count mode, reading the
+        # Actions API's server-computed total_count over the maintenance
+        # workflow's own pinned runs endpoint with a server-side 24h
+        # window; the mode exits 1 on a failed or unparsable query (a
+        # renamed maintenance file 404s the pinned URL), and under this
+        # step's set -euo pipefail that status propagates through the
+        # pipeline so a dead query reds the patrol job instead of
+        # reading as a clean window. The sed pipe reads the count line
+        # only (the mode also prints a `status=` line; a plain $(...)
+        # capture would carry both lines into the -gt 0 guard and break
+        # it). The export on the TITLE line is load-bearing (not
+        # stylistic): select-tracker reads TITLE via requireEnv from its
+        # own environment, so a plain unexported assignment never
+        # reaches the node child. The alarm dedups onto its own stable
+        # title, distinct from the burst-tracker, patrol-liveness and
+        # canary-liveness titles, because a dead expiry mechanism and a
+        # detected burst are different incidents. Unlike the canary leg
+        # this is a one-way watch, not a mutual pair: the maintenance
+        # workflow is gh-aw-generated ("DO NOT EDIT") and cannot be
+        # given a mirror step back, so the patrol is the single
+        # observer. Guarded on the list step's success the way the
+        # canary step above is: the liveness question stands on a clean
+        # burst window too, and a dead patrol query must not kill it.
+        if: always() && steps.list.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          COUNT=$(node scripts/startup-failure-patrol.mjs maintenance-liveness-count | sed -n 's/^run_count=//p')
+          echo "Agentic maintenance runs in the last 24h: $COUNT"
+          if [ "$COUNT" -gt 0 ]; then
+            exit 0
+          fi
+          export TITLE="Workflow failure: Agentic Maintenance never runs"
+          EXISTING=$(node scripts/startup-failure-patrol.mjs select-tracker)
+          BODY_FILE="$(mktemp)"
+          node scripts/startup-failure-patrol.mjs maintenance-liveness-body > "$BODY_FILE"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE"
+          else
+            gh label create "workflow-failure" --repo "$REPOSITORY" \
+              --description "Automated: a workflow-failure class the alert gates cannot see" \
+              --color "d93f0b" 2>/dev/null || true
+            gh issue create --repo "$REPOSITORY" --title "$TITLE" \
+              --label "workflow-failure,kind/bug,lifecycle/frozen" --body-file "$BODY_FILE"
+          fi
+          rm -f "$BODY_FILE"
+          exit 1
+
       - name: Audit closed burst trackers
         # The post-hoc observer of the tracker's close contract (the
         # workflow half of issue #7869, wired the way the kubestellar-mcp

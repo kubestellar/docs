@@ -126,8 +126,8 @@ The gap is not theoretical. Measured 2026-12-05 over the run history
 Every one of those nights, the repo had **no external-link signal** and
 nobody was told. The December 1-4 successes were the only consecutive
 green streak since mid-October **at the 2026-12-05 writing**; the
-record has since moved three times, each time in the runbook's own
-recorded classes:
+record has since moved repeatedly (each movement in the runbook's own
+recorded classes, the last the 2027-01-01 closing movement):
 
 - **2026-12-05 through 2026-12-08: 3 failures in 4 nights.** Dec 5,
   Dec 6, and Dec 8 were `report_incomplete` nights (runs 47487765157,
@@ -145,8 +145,9 @@ recorded classes:
   recorded history - the window PR #7867 (the #7711 probe-method fix,
   landed Dec 9) was merged into.
 - **2026-12-19 onward (issue
-  [#8227](https://github.com/kubestellar/docs/issues/8227)): an open
-  engine-side outage, both nightlies, every run red.** The `agent`
+  [#8227](https://github.com/kubestellar/docs/issues/8227)): an
+  engine-side outage on both nightlies, closed at the Jan 1 pair.**
+  The `agent`
   job's `Execute GitHub Copilot CLI` step failed with the
   `partial_execution` class and the log line `You have exceeded your
   monthly quota` (4 attempts, engine-side, 0 tokens burned) - the
@@ -155,11 +156,15 @@ recorded classes:
   50452217715) with a different engine-side class (AWF model routing,
   `provider_unavailable`, exit 78 before the copilot harness started).
   Both are engine-side: nothing in this repository fixes either. What
-  began as one night each became a standing outage: at the
-  **2026-12-30 writing**, every nightly run of both workflows since
-  the Dec 18 green pair has failed, twelve consecutive nights
-  completed (24 of 24 runs red through Dec 30) (Link Checker quota
-  class: runs
+  began as one night each became a standing outage that the
+  **2027-01-01 writing** records as closed after fourteen nights:
+  every nightly run of both workflows from the Dec 19 pair through the
+  Dec 31 pair failed, thirteen consecutive nights completed red (26
+  of 26 runs Dec 19 through Dec 31; the runbook's prior writings
+  counted twelve nights / 24 of 24 through Dec 30), and the Jan 1
+  pair is the recovery boundary the closed shape hangs on (below).
+  The red nights, each verified from its own run log (Link Checker
+  quota class: runs
   [50452808923](https://github.com/kubestellar/docs/actions/runs/50452808923)
   Dec 19,
   [50589722738](https://github.com/kubestellar/docs/actions/runs/50589722738)
@@ -183,7 +188,9 @@ recorded classes:
   [52462490437](https://github.com/kubestellar/docs/actions/runs/52462490437)
   Dec 29 and
   [52692735569](https://github.com/kubestellar/docs/actions/runs/52692735569)
-  Dec 30; Typo Checker routing class: runs
+  Dec 30 and
+  [52914068087](https://github.com/kubestellar/docs/actions/runs/52914068087)
+  Dec 31; Typo Checker routing class: runs
   [50452217715](https://github.com/kubestellar/docs/actions/runs/50452217715)
   (Dec 19) through
   [51736555240](https://github.com/kubestellar/docs/actions/runs/51736555240)
@@ -195,9 +202,11 @@ recorded classes:
   [52236642282](https://github.com/kubestellar/docs/actions/runs/52236642282)
   (Dec 28),
   [52461364273](https://github.com/kubestellar/docs/actions/runs/52461364273)
-  (Dec 29) and
+  (Dec 29),
   [52691640118](https://github.com/kubestellar/docs/actions/runs/52691640118)
-  (Dec 30), same nights) - which passes the November window this runbook was
+  (Dec 30) and
+  [52913027174](https://github.com/kubestellar/docs/actions/runs/52913027174)
+  (Dec 31), same nights) - which passes the November window this runbook was
   written for on outage length. The signal cost split when the #7738
   edit 1 landed (2026-12-26 20:21Z, PR #8239): nights 1 through 8
   filed nothing (the disabled flag swallowed both engine classes the
@@ -261,26 +270,56 @@ recorded classes:
   A responder reading either link-checker tracker alone now
   under-counts the same way the #8253/#8279 reader does: read #8254
   for the class and the recurrence history, #8292 for the
-  self-alert's record. The
-  outage itself is unchanged and the
-  last green scan for each remains its Dec 18 run (Link Checker
-  [50238081377](https://github.com/kubestellar/docs/actions/runs/50238081377),
-  Typo Checker
-  [50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395)).
-  The unverified window that boundary defines is the stale-coverage
+  self-alert's record.
+  **The outage closed at the Jan 1 pair (night 14).** The Typo
+  Checker went green outright: run
+  [53098215335](https://github.com/kubestellar/docs/actions/runs/53098215335)
+  completed a full real scan (391 `.md`/`.mdx`/`.yml`/`.yaml` files
+  through codespell plus a doubled-word pass, no actionable typos,
+  the noop recorded) - the first completed typo scan since the Dec 18
+  green run. The Link Checker's agent completed its own first full
+  scan since Dec 18 the same morning (run
+  [53099097334](https://github.com/kubestellar/docs/actions/runs/53099097334):
+  835 unique external URLs extracted and probed, the agent's own
+  verdict "no broken links that need action", the tracker close
+  attempted), but the run still ended red on the `safe_outputs` job -
+  not on the engine: gh-aw's `close_issue` handler refused the
+  agent's close call because a scheduled run has no issue context for
+  the default `target: "triggering"` to resolve to (`Skipping
+  close_issue: Target is "triggering" but not running in issue
+  context`). That is a repo-side transport defect with its own
+  tracker and fix PR ([#8321](https://github.com/kubestellar/docs/issues/8321),
+  PR [#8322](https://github.com/kubestellar/docs/pull/8322), the
+  #7943/#7944 class close side), so the engine outage is closed
+  while the Link Checker's own red is a different, tracked class:
+  read the run's job conclusions before counting it against the
+  outage. The recovery-night close also left the standing
+  `broken-links` tracker (#8080) open with no closing comment - the
+  close the fix PR restores.
+  The last green scan boundary is therefore split at the recovery:
+  the Typo Checker's last green run is now
+  [53098215335](https://github.com/kubestellar/docs/actions/runs/53098215335)
+  (Jan 1; its pre-outage green boundary was
+  [50237014395](https://github.com/kubestellar/docs/actions/runs/50237014395),
+  Dec 18), while the Link Checker's last fully-green run remains
+  [50238081377](https://github.com/kubestellar/docs/actions/runs/50238081377)
+  (Dec 18) until the #8321 fix lands and a subsequent nightly closes
+  green (or a `workflow_dispatch` re-run does). The unverified window
+  that boundary defines is the stale-coverage
   answer this runbook's detection step 6 exists to give: measured at
-  the same 2026-12-30 writing, 113 PRs had merged to main since the
-  Link Checker's last green run, 69 of them touching markdown, 14 of
+  the same 2027-01-01 writing, 128 PRs had merged to main since the
+  Link Checker's last green run, 81 of them touching markdown, 16 of
   those under `docs/content/` (the published site's own pages) - none
-  of it scanned. Both boundary counts move on their own while the
-  outage stands open (the prior 2026-12-29 writing, after night 11
-  completed, measured 109/65/14): a
-  PR merged today lands unscanned the moment it merges, with no
-  repository event marking it, which is exactly why the
-  record-freshness contract below pins the writing date itself. The quota class's "top of a new quota month" framing
-  is falsified by the outage itself: the same monthly-quota refusal
-  was still answering on Dec 30, eleven nights past the boundary it
-  was named for, so treat the class as "engine-side refusal of unknown
+  of it scanned by a green nightly (the prior 2026-12-30 writing,
+  after night 12 completed, measured 113/69/14). The Jan 1 recovery
+  run itself scanned that tree once, so the number is now the
+  accumulated backlog a responder can compare against the recovery
+  run's findings rather than a live-growing window. The quota class's "top of a new quota month" framing
+  was falsified by the outage itself: the same monthly-quota refusal
+  answered every night Dec 19 through Dec 31, thirteen nights past
+  the boundary it was named for, and the recovery finally arrived on
+  no calendar the runbook predicted - treat the class as
+  "engine-side refusal of unknown
   duration", not as a calendar event. The typo checker's engine class
   has its own record now:
   [`typo-checker-network-coverage.md`](typo-checker-network-coverage.md)
@@ -324,7 +363,18 @@ the suite's record-freshness arm:
   final night count, the recovery run's id as the new last-green
   boundary, and the accumulated stale-coverage number the outage
   leaves behind (the recovery step below already prescribes the
-  `workflow_dispatch` re-run that drains it).
+  `workflow_dispatch` re-run that drains it). **This is the state the
+  2027-01-01 writing records**: night 14 (the Jan 1 pair) is the
+  recovery - Typo Checker green with a full scan, Link Checker agent
+  green with a full scan (its run's red is the #8321 close-side
+  transport class, not the engine) - and the closed shape above
+  carries the final night count (thirteen red nights, Dec 19 through
+  Dec 31), the recovery run ids, and the accumulated 128/81/16
+  stale-coverage number. The freshness arm's sibling (the
+  closed-shape requirement) now governs: the suite keeps refusing the
+  older night-count shapes, and a NEW outage starting from here
+  begins a fresh open-shape record with its own dated writing rather
+  than reopening this one.
 - **The bound is a staleness bound, not a deadline**: nothing here
   claims the engine recovers on any schedule. Three days is the
   longest window in which this record's numbers stay useful to a

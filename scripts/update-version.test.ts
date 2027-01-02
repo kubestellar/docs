@@ -787,6 +787,190 @@ describe("update-version.js — regex-metacharacter safety", () => {
   });
 });
 
+/**
+ * The pruned diverged console versions (docs#8314): the sync's own
+ * refusal not to re-add them. The daily sync's historical loop calls
+ * this script once per still-released console version, and the seven
+ * pruned versions remain released, so without this arm the first run
+ * after the prune re-adds all seven entries — the review finding on
+ * the prune PR (#8315). The blocklist is pinned against the picker
+ * config by src/__tests__/version-picker-diverged-branch-drift.test.ts;
+ * these cases pin the runner's BEHAVIOR (the list member moves only in
+ * a change that also states why the branch is safe to serve again).
+ */
+describe("update-version.js — pruned diverged console versions are not re-added (docs#8314)", () => {
+  // A console-shaped fixture: the prune guard is console-only, so the
+  // project must be console and its data file console.ts, with a
+  // non-pruned latest the refusal must leave untouched.
+  function makeConsoleFixtureDir(): string {
+    const dir = makeFixtureDir();
+    writeFileSync(
+      dataTsPath(dir, "console"),
+      `import type { VersionInfo } from "../types"
+
+export const CONSOLE_VERSIONS: Record<string, VersionInfo> = {
+  latest: {
+    label: "v0.4.3 (Latest)",
+    branch: "docs/console/0.4.3",
+    isDefault: true,
+  },
+  main: {
+    label: "main (dev)",
+    branch: "main",
+    isDefault: false,
+  },
+  "0.3.26": {
+    label: "v0.3.26",
+    branch: "docs/console/0.3.26",
+    isDefault: false,
+  },
+}
+`
+    );
+    const shared = JSON.parse(readFileSync(join(dir, "public", "config", "shared.json"), "utf8"));
+    shared.versions.console = {
+      latest: { label: "v0.4.3 (Latest)", branch: "docs/console/0.4.3", isDefault: true },
+      main: { label: "main (dev)", branch: "main", isDefault: false },
+      "0.3.26": { label: "v0.3.26", branch: "docs/console/0.3.26", isDefault: false },
+    };
+    writeFileSync(
+      join(dir, "public", "config", "shared.json"),
+      JSON.stringify(shared, null, 2) + "\n"
+    );
+    return dir;
+  }
+
+  test("a pruned version is refused on both surfaces: warned, not added to the TS table or shared.json, exit 0", () => {
+    const dir = makeConsoleFixtureDir();
+    try {
+      const res = runScript(dir, [
+        "--project", "console",
+        "--version", "0.3.19",
+        "--branch", "docs/console/0.3.19",
+      ], "console");
+      // Warn-and-continue, never a failed sync: the run keeps every
+      // other version in the same invocation.
+      expect(res.status).toBe(0);
+      expect(res.stderr).toContain(
+        "pruned diverged console branches (docs#8314)"
+      );
+      expect(res.dataTs).not.toContain(`"0.3.19": {`);
+      expect(res.sharedJson.versions.console).not.toHaveProperty("0.3.19");
+      // The refusal leaves the rest of the table untouched.
+      expect(res.dataTs).toContain(`"0.3.26": {`);
+      expect(res.dataTs).toContain(`v0.4.3 (Latest)`);
+      // The record reports the refusal as warnings, status=partial.
+      expect(res.stdout).toMatch(/"status":"partial"/);
+      expect(res.stdout).toMatch(/"warnings":2/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("every member of the pruned set is refused (the whole seven, on both surfaces)", () => {
+    const dir = makeConsoleFixtureDir();
+    try {
+      for (const v of ["0.1.0", "0.3.6", "0.3.19", "0.3.20", "0.3.23", "0.3.24", "0.3.25"]) {
+        const res = runScript(dir, [
+          "--project", "console",
+          "--version", v,
+          "--branch", `docs/console/${v}`,
+        ], "console");
+        expect(res.status, `v${v} run must exit 0`).toBe(0);
+        expect(res.dataTs, `v${v} must not enter the TS table`).not.toContain(`"${v}": {`);
+        expect(
+          res.sharedJson.versions.console,
+          `v${v} must not enter shared.json`
+        ).not.toHaveProperty(v);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("the refusal is console-scoped: a non-pruned console version is still added normally", () => {
+    const dir = makeConsoleFixtureDir();
+    try {
+      const res = runScript(dir, [
+        "--project", "console",
+        "--version", "0.4.4",
+        "--branch", "docs/console/0.4.4",
+      ], "console");
+      expect(res.status).toBe(0);
+      expect(res.dataTs).toContain(`"0.4.4": {`);
+      expect(res.sharedJson.versions.console).toHaveProperty("0.4.4");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("the refusal is version-scoped, not project-wide: kubestellar 0.3.19 would still be added", () => {
+    const dir = makeConsoleFixtureDir();
+    try {
+      // The guard keys on (project, version) — a kubestellar release
+      // that happens to share a version string with a pruned console
+      // branch must not be caught by the console prune.
+      const res = runScript(dir, [
+        "--project", "kubestellar",
+        "--version", "0.3.19",
+        "--branch", "docs/0.3.19",
+      ]);
+      expect(res.status).toBe(0);
+      expect(res.dataTs).toContain(`"0.3.19": {`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("--set-latest away from a pruned outgoing latest does not preserve its historical entry", () => {
+    const dir = makeConsoleFixtureDir();
+    try {
+      // Point latest at a pruned version first (by hand, the state a
+      // hypothetical rollback would leave), then repoint: the arm that
+      // preserves the outgoing latest as a historical entry must
+      // refuse it for a pruned version, on both surfaces.
+      const dataTs = readFileSync(dataTsPath(dir, "console"), "utf8");
+      writeFileSync(
+        dataTsPath(dir, "console"),
+        dataTs
+          .replace('label: "v0.4.3 (Latest)"', 'label: "v0.3.25 (Latest)"')
+          .replace('branch: "docs/console/0.4.3"', 'branch: "docs/console/0.3.25"')
+      );
+      const shared = JSON.parse(readFileSync(join(dir, "public", "config", "shared.json"), "utf8"));
+      shared.versions.console.latest = {
+        label: "v0.3.25 (Latest)",
+        branch: "docs/console/0.3.25",
+        isDefault: true,
+      };
+      writeFileSync(
+        join(dir, "public", "config", "shared.json"),
+        JSON.stringify(shared, null, 2) + "\n"
+      );
+      const res = runScript(dir, [
+        "--project", "console",
+        "--version", "0.4.4",
+        "--branch", "docs/console/0.4.4",
+        "--set-latest",
+      ], "console");
+      expect(res.status).toBe(0);
+      // The repoint happened...
+      expect(res.dataTs).toContain(`label: "v0.4.4 (Latest)"`);
+      expect(res.dataTs).toContain(`branch: "docs/console/0.4.4"`);
+      expect(res.sharedJson.versions.console.latest.label).toBe("v0.4.4 (Latest)");
+      // ...but the outgoing pruned latest was NOT preserved as a
+      // historical entry on either surface.
+      expect(res.dataTs).not.toMatch(/"0\.3\.25":\s*\{/);
+      expect(res.sharedJson.versions.console).not.toHaveProperty("0.3.25");
+      // And the refusal is visible in the warnings (console.warn goes
+      // to stderr; the record's warnings leg carries it on stdout).
+      expect(res.stderr).toMatch(/previous latest v0\.3\.25 is one of the pruned diverged console branches/);
+      expect(res.stdout).toMatch(/"warnings":[1-9]/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 
 /**
  * CI-observability record (UPDATE_VERSION_SUMMARY): the runner emits one
